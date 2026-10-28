@@ -14,6 +14,7 @@ import type {
   SchoolHolidayRecord,
   SchoolRecord,
 } from "@/features/schools/context";
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   completeSchoolSetupAction,
   createSchoolCampusAction,
@@ -144,24 +145,38 @@ export function SchoolBrandingPanel({
         Branding
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Optional public website and brand accents. Upload a logo or paste an
-        https URL override.
+        Optional public website and brand accents. Click the logo to upload a
+        new image, or keep a https URL override.
       </p>
-      <div className="mt-4 flex items-center gap-3">
-        <SchoolLogo
-          schoolName={school.brandDisplayName || school.name}
-          logoUrl={school.brandLogoUrl}
-          size="lg"
-        />
-        <p className="text-sm text-muted">
-          {school.brandLogoUrl
-            ? "Current school logo"
-            : "Default logo placeholder (upload to replace)"}
-        </p>
-      </div>
+      {!canManage ? (
+        <div className="mt-4 flex items-center gap-3">
+          <SchoolLogo
+            schoolName={school.brandDisplayName || school.name}
+            logoUrl={school.brandLogoUrl}
+            size="lg"
+          />
+          <p className="text-sm text-muted">
+            {school.brandLogoUrl
+              ? "Current school logo"
+              : "Default logo placeholder"}
+          </p>
+        </div>
+      ) : null}
       {canManage ? (
         <form action={action} className="mt-6 max-w-lg space-y-4" noValidate>
           <input type="hidden" name="school_id" value={school.id} />
+          <SchoolImagePicker
+            key={school.brandLogoUrl ?? "none"}
+            schoolId={school.id}
+            kind="logo"
+            urlFieldName="brand_logo_url"
+            clearFieldName="clear_logo"
+            currentUrl={school.brandLogoUrl}
+            placeholderName={school.brandDisplayName || school.name}
+            label="School logo"
+            shape="rounded"
+            helpText="JPEG, PNG, WebP, or GIF · up to 5 MB. Shown on ID cards, reports, and printouts."
+          />
           <Field
             label="Website URL"
             name="website_url"
@@ -176,26 +191,6 @@ export function SchoolBrandingPanel({
             label="Brand color (#RRGGBB)"
             name="brand_primary_color"
             defaultValue={school.brandPrimaryColor ?? ""}
-          />
-          <div className="space-y-1.5">
-            <label
-              htmlFor="logo_file"
-              className="block text-sm font-medium text-ink"
-            >
-              Logo file
-            </label>
-            <input
-              id="logo_file"
-              type="file"
-              name="logo_file"
-              accept="image/*"
-              className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
-            />
-          </div>
-          <Field
-            label="Logo URL (optional https override)"
-            name="brand_logo_url"
-            defaultValue={school.brandLogoUrl ?? ""}
           />
           <Feedback state={state} />
           <button

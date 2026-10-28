@@ -55,6 +55,7 @@ export function PersonAvatar({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const [broken, setBroken] = useState(false);
   const dim =
     size === "sm" ? "h-7 w-7" : size === "lg" ? "h-16 w-16" : "h-8 w-8";
   const text =
@@ -68,13 +69,14 @@ export function PersonAvatar({
       .slice(0, 2)
       .toUpperCase() || "?";
 
-  if (photoUrl) {
+  if (photoUrl && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={photoUrl}
         alt=""
         className={`${dim} shrink-0 rounded-full object-cover ${className}`}
+        onError={() => setBroken(true)}
       />
     );
   }

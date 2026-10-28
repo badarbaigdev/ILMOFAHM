@@ -112,13 +112,23 @@ export async function updateSchoolBrandingAction(
     return { error: "School is required.", success: null };
   }
 
-  let brandLogoUrl = String(formData.get("brand_logo_url") ?? "").trim();
-  const logoFile = formData.get("logo_file");
-
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
 
-    if (logoFile instanceof File && logoFile.size > 0) {
+    const { resolvePhotoUrlFromForm } = await import(
+      "@/features/schools/media/file"
+    );
+    const logoResolved = resolvePhotoUrlFromForm(formData, {
+      fileField: "logo_file",
+      urlField: "brand_logo_url",
+      clearField: "clear_logo",
+    });
+    if (!logoResolved.ok) {
+      return { error: logoResolved.error, success: null };
+    }
+
+    let brandLogoUrl = logoResolved.photoUrl ?? "";
+    if (logoResolved.file) {
       const { uploadSchoolMedia } = await import(
         "@/features/schools/media/upload"
       );
@@ -126,7 +136,8 @@ export async function updateSchoolBrandingAction(
         supabase,
         schoolId,
         kind: "logo",
-        file: logoFile,
+        file: logoResolved.file,
+        contentType: logoResolved.contentType,
       });
       if (!uploaded.ok) {
         return { error: uploaded.error, success: null };

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   type SchoolStudentActionState,
   updateSchoolStudentAction,
@@ -161,10 +162,13 @@ export function SchoolStudentProfilePanel({
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="student_id" value={student.id} />
-            <input
-              type="hidden"
-              name="photo_url"
-              value={student.photoUrl ?? ""}
+            <SchoolImagePicker
+              key={student.photoUrl ?? "none"}
+              schoolId={schoolId}
+              kind="students"
+              currentUrl={student.photoUrl}
+              placeholderName={fullName}
+              label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
@@ -211,21 +215,6 @@ export function SchoolStudentProfilePanel({
                 <option value="other">Other</option>
                 <option value="unspecified">Unspecified</option>
               </select>
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="student-photo"
-                className="block text-sm font-medium text-ink"
-              >
-                Photo
-              </label>
-              <input
-                id="student-photo"
-                type="file"
-                name="photo"
-                accept="image/*"
-                className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
-              />
             </div>
             {state.error ? (
               <p role="alert" className="text-sm text-red-700">

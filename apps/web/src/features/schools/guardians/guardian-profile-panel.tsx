@@ -8,6 +8,7 @@ import {
   updateSchoolGuardianAction,
 } from "@/features/schools/guardians/actions";
 import type { SchoolGuardianRow } from "@/features/schools/guardians/queries";
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   PersonAvatar,
   StatusBadge,
@@ -162,10 +163,13 @@ export function SchoolGuardianProfilePanel({
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="guardian_id" value={guardian.id} />
-            <input
-              type="hidden"
-              name="photo_url"
-              value={guardian.photoUrl ?? ""}
+            <SchoolImagePicker
+              key={guardian.photoUrl ?? "none"}
+              schoolId={schoolId}
+              kind="guardians"
+              currentUrl={guardian.photoUrl}
+              placeholderName={fullName}
+              label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
@@ -190,21 +194,6 @@ export function SchoolGuardianProfilePanel({
                 label="Phone"
                 name="phone"
                 defaultValue={guardian.phone ?? ""}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="guardian-photo"
-                className="block text-sm font-medium text-ink"
-              >
-                Photo
-              </label>
-              <input
-                id="guardian-photo"
-                type="file"
-                name="photo"
-                accept="image/*"
-                className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
               />
             </div>
             {state.error ? (
