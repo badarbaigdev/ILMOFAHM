@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { safeAuthNextPath } from "@/features/auth/paths";
 import { EnvValidationError, getPublicEnv } from "@/lib/env";
+import { supabaseAuthCookieOptions } from "@/lib/supabase/cookie-options";
 
 type SessionMiddlewareOptions = {
   /** Effective pathname after host rewrites (ADR-0002). */
@@ -82,6 +83,7 @@ export async function updateSession(
   }
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookieOptions: supabaseAuthCookieOptions(),
     cookies: {
       getAll() {
         return request.cookies.getAll();

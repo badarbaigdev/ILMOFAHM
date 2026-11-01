@@ -39,13 +39,17 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 NEXT_PUBLIC_APP_URL=
 SUPABASE_SECRET_KEY=
+# Optional host routing (ADR-0002):
+# NEXT_PUBLIC_ROOT_DOMAIN=
 ```
 
 Rules:
 
 - `NEXT_PUBLIC_*` values are embedded in the browser bundle. They must still be **non-production** on Preview.
-- `SUPABASE_SECRET_KEY` is server-only. Set it only in Vercel server env (all scopes that need it). Never prefix it with `NEXT_PUBLIC_`.
-- For Preview, set `NEXT_PUBLIC_APP_URL` to a stable staging URL if you have one; if you rely on per-PR `*.vercel.app` hosts, prefer reading the deployment URL at runtime later—do **not** hardcode a single PR URL into the repo. Until Auth is implemented (M1), a placeholder non-prod app URL is acceptable for build/smoke.
+- `SUPABASE_SECRET_KEY` is server-only and **required** for school logo/photo uploads (signed Storage URLs) and other privileged paths. Set it in every Vercel scope that runs the app. Never prefix it with `NEXT_PUBLIC_`.
+- **Production** `NEXT_PUBLIC_APP_URL` must be the live `https://` origin (never `http://localhost:3000`). The app refuses a loopback APP_URL when `VERCEL_ENV=production`.
+- **Preview:** prefer a stable staging URL; if APP_URL is still loopback, the server falls back to `https://$VERCEL_URL` for invite/auth email links.
+- When `NEXT_PUBLIC_ROOT_DOMAIN` is set to the live apex, auth cookies are shared on `.<apex>` so `admin.` and `{slug}.` hosts stay signed in together.
 - GitHub Actions CI uses **placeholders only** and must not receive real Supabase secrets (see `.github/workflows/ci.yml`).
 
 ### Preview vs production checklist (credentials)
@@ -68,12 +72,29 @@ Configure these in each **Supabase project** (local `config.toml` already covers
 | Vercel Preview | Prefer a **stable staging hostname** if you have one; otherwise the current preview deployment origin | Staging: `https://<your-staging-host>/**`. Per-PR: add `https://<preview-host>/**` or a documented wildcard pattern supported by your Supabase plan/docs |
 | Staging (hosted app) | `https://<staging-host>` | `https://<staging-host>/**`, `https://<staging-host>/auth/callback` |
 | Production | `https://<production-host>` | Only production hosts: `https://<production-host>/**`, `https://<production-host>/auth/callback` |
+| Production + host routing | Apex Site URL | Also allow `https://admin.<apex>/**`, `https://*.<apex>/**` (school portals), and `/auth/callback` on each |
 
 Notes:
 
 - Replace `<…>` with real hosts when the team creates them. Do not invent domains in PRs.
 - Supabase redirect allow-lists are security-sensitive: never add production callback URLs to a **dev/staging** project, and never add open `*` redirects.
 - Local Auth email is captured by Mailpit (`[local_smtp]` in `supabase/config.toml`); hosted projects need real SMTP or Supabase email settings appropriate to that environment.
+- Apply the same Auth URL allow-list on the Supabase project that the deployment’s `NEXT_PUBLIC_SUPABASE_URL` points at.
+
+### School media (logos / profile photos)
+
+Uploads are intentionally **not** posted as multipart Server Actions (Next 15 can strip file bytes in production). Flow:
+
+1. Browser `POST /api/school/media` (JSON) → server authorizes the user and mints a Storage signed upload URL (service role).
+2. Browser `PUT`s the image bytes straight to Supabase Storage.
+3. Form save stores the public `https://…/storage/v1/object/public/school-media/…` URL.
+
+Live requirements:
+
+- [ ] `SUPABASE_SECRET_KEY` set on the deployment.
+- [ ] Migration `school-media` bucket + RLS applied on that Supabase project.
+- [ ] Bucket remains **public** for read (or switch to signed read URLs later).
+- [ ] Smoke: upload a student photo and a school logo; confirm they render after refresh.
 
 ## 4. Preview smoke checks
 
@@ -84,7 +105,8 @@ After a Preview deployment finishes, an engineer verifies:
 3. **Health** — `GET /api/health` returns JSON shaped like `{ "status": "ok", "service": "ilmofahm-web", "timestamp": "..." }` with **no** keys, DB URLs, or stack traces.
 4. **Env isolation** — In browser network/app config, the Supabase URL host matches the **non-production** project (compare project ref/host to the staging/dev dashboard—not production).
 5. **Auth callbacks** — Sign-in, sign-out, `/auth/callback`, and password-reset (`/auth/forgot-password` → email → `/auth/update-password`) against the Preview/staging project only.
-6. **Data** — Only synthetic/staging data; no production exports.
+6. **Media** — Student/teacher/guardian photo and school logo upload succeed; image remains visible after reload (not only the local preview blob).
+7. **Data** — Only synthetic/staging data; no production exports.
 
 If any check fails, fix before merge. Do not “hot-fix” by pointing Preview at production.
 

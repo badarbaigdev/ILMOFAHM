@@ -1,28 +1,17 @@
 import type { NextConfig } from "next";
 
 /**
- * School logos/photos upload via Server Actions (multipart FormData).
- * Default body limit is 1 MB; media allows up to 5 MB, so raise both the
- * action parser and the 15.5+ proxy/middleware buffers together.
- *
- * proxyClientMaxBodySize / middlewareClientMaxBodySize are supported in
- * Next 15.5+ but not yet on the published ExperimentalConfig type.
+ * Keep Server Action bodies large enough for ordinary forms.
+ * Image uploads do not go through Server Actions — they use signed Storage
+ * URLs (`/api/school/media` → direct PUT to Supabase) so they work the same
+ * on localhost and on Vercel production.
  */
-const MEDIA_BODY_LIMIT = "6mb";
-
-const nextConfig = {
+const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
-      bodySizeLimit: MEDIA_BODY_LIMIT,
+      bodySizeLimit: "2mb",
     },
-    proxyClientMaxBodySize: MEDIA_BODY_LIMIT,
-    middlewareClientMaxBodySize: MEDIA_BODY_LIMIT,
   },
-} satisfies NextConfig & {
-  experimental?: {
-    proxyClientMaxBodySize?: string;
-    middlewareClientMaxBodySize?: string;
-  };
 };
 
 export default nextConfig;
