@@ -24,7 +24,10 @@ import type {
 } from "@/features/schools/timetable/queries";
 import {
   TIMETABLE_DAYS,
+  TIMETABLE_HOUR_SLOTS,
+  entryOverlapsHourSlot,
   findTimetableConflict,
+  formatTimetableSlotLabel,
   timetableConflictMessage,
 } from "@/features/schools/timetable/validate";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
@@ -139,10 +142,14 @@ export function SchoolTimetablePanel({
   const [deleting, setDeleting] = useState<SchoolTimetableEntryRow | null>(
     null,
   );
-  const [createPrefill, setCreatePrefill] = useState({
+  const [createPrefill, setCreatePrefill] = useState<{
+    dayOfWeek: string;
+    startsAt: string;
+    endsAt: string;
+  }>({
     dayOfWeek: "1",
-    startsAt: "08:00",
-    endsAt: "08:45",
+    startsAt: TIMETABLE_HOUR_SLOTS[0].startsAt,
+    endsAt: TIMETABLE_HOUR_SLOTS[0].endsAt,
   });
   const [createKey, setCreateKey] = useState(0);
 
@@ -166,12 +173,19 @@ export function SchoolTimetablePanel({
           return teacher ? teacherLabel(teacher) : "Select a teacher";
         })();
 
-  function openCreate(day?: number, startsAt?: string) {
+  function openCreate(
+    day?: number,
+    startsAt?: string,
+    endsAt?: string,
+  ) {
+    const slot =
+      TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === startsAt) ??
+      TIMETABLE_HOUR_SLOTS[0];
     setEditing(null);
     setCreatePrefill({
       dayOfWeek: day != null ? String(day) : "1",
-      startsAt: startsAt ?? "08:00",
-      endsAt: "08:45",
+      startsAt: startsAt ?? slot.startsAt,
+      endsAt: endsAt ?? slot.endsAt,
     });
     setCreateKey((k) => k + 1);
     createDialog.openDialog();
@@ -264,7 +278,8 @@ export function SchoolTimetablePanel({
               Timetable
             </h1>
             <p className="mt-1 text-sm text-muted">
-              Weekly lesson schedule by class or teacher.
+              Hourly week grid by class or teacher. Empty hours stay visible so
+              you can assign them or leave them free.
             </p>
           </div>
         </div>
@@ -391,10 +406,12 @@ export function SchoolTimetablePanel({
             Choose a teacher to view their teaching schedule.
           </p>
         ) : (
-          <table className="min-w-full text-left text-sm">
+          <table className="min-w-full border-collapse text-left text-sm">
             <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
               <tr>
-                <th className="px-3 py-3 font-medium">Time</th>
+                <th className="sticky left-0 z-[1] bg-paper px-3 py-3 font-medium">
+                  Time
+                </th>
                 {TIMETABLE_DAYS.map((day) => (
                   <th key={day.value} className="px-3 py-3 font-medium">
                     {day.short}
@@ -403,100 +420,132 @@ export function SchoolTimetablePanel({
               </tr>
             </thead>
             <tbody>
-              <tr className="align-top">
-                <td className="border-r border-line/70 px-3 py-3 text-xs text-muted">
-                  Periods
-                </td>
-                {TIMETABLE_DAYS.map((day) => {
-                  const dayEntries = visibleEntries
-                    .filter((e) => e.dayOfWeek === day.value)
-                    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-                  return (
-                    <td
-                      key={day.value}
-                      className="min-w-[9rem] border-r border-line/70 px-2 py-2 last:border-r-0"
-                    >
-                      <ul className="space-y-2">
-                        {dayEntries.length === 0 ? (
-                          <li className="px-1 py-6 text-center text-xs text-muted">
-                            —
-                            {canManage && viewMode === "class" && sectionId ? (
+              {TIMETABLE_HOUR_SLOTS.map((slot) => (
+                <tr key={slot.startsAt} className="align-top border-b border-line/70">
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-[1] whitespace-nowrap border-r border-line/70 bg-paper-elevated px-3 py-3 text-xs font-medium text-muted"
+                  >
+                    {formatTimetableSlotLabel(slot)}
+                  </th>
+                  {TIMETABLE_DAYS.map((day) => {
+                    const slotEntries = visibleEntries
+                      .filter(
+                        (entry) =>
+                          entry.dayOfWeek === day.value &&
+                          entryOverlapsHourSlot(entry, slot),
+                      )
+                      .sort((a, b) =>
+                        a.startsAt.localeCompare(b.startsAt),
+                      );
+                    const canAssign =
+                      canManage &&
+                      ((viewMode === "class" && Boolean(sectionId)) ||
+                        (viewMode === "teacher" && Boolean(teacherId)));
+
+                    return (
+                      <td
+                        key={`${day.value}-${slot.startsAt}`}
+                        className="min-w-[9.5rem] border-r border-line/70 p-2 last:border-r-0"
+                      >
+                        {slotEntries.length === 0 ? (
+                          <div className="flex min-h-[5.5rem] flex-col justify-between rounded-xl border border-dashed border-line/80 bg-paper/60 px-2.5 py-2">
+                            <p className="text-xs text-muted">Empty</p>
+                            {canAssign ? (
                               <button
                                 type="button"
-                                onClick={() => openCreate(day.value, "08:00")}
-                                className="school-print-screen-only mt-2 block w-full text-teal hover:underline"
+                                onClick={() =>
+                                  openCreate(
+                                    day.value,
+                                    slot.startsAt,
+                                    slot.endsAt,
+                                  )
+                                }
+                                className="school-print-screen-only mt-2 self-start text-xs font-medium text-teal hover:underline"
                               >
-                                + Add
+                                Assign
                               </button>
-                            ) : null}
-                          </li>
+                            ) : (
+                              <span className="sr-only">Unassigned hour</span>
+                            )}
+                          </div>
                         ) : (
-                          dayEntries.map((entry) => {
-                            const subject = subjectById.get(entry.subjectId);
-                            const teacher = teacherById.get(entry.teacherId);
-                            const room = entry.roomId
-                              ? roomById.get(entry.roomId)
-                              : null;
-                            const section = sectionById.get(entry.sectionId);
-                            return (
-                              <li
-                                key={entry.id}
-                                className="rounded-xl border border-line bg-paper px-2.5 py-2"
-                              >
-                                <p className="text-xs font-medium text-teal">
-                                  {entry.startsAt}–{entry.endsAt}
-                                </p>
-                                <p className="mt-0.5 text-sm font-semibold text-ink">
-                                  {subject?.name ?? "Subject"}
-                                </p>
-                                <p className="text-xs text-muted">
-                                  {viewMode === "class"
-                                    ? teacher
-                                      ? teacherLabel(teacher)
-                                      : "Teacher"
-                                    : section
-                                      ? sectionLabel(section, gradeName)
-                                      : "Class"}
-                                  {room ? ` · ${room.name}` : ""}
-                                </p>
-                                {canManage ? (
-                                  <div className="school-print-screen-only mt-2 flex gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => openEdit(entry)}
-                                      className="text-xs font-medium text-teal hover:underline"
-                                    >
-                                      Edit
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => openDelete(entry)}
-                                      className="text-xs text-muted hover:underline"
-                                    >
-                                      Remove
-                                    </button>
-                                  </div>
-                                ) : null}
-                              </li>
-                            );
-                          })
+                          <ul className="space-y-2">
+                            {slotEntries.map((entry) => {
+                              const subject = subjectById.get(
+                                entry.subjectId,
+                              );
+                              const teacher = teacherById.get(
+                                entry.teacherId,
+                              );
+                              const room = entry.roomId
+                                ? roomById.get(entry.roomId)
+                                : null;
+                              const section = sectionById.get(
+                                entry.sectionId,
+                              );
+                              return (
+                                <li
+                                  key={entry.id}
+                                  className="rounded-xl border border-line bg-paper px-2.5 py-2"
+                                >
+                                  <p className="text-xs font-medium text-teal">
+                                    {entry.startsAt}–{entry.endsAt}
+                                  </p>
+                                  <p className="mt-0.5 text-sm font-semibold text-ink">
+                                    {subject?.name ?? "Subject"}
+                                  </p>
+                                  <p className="text-xs text-muted">
+                                    {viewMode === "class"
+                                      ? teacher
+                                        ? teacherLabel(teacher)
+                                        : "Teacher"
+                                      : section
+                                        ? sectionLabel(section, gradeName)
+                                        : "Class"}
+                                    {room ? ` · ${room.name}` : ""}
+                                  </p>
+                                  {canManage ? (
+                                    <div className="school-print-screen-only mt-2 flex gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => openEdit(entry)}
+                                        className="text-xs font-medium text-teal hover:underline"
+                                      >
+                                        Edit
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => openDelete(entry)}
+                                        className="text-xs text-muted hover:underline"
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                  ) : null}
+                                </li>
+                              );
+                            })}
+                          </ul>
                         )}
-                      </ul>
-                    </td>
-                  );
-                })}
-              </tr>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
             </tbody>
           </table>
         )}
       </article>
 
-      {visibleEntries.length === 0 &&
-      ((viewMode === "class" && sectionId) ||
-        (viewMode === "teacher" && teacherId)) ? (
+      {(viewMode === "class" && sectionId) ||
+      (viewMode === "teacher" && teacherId) ? (
         <p className="mt-3 text-sm text-muted">
-          No periods scheduled yet
-          {canManage ? " — add the first lesson to build the week." : "."}
+          {visibleEntries.length === 0
+            ? canManage
+              ? "All hours are empty — click Assign on any slot, or leave hours free."
+              : "All hours are currently empty."
+            : `${visibleEntries.length} lesson${visibleEntries.length === 1 ? "" : "s"} scheduled · empty hours remain free until assigned.`}
         </p>
       ) : null}
 
@@ -626,8 +675,8 @@ function PeriodFields({
   defaultTeacherId = "",
   defaultRoomId = "",
   defaultDayOfWeek = "1",
-  defaultStartsAt = "08:00",
-  defaultEndsAt = "08:45",
+  defaultStartsAt = TIMETABLE_HOUR_SLOTS[0].startsAt,
+  defaultEndsAt = TIMETABLE_HOUR_SLOTS[0].endsAt,
   defaultNotes = "",
   entries,
   editingId,
