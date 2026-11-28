@@ -77,6 +77,8 @@ Set and refreshed by `@supabase/ssr` (`createServerClient` / `createBrowserClien
 
 Code: `apps/web/src/lib/supabase/{server,browser,middleware,cookie-options}.ts`.
 
+Middleware must copy refreshed auth cookies onto **redirect** responses as well as `NextResponse.next`. Dropping `Set-Cookie` after a token refresh causes intermittent live logouts (browser keeps a rotated-out refresh token).
+
 ### 3.2 Legacy org/campus context (secondary)
 
 HttpOnly cookies for the older organization workspace picker (`ORG_CONTEXT_COOKIE`, `CAMPUS_CONTEXT_COOKIE`). Live product routes redirect `/app/*` → `/school`. Prefer school membership resolution over these cookies for new work.

@@ -132,6 +132,7 @@ export function ConsoleShell({
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        prefetch={false}
                         aria-current={active ? "page" : undefined}
                         className={
                           active
@@ -218,6 +219,7 @@ export function ConsoleShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={
                   active
                     ? "shrink-0 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper-elevated no-underline"
