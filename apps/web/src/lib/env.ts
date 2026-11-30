@@ -74,19 +74,18 @@ export function resolveAppUrl(
   const vercelUrl = readRaw("VERCEL_URL");
 
   if (configuredAppUrl) {
+    // Never mint localhost links on Vercel. Prefer the deployment host over a
+    // hard crash so public forms (register-school) keep working if Production
+    // env still has a leftover local APP_URL.
+    if (isLoopbackAppUrl(configuredAppUrl) && vercelUrl) {
+      return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
+    }
     if (vercelEnv === "production" && isLoopbackAppUrl(configuredAppUrl)) {
       throw new EnvValidationError(
         "NEXT_PUBLIC_APP_URL must be your live https origin in production " +
           "(not localhost). Update the Vercel Production env and rebuild.",
         ["NEXT_PUBLIC_APP_URL"],
       );
-    }
-    if (
-      vercelEnv === "preview" &&
-      isLoopbackAppUrl(configuredAppUrl) &&
-      vercelUrl
-    ) {
-      return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
     }
     return configuredAppUrl;
   }
@@ -99,10 +98,43 @@ export function resolveAppUrl(
 }
 
 /**
- * Validates public (browser-safe) configuration.
- * Safe to call from Client Components for the public subset only.
+ * True when a thrown value is our env validation failure.
+ * Prefer this over bare `instanceof` in Edge middleware (bundle copies can break instanceof).
  */
+export function isEnvValidationError(
+  error: unknown,
+): error is EnvValidationError {
+  return (
+    error instanceof EnvValidationError ||
+    (typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
+      (error as { name?: string }).name === "EnvValidationError")
+  );
+}
+
+function assertNoLeakedServerSecrets(): void {
+  if (readRaw("NEXT_PUBLIC_SUPABASE_SECRET_KEY")) {
+    throw new EnvValidationError(
+      "Invalid configuration: SUPABASE_SECRET_KEY must not use the NEXT_PUBLIC_ prefix. " +
+        "Remove NEXT_PUBLIC_SUPABASE_SECRET_KEY and use SUPABASE_SECRET_KEY on the server only.",
+      ["NEXT_PUBLIC_SUPABASE_SECRET_KEY"],
+    );
+  }
+
+  if (readRaw("NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET")) {
+    throw new EnvValidationError(
+      "Invalid configuration: PLATFORM_BOOTSTRAP_SECRET must not use the NEXT_PUBLIC_ prefix.",
+      ["NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET"],
+    );
+  }
+}
+
 export function getPublicEnv(): PublicEnv {
+  // Catch leaked secrets in middleware too — otherwise public pages load and
+  // Server Actions/RSC crash with an opaque 500 while Edge still "works".
+  assertNoLeakedServerSecrets();
+
   const supabaseUrl = readRaw("NEXT_PUBLIC_SUPABASE_URL");
   const supabasePublishableKey = readRaw(
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
@@ -137,21 +169,6 @@ export function getServerEnv(): ServerEnv {
   const publicEnv = getPublicEnv();
   const supabaseSecretKey = readRaw("SUPABASE_SECRET_KEY");
   const platformBootstrapSecret = readRaw("PLATFORM_BOOTSTRAP_SECRET");
-
-  if (readRaw("NEXT_PUBLIC_SUPABASE_SECRET_KEY")) {
-    throw new EnvValidationError(
-      "Invalid configuration: SUPABASE_SECRET_KEY must not use the NEXT_PUBLIC_ prefix. " +
-        "Remove NEXT_PUBLIC_SUPABASE_SECRET_KEY and use SUPABASE_SECRET_KEY on the server only.",
-      ["NEXT_PUBLIC_SUPABASE_SECRET_KEY"],
-    );
-  }
-
-  if (readRaw("NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET")) {
-    throw new EnvValidationError(
-      "Invalid configuration: PLATFORM_BOOTSTRAP_SECRET must not use the NEXT_PUBLIC_ prefix.",
-      ["NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET"],
-    );
-  }
 
   return {
     ...publicEnv,

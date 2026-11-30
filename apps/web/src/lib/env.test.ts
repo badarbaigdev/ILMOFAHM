@@ -161,7 +161,17 @@ describe("resolveAppUrl", () => {
     );
   });
 
-  it("rejects localhost on Vercel production", () => {
+  it("falls back to VERCEL_URL on production when APP_URL is loopback", () => {
+    clearManagedEnv();
+    process.env.VERCEL_ENV = "production";
+    process.env.VERCEL_URL = "ilmofahm.vercel.app";
+    assert.equal(
+      resolveAppUrl("http://localhost:3000"),
+      "https://ilmofahm.vercel.app",
+    );
+  });
+
+  it("rejects localhost on Vercel production when VERCEL_URL is missing", () => {
     clearManagedEnv();
     process.env.VERCEL_ENV = "production";
     assert.throws(

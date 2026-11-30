@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { safeAuthNextPath } from "@/features/auth/paths";
-import { EnvValidationError, getPublicEnv } from "@/lib/env";
+import { getPublicEnv, isEnvValidationError } from "@/lib/env";
 import { supabaseAuthCookieOptions } from "@/lib/supabase/cookie-options";
 
 type SessionMiddlewareOptions = {
@@ -92,7 +92,7 @@ export async function updateSession(
   try {
     ({ supabaseUrl, supabasePublishableKey } = getPublicEnv());
   } catch (error) {
-    if (error instanceof EnvValidationError) {
+    if (isEnvValidationError(error)) {
       if (isProtectedRoute) {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = "/auth/sign-in";
