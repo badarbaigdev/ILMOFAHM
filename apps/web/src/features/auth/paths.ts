@@ -41,13 +41,11 @@ export function safeAuthNextPath(
     return "/platform/schools";
   }
   // Allow marketing home, platform console, school portal.
-  if (
-    !(
-      candidate === "/" ||
-      path.startsWith("/platform") ||
-      path.startsWith("/school")
-    )
-  ) {
+  if (!(
+    candidate === "/" ||
+    path.startsWith("/platform") ||
+    path.startsWith("/school")
+  )) {
     return fallback;
   }
   return candidate;

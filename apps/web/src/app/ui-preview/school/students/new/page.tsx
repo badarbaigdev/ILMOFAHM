@@ -65,7 +65,11 @@ export default function AddStudentUiPreviewPage() {
               <input className={inputClass} defaultValue="AD1256589" readOnly />
             </Field>
             <Field label="Full name">
-              <input className={inputClass} defaultValue="Seth Hallam" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="Seth Hallam"
+                readOnly
+              />
             </Field>
             <Field label="Gender">
               <select className={inputClass} defaultValue="Male" disabled>
@@ -73,7 +77,11 @@ export default function AddStudentUiPreviewPage() {
               </select>
             </Field>
             <Field label="Date of birth">
-              <input className={inputClass} defaultValue="2006-11-10" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="2006-11-10"
+                readOnly
+              />
             </Field>
             <Field label="Phone number">
               <input className={inputClass} defaultValue="789678456" readOnly />
@@ -99,16 +107,32 @@ export default function AddStudentUiPreviewPage() {
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Father name">
-              <input className={inputClass} defaultValue="Robert Hallam" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="Robert Hallam"
+                readOnly
+              />
             </Field>
             <Field label="Father phone">
-              <input className={inputClass} defaultValue="2095550100" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="2095550100"
+                readOnly
+              />
             </Field>
             <Field label="Mother name">
-              <input className={inputClass} defaultValue="Anna Hallam" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="Anna Hallam"
+                readOnly
+              />
             </Field>
             <Field label="Mother phone">
-              <input className={inputClass} defaultValue="2095550101" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="2095550101"
+                readOnly
+              />
             </Field>
             <Field label="Guardian">
               <select className={inputClass} defaultValue="Father" disabled>
@@ -148,7 +172,11 @@ export default function AddStudentUiPreviewPage() {
               <input className={inputClass} defaultValue="HBL" readOnly />
             </Field>
             <Field label="National ID">
-              <input className={inputClass} defaultValue="42101-•••••••-1" readOnly />
+              <input
+                className={inputClass}
+                defaultValue="42101-•••••••-1"
+                readOnly
+              />
             </Field>
           </div>
         </section>

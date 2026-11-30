@@ -2,11 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import type {
   SchoolAcademicYearRow,
@@ -77,9 +73,8 @@ export function SchoolStudentsPanel({
   const createDialog = useActionDialog(studentState);
   const enrolDialog = useActionDialog(enrolState);
   const withdrawDialog = useActionDialog(withdrawState);
-  const [withdrawTarget, setWithdrawTarget] = useState<SchoolEnrolmentRow | null>(
-    null,
-  );
+  const [withdrawTarget, setWithdrawTarget] =
+    useState<SchoolEnrolmentRow | null>(null);
 
   const yearName = new Map(years.map((y) => [y.id, y.name]));
   const gradeName = new Map(grades.map((g) => [g.id, g.name]));

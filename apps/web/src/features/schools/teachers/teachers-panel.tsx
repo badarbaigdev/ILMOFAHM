@@ -2,10 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import {
-  DialogField,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolTeacherActionState,
@@ -28,11 +25,7 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolTeachersPanel({
-  schoolId,
-  teachers,
-  canManage,
-}: Props) {
+export function SchoolTeachersPanel({ schoolId, teachers, canManage }: Props) {
   const [createState, createAction, createPending] = useActionState(
     createSchoolTeacherAction,
     initial,
@@ -101,18 +94,18 @@ export function SchoolTeachersPanel({
                 <span className="font-medium text-teal">{row.staffNumber}</span>
               ),
             },
-              {
-                id: "name",
-                header: "Name",
-                cell: (row) => (
-                  <PersonCell
-                    name={`${row.firstName} ${row.lastName}`}
-                    secondary={row.email}
-                    href={`/school/teachers/${row.id}?school=${schoolId}`}
-                    photoUrl={row.photoUrl}
-                  />
-                ),
-              },
+            {
+              id: "name",
+              header: "Name",
+              cell: (row) => (
+                <PersonCell
+                  name={`${row.firstName} ${row.lastName}`}
+                  secondary={row.email}
+                  href={`/school/teachers/${row.id}?school=${schoolId}`}
+                  photoUrl={row.photoUrl}
+                />
+              ),
+            },
             {
               id: "subject",
               header: "Subject",
@@ -179,7 +172,12 @@ export function SchoolTeachersPanel({
             label="First name"
             required
           />
-          <DialogField id="t-last" name="last_name" label="Last name" required />
+          <DialogField
+            id="t-last"
+            name="last_name"
+            label="Last name"
+            required
+          />
         </div>
         <DialogField
           id="t-email"

@@ -2,11 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolGuardianActionState,
@@ -227,7 +223,9 @@ export function SchoolGuardiansPanel({
                 id: "guardian",
                 header: "Guardian",
                 cell: (row) => {
-                  const guardian = guardians.find((g) => g.id === row.guardianId);
+                  const guardian = guardians.find(
+                    (g) => g.id === row.guardianId,
+                  );
                   return (
                     <PersonCell
                       name={
@@ -304,7 +302,12 @@ export function SchoolGuardiansPanel({
             label="First name"
             required
           />
-          <DialogField id="g-last" name="last_name" label="Last name" required />
+          <DialogField
+            id="g-last"
+            name="last_name"
+            label="Last name"
+            required
+          />
         </div>
         <DialogField
           id="g-email"

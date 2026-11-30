@@ -46,9 +46,7 @@ export default async function SchoolTeacherProfilePage({
       hostSchoolSlug ?? undefined,
     );
   } catch {
-    return (
-      <ProfileError title="Teacher" message="Could not load teacher." />
-    );
+    return <ProfileError title="Teacher" message="Could not load teacher." />;
   }
 
   if (!loaded.active) {
@@ -88,9 +86,7 @@ export default async function SchoolTeacherProfilePage({
   try {
     teacher = await getSchoolTeacher(supabase, active.school.id, teacherId);
   } catch {
-    return (
-      <ProfileError title="Teacher" message="Could not load teacher." />
-    );
+    return <ProfileError title="Teacher" message="Could not load teacher." />;
   }
 
   if (!teacher) {
@@ -167,7 +163,9 @@ function ProfileError({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        {title}
+      </h1>
       <p
         role={muted ? undefined : "alert"}
         className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}

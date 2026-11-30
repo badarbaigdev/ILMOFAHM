@@ -10,7 +10,10 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import {
+  schoolBrandLogoUrl,
+  schoolBrandName,
+} from "@/features/schools/branding";
 import { loadSchoolContext } from "@/features/schools/context";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
 import {

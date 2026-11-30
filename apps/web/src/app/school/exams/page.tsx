@@ -14,7 +14,10 @@ import {
   isSchoolManagerRole,
   requireSchoolMembership,
 } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import {
+  schoolBrandLogoUrl,
+  schoolBrandName,
+} from "@/features/schools/branding";
 import { loadSchoolContext } from "@/features/schools/context";
 import { SchoolExamsPanel } from "@/features/schools/exams/exams-panel";
 import type { AttendanceSummary } from "@/features/schools/exams/report-card";

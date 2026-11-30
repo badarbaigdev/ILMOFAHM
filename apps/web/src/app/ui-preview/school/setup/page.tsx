@@ -38,7 +38,8 @@ export default function SchoolSetupUiPreviewPage() {
       breadcrumbs={["Dashboard", "Setup checklist"]}
     >
       <p className="mb-2 text-sm text-muted">
-        Finish profile, branding, locale, and campuses, then mark setup complete.
+        Finish profile, branding, locale, and campuses, then mark setup
+        complete.
       </p>
       <p className="mb-4 text-sm text-muted">
         Status: {school.status.replaceAll("_", " ")} · Role: owner

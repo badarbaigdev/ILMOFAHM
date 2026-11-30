@@ -21,11 +21,7 @@ export type FeePaymentInput = {
   notes: string | null;
 };
 
-export type FeePaymentMethod =
-  | "cash"
-  | "bank_transfer"
-  | "cheque"
-  | "other";
+export type FeePaymentMethod = "cash" | "bank_transfer" | "cheque" | "other";
 
 export type ValidateResult<T> =
   { ok: true; value: T } | { ok: false; error: string };
@@ -133,10 +129,12 @@ export function validateFeePaymentInput(raw: {
     return { ok: false, error: "Receipt number is required." };
   }
   if (receiptNumber.length > 64) {
-    return { ok: false, error: "Receipt number must be 64 characters or fewer." };
+    return {
+      ok: false,
+      error: "Receipt number must be 64 characters or fewer.",
+    };
   }
-  const paidOn =
-    raw.paidOn.trim() || new Date().toISOString().slice(0, 10);
+  const paidOn = raw.paidOn.trim() || new Date().toISOString().slice(0, 10);
   if (!parseDate(paidOn)) {
     return { ok: false, error: "Enter a valid payment date (YYYY-MM-DD)." };
   }

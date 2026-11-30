@@ -16,10 +16,7 @@ import type {
 } from "@/features/schools/fees/queries";
 import { printElement } from "@/features/schools/print/print-element";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
-import {
-  PersonAvatar,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonAvatar, formatListDate } from "@/features/schools/ui/data-table";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
 
 type Props = {

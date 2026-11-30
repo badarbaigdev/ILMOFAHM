@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateGuardianInput,
-  validateGuardianLinkInput,
-} from "./validate";
+import { validateGuardianInput, validateGuardianLinkInput } from "./validate";
 
 describe("validateGuardianInput", () => {
   it("accepts name-only guardian", () => {

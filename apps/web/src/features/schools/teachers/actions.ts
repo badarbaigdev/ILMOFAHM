@@ -186,15 +186,22 @@ export async function updateSchoolTeacherAction(
     throw error;
   }
 
-  let photoUrl = String(formData.get("photo_url") ?? "").trim() || null;
-  const photo = formData.get("photo");
-  if (photo instanceof File && photo.size > 0) {
-    const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
+  const { resolvePhotoUrlFromForm } =
+    await import("@/features/schools/media/file");
+  const photoResolved = resolvePhotoUrlFromForm(formData);
+  if (!photoResolved.ok) {
+    return { error: photoResolved.error, success: null };
+  }
+  let photoUrl = photoResolved.photoUrl;
+  if (photoResolved.file) {
+    const { uploadSchoolMedia } =
+      await import("@/features/schools/media/upload");
     const uploaded = await uploadSchoolMedia({
       supabase,
       schoolId,
       kind: "teachers",
-      file: photo,
+      file: photoResolved.file,
+      contentType: photoResolved.contentType,
     });
     if (!uploaded.ok) {
       return { error: uploaded.error, success: null };

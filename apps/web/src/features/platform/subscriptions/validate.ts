@@ -28,7 +28,9 @@ const METHODS = new Set<PaymentMethod>([
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function isSubscriptionStatus(value: string): value is SubscriptionStatus {
+export function isSubscriptionStatus(
+  value: string,
+): value is SubscriptionStatus {
   return STATUSES.has(value as SubscriptionStatus);
 }
 
@@ -43,19 +45,25 @@ export function validateAssignSubscriptionInput(input: {
   billingContactName?: string;
   billingContactEmail?: string;
   notes?: string;
-}): { ok: true; value: {
-  schoolId: string;
-  planId: string;
-  status: SubscriptionStatus;
-  billingContactName: string | null;
-  billingContactEmail: string | null;
-  notes: string | null;
-} } | { ok: false; error: string } {
+}):
+  | {
+      ok: true;
+      value: {
+        schoolId: string;
+        planId: string;
+        status: SubscriptionStatus;
+        billingContactName: string | null;
+        billingContactEmail: string | null;
+        notes: string | null;
+      };
+    }
+  | { ok: false; error: string } {
   const schoolId = input.schoolId.trim();
   const planId = input.planId.trim();
   const status = input.status.trim();
   const billingContactName = optional(input.billingContactName);
-  const billingContactEmail = optional(input.billingContactEmail)?.toLowerCase() ?? null;
+  const billingContactEmail =
+    optional(input.billingContactEmail)?.toLowerCase() ?? null;
   const notes = optional(input.notes);
 
   if (!isUuid(schoolId)) {
@@ -68,7 +76,10 @@ export function validateAssignSubscriptionInput(input: {
     return { ok: false, error: "Choose a valid subscription status." };
   }
   if (billingContactEmail && !EMAIL_RE.test(billingContactEmail)) {
-    return { ok: false, error: "Enter a valid billing email, or leave it blank." };
+    return {
+      ok: false,
+      error: "Enter a valid billing email, or leave it blank.",
+    };
   }
 
   return {
@@ -94,17 +105,22 @@ export function validatePaymentInput(input: {
   periodStart?: string;
   periodEnd?: string;
   idempotencyKey?: string;
-}): { ok: true; value: {
-  subscriptionId: string;
-  amount: number;
-  currencyCode: string;
-  method: PaymentMethod;
-  reference: string | null;
-  notes: string | null;
-  periodStart: string | null;
-  periodEnd: string | null;
-  idempotencyKey: string | null;
-} } | { ok: false; error: string } {
+}):
+  | {
+      ok: true;
+      value: {
+        subscriptionId: string;
+        amount: number;
+        currencyCode: string;
+        method: PaymentMethod;
+        reference: string | null;
+        notes: string | null;
+        periodStart: string | null;
+        periodEnd: string | null;
+        idempotencyKey: string | null;
+      };
+    }
+  | { ok: false; error: string } {
   const subscriptionId = input.subscriptionId.trim();
   if (!isUuid(subscriptionId)) {
     return { ok: false, error: "Subscription is required." };
@@ -112,7 +128,10 @@ export function validatePaymentInput(input: {
 
   const amountRaw = input.amount.trim();
   if (!/^\d+(\.\d{1,2})?$/.test(amountRaw)) {
-    return { ok: false, error: "Enter a valid amount with up to 2 decimal places." };
+    return {
+      ok: false,
+      error: "Enter a valid amount with up to 2 decimal places.",
+    };
   }
   const amount = Number(amountRaw);
   if (!(amount > 0)) {

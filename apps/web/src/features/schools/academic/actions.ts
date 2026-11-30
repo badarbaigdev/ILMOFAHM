@@ -115,9 +115,7 @@ export async function updateSchoolAcademicYearAction(
   formData: FormData,
 ): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
-  const academicYearId = String(
-    formData.get("academic_year_id") ?? "",
-  ).trim();
+  const academicYearId = String(formData.get("academic_year_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(academicYearId)) {
     return { error: "Academic year is required.", success: null };
   }
@@ -180,9 +178,7 @@ export async function createSchoolAcademicTermAction(
   formData: FormData,
 ): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
-  const academicYearId = String(
-    formData.get("academic_year_id") ?? "",
-  ).trim();
+  const academicYearId = String(formData.get("academic_year_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(academicYearId)) {
     return { error: "Academic year is required.", success: null };
   }

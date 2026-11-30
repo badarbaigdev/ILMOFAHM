@@ -45,10 +45,7 @@ export default async function PlatformOperatorsPage() {
       </p>
 
       <div className="mt-8">
-        <PlatformOperatorsTable
-          operators={operators}
-          currentUserId={user.id}
-        />
+        <PlatformOperatorsTable operators={operators} currentUserId={user.id} />
       </div>
     </main>
   );

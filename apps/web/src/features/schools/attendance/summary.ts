@@ -1,8 +1,5 @@
 import type { AttendanceStatus } from "./validate";
-import {
-  ATTENDANCE_STATUSES,
-  PRIMARY_ATTENDANCE_STATUSES,
-} from "./validate";
+import { ATTENDANCE_STATUSES, PRIMARY_ATTENDANCE_STATUSES } from "./validate";
 
 export type AttendanceMarkLike = {
   status: string;
@@ -70,9 +67,7 @@ export function summarizeSchoolAttendanceDay(input: {
     markedStudents: byStatus.total,
     byStatus,
     presentRate:
-      byStatus.total > 0
-        ? Math.round((attended / byStatus.total) * 100)
-        : null,
+      byStatus.total > 0 ? Math.round((attended / byStatus.total) * 100) : null,
   };
 }
 

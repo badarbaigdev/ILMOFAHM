@@ -185,8 +185,7 @@ export async function listSchoolExamMarks(
     schoolId: row.school_id,
     paperId: row.paper_id,
     studentId: row.student_id,
-    marksObtained:
-      row.marks_obtained == null ? null : num(row.marks_obtained),
+    marksObtained: row.marks_obtained == null ? null : num(row.marks_obtained),
     attendanceStatus: row.attendance_status,
     remarks: row.remarks,
   }));

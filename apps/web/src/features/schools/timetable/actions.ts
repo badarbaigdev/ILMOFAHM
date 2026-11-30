@@ -87,7 +87,10 @@ export async function createSchoolRoomAction(
       };
     }
     return {
-      error: mapConflictError(error.message) || error.message || "Could not create classroom.",
+      error:
+        mapConflictError(error.message) ||
+        error.message ||
+        "Could not create classroom.",
       success: null,
     };
   }

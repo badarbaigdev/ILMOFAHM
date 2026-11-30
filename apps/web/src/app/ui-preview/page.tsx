@@ -27,8 +27,8 @@ export default function UiPreviewIndexPage() {
         UI preview
       </h1>
       <p className="mt-3 text-muted">
-        Hardcoded school-management screens inspired by the EduDash-style
-        admin layout. No sign-in required. Data is synthetic fixtures only.
+        Hardcoded school-management screens inspired by the EduDash-style admin
+        layout. No sign-in required. Data is synthetic fixtures only.
       </p>
       <p className="mt-4 text-sm">
         <Link

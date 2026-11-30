@@ -11,29 +11,30 @@ export type StudentImportCsvRow = {
 };
 
 export type ParseCsvResult =
-  | { ok: true; rows: StudentImportCsvRow[] }
-  | { ok: false; error: string };
+  { ok: true; rows: StudentImportCsvRow[] } | { ok: false; error: string };
 
-const HEADER_ALIASES: Record<string, keyof Omit<StudentImportCsvRow, "rowNumber">> =
-  {
-    student_number: "studentNumber",
-    studentnumber: "studentNumber",
-    first_name: "firstName",
-    firstname: "firstName",
-    last_name: "lastName",
-    lastname: "lastName",
-    date_of_birth: "dateOfBirth",
-    dateofbirth: "dateOfBirth",
-    dob: "dateOfBirth",
-    gender: "gender",
-    academic_year_name: "academicYearName",
-    academic_year: "academicYearName",
-    academicyear: "academicYearName",
-    grade_name: "gradeName",
-    grade: "gradeName",
-    section_name: "sectionName",
-    section: "sectionName",
-  };
+const HEADER_ALIASES: Record<
+  string,
+  keyof Omit<StudentImportCsvRow, "rowNumber">
+> = {
+  student_number: "studentNumber",
+  studentnumber: "studentNumber",
+  first_name: "firstName",
+  firstname: "firstName",
+  last_name: "lastName",
+  lastname: "lastName",
+  date_of_birth: "dateOfBirth",
+  dateofbirth: "dateOfBirth",
+  dob: "dateOfBirth",
+  gender: "gender",
+  academic_year_name: "academicYearName",
+  academic_year: "academicYearName",
+  academicyear: "academicYearName",
+  grade_name: "gradeName",
+  grade: "gradeName",
+  section_name: "sectionName",
+  section: "sectionName",
+};
 
 const REQUIRED_HEADERS = ["studentNumber", "firstName", "lastName"] as const;
 
@@ -69,11 +70,17 @@ export function splitCsvLine(line: string): string[] {
 }
 
 function normalizeHeader(value: string): string {
-  return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
 }
 
 export function parseStudentImportCsv(text: string): ParseCsvResult {
-  const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const normalized = text
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n");
   const lines = normalized
     .split("\n")
     .map((l) => l.trimEnd())

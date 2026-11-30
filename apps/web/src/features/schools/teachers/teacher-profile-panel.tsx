@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   type SchoolTeacherActionState,
   updateSchoolTeacherAction,
@@ -49,7 +50,9 @@ export function SchoolTeacherProfilePanel({
             </div>
             <p className="mt-1 text-sm text-muted">
               Staff{" "}
-              <span className="font-medium text-teal">{teacher.staffNumber}</span>
+              <span className="font-medium text-teal">
+                {teacher.staffNumber}
+              </span>
               {teacher.primarySubject ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -74,13 +77,19 @@ export function SchoolTeacherProfilePanel({
           <DlRow label="First name" value={teacher.firstName} />
           <DlRow label="Last name" value={teacher.lastName} />
           <DlRow label="Staff number" value={teacher.staffNumber} />
-          <DlRow label="Status" value={<StatusBadge status={teacher.status} />} />
+          <DlRow
+            label="Status"
+            value={<StatusBadge status={teacher.status} />}
+          />
         </ProfileSection>
 
         <ProfileSection title="Contact & subject">
           <DlRow label="Email" value={teacher.email ?? "—"} />
           <DlRow label="Phone" value={teacher.phone ?? "—"} />
-          <DlRow label="Primary subject" value={teacher.primarySubject ?? "—"} />
+          <DlRow
+            label="Primary subject"
+            value={teacher.primarySubject ?? "—"}
+          />
         </ProfileSection>
       </div>
 
@@ -101,10 +110,13 @@ export function SchoolTeacherProfilePanel({
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="teacher_id" value={teacher.id} />
-            <input
-              type="hidden"
-              name="photo_url"
-              value={teacher.photoUrl ?? ""}
+            <SchoolImagePicker
+              key={teacher.photoUrl ?? "none"}
+              schoolId={schoolId}
+              kind="teachers"
+              currentUrl={teacher.photoUrl}
+              placeholderName={fullName}
+              label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
@@ -140,21 +152,6 @@ export function SchoolTeacherProfilePanel({
                 label="Phone"
                 name="phone"
                 defaultValue={teacher.phone ?? ""}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="teacher-photo"
-                className="block text-sm font-medium text-ink"
-              >
-                Photo
-              </label>
-              <input
-                id="teacher-photo"
-                type="file"
-                name="photo"
-                accept="image/*"
-                className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
               />
             </div>
             {state.error ? (
@@ -198,13 +195,7 @@ function ProfileSection({
   );
 }
 
-function DlRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+function DlRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-2 last:border-0 last:pb-0">
       <dt className="text-sm text-muted">{label}</dt>

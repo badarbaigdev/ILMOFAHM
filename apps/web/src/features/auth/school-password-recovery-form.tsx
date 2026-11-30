@@ -39,7 +39,10 @@ export function SchoolAdminPasswordRecoveryForm() {
 
       <form action={formAction} className="mt-8 space-y-4" noValidate>
         <div className="space-y-1.5">
-          <label htmlFor="recovery-email" className="block text-sm font-medium text-ink">
+          <label
+            htmlFor="recovery-email"
+            className="block text-sm font-medium text-ink"
+          >
             Work email
           </label>
           <input

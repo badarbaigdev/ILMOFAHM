@@ -123,8 +123,8 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
         Setup · {active.school.name}
       </h1>
       <p className="mt-3 text-muted">
-        Finish profile, branding, locale, and campuses, then mark setup
-        complete to activate this school.
+        Finish profile, branding, locale, and campuses, then mark setup complete
+        to activate this school.
       </p>
       <p className="mt-2 text-sm text-muted">
         Status: {active.school.status.replaceAll("_", " ")} · Role:{" "}
@@ -157,7 +157,10 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
       <PageSectionNav sections={[...SETUP_SECTIONS]} />
 
       <SchoolProfilePanel school={active.school} canManage={active.canManage} />
-      <SchoolBrandingPanel school={active.school} canManage={active.canManage} />
+      <SchoolBrandingPanel
+        school={active.school}
+        canManage={active.canManage}
+      />
       <SchoolLocalePanel
         school={active.school}
         holidays={holidays}

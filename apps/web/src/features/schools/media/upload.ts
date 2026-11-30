@@ -2,14 +2,12 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-]);
-
-const MAX_BYTES = 5 * 1024 * 1024;
+import {
+  SCHOOL_MEDIA_ALLOWED_TYPES,
+  SCHOOL_MEDIA_MAX_BYTES,
+  type FormImageFile,
+  inferImageMimeType,
+} from "@/features/schools/media/file";
 
 export type SchoolMediaKind = "logo" | "students" | "guardians" | "teachers";
 
@@ -21,42 +19,68 @@ export async function uploadSchoolMedia(input: {
   supabase: SupabaseClient;
   schoolId: string;
   kind: SchoolMediaKind;
-  file: File;
+  file: FormImageFile;
+  contentType?: string | null;
 }): Promise<{ ok: true; publicUrl: string } | { ok: false; error: string }> {
   const { supabase, schoolId, kind, file } = input;
   if (!file || file.size === 0) {
-    return { ok: false, error: "Choose an image file." };
+    return {
+      ok: false,
+      error:
+        "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
+    };
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > SCHOOL_MEDIA_MAX_BYTES) {
     return { ok: false, error: "Image must be 5 MB or smaller." };
   }
-  if (!ALLOWED_TYPES.has(file.type)) {
+
+  const contentType =
+    input.contentType?.trim() ||
+    inferImageMimeType(file.name, file.type) ||
+    null;
+  if (!contentType || !SCHOOL_MEDIA_ALLOWED_TYPES.has(contentType)) {
     return { ok: false, error: "Use a JPEG, PNG, WebP, or GIF image." };
   }
 
   const ext =
-    file.type === "image/png"
+    contentType === "image/png"
       ? "png"
-      : file.type === "image/webp"
+      : contentType === "image/webp"
         ? "webp"
-        : file.type === "image/gif"
+        : contentType === "image/gif"
           ? "gif"
           : "jpg";
   const path = `${schoolId}/${kind}/${crypto.randomUUID()}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
+  if (buffer.byteLength === 0) {
+    return {
+      ok: false,
+      error:
+        "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
+    };
+  }
+
   const { error } = await supabase.storage
     .from("school-media")
     .upload(path, buffer, {
-      contentType: file.type,
+      contentType,
       upsert: false,
+      cacheControl: "3600",
     });
 
   if (error) {
-    return {
-      ok: false,
-      error: error.message || "Could not upload the image.",
-    };
+    const message = error.message || "Could not upload the image.";
+    if (/row-level security|unauthorized|not allowed/i.test(message)) {
+      return {
+        ok: false,
+        error: "You are not allowed to upload images for this school.",
+      };
+    }
+    if (/mime|type|not supported/i.test(message)) {
+      return { ok: false, error: "Use a JPEG, PNG, WebP, or GIF image." };
+    }
+    return { ok: false, error: message };
   }
 
   const { data } = supabase.storage.from("school-media").getPublicUrl(path);

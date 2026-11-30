@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  TIMETABLE_HOUR_SLOTS,
+  entryOverlapsHourSlot,
   findTimetableConflict,
+  formatTimetableSlotLabel,
   timesOverlap,
   validateTimetableEntryInput,
 } from "./validate";
@@ -12,6 +15,42 @@ describe("timesOverlap", () => {
     assert.equal(timesOverlap("08:00", "09:00", "08:30", "09:30"), true);
     assert.equal(timesOverlap("08:00", "09:00", "09:00", "10:00"), false);
     assert.equal(timesOverlap("08:00", "09:00", "07:00", "08:00"), false);
+  });
+});
+
+describe("hourly timetable slots", () => {
+  it("exposes a full school-day hour grid", () => {
+    assert.equal(TIMETABLE_HOUR_SLOTS.length, 8);
+    assert.equal(TIMETABLE_HOUR_SLOTS[0].startsAt, "08:00");
+    assert.equal(TIMETABLE_HOUR_SLOTS.at(-1)?.endsAt, "16:00");
+    assert.equal(
+      formatTimetableSlotLabel(TIMETABLE_HOUR_SLOTS[0]),
+      "08:00–09:00",
+    );
+  });
+
+  it("maps lessons into overlapping hour cells", () => {
+    assert.equal(
+      entryOverlapsHourSlot(
+        { startsAt: "08:00", endsAt: "08:45" },
+        TIMETABLE_HOUR_SLOTS[0],
+      ),
+      true,
+    );
+    assert.equal(
+      entryOverlapsHourSlot(
+        { startsAt: "08:00", endsAt: "08:45" },
+        TIMETABLE_HOUR_SLOTS[1],
+      ),
+      false,
+    );
+    assert.equal(
+      entryOverlapsHourSlot(
+        { startsAt: "09:30", endsAt: "10:30" },
+        TIMETABLE_HOUR_SLOTS[1],
+      ),
+      true,
+    );
   });
 });
 

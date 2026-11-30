@@ -3,7 +3,10 @@
 import { useRef } from "react";
 
 import { AppDialog } from "@/components/ui/dialog";
-import { formatFeeMoney, parseMoney } from "@/features/schools/fees/voucher-math";
+import {
+  formatFeeMoney,
+  parseMoney,
+} from "@/features/schools/fees/voucher-math";
 import type {
   SchoolFeeChargeRow,
   SchoolFeeHeadRow,
@@ -53,10 +56,7 @@ export function PaymentReceiptDialog({
 
   function handlePrint() {
     if (!faceRef.current) return;
-    printElement(
-      faceRef.current,
-      `Payment receipt · ${payment.receiptNumber}`,
-    );
+    printElement(faceRef.current, `Payment receipt · ${payment.receiptNumber}`);
   }
 
   return (

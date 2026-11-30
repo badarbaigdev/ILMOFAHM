@@ -49,7 +49,8 @@ export async function listPasswordRecoveryRequests(
       id: String(row.id),
       schoolId: String(row.school_id),
       schoolName: school?.name ? String(school.name) : "School",
-      membershipId: row.membership_id == null ? null : String(row.membership_id),
+      membershipId:
+        row.membership_id == null ? null : String(row.membership_id),
       requesterUserId:
         row.requester_user_id == null ? null : String(row.requester_user_id),
       requesterEmail: String(row.requester_email),
@@ -61,9 +62,7 @@ export async function listPasswordRecoveryRequests(
       reviewedAt: row.reviewed_at == null ? null : String(row.reviewed_at),
       reviewNote: row.review_note == null ? null : String(row.review_note),
       recoveryIssuedAt:
-        row.recovery_issued_at == null
-          ? null
-          : String(row.recovery_issued_at),
+        row.recovery_issued_at == null ? null : String(row.recovery_issued_at),
       createdAt: String(row.created_at),
     };
   });

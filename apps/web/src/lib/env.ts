@@ -53,6 +53,51 @@ function missingMessage(names: readonly string[]): string {
   );
 }
 
+function isLoopbackAppUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+  } catch {
+    return /localhost|127\.0\.0\.1/i.test(url);
+  }
+}
+
+/**
+ * Canonical public app origin for email links, invites, and auth redirects.
+ * Prefers `NEXT_PUBLIC_APP_URL`. On Vercel Preview, falls back to `VERCEL_URL`
+ * so per-PR hosts still mint working callback links.
+ */
+export function resolveAppUrl(
+  configuredAppUrl: string | undefined = readRaw("NEXT_PUBLIC_APP_URL"),
+): string | undefined {
+  const vercelEnv = readRaw("VERCEL_ENV");
+  const vercelUrl = readRaw("VERCEL_URL");
+
+  if (configuredAppUrl) {
+    if (vercelEnv === "production" && isLoopbackAppUrl(configuredAppUrl)) {
+      throw new EnvValidationError(
+        "NEXT_PUBLIC_APP_URL must be your live https origin in production " +
+          "(not localhost). Update the Vercel Production env and rebuild.",
+        ["NEXT_PUBLIC_APP_URL"],
+      );
+    }
+    if (
+      vercelEnv === "preview" &&
+      isLoopbackAppUrl(configuredAppUrl) &&
+      vercelUrl
+    ) {
+      return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
+    }
+    return configuredAppUrl;
+  }
+
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
+  }
+
+  return undefined;
+}
+
 /**
  * Validates public (browser-safe) configuration.
  * Safe to call from Client Components for the public subset only.
@@ -62,7 +107,7 @@ export function getPublicEnv(): PublicEnv {
   const supabasePublishableKey = readRaw(
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   );
-  const appUrl = readRaw("NEXT_PUBLIC_APP_URL");
+  const appUrl = resolveAppUrl(readRaw("NEXT_PUBLIC_APP_URL"));
   const rootDomain = readRaw("NEXT_PUBLIC_ROOT_DOMAIN");
 
   const missing: string[] = [];

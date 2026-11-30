@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   setPlatformOperatorStatusAction,
@@ -82,7 +78,10 @@ export function PlatformRequestsTable({
           id: "applicant",
           header: "Applicant",
           cell: (row) => (
-            <PersonCell name={row.applicantName} secondary={row.applicantEmail} />
+            <PersonCell
+              name={row.applicantName}
+              secondary={row.applicantEmail}
+            />
           ),
         },
         {
@@ -106,9 +105,7 @@ export function PlatformRequestsTable({
         {
           id: "status",
           header: "Status",
-          cell: (row) => (
-            <StatusBadge status={row.status} />
-          ),
+          cell: (row) => <StatusBadge status={row.status} />,
         },
         {
           id: "action",
@@ -160,10 +157,7 @@ export function PlatformSchoolsTable({
           id: "name",
           header: "School",
           cell: (row) => (
-            <Link
-              href={`/platform/schools/${row.id}`}
-              className="no-underline"
-            >
+            <Link href={`/platform/schools/${row.id}`} className="no-underline">
               <PersonCell
                 name={row.name}
                 secondary={row.slug ? `/${row.slug}` : row.id.slice(0, 8)}
@@ -221,7 +215,11 @@ export function PlatformSchoolsTable({
   );
 }
 
-export function PlatformPlansTable({ plans }: { plans: SubscriptionPlanRow[] }) {
+export function PlatformPlansTable({
+  plans,
+}: {
+  plans: SubscriptionPlanRow[];
+}) {
   return (
     <SchoolDataTable
       rows={plans}

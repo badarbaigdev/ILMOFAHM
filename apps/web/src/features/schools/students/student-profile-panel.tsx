@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   type SchoolStudentActionState,
   updateSchoolStudentAction,
@@ -68,7 +69,9 @@ export function SchoolStudentProfilePanel({
             </div>
             <p className="mt-1 text-sm text-muted">
               Admission{" "}
-              <span className="font-medium text-teal">{student.studentNumber}</span>
+              <span className="font-medium text-teal">
+                {student.studentNumber}
+              </span>
               {classLabel !== "—" ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -98,7 +101,10 @@ export function SchoolStudentProfilePanel({
         <ProfileSection title="Personal">
           <DlRow label="First name" value={student.firstName} />
           <DlRow label="Last name" value={student.lastName} />
-          <DlRow label="Date of birth" value={formatListDate(student.dateOfBirth)} />
+          <DlRow
+            label="Date of birth"
+            value={formatListDate(student.dateOfBirth)}
+          />
           <DlRow
             label="Gender"
             value={student.gender ? capitalize(student.gender) : "—"}
@@ -110,9 +116,14 @@ export function SchoolStudentProfilePanel({
           <DlRow label="Class / section" value={classLabel} />
           <DlRow
             label="Enrolment"
-            value={enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"}
+            value={
+              enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"
+            }
           />
-          <DlRow label="Status" value={<StatusBadge status={student.status} />} />
+          <DlRow
+            label="Status"
+            value={<StatusBadge status={student.status} />}
+          />
         </ProfileSection>
       </div>
 
@@ -122,7 +133,10 @@ export function SchoolStudentProfilePanel({
         ) : (
           <ul className="divide-y divide-line/70">
             {guardians.map((g) => (
-              <li key={g.guardianId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <li
+                key={g.guardianId}
+                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              >
                 <Link
                   href={`/school/guardians/${g.guardianId}?${schoolQuery}`}
                   className="flex min-w-0 items-center gap-2.5 no-underline hover:opacity-90"
@@ -161,10 +175,13 @@ export function SchoolStudentProfilePanel({
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="student_id" value={student.id} />
-            <input
-              type="hidden"
-              name="photo_url"
-              value={student.photoUrl ?? ""}
+            <SchoolImagePicker
+              key={student.photoUrl ?? "none"}
+              schoolId={schoolId}
+              kind="students"
+              currentUrl={student.photoUrl}
+              placeholderName={fullName}
+              label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
@@ -212,21 +229,6 @@ export function SchoolStudentProfilePanel({
                 <option value="unspecified">Unspecified</option>
               </select>
             </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="student-photo"
-                className="block text-sm font-medium text-ink"
-              >
-                Photo
-              </label>
-              <input
-                id="student-photo"
-                type="file"
-                name="photo"
-                accept="image/*"
-                className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
-              />
-            </div>
             {state.error ? (
               <p role="alert" className="text-sm text-red-700">
                 {state.error}
@@ -268,13 +270,7 @@ function ProfileSection({
   );
 }
 
-function DlRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+function DlRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-2 last:border-0 last:pb-0">
       <dt className="text-sm text-muted">{label}</dt>

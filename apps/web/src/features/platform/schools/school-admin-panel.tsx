@@ -2,11 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type PlatformSchoolAdminActionState,
@@ -247,9 +243,7 @@ export function PlatformSchoolAdminPanel({
             {
               id: "role",
               header: "Role",
-              cell: (row) => (
-                <span className="capitalize">{row.role}</span>
-              ),
+              cell: (row) => <span className="capitalize">{row.role}</span>,
             },
             {
               id: "status",
@@ -364,11 +358,7 @@ export function PlatformSchoolAdminPanel({
                 </div>
                 <form action={revokeAction}>
                   <input type="hidden" name="school_id" value={schoolId} />
-                  <input
-                    type="hidden"
-                    name="invitation_id"
-                    value={invite.id}
-                  />
+                  <input type="hidden" name="invitation_id" value={invite.id} />
                   <button
                     type="submit"
                     disabled={revokePending}
@@ -534,7 +524,9 @@ export function PlatformSchoolAdminPanel({
           label="Role"
           required
           defaultValue={
-            targetMember?.role === "owner" ? "admin" : (targetMember?.role ?? "admin")
+            targetMember?.role === "owner"
+              ? "admin"
+              : (targetMember?.role ?? "admin")
           }
           options={[
             { value: "admin", label: "Admin" },
@@ -575,11 +567,7 @@ export function PlatformSchoolAdminPanel({
           name="membership_id"
           value={statusTarget?.member.id ?? ""}
         />
-        <input
-          type="hidden"
-          name="status"
-          value={statusTarget?.status ?? ""}
-        />
+        <input type="hidden" name="status" value={statusTarget?.status ?? ""} />
       </FormDialog>
     </div>
   );

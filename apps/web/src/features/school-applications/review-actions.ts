@@ -118,8 +118,7 @@ export async function reviewSchoolApplicationAction(
     p_application_id: applicationId,
     p_to_status: toStatusRaw,
     p_review_notes: reviewNotes || null,
-    p_rejection_reason:
-      toStatusRaw === "rejected" ? rejectionReason : null,
+    p_rejection_reason: toStatusRaw === "rejected" ? rejectionReason : null,
     p_information_request:
       toStatusRaw === "information_requested" ? informationRequest : null,
   });

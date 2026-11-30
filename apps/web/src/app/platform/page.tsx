@@ -266,7 +266,9 @@ export default async function PlatformDashboardPage() {
                     <p className="truncate text-sm font-medium text-ink">
                       {sub.schoolName}
                     </p>
-                    <p className="truncate text-xs text-muted">{sub.planName}</p>
+                    <p className="truncate text-xs text-muted">
+                      {sub.planName}
+                    </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={sub.status} />
@@ -303,7 +305,10 @@ export default async function PlatformDashboardPage() {
           ) : (
             <ul className="mt-4 space-y-3">
               {recentRequests.map((app) => (
-                <li key={app.id} className="flex items-start justify-between gap-3">
+                <li
+                  key={app.id}
+                  className="flex items-start justify-between gap-3"
+                >
                   <div className="min-w-0">
                     <Link
                       href={`/platform/requests/${app.id}`}

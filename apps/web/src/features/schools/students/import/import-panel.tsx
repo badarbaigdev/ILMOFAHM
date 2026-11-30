@@ -95,9 +95,9 @@ export function SchoolStudentImportPanel({
         Bulk import
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">
-        Upload a CSV (Excel: File → Save As → CSV UTF-8). Dry-run validates
-        rows and flags duplicates; commit creates students and optional
-        enrolments when year/grade/section names match this school.
+        Upload a CSV (Excel: File → Save As → CSV UTF-8). Dry-run validates rows
+        and flags duplicates; commit creates students and optional enrolments
+        when year/grade/section names match this school.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">
@@ -203,7 +203,9 @@ export function SchoolStudentImportPanel({
                     {row.studentNumber ?? "—"} · {row.firstName ?? ""}{" "}
                     {row.lastName ?? ""}
                   </span>
-                  <span className="ml-2 text-muted">{row.validationStatus}</span>
+                  <span className="ml-2 text-muted">
+                    {row.validationStatus}
+                  </span>
                   {row.errorMessage ? (
                     <p className="mt-0.5 text-red-700">{row.errorMessage}</p>
                   ) : null}

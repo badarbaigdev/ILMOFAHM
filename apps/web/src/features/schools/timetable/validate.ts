@@ -9,6 +9,38 @@ export const TIMETABLE_DAYS = [
 
 export type TimetableDayValue = (typeof TIMETABLE_DAYS)[number]["value"];
 
+/**
+ * Fixed hourly teaching slots shown in the weekly grid.
+ * Empty cells stay visible so staff can assign a lesson or leave the hour free.
+ */
+export const TIMETABLE_HOUR_SLOTS = [
+  { startsAt: "08:00", endsAt: "09:00" },
+  { startsAt: "09:00", endsAt: "10:00" },
+  { startsAt: "10:00", endsAt: "11:00" },
+  { startsAt: "11:00", endsAt: "12:00" },
+  { startsAt: "12:00", endsAt: "13:00" },
+  { startsAt: "13:00", endsAt: "14:00" },
+  { startsAt: "14:00", endsAt: "15:00" },
+  { startsAt: "15:00", endsAt: "16:00" },
+] as const;
+
+export type TimetableHourSlot = (typeof TIMETABLE_HOUR_SLOTS)[number];
+
+export function formatTimetableSlotLabel(slot: {
+  startsAt: string;
+  endsAt: string;
+}): string {
+  return `${slot.startsAt}–${slot.endsAt}`;
+}
+
+/** True when a lesson overlaps a fixed hourly slot window. */
+export function entryOverlapsHourSlot(
+  entry: { startsAt: string; endsAt: string },
+  slot: { startsAt: string; endsAt: string },
+): boolean {
+  return timesOverlap(entry.startsAt, entry.endsAt, slot.startsAt, slot.endsAt);
+}
+
 export type TimetableEntryInput = {
   sectionId: string;
   subjectId: string;
@@ -21,8 +53,7 @@ export type TimetableEntryInput = {
 };
 
 export type ValidateResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  { ok: true; value: T } | { ok: false; error: string };
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -157,20 +188,14 @@ export function findTimetableConflict(
     }
     if (entry.sectionId === candidate.sectionId) return "section";
     if (entry.teacherId === candidate.teacherId) return "teacher";
-    if (
-      candidate.roomId &&
-      entry.roomId &&
-      entry.roomId === candidate.roomId
-    ) {
+    if (candidate.roomId && entry.roomId && entry.roomId === candidate.roomId) {
       return "room";
     }
   }
   return null;
 }
 
-export function timetableConflictMessage(
-  kind: TimetableConflictKind,
-): string {
+export function timetableConflictMessage(kind: TimetableConflictKind): string {
   switch (kind) {
     case "section":
       return "This class already has a lesson overlapping that time.";

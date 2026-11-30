@@ -188,15 +188,18 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     }
   }
 
-  const resolvedSection: StudentSectionId =
-    STUDENT_SECTIONS.some((s) => s.id === sectionParam)
-      ? (sectionParam as StudentSectionId)
-      : activeBatch
-        ? "import"
-        : "directory";
+  const resolvedSection: StudentSectionId = STUDENT_SECTIONS.some(
+    (s) => s.id === sectionParam,
+  )
+    ? (sectionParam as StudentSectionId)
+    : activeBatch
+      ? "import"
+      : "directory";
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
-  const enrolledCount = enrolments.filter((e) => e.status === "enrolled").length;
+  const enrolledCount = enrolments.filter(
+    (e) => e.status === "enrolled",
+  ).length;
 
   return (
     <main

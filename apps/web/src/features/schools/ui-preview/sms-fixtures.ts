@@ -10,12 +10,32 @@ export const previewAdminUser = {
 };
 
 export const previewStatCards = [
-  { label: "Total students", value: "1,248", delta: "+5% this month", tone: "orange" },
-  { label: "Total teachers", value: "86", delta: "+2% this month", tone: "blue" },
+  {
+    label: "Total students",
+    value: "1,248",
+    delta: "+5% this month",
+    tone: "orange",
+  },
+  {
+    label: "Total teachers",
+    value: "86",
+    delta: "+2% this month",
+    tone: "blue",
+  },
   { label: "Guardians", value: "1,102", delta: "+3% this month", tone: "teal" },
   { label: "Active classes", value: "42", delta: "Stable", tone: "green" },
-  { label: "Present today", value: "91%", delta: "+1% vs yesterday", tone: "purple" },
-  { label: "Fee collected", value: "₨ 2.4M", delta: "68% of due", tone: "cyan" },
+  {
+    label: "Present today",
+    value: "91%",
+    delta: "+1% vs yesterday",
+    tone: "purple",
+  },
+  {
+    label: "Fee collected",
+    value: "₨ 2.4M",
+    delta: "68% of due",
+    tone: "cyan",
+  },
 ] as const;
 
 export const previewFeeBars = [
@@ -84,10 +104,26 @@ export const previewEvents = [
 ] as const;
 
 export const previewTopTeachers = [
-  { name: "Theresa Webb", email: "theresa@greenfield.example.test", subject: "Mathematics" },
-  { name: "Darrell Steward", email: "darrell@greenfield.example.test", subject: "Physics" },
-  { name: "Brooklyn Simmons", email: "brooklyn@greenfield.example.test", subject: "Biology" },
-  { name: "Leslie Alexander", email: "leslie@greenfield.example.test", subject: "English" },
+  {
+    name: "Theresa Webb",
+    email: "theresa@greenfield.example.test",
+    subject: "Mathematics",
+  },
+  {
+    name: "Darrell Steward",
+    email: "darrell@greenfield.example.test",
+    subject: "Physics",
+  },
+  {
+    name: "Brooklyn Simmons",
+    email: "brooklyn@greenfield.example.test",
+    subject: "Biology",
+  },
+  {
+    name: "Leslie Alexander",
+    email: "leslie@greenfield.example.test",
+    subject: "English",
+  },
 ] as const;
 
 export const previewTopStudents = [
@@ -223,7 +259,21 @@ export const previewAttendanceMonths = [
 
 function patternForMonth(monthIndex: number): string[] {
   if (monthIndex >= 5) return Array.from({ length: 31 }, () => "");
-  const cycle = ["P", "P", "P", "P", "A", "P", "L", "P", "P", "H", "P", "F", "P"];
+  const cycle = [
+    "P",
+    "P",
+    "P",
+    "P",
+    "A",
+    "P",
+    "L",
+    "P",
+    "P",
+    "H",
+    "P",
+    "F",
+    "P",
+  ];
   return Array.from({ length: 31 }, (_, day) => {
     if (day >= 28 && monthIndex === 1) return "";
     return cycle[day % cycle.length] ?? "P";

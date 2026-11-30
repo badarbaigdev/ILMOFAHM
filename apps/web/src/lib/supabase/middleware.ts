@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { safeAuthNextPath } from "@/features/auth/paths";
 import { EnvValidationError, getPublicEnv } from "@/lib/env";
+import { supabaseAuthCookieOptions } from "@/lib/supabase/cookie-options";
 
 type SessionMiddlewareOptions = {
   /** Effective pathname after host rewrites (ADR-0002). */
@@ -10,6 +11,28 @@ type SessionMiddlewareOptions = {
   /** Preserve rewrite/next response when refreshing auth cookies. */
   createBaseResponse?: () => NextResponse;
 };
+
+type CookieToSet = {
+  name: string;
+  value: string;
+  options?: Parameters<NextResponse["cookies"]["set"]>[2];
+};
+
+/**
+ * Redirect while keeping any auth cookies refreshed during this middleware pass.
+ * Without this, TOKEN_REFRESHED Set-Cookie headers are dropped and the browser
+ * keeps a rotated-out refresh token → intermittent live logouts.
+ */
+function redirectWithSessionCookies(
+  url: URL,
+  cookiesToSet: readonly CookieToSet[],
+) {
+  const response = NextResponse.redirect(url);
+  for (const { name, value, options } of cookiesToSet) {
+    response.cookies.set(name, value, options);
+  }
+  return response;
+}
 
 /**
  * Refreshes the Auth session cookies and guards `/platform` and `/school`.
@@ -29,6 +52,7 @@ export async function updateSession(
         request,
       }));
   let supabaseResponse = recreateBase();
+  let sessionCookies: CookieToSet[] = [];
 
   const pathname = options.pathname ?? request.nextUrl.pathname;
 
@@ -82,11 +106,13 @@ export async function updateSession(
   }
 
   const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookieOptions: supabaseAuthCookieOptions(),
     cookies: {
       getAll() {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
+        sessionCookies = cookiesToSet;
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
@@ -107,7 +133,7 @@ export async function updateSession(
     redirectUrl.pathname = "/auth/sign-in";
     const nextTarget = `${pathname}${request.nextUrl.search}`;
     redirectUrl.searchParams.set("next", nextTarget);
-    return NextResponse.redirect(redirectUrl);
+    return redirectWithSessionCookies(redirectUrl, sessionCookies);
   }
 
   if (user && (pathname === "/auth/sign-in" || pathname === "/auth/sign-up")) {
@@ -133,7 +159,7 @@ export async function updateSession(
       redirectUrl.pathname = next;
       redirectUrl.search = "";
     }
-    return NextResponse.redirect(redirectUrl);
+    return redirectWithSessionCookies(redirectUrl, sessionCookies);
   }
 
   if (
@@ -153,7 +179,7 @@ export async function updateSession(
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/platform/unauthorized";
       redirectUrl.search = "";
-      return NextResponse.redirect(redirectUrl);
+      return redirectWithSessionCookies(redirectUrl, sessionCookies);
     }
   }
 

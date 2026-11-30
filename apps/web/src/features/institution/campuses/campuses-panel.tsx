@@ -2,11 +2,7 @@
 
 import { useActionState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type CampusActionState,
@@ -97,8 +93,9 @@ function CampusRowItem({
       <div>
         <p className="font-medium text-ink">{campus.name}</p>
         <p className="mt-0.5 text-sm text-muted">
-          {[campus.code, campus.phone, campus.email].filter(Boolean).join(" · ") ||
-            "No contact details"}
+          {[campus.code, campus.phone, campus.email]
+            .filter(Boolean)
+            .join(" · ") || "No contact details"}
         </p>
       </div>
       <div className="flex items-center gap-3">

@@ -42,6 +42,9 @@ One Next.js deployment; surface selected by **hostname**:
 - Apply reviewed migrations through a controlled release procedure.
 - Validate health and smoke tests after release; document rollback/recovery decisions.
 - Production must set `NEXT_PUBLIC_ROOT_DOMAIN` to the live apex and wire DNS/TLS for admin + wildcard school hosts.
+- Set `NEXT_PUBLIC_APP_URL` to the live `https://` origin (never localhost). Auth redirect allow-lists and Site URL in that Supabase project must match.
+- Set `SUPABASE_SECRET_KEY` so school logo/photo signed uploads work (same flow as local).
+- Smoke after cutover: sign-in/sign-out, password reset email, student photo upload, school logo upload, `/api/health`.
 
 ## Environment variables
 

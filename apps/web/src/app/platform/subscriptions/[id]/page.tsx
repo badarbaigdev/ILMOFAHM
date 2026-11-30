@@ -106,7 +106,9 @@ export default async function PlatformSubscriptionDetailPage({
         ) : null}
         {subscription.notes ? (
           <div className="sm:col-span-2">
-            <dt className="text-xs tracking-wide text-muted uppercase">Notes</dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">
+              Notes
+            </dt>
             <dd className="mt-1 text-ink">{subscription.notes}</dd>
           </div>
         ) : null}

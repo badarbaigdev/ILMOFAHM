@@ -102,9 +102,7 @@ export async function listSchoolFeePayments(
 ): Promise<SchoolFeePaymentRow[]> {
   const { data, error } = await supabase
     .from("school_fee_payments")
-    .select(
-      "id, school_id, charge_id, amount, method, paid_on, receipt_number",
-    )
+    .select("id, school_id, charge_id, amount, method, paid_on, receipt_number")
     .eq("school_id", schoolId)
     .order("paid_on", { ascending: false });
 

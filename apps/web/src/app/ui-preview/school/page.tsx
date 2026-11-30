@@ -57,7 +57,9 @@ export default function SchoolDashboardUiPreviewPage() {
       <div className="mt-6 grid gap-4 xl:grid-cols-3">
         <section className="rounded-xl border border-line bg-paper-elevated p-5 xl:col-span-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Revenue statistics</h2>
+            <h2 className="text-sm font-semibold text-ink">
+              Revenue statistics
+            </h2>
             <p className="text-xs text-muted">
               Total fee vs collected (preview)
             </p>
@@ -170,7 +172,9 @@ export default function SchoolDashboardUiPreviewPage() {
                 <p className="text-xs text-muted">
                   {req.role} · {req.days}
                 </p>
-                <p className="mt-0.5 text-xs text-muted">Applied {req.applied}</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Applied {req.applied}
+                </p>
               </li>
             ))}
           </ul>

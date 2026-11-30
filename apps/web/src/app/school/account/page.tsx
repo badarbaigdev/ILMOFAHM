@@ -32,7 +32,9 @@ export default async function SchoolAccountPage() {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        Account
+      </h1>
       <p className="mt-1 max-w-2xl text-sm text-muted">
         Manage your display name and password for the school console.
       </p>

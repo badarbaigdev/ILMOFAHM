@@ -76,11 +76,7 @@ export default async function AcceptSchoolInvitePage({
   } = await supabase.auth.getUser();
 
   const signedInEmail = (user?.email ?? "").toLowerCase();
-  if (
-    user &&
-    signedInEmail &&
-    signedInEmail !== peeked.email.toLowerCase()
-  ) {
+  if (user && signedInEmail && signedInEmail !== peeked.email.toLowerCase()) {
     return (
       <main
         id="main-content"

@@ -3,11 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAttendanceActionState,
@@ -192,7 +188,8 @@ export function SchoolAttendancePanel({
     if (!search.trim()) return true;
     const student = studentById.get(draft.studentId);
     if (!student) return false;
-    const hay = `${student.studentNumber} ${student.firstName} ${student.lastName}`.toLowerCase();
+    const hay =
+      `${student.studentNumber} ${student.firstName} ${student.lastName}`.toLowerCase();
     return hay.includes(search.trim().toLowerCase());
   });
 
@@ -292,7 +289,9 @@ export function SchoolAttendancePanel({
             <p className="text-xs font-medium tracking-wide uppercase opacity-80">
               {ATTENDANCE_STATUS_LABELS[status]}
             </p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight">
+              {value}
+            </p>
           </article>
         ))}
       </section>
@@ -353,114 +352,118 @@ export function SchoolAttendancePanel({
                         name="section_id"
                         value={row.sectionId}
                       />
-                      <input type="hidden" name="attendance_date" value={date} />
+                      <input
+                        type="hidden"
+                        name="attendance_date"
+                        value={date}
+                      />
                     </form>
                   ))
                 : null}
               <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-paper-elevated">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Class</th>
-                    <th className="px-4 py-3 font-medium">Section</th>
-                    <th className="px-4 py-3 font-medium">Students</th>
-                    <th className="px-4 py-3 font-medium">Today</th>
-                    <th className="px-4 py-3 font-medium">
-                      <span className="sr-only">Open</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {classRows.map((row) => {
-                    const viewHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&section=${encodeURIComponent(row.sectionId)}&date=${encodeURIComponent(date)}`;
-                    const formId = `open-attendance-${row.sectionId}`;
-                    const isOpening =
-                      openPending && openingSectionId === row.sectionId;
-                    const canView = row.sessionStatus !== "not_started";
+                <table className="min-w-full text-left text-sm">
+                  <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Class</th>
+                      <th className="px-4 py-3 font-medium">Section</th>
+                      <th className="px-4 py-3 font-medium">Students</th>
+                      <th className="px-4 py-3 font-medium">Today</th>
+                      <th className="px-4 py-3 font-medium">
+                        <span className="sr-only">Open</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/70">
+                    {classRows.map((row) => {
+                      const viewHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&section=${encodeURIComponent(row.sectionId)}&date=${encodeURIComponent(date)}`;
+                      const formId = `open-attendance-${row.sectionId}`;
+                      const isOpening =
+                        openPending && openingSectionId === row.sectionId;
+                      const canView = row.sessionStatus !== "not_started";
 
-                    return (
-                      <tr
-                        key={row.sectionId}
-                        className="transition hover:bg-paper/80"
-                      >
-                        <td className="px-4 py-3 font-medium text-ink">
-                          {canManage ? (
-                            <button
-                              type="submit"
-                              form={formId}
-                              disabled={openPending}
-                              className="text-left font-medium text-ink hover:text-teal disabled:opacity-60"
-                            >
-                              {row.gradeName}
-                            </button>
-                          ) : canView ? (
-                            <a
-                              href={viewHref}
-                              className="font-medium text-ink no-underline hover:text-teal"
-                            >
-                              {row.gradeName}
-                            </a>
-                          ) : (
-                            row.gradeName
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-ink">
-                          {canManage ? (
-                            <button
-                              type="submit"
-                              form={formId}
-                              disabled={openPending}
-                              className="text-left text-ink hover:text-teal disabled:opacity-60"
-                            >
-                              {row.sectionName}
-                            </button>
-                          ) : (
-                            row.sectionName
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-muted">
-                          {row.studentCount}
-                        </td>
-                        <td className="px-4 py-3">
-                          {row.sessionStatus === "not_started" ? (
-                            <span className="text-xs text-muted">
-                              {sessionStatusLabel(row.sessionStatus)}
-                            </span>
-                          ) : (
-                            <StatusBadge status={row.sessionStatus} />
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {canManage ? (
-                            <button
-                              type="submit"
-                              form={formId}
-                              disabled={openPending}
-                              className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
-                            >
-                              {isOpening
-                                ? "Opening…"
-                                : row.sessionStatus === "not_started"
-                                  ? "Mark"
-                                  : "Open"}
-                            </button>
-                          ) : canView ? (
-                            <a
-                              href={viewHref}
-                              className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
-                            >
-                              View
-                            </a>
-                          ) : (
-                            <span className="text-xs text-muted">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      return (
+                        <tr
+                          key={row.sectionId}
+                          className="transition hover:bg-paper/80"
+                        >
+                          <td className="px-4 py-3 font-medium text-ink">
+                            {canManage ? (
+                              <button
+                                type="submit"
+                                form={formId}
+                                disabled={openPending}
+                                className="text-left font-medium text-ink hover:text-teal disabled:opacity-60"
+                              >
+                                {row.gradeName}
+                              </button>
+                            ) : canView ? (
+                              <a
+                                href={viewHref}
+                                className="font-medium text-ink no-underline hover:text-teal"
+                              >
+                                {row.gradeName}
+                              </a>
+                            ) : (
+                              row.gradeName
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-ink">
+                            {canManage ? (
+                              <button
+                                type="submit"
+                                form={formId}
+                                disabled={openPending}
+                                className="text-left text-ink hover:text-teal disabled:opacity-60"
+                              >
+                                {row.sectionName}
+                              </button>
+                            ) : (
+                              row.sectionName
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-muted">
+                            {row.studentCount}
+                          </td>
+                          <td className="px-4 py-3">
+                            {row.sessionStatus === "not_started" ? (
+                              <span className="text-xs text-muted">
+                                {sessionStatusLabel(row.sessionStatus)}
+                              </span>
+                            ) : (
+                              <StatusBadge status={row.sessionStatus} />
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {canManage ? (
+                              <button
+                                type="submit"
+                                form={formId}
+                                disabled={openPending}
+                                className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+                              >
+                                {isOpening
+                                  ? "Opening…"
+                                  : row.sessionStatus === "not_started"
+                                    ? "Mark"
+                                    : "Open"}
+                              </button>
+                            ) : canView ? (
+                              <a
+                                href={viewHref}
+                                className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
+                              >
+                                View
+                              </a>
+                            ) : (
+                              <span className="text-xs text-muted">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </section>
@@ -745,7 +748,11 @@ export function SchoolAttendancePanel({
           {canManage ? (
             <form action={openAction} className="mt-4 inline-block">
               <input type="hidden" name="school_id" value={schoolId} />
-              <input type="hidden" name="section_id" value={selectedSectionId} />
+              <input
+                type="hidden"
+                name="section_id"
+                value={selectedSectionId}
+              />
               <input type="hidden" name="attendance_date" value={date} />
               <button
                 type="submit"
@@ -782,7 +789,9 @@ export function SchoolAttendancePanel({
             </div>
           </div>
           {sessions.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">No attendance sessions yet.</p>
+            <p className="mt-4 text-sm text-muted">
+              No attendance sessions yet.
+            </p>
           ) : (
             <ul className="mt-4 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
               {sessions.slice(0, 8).map((session) => (

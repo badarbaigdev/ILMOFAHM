@@ -264,9 +264,7 @@ export function SchoolInventoryPanel({
                         : ""}
                     </p>
                   </td>
-                  <td className="px-3 py-3">
-                    {categoryLabel(item.category)}
-                  </td>
+                  <td className="px-3 py-3">{categoryLabel(item.category)}</td>
                   <td className="px-3 py-3 font-medium">{item.quantity}</td>
                   <td className="px-3 py-3">
                     {conditionLabel(item.condition)}
@@ -357,10 +355,7 @@ export function SchoolInventoryPanel({
             <tbody>
               {movements.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-3 py-8 text-center text-muted"
-                  >
+                  <td colSpan={5} className="px-3 py-8 text-center text-muted">
                     No stock movements recorded yet.
                   </td>
                 </tr>
@@ -568,9 +563,7 @@ export function SchoolInventoryPanel({
           moveDialog.closeDialog();
           setMoving(null);
         }}
-        title={
-          moving?.type === "issue" ? "Issue stock" : "Record new stock"
-        }
+        title={moving?.type === "issue" ? "Issue stock" : "Record new stock"}
         description={
           moving
             ? `${moving.item.name} · on hand ${moving.item.quantity} ${moving.item.unit}`

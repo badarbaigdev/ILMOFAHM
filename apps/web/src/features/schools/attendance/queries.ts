@@ -27,9 +27,7 @@ export async function listSchoolAttendanceSessions(
 ): Promise<SchoolAttendanceSessionRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")
-    .select(
-      "id, school_id, section_id, attendance_date, status, submitted_at",
-    )
+    .select("id, school_id, section_id, attendance_date, status, submitted_at")
     .eq("school_id", schoolId)
     .order("attendance_date", { ascending: false })
     .limit(limit);
@@ -56,9 +54,7 @@ export async function getSchoolAttendanceSession(
 ): Promise<SchoolAttendanceSessionRow | null> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")
-    .select(
-      "id, school_id, section_id, attendance_date, status, submitted_at",
-    )
+    .select("id, school_id, section_id, attendance_date, status, submitted_at")
     .eq("school_id", schoolId)
     .eq("section_id", sectionId)
     .eq("attendance_date", attendanceDate)
@@ -112,9 +108,7 @@ export async function listSchoolAttendanceSessionsForDate(
 ): Promise<SchoolAttendanceSessionRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")
-    .select(
-      "id, school_id, section_id, attendance_date, status, submitted_at",
-    )
+    .select("id, school_id, section_id, attendance_date, status, submitted_at")
     .eq("school_id", schoolId)
     .eq("attendance_date", attendanceDate)
     .order("created_at", { ascending: true });

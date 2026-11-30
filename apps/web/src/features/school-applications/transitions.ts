@@ -16,12 +16,7 @@ export type SchoolApplicationStatus =
 
 const ALLOWED: Record<SchoolApplicationStatus, SchoolApplicationStatus[]> = {
   pending: ["under_review", "information_requested", "rejected", "approved"],
-  under_review: [
-    "information_requested",
-    "rejected",
-    "approved",
-    "pending",
-  ],
+  under_review: ["information_requested", "rejected", "approved", "pending"],
   information_requested: ["under_review", "rejected", "approved"],
   approved: [],
   rejected: ["under_review"],

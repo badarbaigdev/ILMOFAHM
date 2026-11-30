@@ -48,9 +48,7 @@ describe("validateTeacherInput", () => {
 
 describe("validateTeacherId", () => {
   it("accepts a uuid", () => {
-    const result = validateTeacherId(
-      "aaaaaaaa-1111-4111-8111-111111111111",
-    );
+    const result = validateTeacherId("aaaaaaaa-1111-4111-8111-111111111111");
     assert.equal(result.ok, true);
   });
 

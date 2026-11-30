@@ -32,7 +32,10 @@ function CopyableLink({ url }: { url: string }) {
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-ink" htmlFor="activation-link">
+      <label
+        className="block text-sm font-medium text-ink"
+        htmlFor="activation-link"
+      >
         School admin activation link
       </label>
       <textarea
@@ -100,9 +103,9 @@ export function FreshActivationLinkPanel({
           (locked — they cannot change the email).
         </li>
         <li>
-          They open the link and click <span className="font-medium">Open
-          school dashboard</span> — no signup form. They can set a password
-          after entering.
+          They open the link and click{" "}
+          <span className="font-medium">Open school dashboard</span> — no signup
+          form. They can set a password after entering.
         </li>
       </ol>
       <CopyableLink url={url} />
@@ -116,8 +119,8 @@ export function FreshActivationLinkPanel({
       </p>
       <p className="text-xs text-muted">
         Email sending is not automated yet. The link is shown now; if you leave
-        this page, use “Generate activation link” below to mint a new one.
-        Use a real applicant email on registration (not example.com / .test).
+        this page, use “Generate activation link” below to mint a new one. Use a
+        real applicant email on registration (not example.com / .test).
       </p>
     </section>
   );
@@ -165,11 +168,17 @@ export function ReissueActivationLinkPanel({
         <p className="mt-2 text-sm text-muted">
           The school admin has already accepted their invitation. They can sign
           in at{" "}
-          <a href="/auth/sign-in" className="text-ink underline-offset-2 hover:underline">
+          <a
+            href="/auth/sign-in"
+            className="text-ink underline-offset-2 hover:underline"
+          >
             /auth/sign-in
           </a>{" "}
           and open{" "}
-          <a href="/school" className="text-ink underline-offset-2 hover:underline">
+          <a
+            href="/school"
+            className="text-ink underline-offset-2 hover:underline"
+          >
             /school
           </a>
           .

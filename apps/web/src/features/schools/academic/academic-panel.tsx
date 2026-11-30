@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAcademicActionState,
@@ -38,11 +34,7 @@ const initialState: SchoolAcademicActionState = {
 };
 
 export type AcademicPanelSection =
-  | "overview"
-  | "grades"
-  | "years"
-  | "subjects"
-  | "links";
+  "overview" | "grades" | "years" | "subjects" | "links";
 
 type AcademicPanelProps = {
   schoolId: string;
@@ -514,10 +506,7 @@ function GradesSection({
     const map = new Map<string, number>();
     for (const enrolment of enrolments) {
       if (enrolment.status !== "enrolled" || !enrolment.sectionId) continue;
-      map.set(
-        enrolment.sectionId,
-        (map.get(enrolment.sectionId) ?? 0) + 1,
-      );
+      map.set(enrolment.sectionId, (map.get(enrolment.sectionId) ?? 0) + 1);
     }
     return map;
   }, [enrolments]);
@@ -597,7 +586,9 @@ function GradesSection({
                         {grade.name}
                       </span>
                       {grade.code ? (
-                        <span className="text-sm text-muted">({grade.code})</span>
+                        <span className="text-sm text-muted">
+                          ({grade.code})
+                        </span>
                       ) : null}
                       <StatusBadge status={grade.status} />
                     </div>
@@ -759,7 +750,11 @@ function GradesSection({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <DialogField id="school-grade-name" name="name" label="Name" required />
-        <DialogField id="school-grade-code" name="code" label="Code (optional)" />
+        <DialogField
+          id="school-grade-code"
+          name="code"
+          label="Code (optional)"
+        />
         <DialogField
           id="school-grade-sort"
           name="sort_order"
@@ -846,7 +841,11 @@ function GradesSection({
         error={editGradeState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input type="hidden" name="grade_id" value={editGradeTarget?.id ?? ""} />
+        <input
+          type="hidden"
+          name="grade_id"
+          value={editGradeTarget?.id ?? ""}
+        />
         <DialogField
           id="edit-grade-name"
           name="name"
@@ -1069,7 +1068,9 @@ function SubjectsSection({
       )}
 
       <div className="mt-6 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
-        <p className="text-sm font-medium text-ink">Grade & section assignment</p>
+        <p className="text-sm font-medium text-ink">
+          Grade & section assignment
+        </p>
         <p className="mt-1 text-sm text-muted">
           Subjects are catalogued school-wide today. Per-grade and per-section
           subject maps (for timetables) will attach here without changing this
@@ -1077,8 +1078,7 @@ function SubjectsSection({
         </p>
         {activeGrades.length > 0 ? (
           <p className="mt-3 text-xs text-muted">
-            Ready grades:{" "}
-            {activeGrades.map((g) => g.name).join(", ")}
+            Ready grades: {activeGrades.map((g) => g.name).join(", ")}
           </p>
         ) : null}
       </div>

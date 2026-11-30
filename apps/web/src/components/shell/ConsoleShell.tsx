@@ -56,7 +56,8 @@ export function ConsoleShell({
   brandLogoUrl,
   accountHref,
 }: Props) {
-  const pathname = usePathname() ?? (variant === "platform" ? "/platform" : "/school");
+  const pathname =
+    usePathname() ?? (variant === "platform" ? "/platform" : "/school");
   const homeHref = variant === "platform" ? "/platform" : "/school";
   const flatItems = navGroups.flatMap((g) => g.items);
   const schoolBrand =
@@ -119,7 +120,10 @@ export function ConsoleShell({
           </div>
         </div>
 
-        <nav aria-label={variant === "platform" ? "Platform" : "School"} className="flex-1 overflow-y-auto px-3 py-4">
+        <nav
+          aria-label={variant === "platform" ? "Platform" : "School"}
+          className="flex-1 overflow-y-auto px-3 py-4"
+        >
           {navGroups.map((group) => (
             <div key={group.label} className="mb-5">
               <p className="px-2 text-[0.65rem] font-semibold tracking-[0.14em] text-white/40 uppercase">
@@ -132,6 +136,7 @@ export function ConsoleShell({
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        prefetch={false}
                         aria-current={active ? "page" : undefined}
                         className={
                           active
@@ -218,6 +223,7 @@ export function ConsoleShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={
                   active
                     ? "shrink-0 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper-elevated no-underline"

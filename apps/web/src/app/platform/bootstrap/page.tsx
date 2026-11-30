@@ -56,9 +56,14 @@ export default async function PlatformBootstrapPage({
 
       {!webConfigured ? (
         <>
-          <p className="mt-4 text-base leading-relaxed text-muted" role="status">
+          <p
+            className="mt-4 text-base leading-relaxed text-muted"
+            role="status"
+          >
             Browser bootstrap is disabled. Set a server-only{" "}
-            <span className="font-mono text-ink">PLATFORM_BOOTSTRAP_SECRET</span>{" "}
+            <span className="font-mono text-ink">
+              PLATFORM_BOOTSTRAP_SECRET
+            </span>{" "}
             in <span className="font-mono text-ink">.env.local</span>, or run
             the local script from the repository root.
           </p>
@@ -68,7 +73,10 @@ export default async function PlatformBootstrapPage({
         </>
       ) : !available ? (
         <>
-          <p className="mt-4 text-base leading-relaxed text-muted" role="status">
+          <p
+            className="mt-4 text-base leading-relaxed text-muted"
+            role="status"
+          >
             Platform bootstrap is permanently disabled because an active
             operator already exists. Ask an existing operator to grant access.
           </p>

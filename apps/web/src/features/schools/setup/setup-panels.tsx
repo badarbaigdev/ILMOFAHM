@@ -14,6 +14,7 @@ import type {
   SchoolHolidayRecord,
   SchoolRecord,
 } from "@/features/schools/context";
+import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import {
   completeSchoolSetupAction,
   createSchoolCampusAction,
@@ -73,9 +74,17 @@ export function SchoolProfilePanel({
       {canManage ? (
         <form action={action} className="mt-6 max-w-lg space-y-4" noValidate>
           <input type="hidden" name="school_id" value={school.id} />
-          <Field label="School name" name="name" defaultValue={school.name} required />
+          <Field
+            label="School name"
+            name="name"
+            defaultValue={school.name}
+            required
+          />
           <div className="space-y-1.5">
-            <label htmlFor="institution_type" className="block text-sm font-medium text-ink">
+            <label
+              htmlFor="institution_type"
+              className="block text-sm font-medium text-ink"
+            >
               Institution type
             </label>
             <select
@@ -90,7 +99,12 @@ export function SchoolProfilePanel({
               <option value="both">School and academy</option>
             </select>
           </div>
-          <Field label="Email" name="email" type="email" defaultValue={school.email ?? ""} />
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            defaultValue={school.email ?? ""}
+          />
           <Field label="Phone" name="phone" defaultValue={school.phone ?? ""} />
           <Field
             label="Address"
@@ -98,7 +112,11 @@ export function SchoolProfilePanel({
             defaultValue={school.addressLine1 ?? ""}
           />
           <Field label="City" name="city" defaultValue={school.city ?? ""} />
-          <Field label="Region" name="region" defaultValue={school.region ?? ""} />
+          <Field
+            label="Region"
+            name="region"
+            defaultValue={school.region ?? ""}
+          />
           <Field
             label="Country code"
             name="country_code"
@@ -144,24 +162,38 @@ export function SchoolBrandingPanel({
         Branding
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Optional public website and brand accents. Upload a logo or paste an
-        https URL override.
+        Optional public website and brand accents. Click the logo to upload a
+        new image, or keep a https URL override.
       </p>
-      <div className="mt-4 flex items-center gap-3">
-        <SchoolLogo
-          schoolName={school.brandDisplayName || school.name}
-          logoUrl={school.brandLogoUrl}
-          size="lg"
-        />
-        <p className="text-sm text-muted">
-          {school.brandLogoUrl
-            ? "Current school logo"
-            : "Default logo placeholder (upload to replace)"}
-        </p>
-      </div>
+      {!canManage ? (
+        <div className="mt-4 flex items-center gap-3">
+          <SchoolLogo
+            schoolName={school.brandDisplayName || school.name}
+            logoUrl={school.brandLogoUrl}
+            size="lg"
+          />
+          <p className="text-sm text-muted">
+            {school.brandLogoUrl
+              ? "Current school logo"
+              : "Default logo placeholder"}
+          </p>
+        </div>
+      ) : null}
       {canManage ? (
         <form action={action} className="mt-6 max-w-lg space-y-4" noValidate>
           <input type="hidden" name="school_id" value={school.id} />
+          <SchoolImagePicker
+            key={school.brandLogoUrl ?? "none"}
+            schoolId={school.id}
+            kind="logo"
+            urlFieldName="brand_logo_url"
+            clearFieldName="clear_logo"
+            currentUrl={school.brandLogoUrl}
+            placeholderName={school.brandDisplayName || school.name}
+            label="School logo"
+            shape="rounded"
+            helpText="JPEG, PNG, WebP, or GIF · up to 5 MB. Shown on ID cards, reports, and printouts."
+          />
           <Field
             label="Website URL"
             name="website_url"
@@ -176,26 +208,6 @@ export function SchoolBrandingPanel({
             label="Brand color (#RRGGBB)"
             name="brand_primary_color"
             defaultValue={school.brandPrimaryColor ?? ""}
-          />
-          <div className="space-y-1.5">
-            <label
-              htmlFor="logo_file"
-              className="block text-sm font-medium text-ink"
-            >
-              Logo file
-            </label>
-            <input
-              id="logo_file"
-              type="file"
-              name="logo_file"
-              accept="image/*"
-              className="block w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-line file:bg-paper file:px-3 file:py-1.5 file:text-sm file:text-ink"
-            />
-          </div>
-          <Field
-            label="Logo URL (optional https override)"
-            name="brand_logo_url"
-            defaultValue={school.brandLogoUrl ?? ""}
           />
           <Feedback state={state} />
           <button
@@ -257,7 +269,10 @@ export function SchoolLocalePanel({
           >
             <input type="hidden" name="school_id" value={school.id} />
             <div className="space-y-1.5">
-              <label htmlFor="timezone" className="block text-sm font-medium text-ink">
+              <label
+                htmlFor="timezone"
+                className="block text-sm font-medium text-ink"
+              >
                 Timezone
               </label>
               <select
@@ -296,7 +311,9 @@ export function SchoolLocalePanel({
               </select>
             </div>
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-ink">Working days</legend>
+              <legend className="text-sm font-medium text-ink">
+                Working days
+              </legend>
               <div className="flex flex-wrap gap-3">
                 {WEEKDAY_OPTIONS.map((day) => (
                   <label
@@ -337,11 +354,17 @@ export function SchoolLocalePanel({
                   >
                     <span>
                       {holiday.name}{" "}
-                      <span className="text-muted">· {holiday.holidayDate}</span>
+                      <span className="text-muted">
+                        · {holiday.holidayDate}
+                      </span>
                     </span>
                     <form action={deleteAction}>
                       <input type="hidden" name="school_id" value={school.id} />
-                      <input type="hidden" name="holiday_id" value={holiday.id} />
+                      <input
+                        type="hidden"
+                        name="holiday_id"
+                        value={holiday.id}
+                      />
                       <button
                         type="submit"
                         disabled={deletePending}
@@ -429,9 +452,22 @@ export function SchoolCampusesPanel({
               <form action={updateAction} className="space-y-3" noValidate>
                 <input type="hidden" name="school_id" value={schoolId} />
                 <input type="hidden" name="campus_id" value={campus.id} />
-                <Field label="Name" name="name" defaultValue={campus.name} required />
-                <Field label="Code" name="code" defaultValue={campus.code ?? ""} />
-                <Field label="Phone" name="phone" defaultValue={campus.phone ?? ""} />
+                <Field
+                  label="Name"
+                  name="name"
+                  defaultValue={campus.name}
+                  required
+                />
+                <Field
+                  label="Code"
+                  name="code"
+                  defaultValue={campus.code ?? ""}
+                />
+                <Field
+                  label="Phone"
+                  name="phone"
+                  defaultValue={campus.phone ?? ""}
+                />
                 <Field
                   label="Email"
                   name="email"
@@ -443,9 +479,16 @@ export function SchoolCampusesPanel({
                   name="address_line1"
                   defaultValue={campus.addressLine1 ?? ""}
                 />
-                <Field label="City" name="city" defaultValue={campus.city ?? ""} />
+                <Field
+                  label="City"
+                  name="city"
+                  defaultValue={campus.city ?? ""}
+                />
                 <div className="space-y-1.5">
-                  <label htmlFor={`status-${campus.id}`} className="block text-sm font-medium text-ink">
+                  <label
+                    htmlFor={`status-${campus.id}`}
+                    className="block text-sm font-medium text-ink"
+                  >
                     Status
                   </label>
                   <select

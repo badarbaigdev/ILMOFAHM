@@ -1,8 +1,8 @@
 # ILMOFAHM — Architecture
 
 **Status:** Active for school-based rebuild  
-**Last updated:** 2026-10-21  
-**Related:** `docs/01-architecture-and-stack.md` (original stack ADR narrative), `docs/decisions/ADR-0001-stack.md`
+**Last updated:** 2026-11-01  
+**Related:** `docs/01-architecture-and-stack.md` (original stack ADR narrative), `docs/decisions/ADR-0001-stack.md`, **[`data-flows.md`](data-flows.md)** (reads/writes, cookies, state, sequence diagrams)
 
 ## Summary
 
@@ -15,8 +15,10 @@ Browser
   └── Next.js (apps/web) — App Router, Server Components, Server Actions
         ├── Supabase Auth (SSR cookies via @supabase/ssr)
         ├── Supabase PostgreSQL (RLS + grants)
-        └── Supabase Storage (private buckets; later modules)
+        └── Supabase Storage (school-media; signed uploads from the browser)
 ```
+
+Detailed connection diagrams and end-to-end flows (sign-in, page load, Server Action writes, photo upload, tenancy): [`data-flows.md`](data-flows.md).
 
 Deploy: GitHub → Vercel (`apps/web` root). Migrations applied separately through Supabase CLI to the target environment.
 

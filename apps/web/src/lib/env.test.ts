@@ -6,6 +6,7 @@ import {
   getPublicEnv,
   getServerEnv,
   requireSupabaseSecretKey,
+  resolveAppUrl,
 } from "./env";
 
 const managedKeys = [
@@ -14,6 +15,8 @@ const managedKeys = [
   "NEXT_PUBLIC_APP_URL",
   "SUPABASE_SECRET_KEY",
   "NEXT_PUBLIC_SUPABASE_SECRET_KEY",
+  "VERCEL_ENV",
+  "VERCEL_URL",
 ] as const;
 
 const original = new Map<string, string | undefined>();
@@ -145,6 +148,39 @@ describe("requireSupabaseSecretKey", () => {
         assert.match(error.message, /SUPABASE_SECRET_KEY/);
         return true;
       },
+    );
+  });
+});
+
+describe("resolveAppUrl", () => {
+  it("keeps an explicit non-loopback URL", () => {
+    clearManagedEnv();
+    assert.equal(
+      resolveAppUrl("https://app.example.test"),
+      "https://app.example.test",
+    );
+  });
+
+  it("rejects localhost on Vercel production", () => {
+    clearManagedEnv();
+    process.env.VERCEL_ENV = "production";
+    assert.throws(
+      () => resolveAppUrl("http://localhost:3000"),
+      (error: unknown) => {
+        assert.ok(error instanceof EnvValidationError);
+        assert.match(error.message, /live https origin/);
+        return true;
+      },
+    );
+  });
+
+  it("falls back to VERCEL_URL on preview when APP_URL is loopback", () => {
+    clearManagedEnv();
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_URL = "ilmofahm-git-feature.vercel.app";
+    assert.equal(
+      resolveAppUrl("http://localhost:3000"),
+      "https://ilmofahm-git-feature.vercel.app",
     );
   });
 });

@@ -90,12 +90,12 @@ Build uses public placeholder env vars only. CI does **not** apply Supabase migr
 
 Cookie session via `@supabase/ssr`. Middleware refreshes the session and guards `/platform/*` and `/school/*`. Protected pages also call `getUser()` (never trust client-only session state).
 
-| Lane | Routes | Purpose |
-| --- | --- | --- |
-| Public | `/`, `/features`, `/pricing`, `/demo`, `/register-school`, `/contact`, `/privacy`, `/terms` | Marketing / registration entry |
-| Auth | `/auth/sign-in`, `/auth/sign-up`, `/auth/forgot-password`, `/auth/update-password`, `/auth/callback`, `/auth/accept-school-invite` | Session lifecycle |
-| Platform admin | `/platform`, `/platform/requests`, `/platform/schools`, `/platform/operators` | Active `platform_operators` only |
-| School admin | `/school` | Active `school_memberships` |
+| Lane           | Routes                                                                                                                             | Purpose                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Public         | `/`, `/features`, `/pricing`, `/demo`, `/register-school`, `/contact`, `/privacy`, `/terms`                                        | Marketing / registration entry   |
+| Auth           | `/auth/sign-in`, `/auth/sign-up`, `/auth/forgot-password`, `/auth/update-password`, `/auth/callback`, `/auth/accept-school-invite` | Session lifecycle                |
+| Platform admin | `/platform`, `/platform/requests`, `/platform/schools`, `/platform/operators`                                                      | Active `platform_operators` only |
+| School admin   | `/school`                                                                                                                          | Active `school_memberships`      |
 
 Legacy URLs `/app/*`, `/platform/organizations*`, and `/auth/accept-invite` redirect to the lanes above.
 
@@ -109,17 +109,17 @@ Profile rows are inserted with the user session client under RLS (`src/features/
 
 Platform operators are **not** organization members. They are rows in `platform_operators` and use the same Auth sign-in.
 
-| URL | Who |
-| --- | --- |
-| `/auth/sign-in` | Superadmin login (same form as school/org users) |
-| `/platform` | Superadmin dashboard (schools + requests) |
-| `/platform/requests` | School application queue / approve (controlled RPCs) |
-| `/platform/schools` | Provisioned school tenants (idempotent create path) |
-| `/auth/accept-school-invite` | Accept school owner/staff invitation by token |
-| `/school` | School portal landing (active membership required) |
-| `/platform/bootstrap` | First-operator bootstrap (disabled after any active operator) |
-| `/platform/unauthorized` | Signed-in users without active operator access |
-| `/platform/operators` | List / suspend / revoke operators (audited) |
+| URL                          | Who                                                           |
+| ---------------------------- | ------------------------------------------------------------- |
+| `/auth/sign-in`              | Superadmin login (same form as school/org users)              |
+| `/platform`                  | Superadmin dashboard (schools + requests)                     |
+| `/platform/requests`         | School application queue / approve (controlled RPCs)          |
+| `/platform/schools`          | Provisioned school tenants (idempotent create path)           |
+| `/auth/accept-school-invite` | Accept school owner/staff invitation by token                 |
+| `/school`                    | School portal landing (active membership required)            |
+| `/platform/bootstrap`        | First-operator bootstrap (disabled after any active operator) |
+| `/platform/unauthorized`     | Signed-in users without active operator access                |
+| `/platform/operators`        | List / suspend / revoke operators (audited)                   |
 
 Legacy `/platform/organizations*` routes redirect to schools/requests. New tenancy is school-based.
 
@@ -138,11 +138,11 @@ Optional browser path (not public signup): set `PLATFORM_BOOTSTRAP_SECRET` in `.
 
 ### Route lanes
 
-| Lane | Examples |
-| --- | --- |
-| Public | `/`, `/features`, `/pricing`, `/register-school`, … |
+| Lane           | Examples                                                                      |
+| -------------- | ----------------------------------------------------------------------------- |
+| Public         | `/`, `/features`, `/pricing`, `/register-school`, …                           |
 | Platform admin | `/platform`, `/platform/requests`, `/platform/schools`, `/platform/operators` |
-| School admin | `/school`, `/auth/accept-school-invite` |
+| School admin   | `/school`, `/auth/accept-school-invite`                                       |
 
 Legacy `/app/*` and `/platform/organizations*` redirect to the school/platform lanes.
 

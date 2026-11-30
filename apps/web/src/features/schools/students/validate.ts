@@ -48,7 +48,10 @@ export function validateStudentInput(raw: {
     return { ok: false, error: "Student number is required." };
   }
   if (studentNumber.length > 64) {
-    return { ok: false, error: "Student number must be 64 characters or fewer." };
+    return {
+      ok: false,
+      error: "Student number must be 64 characters or fewer.",
+    };
   }
 
   const firstName = raw.firstName.trim();
@@ -94,7 +97,11 @@ export function validateEnrolmentInput(raw: {
   const studentId = raw.studentId.trim();
   const academicYearId = raw.academicYearId.trim();
   const gradeId = raw.gradeId.trim();
-  if (!UUID_RE.test(studentId) || !UUID_RE.test(academicYearId) || !UUID_RE.test(gradeId)) {
+  if (
+    !UUID_RE.test(studentId) ||
+    !UUID_RE.test(academicYearId) ||
+    !UUID_RE.test(gradeId)
+  ) {
     return {
       ok: false,
       error: "Student, academic year, and grade are required.",
@@ -111,7 +118,8 @@ export function validateEnrolmentInput(raw: {
     return { ok: false, error: "Select a valid section." };
   }
 
-  const enrolledOn = raw.enrolledOn.trim() || new Date().toISOString().slice(0, 10);
+  const enrolledOn =
+    raw.enrolledOn.trim() || new Date().toISOString().slice(0, 10);
   if (!parseDate(enrolledOn)) {
     return { ok: false, error: "Enter a valid enrolment date (YYYY-MM-DD)." };
   }
