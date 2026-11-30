@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { getServerEnv } from "@/lib/env";
+import { supabaseAuthCookieOptions } from "@/lib/supabase/cookie-options";
 
 /**
  * Cookie-based SSR Supabase client for Server Components, Route Handlers,
@@ -15,6 +16,7 @@ export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
 
   return createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookieOptions: supabaseAuthCookieOptions(),
     cookies: {
       getAll() {
         return cookieStore.getAll();

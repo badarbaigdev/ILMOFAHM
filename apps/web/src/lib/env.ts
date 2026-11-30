@@ -17,11 +17,21 @@ export type PublicEnv = {
   supabaseUrl: string;
   supabasePublishableKey: string;
   appUrl: string;
+  /**
+   * Apex domain for host routing (ADR-0002), e.g. `ilmofahm.com` or `localhost`.
+   * When unset, the app uses path-based `/school` and `/platform` URLs.
+   */
+  rootDomain: string | undefined;
 };
 
 export type ServerEnv = PublicEnv & {
   /** Present only when configured; privileged — server-only use. */
   supabaseSecretKey: string | undefined;
+  /**
+   * Required to use browser `/platform/bootstrap`. Never `NEXT_PUBLIC_*`.
+   * Leave unset to disable web bootstrap (script-only).
+   */
+  platformBootstrapSecret: string | undefined;
 };
 
 function readRaw(name: string): string | undefined {
@@ -43,6 +53,51 @@ function missingMessage(names: readonly string[]): string {
   );
 }
 
+function isLoopbackAppUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+  } catch {
+    return /localhost|127\.0\.0\.1/i.test(url);
+  }
+}
+
+/**
+ * Canonical public app origin for email links, invites, and auth redirects.
+ * Prefers `NEXT_PUBLIC_APP_URL`. On Vercel Preview, falls back to `VERCEL_URL`
+ * so per-PR hosts still mint working callback links.
+ */
+export function resolveAppUrl(
+  configuredAppUrl: string | undefined = readRaw("NEXT_PUBLIC_APP_URL"),
+): string | undefined {
+  const vercelEnv = readRaw("VERCEL_ENV");
+  const vercelUrl = readRaw("VERCEL_URL");
+
+  if (configuredAppUrl) {
+    if (vercelEnv === "production" && isLoopbackAppUrl(configuredAppUrl)) {
+      throw new EnvValidationError(
+        "NEXT_PUBLIC_APP_URL must be your live https origin in production " +
+          "(not localhost). Update the Vercel Production env and rebuild.",
+        ["NEXT_PUBLIC_APP_URL"],
+      );
+    }
+    if (
+      vercelEnv === "preview" &&
+      isLoopbackAppUrl(configuredAppUrl) &&
+      vercelUrl
+    ) {
+      return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
+    }
+    return configuredAppUrl;
+  }
+
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//, "")}`;
+  }
+
+  return undefined;
+}
+
 /**
  * Validates public (browser-safe) configuration.
  * Safe to call from Client Components for the public subset only.
@@ -52,7 +107,8 @@ export function getPublicEnv(): PublicEnv {
   const supabasePublishableKey = readRaw(
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   );
-  const appUrl = readRaw("NEXT_PUBLIC_APP_URL");
+  const appUrl = resolveAppUrl(readRaw("NEXT_PUBLIC_APP_URL"));
+  const rootDomain = readRaw("NEXT_PUBLIC_ROOT_DOMAIN");
 
   const missing: string[] = [];
   if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
@@ -69,6 +125,7 @@ export function getPublicEnv(): PublicEnv {
     supabaseUrl: supabaseUrl!,
     supabasePublishableKey: supabasePublishableKey!,
     appUrl: appUrl!,
+    rootDomain,
   };
 }
 
@@ -79,6 +136,7 @@ export function getPublicEnv(): PublicEnv {
 export function getServerEnv(): ServerEnv {
   const publicEnv = getPublicEnv();
   const supabaseSecretKey = readRaw("SUPABASE_SECRET_KEY");
+  const platformBootstrapSecret = readRaw("PLATFORM_BOOTSTRAP_SECRET");
 
   if (readRaw("NEXT_PUBLIC_SUPABASE_SECRET_KEY")) {
     throw new EnvValidationError(
@@ -88,9 +146,17 @@ export function getServerEnv(): ServerEnv {
     );
   }
 
+  if (readRaw("NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET")) {
+    throw new EnvValidationError(
+      "Invalid configuration: PLATFORM_BOOTSTRAP_SECRET must not use the NEXT_PUBLIC_ prefix.",
+      ["NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET"],
+    );
+  }
+
   return {
     ...publicEnv,
     supabaseSecretKey,
+    platformBootstrapSecret,
   };
 }
 
