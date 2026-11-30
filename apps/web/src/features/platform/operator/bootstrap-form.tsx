@@ -31,8 +31,8 @@ export function BootstrapPlatformOperatorForm({
         </p>
       ) : null}
       <p className="text-sm text-muted">
-        This promotes your signed-in account to the first platform operator.
-        You must enter the server bootstrap secret. After any active operator
+        This promotes your signed-in account to the first platform operator. You
+        must enter the server bootstrap secret. After any active operator
         exists, bootstrap is permanently disabled in the database.
       </p>
       <div className="space-y-1.5">

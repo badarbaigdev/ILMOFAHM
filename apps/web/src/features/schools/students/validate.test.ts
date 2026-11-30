@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateEnrolmentInput,
-  validateStudentInput,
-} from "./validate";
+import { validateEnrolmentInput, validateStudentInput } from "./validate";
 
 describe("validateStudentInput", () => {
   it("accepts a minimal valid student", () => {

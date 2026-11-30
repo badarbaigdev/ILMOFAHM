@@ -1,7 +1,10 @@
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import { SCHOOL_CONSOLE_NAV } from "@/components/shell/console-nav";
 import { signOutAction } from "@/features/auth/actions";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import {
+  schoolBrandLogoUrl,
+  schoolBrandName,
+} from "@/features/schools/branding";
 import { SchoolSupportBanner } from "@/features/platform/schools/support-banner";
 import { listOpenSupportSessionsForOperator } from "@/features/platform/schools/support";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -40,9 +43,7 @@ export default async function SchoolLayout({
 
       const { data: membership } = await supabase
         .from("school_memberships")
-        .select(
-          "role, schools(name, brand_display_name, brand_logo_url)",
-        )
+        .select("role, schools(name, brand_display_name, brand_logo_url)")
         .eq("user_id", user.id)
         .eq("status", "active")
         .order("created_at", { ascending: true })
@@ -54,9 +55,7 @@ export default async function SchoolLayout({
       }
 
       const schoolJoin = membership?.schools;
-      const schoolRow = Array.isArray(schoolJoin)
-        ? schoolJoin[0]
-        : schoolJoin;
+      const schoolRow = Array.isArray(schoolJoin) ? schoolJoin[0] : schoolJoin;
       if (schoolRow && typeof schoolRow === "object") {
         const row = schoolRow as {
           name?: string;

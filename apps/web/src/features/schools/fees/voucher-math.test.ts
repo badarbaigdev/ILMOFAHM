@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  remainingChargeAmount,
-  sumIncludedLines,
-} from "./voucher-math";
+import { remainingChargeAmount, sumIncludedLines } from "./voucher-math";
 
 describe("sumIncludedLines", () => {
   it("sums only included lines and rounds to cents", () => {

@@ -12,7 +12,10 @@ import {
 
 describe("hostnameFromHostHeader", () => {
   it("strips port", () => {
-    assert.equal(hostnameFromHostHeader("Admin.Example.com:3000"), "admin.example.com");
+    assert.equal(
+      hostnameFromHostHeader("Admin.Example.com:3000"),
+      "admin.example.com",
+    );
   });
 });
 

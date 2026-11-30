@@ -22,8 +22,7 @@ export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number]["value"];
 export type InventoryCondition = (typeof INVENTORY_CONDITIONS)[number]["value"];
 
 export type ValidateResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  { ok: true; value: T } | { ok: false; error: string };
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -152,7 +151,10 @@ export function validateInventoryMovementInput(raw: {
   const qtyRaw = raw.quantity.trim();
   const quantity = Number(qtyRaw);
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return { ok: false, error: "Quantity must be a whole number greater than 0." };
+    return {
+      ok: false,
+      error: "Quantity must be a whole number greater than 0.",
+    };
   }
 
   const occurredOn = raw.occurredOn.trim() || null;

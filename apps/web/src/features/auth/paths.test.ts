@@ -18,10 +18,7 @@ describe("safeAuthNextPath", () => {
       "/platform/schools",
     );
     assert.equal(safeAuthNextPath("/school"), "/school");
-    assert.equal(
-      safeAuthNextPath("/school?school=abc"),
-      "/school?school=abc",
-    );
+    assert.equal(safeAuthNextPath("/school?school=abc"), "/school?school=abc");
   });
 
   it("rejects open redirects and auth loops", () => {

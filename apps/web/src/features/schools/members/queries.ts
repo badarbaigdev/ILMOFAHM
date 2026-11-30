@@ -37,7 +37,9 @@ export async function listSchoolMembers(
   }
 
   return (data ?? []).map((row) => {
-    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const profile = Array.isArray(row.profiles)
+      ? row.profiles[0]
+      : row.profiles;
     return {
       id: String(row.id),
       schoolId: String(row.school_id),

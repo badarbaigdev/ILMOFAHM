@@ -234,16 +234,16 @@ export async function updateSchoolGuardianAction(
     throw error;
   }
 
-  const { resolvePhotoUrlFromForm } = await import(
-    "@/features/schools/media/file"
-  );
+  const { resolvePhotoUrlFromForm } =
+    await import("@/features/schools/media/file");
   const photoResolved = resolvePhotoUrlFromForm(formData);
   if (!photoResolved.ok) {
     return { error: photoResolved.error, success: null };
   }
   let photoUrl = photoResolved.photoUrl;
   if (photoResolved.file) {
-    const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
+    const { uploadSchoolMedia } =
+      await import("@/features/schools/media/upload");
     const uploaded = await uploadSchoolMedia({
       supabase,
       schoolId,

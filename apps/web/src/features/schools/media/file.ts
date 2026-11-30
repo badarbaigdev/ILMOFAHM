@@ -44,7 +44,9 @@ export type FormImageFileResult =
   | { kind: "empty"; error: string }
   | { kind: "file"; file: FormImageFile; contentType: string };
 
-function asUploadedFile(value: FormDataEntryValue | null): FormImageFile | null {
+function asUploadedFile(
+  value: FormDataEntryValue | null,
+): FormImageFile | null {
   if (typeof value !== "object" || value === null) {
     return null;
   }

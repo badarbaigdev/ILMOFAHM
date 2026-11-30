@@ -152,7 +152,9 @@ export default async function TeacherDetailsUiPreviewPage({
               <dd className="mt-1 text-ink">{teacher.address}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted uppercase">Permanent address</dt>
+              <dt className="text-xs text-muted uppercase">
+                Permanent address
+              </dt>
               <dd className="mt-1 text-ink">{teacher.permanentAddress}</dd>
             </div>
           </dl>

@@ -69,7 +69,9 @@ export function SchoolStudentProfilePanel({
             </div>
             <p className="mt-1 text-sm text-muted">
               Admission{" "}
-              <span className="font-medium text-teal">{student.studentNumber}</span>
+              <span className="font-medium text-teal">
+                {student.studentNumber}
+              </span>
               {classLabel !== "—" ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -99,7 +101,10 @@ export function SchoolStudentProfilePanel({
         <ProfileSection title="Personal">
           <DlRow label="First name" value={student.firstName} />
           <DlRow label="Last name" value={student.lastName} />
-          <DlRow label="Date of birth" value={formatListDate(student.dateOfBirth)} />
+          <DlRow
+            label="Date of birth"
+            value={formatListDate(student.dateOfBirth)}
+          />
           <DlRow
             label="Gender"
             value={student.gender ? capitalize(student.gender) : "—"}
@@ -111,9 +116,14 @@ export function SchoolStudentProfilePanel({
           <DlRow label="Class / section" value={classLabel} />
           <DlRow
             label="Enrolment"
-            value={enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"}
+            value={
+              enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"
+            }
           />
-          <DlRow label="Status" value={<StatusBadge status={student.status} />} />
+          <DlRow
+            label="Status"
+            value={<StatusBadge status={student.status} />}
+          />
         </ProfileSection>
       </div>
 
@@ -123,7 +133,10 @@ export function SchoolStudentProfilePanel({
         ) : (
           <ul className="divide-y divide-line/70">
             {guardians.map((g) => (
-              <li key={g.guardianId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+              <li
+                key={g.guardianId}
+                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+              >
                 <Link
                   href={`/school/guardians/${g.guardianId}?${schoolQuery}`}
                   className="flex min-w-0 items-center gap-2.5 no-underline hover:opacity-90"
@@ -257,13 +270,7 @@ function ProfileSection({
   );
 }
 
-function DlRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+function DlRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-2 last:border-0 last:pb-0">
       <dt className="text-sm text-muted">{label}</dt>

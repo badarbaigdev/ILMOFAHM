@@ -65,7 +65,9 @@ export async function listPlatformOperators(
 ): Promise<PlatformOperatorRow[]> {
   const { data, error } = await supabase
     .from("platform_operators")
-    .select("user_id, role, status, created_at, updated_at, profiles(full_name)")
+    .select(
+      "user_id, role, status, created_at, updated_at, profiles(full_name)",
+    )
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -80,9 +82,7 @@ export async function listPlatformOperators(
       created_at: string;
       updated_at: string;
       profiles:
-        | { full_name: string | null }
-        | { full_name: string | null }[]
-        | null;
+        { full_name: string | null } | { full_name: string | null }[] | null;
     }) => {
       const profile = Array.isArray(row.profiles)
         ? row.profiles[0]

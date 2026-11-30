@@ -75,10 +75,7 @@ export function evaluateSubject(
       passed: null,
     };
   }
-  if (
-    input.attendanceStatus === "missing" ||
-    input.marksObtained == null
-  ) {
+  if (input.attendanceStatus === "missing" || input.marksObtained == null) {
     return {
       ...input,
       percent: null,
@@ -125,8 +122,7 @@ export function buildStudentExamResult(input: {
 
   const counted = subjects.filter((s) => s.attendanceStatus !== "exempt");
   const allAbsent =
-    counted.length > 0 &&
-    counted.every((s) => s.attendanceStatus === "absent");
+    counted.length > 0 && counted.every((s) => s.attendanceStatus === "absent");
   const incomplete = subjects.some(
     (s) =>
       s.attendanceStatus === "missing" ||

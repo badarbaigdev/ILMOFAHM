@@ -51,7 +51,10 @@ export async function uploadSchoolMediaClient(input: {
   try {
     const signResponse = await fetch("/api/school/media", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       credentials: "same-origin",
       signal: controller.signal,
       body: JSON.stringify({

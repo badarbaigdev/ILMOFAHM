@@ -13,9 +13,7 @@ export default async function LegacyAcceptInviteRedirect({
   const params = await searchParams;
   const token = params.token?.trim();
   if (token) {
-    redirect(
-      `/auth/accept-school-invite?token=${encodeURIComponent(token)}`,
-    );
+    redirect(`/auth/accept-school-invite?token=${encodeURIComponent(token)}`);
   }
   redirect("/auth/accept-school-invite");
 }

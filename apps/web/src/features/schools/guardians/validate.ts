@@ -1,10 +1,5 @@
 export type GuardianRelationship =
-  | "mother"
-  | "father"
-  | "guardian"
-  | "grandparent"
-  | "sibling"
-  | "other";
+  "mother" | "father" | "guardian" | "grandparent" | "sibling" | "other";
 
 export type GuardianInput = {
   firstName: string;

@@ -105,12 +105,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   const { active } = loaded;
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      active.school.id,
-      "academic.read",
-    );
+    await authorizeSchool(supabase, user.id, active.school.id, "academic.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
@@ -183,9 +178,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
 
   const sectionLinks = supportsSchoolStructure
     ? ACADEMIC_SECTIONS
-    : ACADEMIC_SECTIONS.filter(
-        (s) => s.id !== "grades" && s.id !== "subjects",
-      );
+    : ACADEMIC_SECTIONS.filter((s) => s.id !== "grades" && s.id !== "subjects");
 
   const activeSection = sectionLinks.some((s) => s.id === sectionParam)
     ? (sectionParam as AcademicPanelSection)
@@ -220,7 +213,8 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
             {currentYear ? (
               <>
                 {" "}
-                Current year: <span className="text-ink">{currentYear.name}</span>
+                Current year:{" "}
+                <span className="text-ink">{currentYear.name}</span>
               </>
             ) : null}
           </p>

@@ -187,9 +187,7 @@ export function SchoolExamsPanel({
     const showUnpublished = canManageMarks;
     if (!published && !showUnpublished) return [];
 
-    const targetSections = sectionFilter
-      ? [sectionFilter]
-      : sectionIdsForExam;
+    const targetSections = sectionFilter ? [sectionFilter] : sectionIdsForExam;
 
     const studentIds = new Set(
       enrolments
@@ -224,11 +222,9 @@ export function SchoolExamsPanel({
             maxMarks: p.maxMarks,
             passMarks: p.passMarks,
             marksObtained: mark?.marksObtained ?? null,
-            attendanceStatus: (mark?.attendanceStatus as
-              | "present"
-              | "absent"
-              | "exempt"
-              | undefined) ?? "missing",
+            attendanceStatus:
+              (mark?.attendanceStatus as
+                "present" | "absent" | "exempt" | undefined) ?? "missing",
             remarks: mark?.remarks ?? null,
           };
         });
@@ -333,7 +329,8 @@ export function SchoolExamsPanel({
               Examinations
             </h1>
             <p className="mt-1 text-sm text-muted">
-              Set up exams, enter marks, publish results, and print report cards.
+              Set up exams, enter marks, publish results, and print report
+              cards.
             </p>
           </div>
         </div>
@@ -414,13 +411,19 @@ export function SchoolExamsPanel({
                     <p className="mt-1 text-sm text-muted">
                       {examTypeLabel(exam.examType)} ·{" "}
                       {yearName.get(exam.academicYearId) ?? "Session"} · status{" "}
-                      <span className="font-medium text-ink">{exam.status}</span>
+                      <span className="font-medium text-ink">
+                        {exam.status}
+                      </span>
                     </p>
                   </div>
                   <div className="school-print-screen-only flex flex-wrap gap-2">
                     {canAdminister && exam.status !== "published" ? (
                       <form action={publishAction}>
-                        <input type="hidden" name="school_id" value={schoolId} />
+                        <input
+                          type="hidden"
+                          name="school_id"
+                          value={schoolId}
+                        />
                         <input
                           type="hidden"
                           name="examination_id"
@@ -437,7 +440,11 @@ export function SchoolExamsPanel({
                     ) : null}
                     {canAdminister && exam.status === "published" ? (
                       <form action={unpublishAction}>
-                        <input type="hidden" name="school_id" value={schoolId} />
+                        <input
+                          type="hidden"
+                          name="school_id"
+                          value={schoolId}
+                        />
                         <input
                           type="hidden"
                           name="examination_id"
@@ -771,7 +778,10 @@ export function SchoolExamsPanel({
 
               {/* Print targets (visually available for report preview) */}
               {reportStudent && reportResult && exam ? (
-                <div ref={reportRef} className="mt-6 rounded-2xl border border-line">
+                <div
+                  ref={reportRef}
+                  className="mt-6 rounded-2xl border border-line"
+                >
                   <ExamReportCard
                     schoolName={schoolName}
                     schoolLogoUrl={schoolLogoUrl}
@@ -841,12 +851,8 @@ export function SchoolExamsPanel({
                             </td>
                             <td className="py-1 pr-2">{r.totalObtained}</td>
                             <td className="py-1 pr-2">{r.totalMax}</td>
-                            <td className="py-1 pr-2">
-                              {r.percent ?? "—"}
-                            </td>
-                            <td className="py-1 pr-2">
-                              {r.gradeLabel ?? "—"}
-                            </td>
+                            <td className="py-1 pr-2">{r.percent ?? "—"}</td>
+                            <td className="py-1 pr-2">{r.gradeLabel ?? "—"}</td>
                             <td className="py-1 pr-2">{r.overallStatus}</td>
                             <td className="py-1">{r.rank ?? "—"}</td>
                           </tr>
@@ -915,7 +921,12 @@ export function SchoolExamsPanel({
           ]}
         />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField id="exam-start" name="starts_on" label="Starts" type="date" />
+          <DialogField
+            id="exam-start"
+            name="starts_on"
+            label="Starts"
+            type="date"
+          />
           <DialogField id="exam-end" name="ends_on" label="Ends" type="date" />
         </div>
       </FormDialog>
@@ -983,7 +994,9 @@ export function SchoolExamsPanel({
       </FormDialog>
 
       <FormDialog
-        open={markDialog.open && editingStudent !== null && activePaper !== null}
+        open={
+          markDialog.open && editingStudent !== null && activePaper !== null
+        }
         onClose={() => {
           markDialog.closeDialog();
           setEditingStudent(null);

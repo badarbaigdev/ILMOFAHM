@@ -123,12 +123,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      KIND_PERMISSION[kind],
-    );
+    await authorizeSchool(supabase, user.id, schoolId, KIND_PERMISSION[kind]);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return Response.json(

@@ -72,7 +72,8 @@ export function SchoolIdCard({
           Print
         </button>
         <p className="text-sm text-muted">
-          Use your browser print dialog. Landscape is optional for a single card.
+          Use your browser print dialog. Landscape is optional for a single
+          card.
         </p>
       </div>
 
@@ -92,7 +93,9 @@ export function SchoolIdCard({
               <p className="truncate text-[0.7rem] font-semibold tracking-wide text-ink uppercase">
                 {schoolName}
               </p>
-              <p className="text-[0.65rem] text-muted">{roleLabel} identity card</p>
+              <p className="text-[0.65rem] text-muted">
+                {roleLabel} identity card
+              </p>
             </div>
           </header>
 
@@ -139,7 +142,9 @@ export function SchoolIdCard({
 
           {schoolContact ? (
             <footer className="border-t border-line px-3 py-1.5">
-              <p className="truncate text-[0.6rem] text-muted">{schoolContact}</p>
+              <p className="truncate text-[0.6rem] text-muted">
+                {schoolContact}
+              </p>
             </footer>
           ) : null}
         </div>

@@ -30,8 +30,7 @@ export default async function PlatformSubscriptionsPage({
 }: PageProps) {
   const params = await searchParams;
   const statusFilter = (params.status?.trim() || "all") as
-    | (typeof FILTERS)[number]
-    | string;
+    (typeof FILTERS)[number] | string;
   const activeFilter = FILTERS.includes(
     statusFilter as (typeof FILTERS)[number],
   )

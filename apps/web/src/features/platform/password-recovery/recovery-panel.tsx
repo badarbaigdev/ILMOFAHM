@@ -128,10 +128,7 @@ export function PasswordRecoveryPanel({
             id: "action",
             header: "Action",
             cell: (row) => {
-              if (
-                row.status !== "pending" &&
-                row.status !== "approved"
-              ) {
+              if (row.status !== "pending" && row.status !== "approved") {
                 return <span className="text-muted">—</span>;
               }
               if (!row.requesterUserId) {

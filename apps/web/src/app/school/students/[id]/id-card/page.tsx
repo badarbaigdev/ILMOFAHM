@@ -177,7 +177,9 @@ function IdCardError({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">ID card</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        ID card
+      </h1>
       <p
         role={muted ? undefined : "alert"}
         className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}

@@ -115,9 +115,8 @@ export async function updateSchoolBrandingAction(
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
 
-    const { resolvePhotoUrlFromForm } = await import(
-      "@/features/schools/media/file"
-    );
+    const { resolvePhotoUrlFromForm } =
+      await import("@/features/schools/media/file");
     const logoResolved = resolvePhotoUrlFromForm(formData, {
       fileField: "logo_file",
       urlField: "brand_logo_url",
@@ -129,9 +128,8 @@ export async function updateSchoolBrandingAction(
 
     let brandLogoUrl = logoResolved.photoUrl ?? "";
     if (logoResolved.file) {
-      const { uploadSchoolMedia } = await import(
-        "@/features/schools/media/upload"
-      );
+      const { uploadSchoolMedia } =
+        await import("@/features/schools/media/upload");
       const uploaded = await uploadSchoolMedia({
         supabase,
         schoolId,
@@ -414,13 +412,19 @@ export async function completeSchoolSetupAction(
           success: null,
         };
       }
-      if (error.message?.includes("timezone") || error.message?.includes("locale")) {
+      if (
+        error.message?.includes("timezone") ||
+        error.message?.includes("locale")
+      ) {
         return {
           error: "Save timezone and locale settings before completing setup.",
           success: null,
         };
       }
-      if (error.message?.includes("name") || error.message?.includes("Institution")) {
+      if (
+        error.message?.includes("name") ||
+        error.message?.includes("Institution")
+      ) {
         return {
           error: "Save the school profile before completing setup.",
           success: null,

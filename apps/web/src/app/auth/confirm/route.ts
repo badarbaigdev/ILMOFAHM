@@ -25,7 +25,11 @@ export async function GET(request: Request) {
   const typeParam = searchParams.get("type");
   const requestedNext = searchParams.get("next");
 
-  if (!tokenHash || !typeParam || !ALLOWED_OTP_TYPES.has(typeParam as EmailOtpType)) {
+  if (
+    !tokenHash ||
+    !typeParam ||
+    !ALLOWED_OTP_TYPES.has(typeParam as EmailOtpType)
+  ) {
     return NextResponse.redirect(
       `${origin}/auth/sign-in?error=invalid_confirm_link`,
     );
@@ -39,9 +43,7 @@ export async function GET(request: Request) {
   });
 
   if (error || !data.user) {
-    return NextResponse.redirect(
-      `${origin}/auth/sign-in?error=confirm_failed`,
-    );
+    return NextResponse.redirect(`${origin}/auth/sign-in?error=confirm_failed`);
   }
 
   const profile = await ensureProfileForUser(supabase, data.user);

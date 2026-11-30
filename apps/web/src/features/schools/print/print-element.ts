@@ -3,7 +3,10 @@
  * Clones the node into a body-level sheet and hides everything else via
  * `display: none` (avoids the broken dialog `visibility` trick).
  */
-export function printElement(element: HTMLElement, documentTitle?: string): void {
+export function printElement(
+  element: HTMLElement,
+  documentTitle?: string,
+): void {
   const previousTitle = document.title;
   if (documentTitle) {
     document.title = documentTitle;

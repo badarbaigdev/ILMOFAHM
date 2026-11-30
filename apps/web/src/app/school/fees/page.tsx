@@ -6,7 +6,10 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import {
+  schoolBrandLogoUrl,
+  schoolBrandName,
+} from "@/features/schools/branding";
 import { loadSchoolContext } from "@/features/schools/context";
 import { SchoolFeesPanel } from "@/features/schools/fees/fees-panel";
 import {

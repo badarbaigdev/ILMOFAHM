@@ -2,11 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolFeeActionState,
@@ -83,8 +79,9 @@ export function SchoolFeesPanel({
   const chargeDialog = useActionDialog(chargeState);
   const payDialog = useActionDialog(payState);
 
-  const [voucherCharge, setVoucherCharge] =
-    useState<SchoolFeeChargeRow | null>(null);
+  const [voucherCharge, setVoucherCharge] = useState<SchoolFeeChargeRow | null>(
+    null,
+  );
   const [receiptPayment, setReceiptPayment] =
     useState<SchoolFeePaymentRow | null>(null);
 
@@ -115,20 +112,20 @@ export function SchoolFeesPanel({
   const activeStudents = students.filter((s) => s.status === "active");
 
   const voucherStudent = voucherCharge
-    ? studentsById.get(voucherCharge.studentId) ?? null
+    ? (studentsById.get(voucherCharge.studentId) ?? null)
     : null;
   const voucherHead = voucherCharge
-    ? headsById.get(voucherCharge.feeHeadId) ?? null
+    ? (headsById.get(voucherCharge.feeHeadId) ?? null)
     : null;
 
   const receiptCharge = receiptPayment
-    ? chargesById.get(receiptPayment.chargeId) ?? null
+    ? (chargesById.get(receiptPayment.chargeId) ?? null)
     : null;
   const receiptStudent = receiptCharge
-    ? studentsById.get(receiptCharge.studentId) ?? null
+    ? (studentsById.get(receiptCharge.studentId) ?? null)
     : null;
   const receiptHead = receiptCharge
-    ? headsById.get(receiptCharge.feeHeadId) ?? null
+    ? (headsById.get(receiptCharge.feeHeadId) ?? null)
     : null;
 
   return (
@@ -507,7 +504,9 @@ export function SchoolFeesPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         {openCharges.length === 0 ? (
-          <p className="text-sm text-muted">No open charges to collect against.</p>
+          <p className="text-sm text-muted">
+            No open charges to collect against.
+          </p>
         ) : (
           <>
             <DialogSelect

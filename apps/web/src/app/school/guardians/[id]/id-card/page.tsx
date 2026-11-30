@@ -104,16 +104,17 @@ export default async function SchoolGuardianIdCardPage({
   const primaryLink =
     links.find(
       (l) =>
-        l.guardianId === guardian.id &&
-        l.status === "active" &&
-        l.isPrimary,
+        l.guardianId === guardian.id && l.status === "active" && l.isPrimary,
     ) ??
     links.find((l) => l.guardianId === guardian.id && l.status === "active");
   const relationship = primaryLink?.relationship ?? "Guardian";
   const brandName = schoolBrandName(active.school);
   const logoUrl = schoolBrandLogoUrl(active.school);
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
-  const idValue = guardian.phone?.trim() || guardian.email?.trim() || guardian.id.slice(0, 8).toUpperCase();
+  const idValue =
+    guardian.phone?.trim() ||
+    guardian.email?.trim() ||
+    guardian.id.slice(0, 8).toUpperCase();
 
   return (
     <main
@@ -163,7 +164,9 @@ function IdCardError({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">ID card</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        ID card
+      </h1>
       <p
         role={muted ? undefined : "alert"}
         className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}

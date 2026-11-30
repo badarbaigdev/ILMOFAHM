@@ -8,15 +8,17 @@ import {
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
 import { PlatformRequestsTable } from "@/features/platform/ui/platform-lists";
 
-const FILTERS: Array<{ value: "all" | SchoolApplicationStatus; label: string }> =
-  [
-    { value: "all", label: "All" },
-    { value: "pending", label: "Pending" },
-    { value: "under_review", label: "Under review" },
-    { value: "information_requested", label: "Info requested" },
-    { value: "approved", label: "Approved" },
-    { value: "rejected", label: "Rejected" },
-  ];
+const FILTERS: Array<{
+  value: "all" | SchoolApplicationStatus;
+  label: string;
+}> = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "under_review", label: "Under review" },
+  { value: "information_requested", label: "Info requested" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+];
 
 type SearchParams = Promise<{ status?: string }>;
 

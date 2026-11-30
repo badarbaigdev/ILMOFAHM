@@ -55,11 +55,7 @@ export function dismissToast(id: string) {
 }
 
 export function ToastHost() {
-  const items = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const regionId = useId();
 
   if (items.length === 0) return null;

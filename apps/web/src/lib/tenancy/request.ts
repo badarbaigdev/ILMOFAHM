@@ -8,11 +8,7 @@ import {
 } from "@/lib/tenancy/host";
 
 export type TenancySurfaceName =
-  | "path"
-  | "marketing"
-  | "admin"
-  | "school"
-  | null;
+  "path" | "marketing" | "admin" | "school" | null;
 
 /**
  * Surface set by middleware when NEXT_PUBLIC_ROOT_DOMAIN host routing is on.

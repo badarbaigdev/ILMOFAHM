@@ -9,10 +9,34 @@ import {
 } from "./calculate";
 
 const bands = [
-  { minPercent: 90, maxPercent: 100, gradeLabel: "A+", isPass: true, sortOrder: 1 },
-  { minPercent: 80, maxPercent: 89.99, gradeLabel: "A", isPass: true, sortOrder: 2 },
-  { minPercent: 50, maxPercent: 79.99, gradeLabel: "C", isPass: true, sortOrder: 3 },
-  { minPercent: 0, maxPercent: 49.99, gradeLabel: "F", isPass: false, sortOrder: 4 },
+  {
+    minPercent: 90,
+    maxPercent: 100,
+    gradeLabel: "A+",
+    isPass: true,
+    sortOrder: 1,
+  },
+  {
+    minPercent: 80,
+    maxPercent: 89.99,
+    gradeLabel: "A",
+    isPass: true,
+    sortOrder: 2,
+  },
+  {
+    minPercent: 50,
+    maxPercent: 79.99,
+    gradeLabel: "C",
+    isPass: true,
+    sortOrder: 3,
+  },
+  {
+    minPercent: 0,
+    maxPercent: 49.99,
+    gradeLabel: "F",
+    isPass: false,
+    sortOrder: 4,
+  },
 ];
 
 describe("gradeForPercent", () => {

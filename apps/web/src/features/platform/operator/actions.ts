@@ -255,9 +255,8 @@ export async function bootstrapFirstPlatformOperatorAction(
 ): Promise<PlatformBootstrapActionState> {
   void _prev;
 
-  const { bootstrapSecretsMatch, isWebBootstrapConfigured } = await import(
-    "@/features/platform/operator/bootstrap-secret"
-  );
+  const { bootstrapSecretsMatch, isWebBootstrapConfigured } =
+    await import("@/features/platform/operator/bootstrap-secret");
 
   if (!isWebBootstrapConfigured()) {
     return {

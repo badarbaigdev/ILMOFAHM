@@ -9,10 +9,7 @@ import {
 } from "@/features/schools/guardians/actions";
 import type { SchoolGuardianRow } from "@/features/schools/guardians/queries";
 import { SchoolImagePicker } from "@/features/schools/media/image-picker";
-import {
-  PersonAvatar,
-  StatusBadge,
-} from "@/features/schools/ui/data-table";
+import { PersonAvatar, StatusBadge } from "@/features/schools/ui/data-table";
 
 const initial: SchoolGuardianActionState = { error: null, success: null };
 
@@ -98,7 +95,10 @@ export function SchoolGuardianProfilePanel({
         <ProfileSection title="Personal">
           <DlRow label="First name" value={guardian.firstName} />
           <DlRow label="Last name" value={guardian.lastName} />
-          <DlRow label="Status" value={<StatusBadge status={guardian.status} />} />
+          <DlRow
+            label="Status"
+            value={<StatusBadge status={guardian.status} />}
+          />
         </ProfileSection>
 
         <ProfileSection title="Contact">
@@ -106,9 +106,7 @@ export function SchoolGuardianProfilePanel({
           <DlRow label="Phone" value={guardian.phone ?? "—"} />
           <DlRow
             label="Relationship"
-            value={
-              <span className="capitalize">{primaryRelationship}</span>
-            }
+            value={<span className="capitalize">{primaryRelationship}</span>}
           />
         </ProfileSection>
       </div>
@@ -237,13 +235,7 @@ function ProfileSection({
   );
 }
 
-function DlRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+function DlRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-2 last:border-0 last:pb-0">
       <dt className="text-sm text-muted">{label}</dt>

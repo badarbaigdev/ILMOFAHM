@@ -93,10 +93,7 @@ export function SubTabs({
   );
 }
 
-function tabClassName(
-  variant: "underline" | "pill",
-  active: boolean,
-): string {
+function tabClassName(variant: "underline" | "pill", active: boolean): string {
   if (variant === "pill") {
     return active
       ? "inline-flex items-center gap-1.5 rounded-lg bg-teal/10 px-3 py-2 text-sm font-medium text-teal no-underline"

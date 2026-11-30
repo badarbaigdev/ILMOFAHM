@@ -92,8 +92,8 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           School portal
         </h1>
         <p className="mt-4 text-sm text-muted">
-          You are signed in, but this account is not a school admin yet. Accept a
-          school invitation after platform approval to get access.
+          You are signed in, but this account is not a school admin yet. Accept
+          a school invitation after platform approval to get access.
         </p>
         <p className="mt-6 text-sm">
           <Link
@@ -200,8 +200,16 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       label: "Take attendance",
       hint: attendanceOpen ? `${attendanceOpen} draft` : "Open register",
     },
-    { href: `/school/students?${q}`, label: "Students", hint: `${studentCount}` },
-    { href: `/school/teachers?${q}`, label: "Teachers", hint: `${teacherCount}` },
+    {
+      href: `/school/students?${q}`,
+      label: "Students",
+      hint: `${studentCount}`,
+    },
+    {
+      href: `/school/teachers?${q}`,
+      label: "Teachers",
+      hint: `${teacherCount}`,
+    },
     {
       href: `/school/fees?${q}`,
       label: "Fees",
@@ -275,14 +283,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         />
         <StatCard
           label="Absent today"
-          value={
-            attendanceDay.byStatus.absent + attendanceDay.byStatus.excused
-          }
+          value={attendanceDay.byStatus.absent + attendanceDay.byStatus.excused}
           hint={`${attendanceDay.byStatus.absent} absent · ${attendanceDay.byStatus.excused} excused`}
           href={`/school/attendance?${q}&date=${today}`}
-          tone={
-            attendanceDay.byStatus.absent > 0 ? "warn" : "default"
-          }
+          tone={attendanceDay.byStatus.absent > 0 ? "warn" : "default"}
         />
         <StatCard
           label="Draft registers"
@@ -299,9 +303,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       >
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-ink">
-              Attendance today
-            </h2>
+            <h2 className="text-sm font-semibold text-ink">Attendance today</h2>
             <p className="mt-1 text-sm text-muted">
               {attendanceDay.markedStudents > 0
                 ? `${attendanceDay.markedStudents} students marked · ${attendanceDay.draftSessions} draft · ${attendanceDay.submittedSessions} submitted`

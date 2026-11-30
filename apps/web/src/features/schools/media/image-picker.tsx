@@ -250,9 +250,7 @@ export function SchoolImagePicker({
         }}
       />
       <input type="hidden" name={urlFieldName} value={submittedUrl} />
-      {cleared ? (
-        <input type="hidden" name={clearFieldName} value="1" />
-      ) : null}
+      {cleared ? <input type="hidden" name={clearFieldName} value="1" /> : null}
       {localError ? (
         <p role="alert" className="text-sm text-red-700">
           {localError}

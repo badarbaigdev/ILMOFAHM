@@ -5,7 +5,10 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import {
+  schoolBrandLogoUrl,
+  schoolBrandName,
+} from "@/features/schools/branding";
 import { SchoolAttendancePanel } from "@/features/schools/attendance/attendance-panel";
 import { buildAttendanceClassRows } from "@/features/schools/attendance/class-rows";
 import {
@@ -36,7 +39,9 @@ type PageProps = {
   }>;
 };
 
-export default async function SchoolAttendancePage({ searchParams }: PageProps) {
+export default async function SchoolAttendancePage({
+  searchParams,
+}: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const hostSchoolSlug = await getRequestSchoolSlug();
@@ -144,31 +149,24 @@ export default async function SchoolAttendancePage({ searchParams }: PageProps) 
   let daySessions;
   let dayMarks;
   try {
-    [
-      sections,
-      grades,
-      students,
-      enrolments,
-      sessions,
-      daySessions,
-      dayMarks,
-    ] = await Promise.all([
-      listSchoolSections(supabase, active.school.id),
-      listSchoolGrades(supabase, active.school.id),
-      listSchoolStudents(supabase, active.school.id),
-      listSchoolEnrolments(supabase, active.school.id),
-      listSchoolAttendanceSessions(supabase, active.school.id),
-      listSchoolAttendanceSessionsForDate(
-        supabase,
-        active.school.id,
-        selectedDate,
-      ),
-      listSchoolAttendanceMarksForDate(
-        supabase,
-        active.school.id,
-        selectedDate,
-      ),
-    ]);
+    [sections, grades, students, enrolments, sessions, daySessions, dayMarks] =
+      await Promise.all([
+        listSchoolSections(supabase, active.school.id),
+        listSchoolGrades(supabase, active.school.id),
+        listSchoolStudents(supabase, active.school.id),
+        listSchoolEnrolments(supabase, active.school.id),
+        listSchoolAttendanceSessions(supabase, active.school.id),
+        listSchoolAttendanceSessionsForDate(
+          supabase,
+          active.school.id,
+          selectedDate,
+        ),
+        listSchoolAttendanceMarksForDate(
+          supabase,
+          active.school.id,
+          selectedDate,
+        ),
+      ]);
   } catch {
     return (
       <main

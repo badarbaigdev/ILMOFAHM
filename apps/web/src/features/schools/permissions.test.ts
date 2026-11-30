@@ -34,7 +34,10 @@ describe("school permission matrix", () => {
 
   it("restricts setup and settings to managers", () => {
     assert.equal(schoolRoleHasPermission("owner", "school.setup.manage"), true);
-    assert.equal(schoolRoleHasPermission("admin", "school.settings.manage"), true);
+    assert.equal(
+      schoolRoleHasPermission("admin", "school.settings.manage"),
+      true,
+    );
     assert.equal(
       schoolRoleHasPermission("teacher", "school.setup.manage"),
       false,
@@ -105,17 +108,13 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("staff", "inventory.read"), true);
     assert.equal(schoolRoleHasPermission("teacher", "inventory.read"), true);
     assert.equal(schoolRoleHasPermission("teacher", "inventory.manage"), false);
-    assert.equal(
-      schoolRoleHasPermission("accountant", "inventory.read"),
-      true,
-    );
+    assert.equal(schoolRoleHasPermission("accountant", "inventory.read"), true);
     assert.equal(
       schoolRoleHasPermission("accountant", "inventory.manage"),
       false,
     );
   });
 });
-
 
 describe("school invite roles", () => {
   it("allows staff roles and rejects owner", () => {

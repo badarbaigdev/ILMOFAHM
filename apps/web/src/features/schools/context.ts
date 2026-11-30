@@ -97,7 +97,8 @@ function mapSchool(row: Record<string, unknown>): SchoolRecord {
       row.brand_display_name == null ? null : String(row.brand_display_name),
     brandPrimaryColor:
       row.brand_primary_color == null ? null : String(row.brand_primary_color),
-    brandLogoUrl: row.brand_logo_url == null ? null : String(row.brand_logo_url),
+    brandLogoUrl:
+      row.brand_logo_url == null ? null : String(row.brand_logo_url),
     workingDays,
     setupCompletedAt:
       row.setup_completed_at == null ? null : String(row.setup_completed_at),
@@ -236,8 +237,7 @@ export async function loadSchoolContext(
   const campuses = (campusRows ?? []).map((row) =>
     mapCampus(row as Record<string, unknown>),
   );
-  const canManage =
-    isSchoolManagerRole(role) || supportSession !== null;
+  const canManage = isSchoolManagerRole(role) || supportSession !== null;
   const needsSetup =
     school.status === "pending_setup" || school.setupCompletedAt == null;
 

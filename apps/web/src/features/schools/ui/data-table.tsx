@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type ReactNode,
-  useId,
-  useMemo,
-  useState,
-} from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 
 export const STATUS_BADGE_CLASS: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-800",
@@ -93,10 +88,7 @@ export function PersonAvatar({
         aria-hidden
       >
         <circle cx="20" cy="15" r="7" fill="currentColor" />
-        <path
-          d="M6 36c2-10 26-10 28 0"
-          fill="currentColor"
-        />
+        <path d="M6 36c2-10 26-10 28 0" fill="currentColor" />
       </svg>
       <span className="relative">{initials}</span>
     </span>
@@ -211,7 +203,8 @@ export function SchoolDataTable<T>({
   const safePage = Math.min(page, pageCount - 1);
   const start = safePage * pageSize;
   const pageRows = filtered.slice(start, start + pageSize);
-  const end = filtered.length === 0 ? 0 : Math.min(start + pageSize, filtered.length);
+  const end =
+    filtered.length === 0 ? 0 : Math.min(start + pageSize, filtered.length);
 
   const allPageSelected =
     pageRows.length > 0 && pageRows.every((row) => selected.has(rowKey(row)));
@@ -335,7 +328,9 @@ export function SchoolDataTable<T>({
             </select>
           </label>
           <span>
-            {filtered.length === 0 ? "0–0 of 0" : `${start + 1}–${end} of ${filtered.length}`}
+            {filtered.length === 0
+              ? "0–0 of 0"
+              : `${start + 1}–${end} of ${filtered.length}`}
           </span>
           <div className="flex items-center">
             <button
@@ -361,7 +356,9 @@ export function SchoolDataTable<T>({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-muted">{emptyMessage}</p>
+        <p className="px-4 py-10 text-center text-sm text-muted">
+          {emptyMessage}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">

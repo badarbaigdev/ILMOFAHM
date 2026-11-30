@@ -74,10 +74,7 @@ export function resolveAppUrl(
   const vercelUrl = readRaw("VERCEL_URL");
 
   if (configuredAppUrl) {
-    if (
-      vercelEnv === "production" &&
-      isLoopbackAppUrl(configuredAppUrl)
-    ) {
+    if (vercelEnv === "production" && isLoopbackAppUrl(configuredAppUrl)) {
       throw new EnvValidationError(
         "NEXT_PUBLIC_APP_URL must be your live https origin in production " +
           "(not localhost). Update the Vercel Production env and rebuild.",

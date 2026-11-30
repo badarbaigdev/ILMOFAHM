@@ -40,7 +40,10 @@ export default async function PlatformRequestDetailPage({
           Could not load this application.
         </p>
         <p className="mt-6">
-          <Link href="/platform/requests" className="text-sm text-ink underline">
+          <Link
+            href="/platform/requests"
+            className="text-sm text-ink underline"
+          >
             Back to requests
           </Link>
         </p>
@@ -111,7 +114,9 @@ export default async function PlatformRequestDetailPage({
         </div>
         {application.phone ? (
           <div>
-            <dt className="text-xs tracking-wide text-muted uppercase">Phone</dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">
+              Phone
+            </dt>
             <dd className="mt-1 text-ink">{application.phone}</dd>
           </div>
         ) : null}

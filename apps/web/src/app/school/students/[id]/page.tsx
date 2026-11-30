@@ -57,9 +57,7 @@ export default async function SchoolStudentProfilePage({
       hostSchoolSlug ?? undefined,
     );
   } catch {
-    return (
-      <ProfileError title="Student" message="Could not load student." />
-    );
+    return <ProfileError title="Student" message="Could not load student." />;
   }
 
   if (!loaded.active) {
@@ -112,9 +110,7 @@ export default async function SchoolStudentProfilePage({
         listSchoolGuardians(supabase, active.school.id),
       ]);
   } catch {
-    return (
-      <ProfileError title="Student" message="Could not load student." />
-    );
+    return <ProfileError title="Student" message="Could not load student." />;
   }
 
   if (!student) {
@@ -224,7 +220,9 @@ function ProfileError({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        {title}
+      </h1>
       <p
         role={muted ? undefined : "alert"}
         className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}

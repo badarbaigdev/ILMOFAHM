@@ -36,12 +36,14 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
     ReturnType<typeof listPasswordRecoveryRequests>
   > = [];
   try {
-    [members, invitations, activeSupport, recoveryRequests] = await Promise.all([
-      listSchoolMembers(supabase, schoolId),
-      listPendingSchoolInvitations(supabase, schoolId),
-      getActiveSchoolSupportSession(supabase, schoolId, user.id),
-      listPasswordRecoveryRequests(supabase, { schoolId }).catch(() => []),
-    ]);
+    [members, invitations, activeSupport, recoveryRequests] = await Promise.all(
+      [
+        listSchoolMembers(supabase, schoolId),
+        listPendingSchoolInvitations(supabase, schoolId),
+        getActiveSchoolSupportSession(supabase, schoolId, user.id),
+        listPasswordRecoveryRequests(supabase, { schoolId }).catch(() => []),
+      ],
+    );
   } catch {
     return (
       <main
@@ -60,7 +62,10 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
   }
 
   // Enrich member emails via privileged Auth lookup (server-only).
-  let membersWithEmail = members.map((m) => ({ ...m, email: null as string | null }));
+  let membersWithEmail = members.map((m) => ({
+    ...m,
+    email: null as string | null,
+  }));
   try {
     const admin = createServiceSupabaseClient();
     membersWithEmail = await Promise.all(

@@ -79,11 +79,7 @@ export function ExamReportCard({
               .join(" · ")}
           </p>
         </div>
-        <PersonAvatar
-          name={fullName}
-          photoUrl={student.photoUrl}
-          size="lg"
-        />
+        <PersonAvatar name={fullName} photoUrl={student.photoUrl} size="lg" />
       </header>
 
       <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">

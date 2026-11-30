@@ -34,10 +34,7 @@ export function buildAttendanceClassRows(input: {
   const counts = new Map<string, number>();
   for (const enrolment of input.enrolments) {
     if (enrolment.status !== "enrolled" || !enrolment.sectionId) continue;
-    counts.set(
-      enrolment.sectionId,
-      (counts.get(enrolment.sectionId) ?? 0) + 1,
-    );
+    counts.set(enrolment.sectionId, (counts.get(enrolment.sectionId) ?? 0) + 1);
   }
 
   const rows: AttendanceClassRow[] = [];

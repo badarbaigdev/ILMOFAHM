@@ -86,7 +86,9 @@ export async function requestSchoolAdminPasswordRecoveryAction(
     let selected = rows[0];
     if (hint) {
       const matched = rows.find((row) => {
-        const school = Array.isArray(row.schools) ? row.schools[0] : row.schools;
+        const school = Array.isArray(row.schools)
+          ? row.schools[0]
+          : row.schools;
         const name = String(school?.name ?? "").toLowerCase();
         const slug = String(school?.slug ?? "").toLowerCase();
         const id = String(row.school_id);

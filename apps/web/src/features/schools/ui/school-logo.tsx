@@ -69,11 +69,7 @@ export function SchoolLogo({
           strokeWidth="1.5"
           strokeLinecap="round"
         />
-        <path
-          d="M12 18l8-6 8 6v8H12z"
-          fill="currentColor"
-          opacity="0.35"
-        />
+        <path d="M12 18l8-6 8 6v8H12z" fill="currentColor" opacity="0.35" />
       </svg>
       <span
         className={

@@ -30,10 +30,9 @@ export function EnterSchoolPanel({
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">
         <span className="font-medium text-ink">{schoolName}</span> is ready.
-        Continue as{" "}
-        <span className="font-medium text-ink">{email}</span> — this email is
-        fixed for this invitation. You can set a password after you enter the
-        portal.
+        Continue as <span className="font-medium text-ink">{email}</span> — this
+        email is fixed for this invitation. You can set a password after you
+        enter the portal.
       </p>
       <dl className="mt-6 space-y-2 rounded-md border border-line bg-paper-elevated px-4 py-3 text-sm">
         <div className="flex justify-between gap-3">

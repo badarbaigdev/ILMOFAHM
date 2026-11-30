@@ -104,9 +104,7 @@ export async function platformInviteSchoolAdminAction(
   const row = Array.isArray(data) ? data[0] : data;
   const token = row?.token ? String(row.token) : "";
   const { appUrl } = getServerEnv();
-  const inviteUrl = token
-    ? buildSchoolInviteAcceptUrl(appUrl, token)
-    : null;
+  const inviteUrl = token ? buildSchoolInviteAcceptUrl(appUrl, token) : null;
 
   revalidateSchoolAdmin(schoolId);
   return {

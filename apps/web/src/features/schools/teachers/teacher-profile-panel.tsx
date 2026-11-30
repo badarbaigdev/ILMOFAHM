@@ -50,7 +50,9 @@ export function SchoolTeacherProfilePanel({
             </div>
             <p className="mt-1 text-sm text-muted">
               Staff{" "}
-              <span className="font-medium text-teal">{teacher.staffNumber}</span>
+              <span className="font-medium text-teal">
+                {teacher.staffNumber}
+              </span>
               {teacher.primarySubject ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -75,13 +77,19 @@ export function SchoolTeacherProfilePanel({
           <DlRow label="First name" value={teacher.firstName} />
           <DlRow label="Last name" value={teacher.lastName} />
           <DlRow label="Staff number" value={teacher.staffNumber} />
-          <DlRow label="Status" value={<StatusBadge status={teacher.status} />} />
+          <DlRow
+            label="Status"
+            value={<StatusBadge status={teacher.status} />}
+          />
         </ProfileSection>
 
         <ProfileSection title="Contact & subject">
           <DlRow label="Email" value={teacher.email ?? "—"} />
           <DlRow label="Phone" value={teacher.phone ?? "—"} />
-          <DlRow label="Primary subject" value={teacher.primarySubject ?? "—"} />
+          <DlRow
+            label="Primary subject"
+            value={teacher.primarySubject ?? "—"}
+          />
         </ProfileSection>
       </div>
 
@@ -187,13 +195,7 @@ function ProfileSection({
   );
 }
 
-function DlRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+function DlRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/60 pb-2 last:border-0 last:pb-0">
       <dt className="text-sm text-muted">{label}</dt>

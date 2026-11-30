@@ -121,17 +121,13 @@ export function SchoolTimetablePanel({
     () => new Map(teachers.map((t) => [t.id, t])),
     [teachers],
   );
-  const roomById = useMemo(
-    () => new Map(rooms.map((r) => [r.id, r])),
-    [rooms],
-  );
+  const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
 
   const defaultSectionId =
     initialSectionId ||
     activeSections.find((s) => s.status === "active")?.id ||
     "";
-  const defaultTeacherId =
-    initialTeacherId || activeTeachers[0]?.id || "";
+  const defaultTeacherId = initialTeacherId || activeTeachers[0]?.id || "";
 
   const [viewMode, setViewMode] = useState<ViewMode>(
     initialTeacherId ? "teacher" : "class",
@@ -164,20 +160,14 @@ export function SchoolTimetablePanel({
     viewMode === "class"
       ? (() => {
           const section = sectionById.get(sectionId);
-          return section
-            ? sectionLabel(section, gradeName)
-            : "Select a class";
+          return section ? sectionLabel(section, gradeName) : "Select a class";
         })()
       : (() => {
           const teacher = teacherById.get(teacherId);
           return teacher ? teacherLabel(teacher) : "Select a teacher";
         })();
 
-  function openCreate(
-    day?: number,
-    startsAt?: string,
-    endsAt?: string,
-  ) {
+  function openCreate(day?: number, startsAt?: string, endsAt?: string) {
     const slot =
       TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === startsAt) ??
       TIMETABLE_HOUR_SLOTS[0];
@@ -208,16 +198,7 @@ export function SchoolTimetablePanel({
 
   function handleExportCsv() {
     const rows = [
-      [
-        "Day",
-        "Starts",
-        "Ends",
-        "Subject",
-        "Class",
-        "Teacher",
-        "Room",
-        "Notes",
-      ],
+      ["Day", "Starts", "Ends", "Subject", "Class", "Teacher", "Room", "Notes"],
       ...visibleEntries
         .slice()
         .sort(
@@ -246,9 +227,7 @@ export function SchoolTimetablePanel({
     ];
     const csv = rows
       .map((row) =>
-        row
-          .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-          .join(","),
+        row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
       )
       .join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -421,7 +400,10 @@ export function SchoolTimetablePanel({
             </thead>
             <tbody>
               {TIMETABLE_HOUR_SLOTS.map((slot) => (
-                <tr key={slot.startsAt} className="align-top border-b border-line/70">
+                <tr
+                  key={slot.startsAt}
+                  className="align-top border-b border-line/70"
+                >
                   <th
                     scope="row"
                     className="sticky left-0 z-[1] whitespace-nowrap border-r border-line/70 bg-paper-elevated px-3 py-3 text-xs font-medium text-muted"
@@ -435,9 +417,7 @@ export function SchoolTimetablePanel({
                           entry.dayOfWeek === day.value &&
                           entryOverlapsHourSlot(entry, slot),
                       )
-                      .sort((a, b) =>
-                        a.startsAt.localeCompare(b.startsAt),
-                      );
+                      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
                     const canAssign =
                       canManage &&
                       ((viewMode === "class" && Boolean(sectionId)) ||
@@ -472,18 +452,12 @@ export function SchoolTimetablePanel({
                         ) : (
                           <ul className="space-y-2">
                             {slotEntries.map((entry) => {
-                              const subject = subjectById.get(
-                                entry.subjectId,
-                              );
-                              const teacher = teacherById.get(
-                                entry.teacherId,
-                              );
+                              const subject = subjectById.get(entry.subjectId);
+                              const teacher = teacherById.get(entry.teacherId);
                               const room = entry.roomId
                                 ? roomById.get(entry.roomId)
                                 : null;
-                              const section = sectionById.get(
-                                entry.sectionId,
-                              );
+                              const section = sectionById.get(entry.sectionId);
                               return (
                                 <li
                                   key={entry.id}

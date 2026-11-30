@@ -164,7 +164,10 @@ export function SchoolApplicationReviewForms({
         <input type="hidden" name="application_id" value={applicationId} />
         <input type="hidden" name="from_status" value={status} />
         <div className="space-y-1.5">
-          <label htmlFor="to_status" className="block text-sm font-medium text-ink">
+          <label
+            htmlFor="to_status"
+            className="block text-sm font-medium text-ink"
+          >
             New status <span className="text-red-700">*</span>
           </label>
           <select

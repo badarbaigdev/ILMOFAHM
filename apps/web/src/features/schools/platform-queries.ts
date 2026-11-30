@@ -34,9 +34,7 @@ export async function listPlatformSchools(
 ): Promise<PlatformSchoolRow[]> {
   const { data: schools, error } = await supabase
     .from("schools")
-    .select(
-      "id, name, slug, status, institution_type, city, email, created_at",
-    )
+    .select("id, name, slug, status, institution_type, city, email, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -75,10 +73,7 @@ export async function listPlatformSchools(
   const appBySchool = new Map<string, string>();
   for (const app of appsRes.data ?? []) {
     if (app.provisioned_school_id) {
-      appBySchool.set(
-        app.provisioned_school_id as string,
-        app.id as string,
-      );
+      appBySchool.set(app.provisioned_school_id as string, app.id as string);
     }
   }
 

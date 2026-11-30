@@ -1,10 +1,5 @@
 export type AttendanceStatus =
-  | "present"
-  | "absent"
-  | "late"
-  | "excused"
-  | "half_day"
-  | "leave";
+  "present" | "absent" | "late" | "excused" | "half_day" | "leave";
 
 export type AttendanceMarkInput = {
   studentId: string;
@@ -123,7 +118,10 @@ export function validateCorrectAttendanceInput(raw: {
   }
   const reason = raw.reason.trim();
   if (reason.length < 3) {
-    return { ok: false, error: "Enter a correction reason (at least 3 characters)." };
+    return {
+      ok: false,
+      error: "Enter a correction reason (at least 3 characters).",
+    };
   }
   if (reason.length > 500) {
     return { ok: false, error: "Reason must be 500 characters or fewer." };

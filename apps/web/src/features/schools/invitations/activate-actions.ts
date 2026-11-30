@@ -99,15 +99,15 @@ export async function activateSchoolInviteAction(
       mustSetPassword = true;
     }
 
-    await admin.from("profiles").upsert(
-      { id: userId, full_name: email.split("@")[0] ?? null },
-      { onConflict: "id" },
-    );
+    await admin
+      .from("profiles")
+      .upsert(
+        { id: userId, full_name: email.split("@")[0] ?? null },
+        { onConflict: "id" },
+      );
   } else {
     const { data: existing } = await admin.auth.admin.getUserById(userId);
-    mustSetPassword = Boolean(
-      existing.user?.user_metadata?.must_set_password,
-    );
+    mustSetPassword = Boolean(existing.user?.user_metadata?.must_set_password);
   }
 
   const { data: activated, error: activateError } = await admin.rpc(
