@@ -27,7 +27,7 @@ export default function PricingPage() {
         notice={pricingPage.notice}
       />
 
-      <ul className="mt-14 grid gap-6 lg:grid-cols-3">
+      <ul className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {pricingPlans.map((plan) => (
           <li
             key={plan.id}
