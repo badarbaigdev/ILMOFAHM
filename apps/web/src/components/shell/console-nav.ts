@@ -35,6 +35,7 @@ export const SCHOOL_CONSOLE_NAV: ConsoleNavGroup[] = [
     label: "School",
     items: [
       { href: "/school/settings", label: "School profile" },
+      { href: "/school/billing", label: "Plan & billing" },
       { href: "/school/account", label: "My account" },
       { href: "/school/setup", label: "Setup" },
     ],
