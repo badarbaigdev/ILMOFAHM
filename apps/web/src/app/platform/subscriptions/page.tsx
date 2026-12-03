@@ -4,6 +4,8 @@ import {
   AssignSubscriptionButton,
   PlatformSubscriptionsTable,
 } from "@/features/platform/ui/platform-lists";
+import { PlatformPlanChangeRequestsPanel } from "@/features/platform/subscriptions/change-requests-panel";
+import { listPendingPlanChangeRequests } from "@/features/platform/subscriptions/change-request-queries";
 import {
   listSchoolSubscriptions,
   listSubscriptionPlans,
@@ -44,14 +46,18 @@ export default async function PlatformSubscriptionsPage({
   let allSubscriptions;
   let plans;
   let schools;
+  let pendingRequests: Awaited<
+    ReturnType<typeof listPendingPlanChangeRequests>
+  > = [];
   try {
-    [allSubscriptions, plans, schools] = await Promise.all([
+    [allSubscriptions, plans, schools, pendingRequests] = await Promise.all([
       listSchoolSubscriptions(supabase, {
         currentOnly: true,
         status: "all",
       }),
       listSubscriptionPlans(supabase),
       listPlatformSchools(supabase),
+      listPendingPlanChangeRequests(supabase),
     ]);
   } catch {
     return (
@@ -108,6 +114,8 @@ export default async function PlatformSubscriptionsPage({
           plans={plans}
         />
       </div>
+
+      <PlatformPlanChangeRequestsPanel requests={pendingRequests} canManage />
 
       <SubTabs
         label="Subscription status"

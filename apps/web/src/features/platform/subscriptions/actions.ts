@@ -159,6 +159,49 @@ export async function recordSubscriptionPaymentAction(
   };
 }
 
+export async function reviewPlanChangeRequestAction(
+  _prev: SubscriptionActionState,
+  formData: FormData,
+): Promise<SubscriptionActionState> {
+  const requestId = String(formData.get("request_id") ?? "").trim();
+  const decision = String(formData.get("decision") ?? "")
+    .trim()
+    .toLowerCase();
+  const reviewNotes = String(formData.get("review_notes") ?? "").trim() || null;
+
+  if (!requestId || (decision !== "approve" && decision !== "reject")) {
+    return { error: "Request and decision are required.", success: null };
+  }
+
+  const { supabase } = await requireOperator();
+  const { error } = await supabase.rpc(
+    "review_school_subscription_change_request",
+    {
+      p_request_id: requestId,
+      p_decision: decision,
+      p_review_notes: reviewNotes,
+    },
+  );
+
+  if (error) {
+    return {
+      error: error.message || "Could not review the plan change request.",
+      success: null,
+    };
+  }
+
+  revalidatePath("/platform/subscriptions");
+  revalidatePath("/platform");
+  revalidatePath("/school/billing");
+  return {
+    error: null,
+    success:
+      decision === "approve"
+        ? "Plan change approved and applied."
+        : "Plan change request rejected.",
+  };
+}
+
 export async function voidSubscriptionPaymentAction(
   _prev: SubscriptionActionState,
   formData: FormData,

@@ -1,9 +1,13 @@
 /**
- * Central plan definitions for the public pricing page.
- * Platform operators manage the DB catalog `subscription_plans` (Phase 9).
- * This file remains the marketing page source until a public DB read is wired.
- * Amounts are illustrative examples — not confirmed commercial prices.
+ * Public pricing page — sourced from the shared billing catalog.
+ * Platform operators still manage live rows in `subscription_plans`.
+ * Amounts are illustrative — not confirmed commercial prices.
  */
+
+import {
+  PLAN_CATALOG,
+  type CatalogPlan,
+} from "@/features/billing/plan-catalog";
 
 export type BillingInterval = "monthly" | "yearly";
 
@@ -11,7 +15,6 @@ export type PricingPlan = {
   id: string;
   name: string;
   summary: string;
-  /** Null means contact-for-pricing (preferred until commercial approval). */
   examplePrice: {
     amountLabel: string;
     interval: BillingInterval;
@@ -24,60 +27,34 @@ export type PricingPlan = {
 
 export const pricingPage = {
   heading: "Pricing",
-  lead: "Plan shapes below are configurable examples for product conversations. They are not confirmed commercial prices. Talk with us to match capacity, campuses, and support to your institution.",
+  lead: "Choose a capacity band that matches your school. Demo is for evaluation; Basic and Premium cover the modules shipping today; Custom is quoted for larger networks.",
   notice:
-    "Example pricing only — replace with approved commercial terms before marketing live offers.",
+    "Example plan shapes only — commercial amounts are confirmed with you before billing. SaaS plans are separate from student fee collection inside a school.",
 } as const;
 
-export const pricingPlans: readonly PricingPlan[] = [
-  {
-    id: "starter",
-    name: "Starter",
-    summary: "For a single campus beginning structured digital operations.",
-    examplePrice: {
-      amountLabel: "Contact",
-      interval: "monthly",
-      currencyNote: "Example tier — quote on request",
-    },
-    highlights: [
-      "One school workspace",
-      "Owner and administrator seats",
-      "Core administration modules as they ship",
-      "Email support during onboarding",
-    ],
-    cta: { href: "/register-school", label: "Register your school" },
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    summary:
-      "For schools expanding campuses, staff roles, and reporting needs.",
-    examplePrice: {
-      amountLabel: "Contact",
-      interval: "monthly",
-      currencyNote: "Example tier — quote on request",
-    },
-    highlights: [
-      "Multi-campus structure",
-      "Extended role set",
-      "Priority onboarding guidance",
-      "Reporting as modules become available",
-    ],
-    cta: { href: "/demo", label: "Request a demo" },
-    emphasized: true,
-  },
-  {
-    id: "institution",
-    name: "Institution",
-    summary:
-      "For larger networks needing tailored limits and operational support.",
-    examplePrice: null,
-    highlights: [
-      "Custom campus and seat limits",
-      "Coordinated rollout planning",
-      "Manual subscription management",
-      "Named operator contact",
-    ],
-    cta: { href: "/contact", label: "Contact sales" },
-  },
-] as const;
+function toPricingPlan(plan: CatalogPlan): PricingPlan {
+  const isCustom = plan.id === "custom";
+  return {
+    id: plan.id,
+    name: plan.name,
+    summary: plan.summary,
+    examplePrice: isCustom
+      ? null
+      : {
+          amountLabel: "Contact",
+          interval: "monthly",
+          currencyNote:
+            plan.id === "demo"
+              ? "Evaluation tier — quote on request"
+              : "Example tier — quote on request",
+        },
+    highlights: plan.highlights,
+    cta: plan.cta,
+    emphasized: plan.emphasized,
+  };
+}
+
+/** Public cards: Demo, Basic, Premium, Custom. */
+export const pricingPlans: readonly PricingPlan[] = PLAN_CATALOG.filter(
+  (p) => p.public,
+).map(toPricingPlan);
