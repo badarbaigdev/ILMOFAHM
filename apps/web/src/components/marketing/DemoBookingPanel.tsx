@@ -1,18 +1,17 @@
 "use client";
 
-import { FormEvent, useId, useMemo, useState } from "react";
+import { useActionState, useId, useMemo, useState } from "react";
 
+import { MarketingSuccessDialog } from "@/components/marketing/MarketingSuccessDialog";
+import { useMarketingFormSurface } from "@/components/marketing/marketing-form-surface";
 import {
-  fieldErrorClass,
   fieldInputClass,
-  fieldLabelClass,
+  marketingFieldClasses,
   marketingFormGridClass,
 } from "@/components/marketing/form-styles";
-import {
-  type DemoFormValues,
-  type FieldErrors,
-  validateDemoForm,
-} from "@/features/marketing/validate";
+import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { submitDemoBookingFromForm } from "@/features/marketing-inbound/form-submitters";
+import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 
 const WEEKDAY_SLOTS = [
   "9:00",
@@ -25,72 +24,42 @@ const WEEKDAY_SLOTS = [
   "17:00",
 ] as const;
 
-const empty: DemoFormValues = {
-  name: "",
-  email: "",
-  schoolName: "",
-  phone: "",
-  preferredTime: "",
-  notes: "",
-};
-
 export function DemoBookingPanel() {
   const formId = useId();
-  const [values, setValues] = useState<DemoFormValues>(empty);
-  const [errors, setErrors] = useState<FieldErrors>({});
   const [selectedDay, setSelectedDay] = useState(8);
   const [selectedSlot, setSelectedSlot] = useState<string>("");
-  const [status, setStatus] = useState<"idle" | "invalid" | "validated">(
-    "idle",
+  const [state, formAction, pending] = useActionState(
+    submitDemoBookingFromForm,
+    initialSubmitMarketingLeadState,
   );
+  const errors = state.fieldErrors ?? {};
+  const surface = useMarketingFormSurface();
+  const fields = marketingFieldClasses(surface);
+  const successDialog = useMarketingSuccessDialog(state);
 
   const days = useMemo(() => {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    const count = new Date(year, month + 1, 0).getDate();
+    const count = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     return Array.from({ length: count }, (_, i) => i + 1);
   }, []);
 
-  function update<K extends keyof DemoFormValues>(
-    key: K,
-    value: DemoFormValues[K],
-  ) {
-    setValues((current) => ({ ...current, [key]: value }));
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const payload = {
-      ...values,
-      preferredTime:
-        selectedSlot && selectedDay
-          ? `Day ${selectedDay} at ${selectedSlot} PKT`
-          : values.preferredTime,
-    };
-    const nextErrors = validateDemoForm(payload);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setStatus("invalid");
-      return;
-    }
-    setStatus("validated");
-  }
+  const preferredTime =
+    selectedSlot && selectedDay
+      ? `${selectedDay} ${new Date().toLocaleString("en-PK", { month: "long" })} at ${selectedSlot} PKT`
+      : "";
 
   return (
-    <form noValidate onSubmit={onSubmit} className="space-y-5">
-      {status === "validated" ? (
-        <p
-          className="rounded-xl border border-teal/40 bg-teal/10 px-4 py-3 text-sm text-white"
-          role="status"
-        >
-          Booking details look valid. Scheduling is not live yet — we will connect
-          calendar delivery later.
-        </p>
-      ) : null}
-      {status === "invalid" ? (
+    <>
+    <form noValidate action={formAction} className="space-y-5">
+      <input type="hidden" name="website" value="" tabIndex={-1} aria-hidden />
+      <input type="hidden" name="calendarDay" value={String(selectedDay)} />
+      <input type="hidden" name="calendarSlot" value={selectedSlot} />
+      <input type="hidden" name="preferredTime" value={preferredTime} />
+      <input type="hidden" name="notes" value="" />
+
+      {state.error ? (
         <p className="text-sm text-red-300" role="alert">
-          Please correct the highlighted fields.
+          {state.error}
         </p>
       ) : null}
 
@@ -104,29 +73,24 @@ export function DemoBookingPanel() {
             year: "numeric",
           })}
         </p>
-        <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-white/55">
-          {["M", "T", "W", "T", "F", "S", "S"].map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </div>
         <div className="mt-2 grid grid-cols-7 gap-1">
           {days.map((day) => {
-            const isWeekend = new Date(
+            const weekend = new Date(
               new Date().getFullYear(),
               new Date().getMonth(),
               day,
             ).getDay();
-            const weekend = isWeekend === 0 || isWeekend === 6;
+            const isWeekend = weekend === 0 || weekend === 6;
             const selected = day === selectedDay;
             return (
               <button
                 key={day}
                 type="button"
-                disabled={weekend}
+                disabled={isWeekend || pending}
                 onClick={() => setSelectedDay(day)}
                 className={[
                   "rounded-lg py-2 text-sm",
-                  weekend
+                  isWeekend
                     ? "cursor-not-allowed text-white/25"
                     : "text-white/80 hover:bg-white/10",
                   selected ? "bg-white/20 font-semibold text-white" : "",
@@ -145,6 +109,7 @@ export function DemoBookingPanel() {
           <button
             key={slot}
             type="button"
+            disabled={pending}
             onClick={() => setSelectedSlot(slot)}
             className={[
               "rounded-full border px-3 py-1.5 text-xs font-medium",
@@ -160,71 +125,76 @@ export function DemoBookingPanel() {
 
       <div className={marketingFormGridClass}>
         <div>
-          <label className={fieldLabelClass} htmlFor={`${formId}-name`}>
+          <label className={fields.label} htmlFor={`${formId}-name`}>
             Name
           </label>
           <input
             id={`${formId}-name`}
+            name="name"
             className={fieldInputClass}
-            value={values.name}
-            onChange={(e) => update("name", e.target.value)}
+            disabled={pending}
             aria-invalid={Boolean(errors.name)}
           />
-          {errors.name ? (
-            <p className={fieldErrorClass}>{errors.name}</p>
-          ) : null}
+          {errors.name ? <p className={fields.error}>{errors.name}</p> : null}
         </div>
         <div>
-          <label className={fieldLabelClass} htmlFor={`${formId}-email`}>
+          <label className={fields.label} htmlFor={`${formId}-email`}>
             Email
           </label>
           <input
             id={`${formId}-email`}
+            name="email"
             type="email"
             className={fieldInputClass}
-            value={values.email}
-            onChange={(e) => update("email", e.target.value)}
+            disabled={pending}
             aria-invalid={Boolean(errors.email)}
           />
           {errors.email ? (
-            <p className={fieldErrorClass}>{errors.email}</p>
+            <p className={fields.error}>{errors.email}</p>
           ) : null}
         </div>
         <div>
-          <label className={fieldLabelClass} htmlFor={`${formId}-phone`}>
+          <label className={fields.label} htmlFor={`${formId}-phone`}>
             Phone
           </label>
           <input
             id={`${formId}-phone`}
+            name="phone"
             type="tel"
             className={fieldInputClass}
-            value={values.phone}
-            onChange={(e) => update("phone", e.target.value)}
+            disabled={pending}
           />
         </div>
         <div>
-          <label className={fieldLabelClass} htmlFor={`${formId}-school`}>
+          <label className={fields.label} htmlFor={`${formId}-school`}>
             School name
           </label>
           <input
             id={`${formId}-school`}
+            name="schoolName"
             className={fieldInputClass}
-            value={values.schoolName}
-            onChange={(e) => update("schoolName", e.target.value)}
+            disabled={pending}
             aria-invalid={Boolean(errors.schoolName)}
           />
           {errors.schoolName ? (
-            <p className={fieldErrorClass}>{errors.schoolName}</p>
+            <p className={fields.error}>{errors.schoolName}</p>
           ) : null}
         </div>
       </div>
 
       <button
         type="submit"
-        className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+        disabled={pending}
+        className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
       >
-        Book this hour
+        {pending ? "Booking…" : "Book this hour"}
       </button>
     </form>
+    <MarketingSuccessDialog
+      open={successDialog.open}
+      onClose={successDialog.close}
+      details={successDialog.details}
+    />
+    </>
   );
 }

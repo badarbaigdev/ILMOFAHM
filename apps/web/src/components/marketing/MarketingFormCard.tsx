@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
 
+import {
+  MarketingFormSurfaceProvider,
+  type MarketingFormSurface,
+} from "@/components/marketing/marketing-form-surface";
+
 type MarketingFormCardProps = {
   title: string;
   description?: string;
@@ -45,7 +50,13 @@ export function MarketingFormCard({
           {description}
         </p>
       ) : null}
-      <div className="mt-6">{children}</div>
+      <div className="mt-6">
+        <MarketingFormSurfaceProvider value={dark ? "dark" : "light"}>
+          {children}
+        </MarketingFormSurfaceProvider>
+      </div>
     </div>
   );
 }
+
+export type { MarketingFormSurface };

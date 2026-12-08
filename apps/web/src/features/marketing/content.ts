@@ -286,9 +286,8 @@ export const legalContent = {
   },
 } as const;
 
-export const formNotices = {
-  demoStage:
-    "Demo-stage form: your browser validates the fields, but messages are not stored or emailed yet. A server integration will be added in a later milestone.",
-  registerStage:
-    "Your application is stored as pending for platform review. Submitting does not create an active school or grant login access.",
+/** Short helper lines on public forms (no internal/dev wording). */
+export const formHelpers = {
+  register:
+    "We review every application and reply by email. You will receive sign-in instructions only after approval.",
 } as const;

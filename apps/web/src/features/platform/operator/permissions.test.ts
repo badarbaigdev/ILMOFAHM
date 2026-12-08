@@ -11,6 +11,8 @@ describe("platformOperatorHasPermission", () => {
     for (const permission of [
       "platform.public_site.read",
       "platform.public_site.manage",
+      "platform.marketing.read",
+      "platform.marketing.manage",
     ] as const) {
       assert.equal(platformOperatorHasPermission(permission), true);
       assert.ok(PLATFORM_PERMISSIONS.includes(permission));

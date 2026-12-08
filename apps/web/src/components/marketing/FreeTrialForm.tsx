@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useId, useState } from "react";
+import { useActionState, useId } from "react";
 
+import { MarketingSuccessDialog } from "@/components/marketing/MarketingSuccessDialog";
 import {
   fieldErrorClass,
   fieldHintClass,
@@ -11,37 +12,11 @@ import {
   marketingFormGridClass,
   marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
-import { formNotices } from "@/features/marketing/content";
-import {
-  type FieldErrors,
-  type TrialFormValues,
-  validateTrialForm,
-} from "@/features/marketing/validate";
+import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { submitFreeTrialLeadFromForm } from "@/features/marketing-inbound/form-submitters";
+import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 
-const empty: TrialFormValues = {
-  name: "",
-  email: "",
-  schoolName: "",
-  schoolWebsite: "",
-  city: "",
-  phone: "",
-  studentCount: "",
-  branchCount: "",
-  existingSystem: "",
-  notes: "",
-  scheduleMode: "schedule",
-  preferredWeekday: "",
-  preferredTime: "",
-};
-
-const WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-] as const;
-
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
 const TIMES = [
   "9:00–10:00",
   "10:00–11:00",
@@ -53,137 +28,42 @@ const TIMES = [
 
 export function FreeTrialForm() {
   const formId = useId();
-  const [values, setValues] = useState<TrialFormValues>(empty);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "invalid" | "validated">(
-    "idle",
+  const [state, formAction, pending] = useActionState(
+    submitFreeTrialLeadFromForm,
+    initialSubmitMarketingLeadState,
   );
-
-  function update<K extends keyof TrialFormValues>(
-    key: K,
-    value: TrialFormValues[K],
-  ) {
-    setValues((current) => ({ ...current, [key]: value }));
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextErrors = validateTrialForm(values);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setStatus("invalid");
-      return;
-    }
-    setStatus("validated");
-  }
+  const errors = state.fieldErrors ?? {};
+  const successDialog = useMarketingSuccessDialog(state);
 
   return (
-    <form noValidate onSubmit={onSubmit} className="space-y-5">
-      <p
-        className="rounded-xl border border-line/80 bg-field-fill px-4 py-3 text-sm text-muted"
-        role="note"
-      >
-        {formNotices.demoStage}
-      </p>
+    <>
+    <form noValidate action={formAction} className="space-y-5">
+      <div className="hidden" aria-hidden>
+        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
 
-      {status === "validated" ? (
-        <p
-          className="rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-sm text-ink"
-          role="status"
-        >
-          Your trial request looks valid. Delivery is not connected yet — we will
-          store requests in a later milestone.
-        </p>
-      ) : null}
-
-      {status === "invalid" ? (
+      {state.error ? (
         <p className="text-sm text-red-800" role="alert">
-          Please correct the highlighted fields.
+          {state.error}
         </p>
       ) : null}
 
       <div className={marketingFormGridClass}>
-        <Field
-          formId={formId}
-          id="name"
-          label="Name"
-          value={values.name}
-          error={errors.name}
-          onChange={(v) => update("name", v)}
-          autoComplete="name"
-        />
-        <Field
-          formId={formId}
-          id="email"
-          label="Email"
-          type="email"
-          value={values.email}
-          error={errors.email}
-          onChange={(v) => update("email", v)}
-          autoComplete="email"
-        />
-        <Field
-          formId={formId}
-          id="school"
-          label="School name"
-          value={values.schoolName}
-          error={errors.schoolName}
-          onChange={(v) => update("schoolName", v)}
-        />
-        <Field
-          formId={formId}
-          id="website"
-          label="School website"
-          optional
-          value={values.schoolWebsite}
-          onChange={(v) => update("schoolWebsite", v)}
-        />
-        <Field
-          formId={formId}
-          id="city"
-          label="City"
-          value={values.city}
-          error={errors.city}
-          onChange={(v) => update("city", v)}
-        />
-        <Field
-          formId={formId}
-          id="phone"
-          label="Phone"
-          type="tel"
-          value={values.phone}
-          error={errors.phone}
-          onChange={(v) => update("phone", v)}
-          autoComplete="tel"
-        />
-        <Field
-          formId={formId}
-          id="students"
-          label="Number of students"
-          optional
-          value={values.studentCount}
-          onChange={(v) => update("studentCount", v)}
-        />
-        <Field
-          formId={formId}
-          id="branches"
-          label="Number of branches"
-          optional
-          value={values.branchCount}
-          onChange={(v) => update("branchCount", v)}
-        />
+        <Field formId={formId} id="name" name="name" label="Name" error={errors.name} disabled={pending} />
+        <Field formId={formId} id="email" name="email" label="Email" type="email" error={errors.email} disabled={pending} />
+        <Field formId={formId} id="schoolName" name="schoolName" label="School name" error={errors.schoolName} disabled={pending} />
+        <Field formId={formId} id="schoolWebsite" name="schoolWebsite" label="School website" optional disabled={pending} />
+        <Field formId={formId} id="city" name="city" label="City" error={errors.city} disabled={pending} />
+        <Field formId={formId} id="phone" name="phone" label="Phone" type="tel" error={errors.phone} disabled={pending} />
+        <Field formId={formId} id="studentCount" name="studentCount" label="Number of students" optional disabled={pending} />
+        <Field formId={formId} id="branchCount" name="branchCount" label="Number of branches" optional disabled={pending} />
       </div>
 
       <div>
         <label className={fieldLabelClass} htmlFor={`${formId}-existing`}>
           Do you have an existing system?
         </label>
-        <select
-          id={`${formId}-existing`}
-          className={fieldInputClass}
-          value={values.existingSystem}
-          onChange={(e) => update("existingSystem", e.target.value)}
-        >
+        <select id={`${formId}-existing`} name="existingSystem" className={fieldInputClass} disabled={pending}>
           <option value="">Select…</option>
           <option value="spreadsheets">Spreadsheets / paper</option>
           <option value="other">Another software</option>
@@ -195,113 +75,85 @@ export function FreeTrialForm() {
         <label className={fieldLabelClass} htmlFor={`${formId}-notes`}>
           Anything we should know
         </label>
-        <textarea
-          id={`${formId}-notes`}
-          className={fieldTextareaClass}
-          value={values.notes}
-          onChange={(e) => update("notes", e.target.value)}
-        />
+        <textarea id={`${formId}-notes`} name="notes" className={fieldTextareaClass} disabled={pending} />
       </div>
 
       <fieldset className="space-y-3">
         <legend className={fieldLabelClass}>Demo scheduling</legend>
         <label className="flex cursor-pointer gap-3 rounded-xl border border-line bg-field-fill p-4">
-          <input
-            type="radio"
-            name="scheduleMode"
-            checked={values.scheduleMode === "schedule"}
-            onChange={() => update("scheduleMode", "schedule")}
-          />
-          <span className="text-sm text-ink">
-            Yes — pick a weekday and time for the demo
-          </span>
+          <input type="radio" name="scheduleMode" value="schedule" defaultChecked disabled={pending} />
+          <span className="text-sm text-ink">Yes — pick a weekday and time for the demo</span>
         </label>
         <label className="flex cursor-pointer gap-3 rounded-xl border border-line bg-field-fill p-4">
-          <input
-            type="radio"
-            name="scheduleMode"
-            checked={values.scheduleMode === "message"}
-            onChange={() => update("scheduleMode", "message")}
-          />
-          <span className="text-sm text-ink">
-            Not yet — send the trial request only
-          </span>
+          <input type="radio" name="scheduleMode" value="message" disabled={pending} />
+          <span className="text-sm text-ink">Not yet — send the trial request only</span>
         </label>
       </fieldset>
 
-      {values.scheduleMode === "schedule" ? (
-        <div className={marketingFormGridClass}>
-          <div>
-            <label className={fieldLabelClass} htmlFor={`${formId}-weekday`}>
-              Preferred weekday
-            </label>
-            <select
-              id={`${formId}-weekday`}
-              className={fieldInputClass}
-              value={values.preferredWeekday}
-              onChange={(e) => update("preferredWeekday", e.target.value)}
-              aria-invalid={Boolean(errors.preferredWeekday)}
-            >
-              <option value="">Select a weekday</option>
-              {WEEKDAYS.map((day) => (
-                <option key={day} value={day}>
-                  {day}
-                </option>
-              ))}
-            </select>
-            {errors.preferredWeekday ? (
-              <p className={fieldErrorClass}>{errors.preferredWeekday}</p>
-            ) : null}
-          </div>
-          <div>
-            <label className={fieldLabelClass} htmlFor={`${formId}-time`}>
-              Preferred time
-            </label>
-            <select
-              id={`${formId}-time`}
-              className={fieldInputClass}
-              value={values.preferredTime}
-              onChange={(e) => update("preferredTime", e.target.value)}
-            >
-              <option value="">Select a time</option>
-              {TIMES.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot} PKT
-                </option>
-              ))}
-            </select>
-            <p className={fieldHintClass}>Weekdays 9:00–17:00 — illustrative.</p>
-          </div>
+      <div className={marketingFormGridClass}>
+        <div>
+          <label className={fieldLabelClass} htmlFor={`${formId}-weekday`}>
+            Preferred weekday
+          </label>
+          <select id={`${formId}-weekday`} name="preferredWeekday" className={fieldInputClass} disabled={pending}>
+            <option value="">Select a weekday</option>
+            {WEEKDAYS.map((day) => (
+              <option key={day} value={day}>
+                {day}
+              </option>
+            ))}
+          </select>
+          {errors.preferredWeekday ? (
+            <p className={fieldErrorClass}>{errors.preferredWeekday}</p>
+          ) : null}
         </div>
-      ) : null}
+        <div>
+          <label className={fieldLabelClass} htmlFor={`${formId}-time`}>
+            Preferred time
+          </label>
+          <select id={`${formId}-time`} name="preferredTime" className={fieldInputClass} disabled={pending}>
+            <option value="">Select a time</option>
+            {TIMES.map((slot) => (
+              <option key={slot} value={slot}>
+                {slot} PKT
+              </option>
+            ))}
+          </select>
+          <p className={fieldHintClass}>Weekdays, 9:00–17:00 PKT</p>
+        </div>
+      </div>
 
-      <button type="submit" className={marketingFormSubmitClass}>
-        Book demo &amp; start free trial
+      <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
+        {pending ? "Submitting…" : "Book demo & start free trial"}
       </button>
     </form>
+    <MarketingSuccessDialog
+      open={successDialog.open}
+      onClose={successDialog.close}
+      details={successDialog.details}
+    />
+    </>
   );
 }
 
 function Field({
   formId,
   id,
+  name,
   label,
-  value,
-  error,
-  onChange,
   type = "text",
   optional,
-  autoComplete,
+  error,
+  disabled,
 }: {
   formId: string;
   id: string;
+  name: string;
   label: string;
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
   type?: string;
   optional?: boolean;
-  autoComplete?: string;
+  error?: string;
+  disabled?: boolean;
 }) {
   return (
     <div>
@@ -313,12 +165,11 @@ function Field({
       </label>
       <input
         id={`${formId}-${id}`}
+        name={name}
         type={type}
-        autoComplete={autoComplete}
         className={fieldInputClass}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
+        disabled={disabled}
       />
       {error ? <p className={fieldErrorClass}>{error}</p> : null}
     </div>

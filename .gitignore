@@ -85,6 +85,10 @@ README.md
 apps/web/README.md
 supabase/README.md
 
+# Presentation decks and slide outlines — local only, never push.
+presentations/
+apps/web/public/marketing/
+
 # Local product requirements / SRS / project briefs — keep on this machine only.
 # Engineering docs (ADRs, architecture, data-flows, security, runbooks) stay tracked.
 ILMOFAHM_Comprehensive_SRS.md

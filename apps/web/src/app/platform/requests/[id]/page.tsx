@@ -9,6 +9,7 @@ import {
   institutionTypeLabel,
   isInstitutionType,
 } from "@/features/institution/mode";
+import { RegistrationEmailDraft } from "@/features/platform/marketing-studio/registration-email-draft";
 import { getSchoolProvisioningSnapshot } from "@/features/schools/platform-queries";
 
 type Params = Promise<{ id: string }>;
@@ -210,6 +211,11 @@ export default async function PlatformRequestDetailPage({
           </div>
         ) : null}
       </dl>
+
+      <RegistrationEmailDraft
+        applicantName={application.applicantName}
+        schoolName={application.schoolName}
+      />
 
       <SchoolApplicationReviewForms
         applicationId={application.id}

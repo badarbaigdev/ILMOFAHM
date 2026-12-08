@@ -11,7 +11,9 @@ import {
   marketingFormGridClass,
   marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
-import { formNotices } from "@/features/marketing/content";
+import { MarketingSuccessDialog } from "@/components/marketing/MarketingSuccessDialog";
+import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { formHelpers } from "@/features/marketing/content";
 import { submitSchoolApplicationAction } from "@/features/school-applications/actions";
 import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
 
@@ -23,8 +25,10 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
   );
 
   const errors = state.fieldErrors ?? {};
+  const successDialog = useMarketingSuccessDialog(state);
 
   return (
+    <>
     <form
       noValidate
       action={formAction}
@@ -32,16 +36,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
         "relative w-full space-y-5",
         panel ? "" : "mx-auto max-w-xl",
       ].join(" ")}
-      aria-describedby={`${formId}-notice`}
     >
-      <p
-        id={`${formId}-notice`}
-        className="rounded-md border border-line bg-paper-elevated/70 px-4 py-3 text-sm leading-relaxed text-muted"
-        role="note"
-      >
-        {formNotices.registerStage}
-      </p>
-
       {/* Honeypot — visually and accessibly hidden; bots that fill it are rejected. */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor={`${formId}-website`}>Company website</label>
@@ -54,15 +49,6 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           defaultValue=""
         />
       </div>
-
-      {state.success ? (
-        <p
-          className="rounded-md border border-teal/30 bg-teal/10 px-4 py-3 text-sm text-ink"
-          role="status"
-        >
-          {state.success}
-        </p>
-      ) : null}
 
       {state.error ? (
         <p className="text-sm text-red-800" role="alert">
@@ -80,7 +66,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           name="schoolName"
           className={fieldInputClass}
           required
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.schoolName)}
           aria-describedby={
             errors.schoolName ? `${formId}-school-error` : undefined
@@ -103,7 +89,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           autoComplete="name"
           className={fieldInputClass}
           required
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.applicantName)}
           aria-describedby={
             errors.applicantName ? `${formId}-applicant-error` : undefined
@@ -127,7 +113,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           autoComplete="email"
           className={fieldInputClass}
           required
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.applicantEmail)}
           aria-describedby={
             errors.applicantEmail ? `${formId}-email-error` : undefined
@@ -150,7 +136,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           type="tel"
           autoComplete="tel"
           className={fieldInputClass}
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.phone)}
           aria-describedby={errors.phone ? `${formId}-phone-error` : undefined}
         />
@@ -171,7 +157,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           autoComplete="address-level2"
           className={fieldInputClass}
           required
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.city)}
           aria-describedby={errors.city ? `${formId}-city-error` : undefined}
         />
@@ -192,7 +178,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           className={fieldInputClass}
           required
           defaultValue=""
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.institutionType)}
           aria-describedby={
             errors.institutionType ? `${formId}-type-error` : undefined
@@ -224,7 +210,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
           id={`${formId}-message`}
           name="message"
           className={fieldTextareaClass}
-          disabled={pending || Boolean(state.success)}
+          disabled={pending}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={
             errors.message ? `${formId}-message-error` : undefined
@@ -237,17 +223,21 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
         ) : null}
       </div>
 
+      <p className="text-xs leading-relaxed text-muted">{formHelpers.register}</p>
+
       <button
         type="submit"
         className={marketingFormSubmitClass}
-        disabled={pending || Boolean(state.success)}
+        disabled={pending}
       >
-        {pending
-          ? "Submitting…"
-          : state.success
-            ? "Application submitted"
-            : "Submit application"}
+        {pending ? "Submitting…" : "Submit application"}
       </button>
     </form>
+    <MarketingSuccessDialog
+      open={successDialog.open}
+      onClose={successDialog.close}
+      details={successDialog.details}
+    />
+    </>
   );
 }
