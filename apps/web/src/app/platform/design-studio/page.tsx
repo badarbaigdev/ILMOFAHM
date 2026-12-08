@@ -1,0 +1,28 @@
+import { MarketingStudioPanel } from "@/features/platform/marketing-studio/studio-panel";
+import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
+
+export default async function DesignStudioPage() {
+  await requirePlatformOperatorPage("platform.marketing.read");
+
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
+    >
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
+        Marketing
+      </p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+        Design studio
+      </h1>
+      <p className="mt-2 max-w-2xl text-sm text-muted">
+        Brand kit, reply email templates, playbook cards, and presentation
+        assets for sales and school onboarding.
+      </p>
+      <div className="mt-8 max-w-5xl">
+        <MarketingStudioPanel />
+      </div>
+    </main>
+  );
+}

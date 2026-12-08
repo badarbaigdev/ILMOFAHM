@@ -61,10 +61,29 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
     ],
   },
   {
+    label: "Marketing inbound",
+    items: [
+      { href: "/platform/marketing/demo-bookings", label: "Demo & calendar" },
+      { href: "/platform/marketing/free-trials", label: "Free trial requests" },
+      { href: "/platform/marketing/contact", label: "Contact messages" },
+      { href: "/platform/design-studio", label: "Design studio" },
+    ],
+  },
+  {
     label: "Billing",
     items: [
       { href: "/platform/plans", label: "Plans" },
       { href: "/platform/subscriptions", label: "Subscriptions" },
+    ],
+  },
+  {
+    label: "Public website",
+    items: [
+      {
+        href: "/platform/public-site",
+        label: "Public Site Control",
+        exact: true,
+      },
     ],
   },
   {

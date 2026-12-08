@@ -9,14 +9,33 @@ import { brand } from "@/lib/brand";
 export const marketingNav = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/demo", label: "Request a demo" },
+  { href: "/free-trial", label: "Free trial" },
+  { href: "/demo", label: "Book a demo" },
   { href: "/contact", label: "Contact" },
-  { href: "/register-school", label: "Register school" },
+] as const;
+
+export const marketingOnboardingSteps = [
+  {
+    step: "Step 1",
+    title: "Book a live demo",
+    body: "Walk through attendance, fees, setup, and school isolation with someone who knows the product.",
+  },
+  {
+    step: "Step 2",
+    title: "1-month free trial",
+    body: "After the demo we open a trial school on ILMOFAHM so your team can use real workflows.",
+  },
+  {
+    step: "Step 3",
+    title: "Extend if you need",
+    body: "Trials can be extended on request while you finish evaluation — commercial terms stay separate.",
+  },
 ] as const;
 
 export const marketingCta = {
   register: { href: "/register-school", label: "Register your school" },
-  demo: { href: "/demo", label: "Request a demo" },
+  demo: { href: "/demo", label: "Book a demo" },
+  whatsapp: { label: "WhatsApp free trial" },
   signIn: { href: "/auth/sign-in", label: "Sign in" },
 } as const;
 
@@ -27,7 +46,33 @@ export const homeContent = {
     tagline: brand.tagline,
     lead: brand.descriptor,
     supporting:
-      "One secure workspace for school administration, academics, attendance, fees, and results — designed for institutions that need clear ownership and complete visibility.",
+      "Administration, attendance, fees, and results in one secure workspace — built for schools that need clear ownership at a glance.",
+  },
+  glimpse: {
+    heading: "See the essentials in one glance",
+    lead: "Four pillars schools ask about first. Deeper capability notes live on Features and Pricing.",
+    pillars: [
+      {
+        icon: "🏫",
+        title: "School-ready admin",
+        body: "Profiles, campuses, roles, and setup — each school isolated with server-enforced access.",
+      },
+      {
+        icon: "📋",
+        title: "Daily operations",
+        body: "Structure, attendance, and student records designed for real classrooms, not spreadsheets.",
+      },
+      {
+        icon: "💳",
+        title: "Fees & visibility",
+        body: "Fee tooling and reporting direction with audit-friendly changes — subscription billing separate.",
+      },
+      {
+        icon: "🌍",
+        title: "Built to grow",
+        body: "Multi-campus schools, Urdu/Arabic-ready structure, and platform review before you go live.",
+      },
+    ],
   },
   featureOverview: {
     heading: "Built for how schools actually run",
@@ -241,9 +286,8 @@ export const legalContent = {
   },
 } as const;
 
-export const formNotices = {
-  demoStage:
-    "Demo-stage form: your browser validates the fields, but messages are not stored or emailed yet. A server integration will be added in a later milestone.",
-  registerStage:
-    "Your application is stored as pending for platform review. Submitting does not create an active school or grant login access.",
+/** Short helper lines on public forms (no internal/dev wording). */
+export const formHelpers = {
+  register:
+    "We review every application and reply by email. You will receive sign-in instructions only after approval.",
 } as const;

@@ -1,6 +1,8 @@
+import type { MarketingFormSuccessDetails } from "@/features/marketing-inbound/types";
+
 export type SubmitSchoolApplicationState = {
   error: string | null;
-  success: string | null;
+  success: MarketingFormSuccessDetails | null;
   fieldErrors: Record<string, string>;
 };
 

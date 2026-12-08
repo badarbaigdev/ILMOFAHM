@@ -2,6 +2,8 @@
 
 import { type ReactNode, useId, useMemo, useState } from "react";
 
+import { ConsoleEmptyPlaceholder } from "@/components/ui/console-empty-placeholder";
+
 export const STATUS_BADGE_CLASS: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-800",
   enrolled: "bg-emerald-100 text-emerald-800",
@@ -356,9 +358,13 @@ export function SchoolDataTable<T>({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-muted">
-          {emptyMessage}
-        </p>
+        <div className="p-6">
+          <ConsoleEmptyPlaceholder
+            title={emptyMessage}
+            description="Items will appear here when available."
+            minHeight="10rem"
+          />
+        </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">

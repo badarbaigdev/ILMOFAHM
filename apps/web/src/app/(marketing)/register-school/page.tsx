@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageIntro } from "@/components/marketing/PageIntro";
+import { MarketingDarkHero } from "@/components/marketing/MarketingDarkHero";
+import { MarketingFormCard } from "@/components/marketing/MarketingFormCard";
+import { MarketingLeadSidebar } from "@/components/marketing/MarketingLeadSidebar";
 import { RegisterSchoolForm } from "@/components/marketing/RegisterSchoolForm";
 import { brand } from "@/lib/brand";
 
@@ -12,32 +14,29 @@ export const metadata: Metadata = {
 
 export default function RegisterSchoolPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-6xl flex-1 px-6 py-16 outline-none sm:px-10"
-    >
-      <PageIntro
-        heading="Register your school"
-        lead="Submit the details we need to review your institution. Approval and secure provisioning are handled by authorized platform operators — this page does not create an active school yet."
+    <main id="main-content" tabIndex={-1} className="outline-none">
+      <MarketingDarkHero
+        title="Register your school"
+        lead="Submit an application for platform review. This does not create an active school or login until operators approve and provision your workspace."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Register" }]}
+        showActions={false}
+        compact
       />
-      <div className="mt-12">
-        <RegisterSchoolForm />
-      </div>
-      <p className="mx-auto mt-10 max-w-xl text-sm text-muted">
-        Prefer a conversation first?{" "}
+      <section className="bg-paper py-10 sm:py-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 sm:px-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <MarketingLeadSidebar variant="trial" />
+          <MarketingFormCard title="School application">
+            <RegisterSchoolForm panel />
+          </MarketingFormCard>
+        </div>
+      </section>
+      <p className="mx-auto max-w-xl px-6 pb-10 text-center text-sm text-muted">
+        Evaluating first?{" "}
         <Link
-          href="/demo"
+          href="/free-trial"
           className="font-medium text-ink underline-offset-2 hover:underline"
         >
-          Request a demo
-        </Link>{" "}
-        or{" "}
-        <Link
-          href="/contact"
-          className="font-medium text-ink underline-offset-2 hover:underline"
-        >
-          contact us
+          Start with a free trial request
         </Link>
         .
       </p>

@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ContactForm } from "@/components/marketing/ContactForm";
-import { PageIntro } from "@/components/marketing/PageIntro";
+import { MarketingDarkHero } from "@/components/marketing/MarketingDarkHero";
+import { MarketingFormCard } from "@/components/marketing/MarketingFormCard";
+import { MarketingLeadSidebar } from "@/components/marketing/MarketingLeadSidebar";
+import { accentButtonClass } from "@/components/marketing/form-styles";
 import { contactPageContent } from "@/features/marketing/contact-content";
+import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -12,68 +16,57 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const whatsappHref = getWhatsAppTrialHref();
+
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-6xl flex-1 px-6 py-16 outline-none sm:px-10"
-    >
-      <PageIntro
-        heading={contactPageContent.heading}
+    <main id="main-content" tabIndex={-1} className="outline-none">
+      <MarketingDarkHero
+        title="Tell us about the school"
         lead={contactPageContent.lead}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        compact
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Link href="/demo" className={accentButtonClass}>
+              Book a calendar
+            </Link>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-xl border border-white/35 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              WhatsApp
+            </a>
+          </div>
+        }
       />
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-        <ContactForm />
-
-        <aside className="space-y-8">
-          <section aria-labelledby="contact-channels-heading">
-            <h2
-              id="contact-channels-heading"
-              className="font-display text-xl tracking-tight text-ink"
-            >
-              How we can help
-            </h2>
-            <ul className="mt-4 space-y-5">
-              {contactPageContent.channels.map((channel) => (
-                <li key={channel.title} className="border-t border-line pt-4">
-                  <h3 className="text-sm font-semibold text-ink">
-                    {channel.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-muted">{channel.body}</p>
-                  {channel.actionHref && channel.actionLabel ? (
-                    <p className="mt-2 text-sm">
-                      <Link
-                        href={channel.actionHref}
-                        className="font-medium text-teal underline-offset-2 hover:underline"
-                      >
-                        {channel.actionLabel}
-                      </Link>
-                    </p>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section
-            aria-labelledby="contact-office-heading"
-            className="rounded-xl border border-line bg-paper-elevated/70 p-5"
-          >
-            <h2
-              id="contact-office-heading"
-              className="text-sm font-semibold tracking-wide text-ink uppercase"
-            >
-              {contactPageContent.office.title}
-            </h2>
-            <ul className="mt-3 space-y-1 text-sm text-muted">
-              {contactPageContent.office.lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        </aside>
-      </div>
+      <section className="bg-paper py-10 sm:py-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 sm:px-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <aside className="flex flex-col gap-4">
+            <MarketingLeadSidebar variant="contact" />
+            <section className="rounded-2xl border border-line bg-paper-elevated p-5">
+              <h2 className="font-display text-lg text-ink">Demo calendar</h2>
+              <p className="mt-2 text-sm text-muted">
+                {contactPageContent.channels[1]?.body}
+              </p>
+              <Link
+                href="/demo"
+                className={[
+                  accentButtonClass,
+                  "mt-4 inline-flex w-full justify-center",
+                ].join(" ")}
+              >
+                Book a calendar
+              </Link>
+            </section>
+          </aside>
+          <MarketingFormCard title="Send a message">
+            <ContactForm panel />
+          </MarketingFormCard>
+        </div>
+      </section>
     </main>
   );
 }

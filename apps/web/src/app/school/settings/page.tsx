@@ -14,6 +14,8 @@ import {
   SchoolProfilePanel,
 } from "@/features/schools/setup/setup-panels";
 import { getRequestSchoolSlug } from "@/lib/tenancy/request";
+import { loadSchoolPublicListingDefaults } from "@/features/schools/public-listing/queries";
+import { SchoolPublicListingPanel } from "@/features/schools/public-listing/panel";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const SETTINGS_SECTIONS = [
@@ -21,6 +23,11 @@ const SETTINGS_SECTIONS = [
   { id: "branding", label: "Customize", headingId: "school-branding-heading" },
   { id: "locale", label: "Localization", headingId: "school-locale-heading" },
   { id: "campuses", label: "Campuses", headingId: "school-campuses-heading" },
+  {
+    id: "public-listing",
+    label: "Public listing",
+    headingId: "school-public-listing-heading",
+  },
 ] as const;
 
 type PageProps = {
@@ -94,6 +101,14 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
     SETTINGS_SECTIONS.find((s) => s.id === activeSection) ??
     SETTINGS_SECTIONS[0];
 
+  let publicListingDefaults = null;
+  if (activeSection === "public-listing" && active.canManage) {
+    publicListingDefaults = await loadSchoolPublicListingDefaults(
+      supabase,
+      active.school,
+    );
+  }
+
   return (
     <main
       id="main-content"
@@ -155,6 +170,22 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
             campuses={active.campuses}
             canManage={active.canManage}
           />
+        ) : null}
+        {activeSection === "public-listing" ? (
+          active.canManage ? (
+            publicListingDefaults ? (
+              <SchoolPublicListingPanel defaults={publicListingDefaults} />
+            ) : (
+              <p className="mt-4 text-sm text-muted">
+                Public listing is not available until database migrations are
+                applied.
+              </p>
+            )
+          ) : (
+            <p className="mt-4 text-sm text-muted">
+              Only school administrators can submit a public website listing.
+            </p>
+          )
         ) : null}
       </div>
     </main>

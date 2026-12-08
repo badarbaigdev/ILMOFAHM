@@ -95,15 +95,18 @@ export async function submitSchoolApplicationAction(
 
     return {
       error: null,
-      success:
-        "Your school application was received and is pending review. It is not an active school yet — a platform administrator will follow up.",
+      success: {
+        contactName: validated.value.applicantName,
+        schoolName: validated.value.schoolName,
+        kind: "school_registration",
+      },
       fieldErrors: {},
     };
   } catch (error) {
     if (isEnvValidationError(error)) {
       return {
         error:
-          "Registration is temporarily unavailable (server configuration). Please try again later.",
+          "Registration is temporarily unavailable. Please try again later.",
         success: null,
         fieldErrors: {},
       };
