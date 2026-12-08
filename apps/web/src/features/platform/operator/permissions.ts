@@ -15,6 +15,8 @@ export const PLATFORM_PERMISSIONS = [
   "platform.operators.manage",
   "platform.subscriptions.read",
   "platform.subscriptions.manage",
+  "platform.public_site.read",
+  "platform.public_site.manage",
 ] as const;
 
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];

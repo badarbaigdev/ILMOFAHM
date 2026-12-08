@@ -68,6 +68,16 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
     ],
   },
   {
+    label: "Public website",
+    items: [
+      {
+        href: "/platform/public-site",
+        label: "Public Site Control",
+        exact: true,
+      },
+    ],
+  },
+  {
     label: "Access",
     items: [
       { href: "/platform/password-recovery", label: "Password recovery" },

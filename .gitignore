@@ -75,6 +75,16 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 
+# Local development READMEs and runbooks — stay on disk; never push to GitHub.
+# After `git rm --cached` on these paths, keep them gitignored so `git add` does not pick them up again.
+docs/10-local-development-and-database-runbook.md
+docs/local/
+README.local.md
+**/README.local.md
+README.md
+apps/web/README.md
+supabase/README.md
+
 # Local product requirements / SRS / project briefs — keep on this machine only.
 # Engineering docs (ADRs, architecture, data-flows, security, runbooks) stay tracked.
 ILMOFAHM_Comprehensive_SRS.md

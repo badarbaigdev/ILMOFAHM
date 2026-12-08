@@ -9,9 +9,32 @@ import {
   homeContent,
   marketingCta,
 } from "@/features/marketing/content";
+import {
+  HeadlinesCarousel,
+  NotificationsStrip,
+  PublicReviewsSection,
+  SchoolLogosRow,
+  SchoolShowcaseSlider,
+} from "@/features/marketing/public-site/home-sections";
+import {
+  isSectionEnabled,
+  loadPublicSitePayload,
+} from "@/features/marketing/public-site/load-payload";
 import { pricingPage, pricingPlans } from "@/features/marketing/pricing";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  let publicPayload: Awaited<ReturnType<typeof loadPublicSitePayload>> | null =
+    null;
+  try {
+    const supabase = await createServerSupabaseClient();
+    publicPayload = await loadPublicSitePayload(supabase);
+  } catch {
+    publicPayload = null;
+  }
+  const showSection = (key: string) =>
+    !publicPayload || isSectionEnabled(publicPayload, key);
+
   const previewPlans = pricingPlans.slice(0, 2);
   const capabilityItems = featuresContent.groups.flatMap((group) =>
     group.items.map((item) => ({
@@ -61,6 +84,14 @@ export default function HomePage() {
         </div>
       </section>
 
+      {publicPayload && isSectionEnabled(publicPayload, "headlines") ? (
+        <HeadlinesCarousel headlines={publicPayload.headlines} />
+      ) : null}
+      {publicPayload && isSectionEnabled(publicPayload, "notifications") ? (
+        <NotificationsStrip notifications={publicPayload.notifications} />
+      ) : null}
+
+      {showSection("feature_overview") ? (
       <section
         aria-labelledby="feature-overview-heading"
         className="border-t border-line/80"
@@ -97,7 +128,9 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+      ) : null}
 
+      {showSection("capabilities") ? (
       <section
         aria-labelledby="capabilities-heading"
         className="border-t border-line/80 bg-paper-elevated/40"
@@ -132,7 +165,9 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+      ) : null}
 
+      {showSection("benefits") ? (
       <section
         aria-labelledby="benefits-heading"
         className="border-t border-line/80"
@@ -159,7 +194,26 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+      ) : null}
 
+      {publicPayload &&
+      isSectionEnabled(publicPayload, "school_showcase") &&
+      publicPayload.settings.showcaseEnabled ? (
+        <SchoolShowcaseSlider
+          schools={publicPayload.showcaseSchools}
+          settings={publicPayload.settings}
+        />
+      ) : null}
+      {publicPayload && isSectionEnabled(publicPayload, "school_logos") ? (
+        <SchoolLogosRow schools={publicPayload.schools} />
+      ) : null}
+      {publicPayload &&
+      isSectionEnabled(publicPayload, "reviews") &&
+      publicPayload.settings.reviewsEnabled ? (
+        <PublicReviewsSection reviews={publicPayload.reviews} />
+      ) : null}
+
+      {showSection("pricing_preview") ? (
       <section
         aria-labelledby="pricing-preview-heading"
         className="border-t border-line/80"
@@ -205,7 +259,9 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+      ) : null}
 
+      {showSection("faq") ? (
       <section
         aria-labelledby="faq-heading"
         className="border-t border-line/80 bg-paper-elevated/40"
@@ -229,7 +285,9 @@ export default function HomePage() {
           </dl>
         </div>
       </section>
+      ) : null}
 
+      {showSection("closing_cta") ? (
       <section
         aria-labelledby="closing-cta-heading"
         className="border-t border-line/80"
@@ -255,6 +313,7 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      ) : null}
     </main>
   );
 }

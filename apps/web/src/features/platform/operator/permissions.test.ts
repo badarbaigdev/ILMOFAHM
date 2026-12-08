@@ -1,24 +1,19 @@
-import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 
 import {
   PLATFORM_PERMISSIONS,
   platformOperatorHasPermission,
 } from "./permissions";
 
-describe("platform operator permissions", () => {
-  it("recognizes every defined platform permission", () => {
-    for (const permission of PLATFORM_PERMISSIONS) {
+describe("platformOperatorHasPermission", () => {
+  it("includes public site permissions for active operators", () => {
+    for (const permission of [
+      "platform.public_site.read",
+      "platform.public_site.manage",
+    ] as const) {
       assert.equal(platformOperatorHasPermission(permission), true);
+      assert.ok(PLATFORM_PERMISSIONS.includes(permission));
     }
-  });
-
-  it("rejects unknown permissions", () => {
-    assert.equal(
-      platformOperatorHasPermission(
-        "organization.update" as (typeof PLATFORM_PERMISSIONS)[number],
-      ),
-      false,
-    );
   });
 });

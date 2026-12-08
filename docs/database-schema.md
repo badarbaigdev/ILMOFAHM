@@ -1,7 +1,7 @@
 # ILMOFAHM — Database Schema
 
 **Status:** Phase 11 school teachers + student fees added  
-**Last updated:** 2026-10-22  
+**Last updated:** 2026-12-07  
 **Source of truth:** `supabase/migrations/*.sql`
 
 ## Clean-database strategy
@@ -40,9 +40,10 @@ supabase test db                    # RLS / constraint allow-deny suite
 | `schools` | School tenant root (`provisioning` → `pending_setup` → `active` / `suspended` / `closed`) |
 | `school_campuses` | Locations belonging to a school; at most one `is_default` per school; contact/code + brand overrides |
 | `school_holidays` | Named holiday dates per school (RPC writes only) |
-| `subscription_plans` | ILMOFAHM SaaS plan catalog (`starter` / `growth` / `institution`) |
+| `subscription_plans` | ILMOFAHM SaaS plan catalog (`demo` / `basic` / `premium` / `custom`) |
 | `school_subscriptions` | Current/historical SaaS subscriptions per school (not student fees) |
 | `subscription_payments` | Manual SaaS payment records (no payment gateway) |
+| `school_subscription_change_requests` | School upgrade/downgrade/cancel requests awaiting operator review |
 | `profiles` | Auth-linked profile (no passwords; not an authorization source) |
 | `school_memberships` | User ↔ school role (`owner`, `admin`, `teacher`, `accountant`, `staff`) + status |
 | `school_applications` | Public registration requests; privileged review/provision fields operator-only |
@@ -66,6 +67,12 @@ supabase test db                    # RLS / constraint allow-deny suite
 | `school_fee_payments` | Append-only manual fee receipts (idempotent) |
 | `platform_operators` | Platform admin authorization (no self-service writes) |
 | `audit_events` | Append-only audit; optional `school_id` for school-scoped events |
+| `public_school_display` | Per-school public visibility, logo, showcase order (operator-managed) |
+| `public_school_reviews` | Public school reviews; moderation vs publish visibility |
+| `public_site_notifications` | Timed public notifications |
+| `public_site_headlines` | Homepage headline carousel items |
+| `public_site_sections` | Enable/disable marketing homepage sections |
+| `public_site_settings` | Global public display settings (singleton) |
 
 ### Security highlights
 
@@ -119,5 +126,8 @@ Still present from earlier milestones (profile, branding, academic structure, or
 | `20261021470000_school_teachers.sql` | Teacher HR directory + RPCs |
 | `20261021480000_school_fees.sql` | Fee heads/charges/payments + fee-manager helper |
 | `20261021480100_school_fee_payment_idempotency_order.sql` | Idempotent payment replay before paid guards |
+| `20261201120000_saas_plans_and_change_requests.sql` | SaaS plan catalog refresh + plan change requests |
+| `20261207140000_public_site_control.sql` | Public website control tables, operator RPCs, anon payload |
+| `20261207180000_public_school_listing_submissions.sql` | School-submitted listings → operator approval → public cards |
 
-Tests: … + `school_students_enrolments`, `school_guardians`, `school_attendance`, `school_student_import`, `school_teachers`, `school_fees`
+Tests: … + `school_students_enrolments`, `school_guardians`, `school_attendance`, `school_student_import`, `school_teachers`, `school_fees`, `public_site_control`
