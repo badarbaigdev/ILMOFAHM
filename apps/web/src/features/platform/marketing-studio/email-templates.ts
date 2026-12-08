@@ -94,6 +94,8 @@ export const EMAIL_TEMPLATES: EmailTemplate[] = [
   },
 ];
 
-export function getEmailTemplate(id: EmailTemplateId): EmailTemplate | undefined {
+export function getEmailTemplate(
+  id: EmailTemplateId,
+): EmailTemplate | undefined {
   return EMAIL_TEMPLATES.find((t) => t.id === id);
 }

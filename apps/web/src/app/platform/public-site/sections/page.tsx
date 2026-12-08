@@ -22,8 +22,8 @@ export default async function PublicSiteSectionsPage() {
     <div className="space-y-4">
       <p className="text-sm text-muted">
         Disabling a section hides it on the public homepage without deleting
-        underlying content. Global display settings can still override individual
-        items.
+        underlying content. Global display settings can still override
+        individual items.
       </p>
       <SectionsPanel sections={sections} />
     </div>

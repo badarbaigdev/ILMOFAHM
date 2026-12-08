@@ -20,7 +20,10 @@ import {
   isSectionEnabled,
   loadPublicSitePayload,
 } from "@/features/marketing/public-site/load-payload";
-import { capacityPricingTiers, pricingPage } from "@/features/marketing/pricing";
+import {
+  capacityPricingTiers,
+  pricingPage,
+} from "@/features/marketing/pricing";
 import { brand } from "@/lib/brand";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -110,7 +113,10 @@ export default async function HomePage() {
                   <p className="text-sm text-muted">{tier.studentLabel}</p>
                   <p className="mt-1 font-display text-2xl text-ink">
                     {tier.amountLabel}
-                    <span className="text-sm font-normal text-muted"> / mo</span>
+                    <span className="text-sm font-normal text-muted">
+                      {" "}
+                      / mo
+                    </span>
                   </p>
                 </li>
               ))}

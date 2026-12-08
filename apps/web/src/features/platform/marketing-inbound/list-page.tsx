@@ -29,8 +29,9 @@ export async function MarketingInboundListPage({
 }) {
   const params = await searchParams;
   const statusParam = params.status?.trim() || "all";
-  const statusFilter =
-    STATUS_TABS.some((t) => t.id === statusParam) ? statusParam : "all";
+  const statusFilter = STATUS_TABS.some((t) => t.id === statusParam)
+    ? statusParam
+    : "all";
 
   const { supabase } = await requirePlatformOperatorPage(
     "platform.marketing.read",

@@ -4,7 +4,8 @@ import { createContext, useContext } from "react";
 
 export type MarketingFormSurface = "light" | "dark";
 
-const MarketingFormSurfaceContext = createContext<MarketingFormSurface>("light");
+const MarketingFormSurfaceContext =
+  createContext<MarketingFormSurface>("light");
 
 export function MarketingFormSurfaceProvider({
   value,

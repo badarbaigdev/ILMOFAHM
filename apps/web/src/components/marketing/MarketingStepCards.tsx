@@ -10,7 +10,10 @@ type MarketingStepCardsProps = {
 
 export function MarketingStepCards({ steps }: MarketingStepCardsProps) {
   return (
-    <section aria-label="How it works" className="border-b border-line/80 bg-paper">
+    <section
+      aria-label="How it works"
+      className="border-b border-line/80 bg-paper"
+    >
       <div className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-8 sm:grid-cols-3 sm:px-10 sm:py-10">
         {steps.map((item) => (
           <article
@@ -23,7 +26,9 @@ export function MarketingStepCards({ steps }: MarketingStepCardsProps) {
             <h2 className="mt-2 font-display text-lg font-semibold text-ink">
               {item.title}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{item.body}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {item.body}
+            </p>
           </article>
         ))}
       </div>

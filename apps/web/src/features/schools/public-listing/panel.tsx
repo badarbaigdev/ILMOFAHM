@@ -37,7 +37,10 @@ export function SchoolPublicListingPanel({
 }: {
   defaults: SchoolPublicListingFormDefaults;
 }) {
-  const [state, action] = useFormState(submitSchoolPublicListingAction, initial);
+  const [state, action] = useFormState(
+    submitSchoolPublicListingAction,
+    initial,
+  );
   const readOnly = defaults.listingStatus === "pending_review";
 
   return (
@@ -45,8 +48,8 @@ export function SchoolPublicListingPanel({
       <h2 className="text-lg font-semibold text-ink">Public website listing</h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Submit your school name, logo, address, and a short review from school
-        administration. Platform operators approve listings before they appear on
-        the public site.
+        administration. Platform operators approve listings before they appear
+        on the public site.
       </p>
 
       <p className="mt-3 text-sm font-medium text-ink">

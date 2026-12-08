@@ -25,7 +25,11 @@ export async function submitContactLeadFromForm(
   };
   const errors = validateContactForm(values);
   if (Object.keys(errors).length > 0) {
-    return { ...initialSubmitMarketingLeadState, fieldErrors: errors, error: "Please correct the highlighted fields." };
+    return {
+      ...initialSubmitMarketingLeadState,
+      fieldErrors: errors,
+      error: "Please correct the highlighted fields.",
+    };
   }
   const honeypot = String(formData.get("website") ?? "");
   return submitMarketingLead({
@@ -54,13 +58,18 @@ export async function submitFreeTrialLeadFromForm(
     branchCount: String(formData.get("branchCount") ?? ""),
     existingSystem: String(formData.get("existingSystem") ?? ""),
     notes: String(formData.get("notes") ?? ""),
-    scheduleMode: formData.get("scheduleMode") === "message" ? "message" : "schedule",
+    scheduleMode:
+      formData.get("scheduleMode") === "message" ? "message" : "schedule",
     preferredWeekday: String(formData.get("preferredWeekday") ?? ""),
     preferredTime: String(formData.get("preferredTime") ?? ""),
   };
   const errors = validateTrialForm(values);
   if (Object.keys(errors).length > 0) {
-    return { ...initialSubmitMarketingLeadState, fieldErrors: errors as FieldErrors, error: "Please correct the highlighted fields." };
+    return {
+      ...initialSubmitMarketingLeadState,
+      fieldErrors: errors as FieldErrors,
+      error: "Please correct the highlighted fields.",
+    };
   }
   return submitMarketingLead({
     kind: "free_trial",
@@ -98,7 +107,11 @@ export async function submitDemoBookingFromForm(
   };
   const errors = validateDemoForm(values);
   if (Object.keys(errors).length > 0) {
-    return { ...initialSubmitMarketingLeadState, fieldErrors: errors, error: "Please correct the highlighted fields." };
+    return {
+      ...initialSubmitMarketingLeadState,
+      fieldErrors: errors,
+      error: "Please correct the highlighted fields.",
+    };
   }
   return submitMarketingLead({
     kind: "demo_booking",

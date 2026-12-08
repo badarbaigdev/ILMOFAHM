@@ -112,7 +112,10 @@ export async function updateSchoolDisplayAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not update school display.", success: null };
+    return {
+      error: error.message || "Could not update school display.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -140,7 +143,10 @@ export async function bulkSchoolDisplayAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not apply bulk update.", success: null };
+    return {
+      error: error.message || "Could not apply bulk update.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -163,12 +169,16 @@ export async function moderateReviewAction(
     p_review_id: reviewId,
     p_moderation_status: status,
     p_is_publicly_visible: boolField(formData, "is_publicly_visible"),
-    p_moderator_notes: String(formData.get("moderator_notes") ?? "").trim() || null,
+    p_moderator_notes:
+      String(formData.get("moderator_notes") ?? "").trim() || null,
     p_body: String(formData.get("body") ?? "").trim() || null,
   });
 
   if (error) {
-    return { error: error.message || "Could not moderate review.", success: null };
+    return {
+      error: error.message || "Could not moderate review.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -197,7 +207,10 @@ export async function saveNotificationAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not save notification.", success: null };
+    return {
+      error: error.message || "Could not save notification.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -219,7 +232,10 @@ export async function deleteNotificationAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not delete notification.", success: null };
+    return {
+      error: error.message || "Could not delete notification.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -237,8 +253,10 @@ export async function saveHeadlineAction(
     p_id: id,
     p_title: String(formData.get("title") ?? ""),
     p_short_description: String(formData.get("short_description") ?? ""),
-    p_full_description: String(formData.get("full_description") ?? "").trim() || null,
-    p_banner_image_url: String(formData.get("banner_image_url") ?? "").trim() || null,
+    p_full_description:
+      String(formData.get("full_description") ?? "").trim() || null,
+    p_banner_image_url:
+      String(formData.get("banner_image_url") ?? "").trim() || null,
     p_publication_status: String(formData.get("publication_status") ?? "draft"),
     p_is_active: boolField(formData, "is_active") ?? false,
     p_starts_at: String(formData.get("starts_at") ?? "").trim() || null,
@@ -248,7 +266,10 @@ export async function saveHeadlineAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not save headline.", success: null };
+    return {
+      error: error.message || "Could not save headline.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -265,10 +286,15 @@ export async function deleteHeadlineAction(
   }
 
   const { supabase } = await requireManager();
-  const { error } = await supabase.rpc("delete_public_site_headline", { p_id: id });
+  const { error } = await supabase.rpc("delete_public_site_headline", {
+    p_id: id,
+  });
 
   if (error) {
-    return { error: error.message || "Could not delete headline.", success: null };
+    return {
+      error: error.message || "Could not delete headline.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -296,7 +322,10 @@ export async function updateSectionAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not update section.", success: null };
+    return {
+      error: error.message || "Could not update section.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();
@@ -326,7 +355,10 @@ export async function updateSettingsAction(
   });
 
   if (error) {
-    return { error: error.message || "Could not save settings.", success: null };
+    return {
+      error: error.message || "Could not save settings.",
+      success: null,
+    };
   }
 
   revalidatePublicSite();

@@ -10,7 +10,9 @@ export async function updateMarketingLeadStatusAction(
   formData: FormData,
 ): Promise<void> {
   const leadId = String(formData.get("leadId") ?? "").trim();
-  const status = String(formData.get("status") ?? "").trim() as MarketingLeadStatus;
+  const status = String(
+    formData.get("status") ?? "",
+  ).trim() as MarketingLeadStatus;
   const notes = String(formData.get("operatorNotes") ?? "").trim();
 
   if (!leadId) {

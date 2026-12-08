@@ -23,7 +23,8 @@ type TabId = (typeof tabs)[number]["id"];
 
 export function MarketingStudioPanel() {
   const [tab, setTab] = useState<TabId>("brand");
-  const [templateId, setTemplateId] = useState<EmailTemplateId>("demo_confirmation");
+  const [templateId, setTemplateId] =
+    useState<EmailTemplateId>("demo_confirmation");
   const [recipientName, setRecipientName] = useState("Sara Ahmed");
   const [schoolName, setSchoolName] = useState("Northvale Academy");
 
@@ -104,7 +105,9 @@ export function MarketingStudioPanel() {
               <select
                 className="mt-1 w-full rounded-lg border border-line px-3 py-2"
                 value={templateId}
-                onChange={(e) => setTemplateId(e.target.value as EmailTemplateId)}
+                onChange={(e) =>
+                  setTemplateId(e.target.value as EmailTemplateId)
+                }
               >
                 {EMAIL_TEMPLATES.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -130,8 +133,7 @@ export function MarketingStudioPanel() {
               />
             </label>
             <p className="text-xs text-muted">
-              Subject:{" "}
-              <strong>{getEmailTemplate(templateId)?.subject}</strong>
+              Subject: <strong>{getEmailTemplate(templateId)?.subject}</strong>
             </p>
           </section>
           <section className="rounded-xl border border-line p-5">
@@ -167,7 +169,9 @@ export function MarketingStudioPanel() {
 
       {tab === "handouts" ? (
         <div className="mt-6 space-y-4 rounded-xl border border-line p-5">
-          <h2 className="font-semibold text-ink">Presentation &amp; handouts</h2>
+          <h2 className="font-semibold text-ink">
+            Presentation &amp; handouts
+          </h2>
           <p className="text-sm text-muted">
             Deck files live in the local-only{" "}
             <code className="text-ink-soft">presentations/</code> folder (not in

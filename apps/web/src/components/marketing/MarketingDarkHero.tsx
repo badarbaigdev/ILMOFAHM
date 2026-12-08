@@ -55,7 +55,9 @@ export function MarketingDarkHero({
           <h1
             className={[
               "mt-3 font-display font-semibold leading-[1.05] tracking-tight text-white",
-              compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl lg:text-[3.25rem]",
+              compact
+                ? "text-3xl sm:text-4xl"
+                : "text-4xl sm:text-5xl lg:text-[3.25rem]",
             ].join(" ")}
           >
             {title}

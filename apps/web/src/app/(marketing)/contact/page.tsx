@@ -23,10 +23,7 @@ export default function ContactPage() {
       <MarketingDarkHero
         title="Tell us about the school"
         lead={contactPageContent.lead}
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Contact" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         compact
         actions={
           <div className="flex flex-wrap gap-3">
@@ -56,9 +53,10 @@ export default function ContactPage() {
               </p>
               <Link
                 href="/demo"
-                className={[accentButtonClass, "mt-4 inline-flex w-full justify-center"].join(
-                  " ",
-                )}
+                className={[
+                  accentButtonClass,
+                  "mt-4 inline-flex w-full justify-center",
+                ].join(" ")}
               >
                 Book a calendar
               </Link>

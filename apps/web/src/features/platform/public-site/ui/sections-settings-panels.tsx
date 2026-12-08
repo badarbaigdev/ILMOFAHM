@@ -33,7 +33,10 @@ function SectionRowForm({ section }: { section: SectionRow }) {
 
   return (
     <li className="rounded-xl border border-line bg-paper-elevated p-4">
-      <form action={action} className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+      <form
+        action={action}
+        className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between"
+      >
         <input type="hidden" name="section_key" value={section.key} />
         <div>
           <p className="font-medium text-ink">{section.title}</p>
@@ -91,7 +94,10 @@ export function SettingsPanel({ settings }: { settings: SettingsRow }) {
   const [state, action] = useFormState(updateSettingsAction, initial);
 
   return (
-    <form action={action} className="max-w-2xl space-y-4 rounded-xl border border-line bg-paper-elevated p-5">
+    <form
+      action={action}
+      className="max-w-2xl space-y-4 rounded-xl border border-line bg-paper-elevated p-5"
+    >
       {state.error ? (
         <p role="alert" className="text-sm text-red-700">
           {state.error}
@@ -101,14 +107,36 @@ export function SettingsPanel({ settings }: { settings: SettingsRow }) {
         <p className="text-sm text-emerald-700">{state.success}</p>
       ) : null}
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-semibold text-ink">Global toggles</legend>
+        <legend className="text-sm font-semibold text-ink">
+          Global toggles
+        </legend>
         {(
           [
-            { name: "showcase_enabled", label: "School showcase", checked: settings.showcase_enabled },
-            { name: "reviews_enabled", label: "Public reviews", checked: settings.reviews_enabled },
-            { name: "notifications_enabled", label: "Notifications", checked: settings.notifications_enabled },
-            { name: "headlines_enabled", label: "Headlines", checked: settings.headlines_enabled },
-            { name: "slider_autoplay", label: "Slider autoplay", checked: settings.slider_autoplay },
+            {
+              name: "showcase_enabled",
+              label: "School showcase",
+              checked: settings.showcase_enabled,
+            },
+            {
+              name: "reviews_enabled",
+              label: "Public reviews",
+              checked: settings.reviews_enabled,
+            },
+            {
+              name: "notifications_enabled",
+              label: "Notifications",
+              checked: settings.notifications_enabled,
+            },
+            {
+              name: "headlines_enabled",
+              label: "Headlines",
+              checked: settings.headlines_enabled,
+            },
+            {
+              name: "slider_autoplay",
+              label: "Slider autoplay",
+              checked: settings.slider_autoplay,
+            },
           ] as const
         ).map((item) => (
           <label key={item.name} className="flex items-center gap-2 text-sm">

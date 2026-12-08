@@ -85,9 +85,7 @@ export async function listSchoolDisplayRows(
 ): Promise<SchoolDisplayAdminRow[]> {
   const { data: schools, error } = await supabase
     .from("schools")
-    .select(
-      "id, name, slug, status, city, region, brand_logo_url, created_at",
-    )
+    .select("id, name, slug, status, city, region, brand_logo_url, created_at")
     .order("name", { ascending: true });
 
   if (error) {
@@ -175,11 +173,18 @@ export async function listReviewAdminRows(
     throw new Error(error.message || "Could not list reviews.");
   }
 
-  const schoolIds = [...new Set((reviews ?? []).map((r) => r.school_id as string))];
+  const schoolIds = [
+    ...new Set((reviews ?? []).map((r) => r.school_id as string)),
+  ];
   const { data: schools } = await supabase
     .from("schools")
     .select("id, name")
-    .in("id", schoolIds.length > 0 ? schoolIds : ["00000000-0000-0000-0000-000000000000"]);
+    .in(
+      "id",
+      schoolIds.length > 0
+        ? schoolIds
+        : ["00000000-0000-0000-0000-000000000000"],
+    );
 
   const nameById = new Map(
     (schools ?? []).map((s) => [s.id as string, s.name as string]),

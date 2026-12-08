@@ -55,9 +55,7 @@ export function MarketingLeadsTable({
                 </Link>
                 <p className="text-xs text-muted">{lead.contactEmail}</p>
               </td>
-              <td className="px-4 py-3 text-muted">
-                {lead.schoolName ?? "—"}
-              </td>
+              <td className="px-4 py-3 text-muted">{lead.schoolName ?? "—"}</td>
               <td className="px-4 py-3">
                 {marketingLeadStatusLabel[lead.status]}
               </td>
