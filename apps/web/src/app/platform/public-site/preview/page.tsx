@@ -39,7 +39,10 @@ export default async function PublicSitePreviewPage() {
           Draft preview for operators — includes unpublished content where
           applicable. Visitors only see the live public payload.
         </p>
-        <Link href="/" className="font-semibold text-teal no-underline hover:underline">
+        <Link
+          href="/"
+          className="font-semibold text-teal no-underline hover:underline"
+        >
           Open live homepage
         </Link>
       </div>
@@ -60,7 +63,8 @@ export default async function PublicSitePreviewPage() {
       {isSectionEnabled(payload, "school_logos") ? (
         <SchoolLogosRow schools={payload.schools} />
       ) : null}
-      {isSectionEnabled(payload, "reviews") && payload.settings.reviewsEnabled ? (
+      {isSectionEnabled(payload, "reviews") &&
+      payload.settings.reviewsEnabled ? (
         <PublicReviewsSection reviews={payload.reviews} />
       ) : null}
     </div>

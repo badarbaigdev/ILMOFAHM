@@ -105,7 +105,8 @@ export async function submitSchoolApplicationAction(
   } catch (error) {
     if (isEnvValidationError(error)) {
       return {
-        error: "Registration is temporarily unavailable. Please try again later.",
+        error:
+          "Registration is temporarily unavailable. Please try again later.",
         success: null,
         fieldErrors: {},
       };

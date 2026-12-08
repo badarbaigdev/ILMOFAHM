@@ -18,10 +18,7 @@ export default function PricingPage() {
       <MarketingDarkHero
         title={pricingPage.heading}
         lead={pricingPage.lead}
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Pricing" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Pricing" }]}
         showActions={false}
         compact
         actions={

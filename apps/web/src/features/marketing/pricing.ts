@@ -48,24 +48,14 @@ export const capacityPricingTiers: readonly CapacityPricingTier[] = [
     studentLabel: "Up to 300 students",
     amountLabel: "Rs 4,000",
     summary: "Single-campus schools starting digitization.",
-    highlights: [
-      "Student records",
-      "Fee plans",
-      "Attendance",
-      "Report cards",
-    ],
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
   },
   {
     id: "cap-500",
     studentLabel: "Up to 500 students",
     amountLabel: "Rs 5,000",
     summary: "Growing schools that need one system of record.",
-    highlights: [
-      "Student records",
-      "Fee plans",
-      "Attendance",
-      "Report cards",
-    ],
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
   },
   {
     id: "cap-1000",
@@ -73,24 +63,14 @@ export const capacityPricingTiers: readonly CapacityPricingTier[] = [
     amountLabel: "Rs 6,000",
     summary: "Established schools with multiple grades and sections.",
     emphasized: true,
-    highlights: [
-      "Student records",
-      "Fee plans",
-      "Attendance",
-      "Report cards",
-    ],
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
   },
   {
     id: "cap-3000",
     studentLabel: "2,000–3,000 students",
     amountLabel: "Rs 7,500",
     summary: "Larger campuses still on a single ILMOFAHM school tenant.",
-    highlights: [
-      "Student records",
-      "Fee plans",
-      "Attendance",
-      "Report cards",
-    ],
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
   },
 ] as const;
 

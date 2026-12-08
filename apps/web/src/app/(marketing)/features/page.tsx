@@ -17,10 +17,7 @@ export default function FeaturesPage() {
       <MarketingDarkHero
         title={featuresContent.heading}
         lead={featuresContent.lead}
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Features" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Features" }]}
         showActions={false}
         compact
       />
@@ -44,12 +41,20 @@ export default function FeaturesPage() {
                         aria-hidden
                       />
                       <p>
-                        <span className="font-medium text-ink">{item.title}</span>
+                        <span className="font-medium text-ink">
+                          {item.title}
+                        </span>
                         <span className="mx-2 text-muted">·</span>
                         <span className="text-xs font-semibold tracking-wide text-teal uppercase">
-                          {featuresContent.availabilityLabels[item.availability]}
+                          {
+                            featuresContent.availabilityLabels[
+                              item.availability
+                            ]
+                          }
                         </span>
-                        <span className="mt-1 block text-muted">{item.body}</span>
+                        <span className="mt-1 block text-muted">
+                          {item.body}
+                        </span>
                       </p>
                     </li>
                   ))}

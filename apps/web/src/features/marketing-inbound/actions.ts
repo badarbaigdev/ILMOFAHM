@@ -91,7 +91,8 @@ export async function submitMarketingLead(
       }
       return {
         ...initialSubmitMarketingLeadState,
-        error: "Could not save your request. Please try again in a few minutes.",
+        error:
+          "Could not save your request. Please try again in a few minutes.",
       };
     }
 

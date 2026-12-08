@@ -48,7 +48,10 @@ export function HeadlinesCarousel({
           <p className="text-xs font-semibold tracking-[0.2em] text-teal uppercase">
             Announcements
           </p>
-          <h2 id="public-headlines-heading" className="mt-2 font-display text-2xl text-ink">
+          <h2
+            id="public-headlines-heading"
+            className="mt-2 font-display text-2xl text-ink"
+          >
             {current.title}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -90,7 +93,10 @@ export function NotificationsStrip({
   }
 
   return (
-    <section aria-label="Public notifications" className="border-b border-line/80 bg-paper-elevated/60">
+    <section
+      aria-label="Public notifications"
+      className="border-b border-line/80 bg-paper-elevated/60"
+    >
       <ul className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-4 sm:px-10">
         {notifications.map((item) => (
           <li
@@ -124,11 +130,7 @@ export function PublicSchoolDirectoryCard({
       <div className="relative aspect-[4/3] w-full bg-paper-elevated">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cover}
-            alt=""
-            className="h-full w-full object-cover"
-          />
+          <img src={cover} alt="" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted">
             School photo
@@ -296,7 +298,11 @@ export function SchoolLogosRow({
       <ul className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-6 px-6 sm:px-10">
         {withLogos.map((school) => (
           <li key={school.id}>
-            <SchoolLogo schoolName={school.name} logoUrl={school.logoUrl} size="lg" />
+            <SchoolLogo
+              schoolName={school.name}
+              logoUrl={school.logoUrl}
+              size="lg"
+            />
           </li>
         ))}
       </ul>

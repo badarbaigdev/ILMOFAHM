@@ -21,8 +21,9 @@ export default async function PublicSiteNotificationsPage() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        Publication status, active flag, and schedule windows work together. Only
-        published, active notifications within their date range appear publicly.
+        Publication status, active flag, and schedule windows work together.
+        Only published, active notifications within their date range appear
+        publicly.
       </p>
       <NotificationsManager rows={rows} />
     </div>

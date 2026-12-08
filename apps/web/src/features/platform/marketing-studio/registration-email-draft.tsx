@@ -17,9 +17,7 @@ export function RegistrationEmailDraft({
   return (
     <section className="mt-8 rounded-xl border border-line bg-paper-elevated p-5">
       <h2 className="font-semibold text-ink">Reply email</h2>
-      <p className="mt-1 text-sm text-muted">
-        Subject: {template.subject}
-      </p>
+      <p className="mt-1 text-sm text-muted">Subject: {template.subject}</p>
       <iframe
         title="Registration acknowledgement email"
         srcDoc={html}

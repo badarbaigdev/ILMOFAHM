@@ -44,11 +44,7 @@ export function MarketingHeroIllustration({
           className="fill-paper-elevated stroke-line"
           strokeWidth="2"
         />
-        <path
-          d="M40 108h400"
-          className="stroke-line"
-          strokeWidth="2"
-        />
+        <path d="M40 108h400" className="stroke-line" strokeWidth="2" />
         <circle cx="76" cy="78" r="8" className="fill-teal-bright/80" />
         <circle cx="104" cy="78" r="8" className="fill-amber-400/90" />
         <circle cx="132" cy="78" r="8" className="fill-teal/50" />
@@ -100,7 +96,13 @@ export function MarketingHeroIllustration({
           strokeWidth="8"
           strokeLinecap="round"
         />
-        <circle cx="368" cy="284" r="22" className="fill-teal/15 stroke-teal" strokeWidth="2" />
+        <circle
+          cx="368"
+          cy="284"
+          r="22"
+          className="fill-teal/15 stroke-teal"
+          strokeWidth="2"
+        />
         <path
           d="M358 284l7 7 14-16"
           className="stroke-teal"
@@ -118,19 +120,40 @@ export function MarketingHeroIllustration({
             className="fill-teal stroke-teal-bright/40"
             strokeWidth="2"
           />
-          <rect x="14" y="20" width="60" height="8" rx="4" className="fill-paper-elevated/90" />
-          <rect x="14" y="36" width="44" height="8" rx="4" className="fill-paper-elevated/70" />
-          <rect x="14" y="56" width="60" height="36" rx="8" className="fill-paper-elevated/25" />
+          <rect
+            x="14"
+            y="20"
+            width="60"
+            height="8"
+            rx="4"
+            className="fill-paper-elevated/90"
+          />
+          <rect
+            x="14"
+            y="36"
+            width="44"
+            height="8"
+            rx="4"
+            className="fill-paper-elevated/70"
+          />
+          <rect
+            x="14"
+            y="56"
+            width="60"
+            height="36"
+            rx="8"
+            className="fill-paper-elevated/25"
+          />
         </g>
-        <ellipse
-          cx="120"
-          cy="336"
-          rx="56"
-          ry="10"
-          className="fill-ink/8"
-        />
+        <ellipse cx="120" cy="336" rx="56" ry="10" className="fill-ink/8" />
         <g transform="translate(28 300)">
-          <circle cx="32" cy="32" r="28" className="fill-amber-100 stroke-amber-300" strokeWidth="2" />
+          <circle
+            cx="32"
+            cy="32"
+            r="28"
+            className="fill-amber-100 stroke-amber-300"
+            strokeWidth="2"
+          />
           <circle cx="32" cy="26" r="10" className="fill-amber-200" />
           <path
             d="M14 48c4-10 12-14 18-14s14 4 18 14"

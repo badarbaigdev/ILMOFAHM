@@ -4,8 +4,7 @@ import type { MarketingFormSurface } from "@/components/marketing/marketing-form
 
 export const fieldLabelClass = "block text-sm font-medium text-ink";
 
-export const fieldLabelClassOnDark =
-  "block text-sm font-medium text-white/90";
+export const fieldLabelClassOnDark = "block text-sm font-medium text-white/90";
 
 export const fieldInputClass =
   "mt-1.5 w-full rounded-xl border border-line/90 bg-field-fill px-3.5 py-2.5 text-base text-ink shadow-none outline-none transition placeholder:text-muted/70 focus:border-teal focus:ring-2 focus:ring-teal/25";

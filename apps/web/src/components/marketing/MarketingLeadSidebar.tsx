@@ -34,9 +34,9 @@ export function MarketingLeadSidebar({
             Why a demo comes first
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            ILMOFAHM is a full school office product — not a toy account. A short
-            live walkthrough helps your team see attendance, fees, and setup before
-            we open a trial school.
+            ILMOFAHM is a full school office product — not a toy account. A
+            short live walkthrough helps your team see attendance, fees, and
+            setup before we open a trial school.
           </p>
           <Link
             href="/pricing"

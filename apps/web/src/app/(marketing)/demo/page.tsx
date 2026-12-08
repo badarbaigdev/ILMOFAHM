@@ -33,10 +33,7 @@ export default function DemoPage() {
       <MarketingDarkHero
         title="Book a demo hour"
         lead="Pick a weekday and an open hour. The demo is a live office walkthrough — not a slide deck."
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Book a demo" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Book a demo" }]}
         showActions={false}
         compact
       />

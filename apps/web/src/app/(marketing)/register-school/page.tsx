@@ -18,10 +18,7 @@ export default function RegisterSchoolPage() {
       <MarketingDarkHero
         title="Register your school"
         lead="Submit an application for platform review. This does not create an active school or login until operators approve and provision your workspace."
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Register" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Register" }]}
         showActions={false}
         compact
       />

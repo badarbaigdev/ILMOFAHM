@@ -9,7 +9,10 @@ import {
   saveNotificationAction,
   type PublicSiteActionState,
 } from "@/features/platform/public-site/actions";
-import type { HeadlineAdminRow, NotificationAdminRow } from "@/features/platform/public-site/types";
+import type {
+  HeadlineAdminRow,
+  NotificationAdminRow,
+} from "@/features/platform/public-site/types";
 
 const initial: PublicSiteActionState = { error: null, success: null };
 

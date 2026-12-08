@@ -24,7 +24,10 @@ export function MarketingBreadcrumbs({
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-2">
+            <li
+              key={`${item.label}-${index}`}
+              className="flex items-center gap-2"
+            >
               {index > 0 ? (
                 <span
                   className={onDark ? "text-white/40" : "text-line"}
@@ -40,7 +43,9 @@ export function MarketingBreadcrumbs({
               ) : (
                 <span
                   className={
-                    onDark ? "font-medium text-white/90" : "font-medium text-ink"
+                    onDark
+                      ? "font-medium text-white/90"
+                      : "font-medium text-ink"
                   }
                   aria-current={isLast ? "page" : undefined}
                 >

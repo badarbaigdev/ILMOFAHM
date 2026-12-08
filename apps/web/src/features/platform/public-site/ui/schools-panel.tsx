@@ -46,7 +46,11 @@ function SchoolPreviewCard({ row }: { row: SchoolDisplayAdminRow }) {
   );
 }
 
-export function SchoolsDisplayPanel({ rows }: { rows: SchoolDisplayAdminRow[] }) {
+export function SchoolsDisplayPanel({
+  rows,
+}: {
+  rows: SchoolDisplayAdminRow[];
+}) {
   const [query, setQuery] = useState("");
   const [visibility, setVisibility] = useState<
     "all" | "visible" | "hidden" | "pending_review"
@@ -54,7 +58,10 @@ export function SchoolsDisplayPanel({ rows }: { rows: SchoolDisplayAdminRow[] })
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [previewId, setPreviewId] = useState<string | null>(null);
 
-  const [bulkState, bulkAction] = useFormState(bulkSchoolDisplayAction, initial);
+  const [bulkState, bulkAction] = useFormState(
+    bulkSchoolDisplayAction,
+    initial,
+  );
 
   const filtered = useMemo(() => {
     return rows.filter((row) => {
@@ -65,7 +72,8 @@ export function SchoolsDisplayPanel({ rows }: { rows: SchoolDisplayAdminRow[] })
         visibility === "all" ||
         (visibility === "visible" && row.isPublicVisible) ||
         (visibility === "hidden" && !row.isPublicVisible) ||
-        (visibility === "pending_review" && row.listingStatus === "pending_review");
+        (visibility === "pending_review" &&
+          row.listingStatus === "pending_review");
       return matchesQuery && matchesVisibility;
     });
   }, [rows, query, visibility]);
@@ -238,19 +246,26 @@ function SchoolRow({
       <td className="px-3 py-2 text-muted">{locationLabel(row)}</td>
       <td className="px-3 py-2 text-muted">{row.status}</td>
       <td className="px-3 py-2 text-muted">
-        <span className="capitalize">{row.listingStatus.replaceAll("_", " ")}</span>
+        <span className="capitalize">
+          {row.listingStatus.replaceAll("_", " ")}
+        </span>
         {row.submittedAdminReview ? (
           <p className="mt-1 max-w-xs truncate text-xs text-ink-soft">
             “{row.submittedAdminReview}”
           </p>
         ) : null}
-        <span className="sr-only">{reviewState.success ?? reviewState.error}</span>
+        <span className="sr-only">
+          {reviewState.success ?? reviewState.error}
+        </span>
         {row.listingStatus === "pending_review" ? (
           <div className="mt-2 flex flex-wrap gap-2">
             <form action={reviewAction}>
               <input type="hidden" name="school_id" value={row.schoolId} />
               <input type="hidden" name="decision" value="approve" />
-              <button type="submit" className="text-xs font-semibold text-teal underline">
+              <button
+                type="submit"
+                className="text-xs font-semibold text-teal underline"
+              >
                 Approve
               </button>
             </form>

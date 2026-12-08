@@ -15,9 +15,9 @@ export default function PublicSiteControlLayout({
           Public Site Control
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-muted">
-          Manage schools, reviews, notifications, headlines, and section visibility
-          on the marketing website. Changes sync automatically — no deployment
-          required.
+          Manage schools, reviews, notifications, headlines, and section
+          visibility on the marketing website. Changes sync automatically — no
+          deployment required.
         </p>
       </header>
       <PublicSiteSubnav />

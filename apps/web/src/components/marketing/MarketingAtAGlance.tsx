@@ -42,7 +42,9 @@ export function MarketingAtAGlance() {
               >
                 {pillar.icon}
               </span>
-              <h3 className="mt-3 text-sm font-semibold text-ink">{pillar.title}</h3>
+              <h3 className="mt-3 text-sm font-semibold text-ink">
+                {pillar.title}
+              </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-muted sm:text-sm">
                 {pillar.body}
               </p>

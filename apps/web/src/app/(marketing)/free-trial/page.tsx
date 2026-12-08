@@ -20,10 +20,7 @@ export default function FreeTrialPage() {
       <MarketingDarkHero
         title={freeTrialPageContent.heading}
         lead={freeTrialPageContent.lead}
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Free trial" },
-        ]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Free trial" }]}
         showActions
         compact
       />
