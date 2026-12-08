@@ -8,13 +8,14 @@ import {
   fieldInputClass,
   fieldLabelClass,
   fieldTextareaClass,
-  primaryButtonClass,
+  marketingFormGridClass,
+  marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
 import { formNotices } from "@/features/marketing/content";
 import { submitSchoolApplicationAction } from "@/features/school-applications/actions";
 import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
 
-export function RegisterSchoolForm() {
+export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
   const formId = useId();
   const [state, formAction, pending] = useActionState(
     submitSchoolApplicationAction,
@@ -27,7 +28,10 @@ export function RegisterSchoolForm() {
     <form
       noValidate
       action={formAction}
-      className="relative mx-auto w-full max-w-xl space-y-5"
+      className={[
+        "relative w-full space-y-5",
+        panel ? "" : "mx-auto max-w-xl",
+      ].join(" ")}
       aria-describedby={`${formId}-notice`}
     >
       <p
@@ -66,6 +70,7 @@ export function RegisterSchoolForm() {
         </p>
       ) : null}
 
+      <div className={panel ? marketingFormGridClass : "contents"}>
       <div>
         <label className={fieldLabelClass} htmlFor={`${formId}-school`}>
           School name
@@ -208,6 +213,7 @@ export function RegisterSchoolForm() {
           </p>
         )}
       </div>
+      </div>
 
       <div>
         <label className={fieldLabelClass} htmlFor={`${formId}-message`}>
@@ -233,7 +239,7 @@ export function RegisterSchoolForm() {
 
       <button
         type="submit"
-        className={primaryButtonClass}
+        className={marketingFormSubmitClass}
         disabled={pending || Boolean(state.success)}
       >
         {pending

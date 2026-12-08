@@ -89,6 +89,45 @@ export type RegisterSchoolFormValues = {
 
 const INSTITUTION_TYPES = new Set(["school", "academy", "both"]);
 
+export type TrialFormValues = {
+  name: string;
+  email: string;
+  schoolName: string;
+  schoolWebsite: string;
+  city: string;
+  phone: string;
+  studentCount: string;
+  branchCount: string;
+  existingSystem: string;
+  notes: string;
+  scheduleMode: "schedule" | "message";
+  preferredWeekday: string;
+  preferredTime: string;
+};
+
+export function validateTrialForm(values: TrialFormValues): FieldErrors {
+  const errors: FieldErrors = {};
+  const nameErr =
+    required(values.name, "Name") ?? minLength(values.name, "Name", 2);
+  if (nameErr) errors.name = nameErr;
+  const emailErr = email(values.email);
+  if (emailErr) errors.email = emailErr;
+  const schoolErr =
+    required(values.schoolName, "School name") ??
+    minLength(values.schoolName, "School name", 2);
+  if (schoolErr) errors.schoolName = schoolErr;
+  const cityErr =
+    required(values.city, "City") ?? minLength(values.city, "City", 2);
+  if (cityErr) errors.city = cityErr;
+  if (values.phone.trim() && values.phone.trim().length < 7) {
+    errors.phone = "Enter a valid phone number or leave it blank.";
+  }
+  if (values.scheduleMode === "schedule" && !values.preferredWeekday.trim()) {
+    errors.preferredWeekday = "Pick a weekday or choose send request only.";
+  }
+  return errors;
+}
+
 export function validateRegisterSchoolForm(
   values: RegisterSchoolFormValues,
 ): FieldErrors {

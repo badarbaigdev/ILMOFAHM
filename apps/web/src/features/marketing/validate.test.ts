@@ -5,6 +5,7 @@ import {
   validateContactForm,
   validateDemoForm,
   validateRegisterSchoolForm,
+  validateTrialForm,
 } from "./validate";
 
 describe("validateContactForm", () => {
@@ -72,5 +73,26 @@ describe("validateRegisterSchoolForm", () => {
       message: "Looking to digitize attendance and fees.",
     });
     assert.deepEqual(errors, {});
+  });
+});
+
+describe("validateTrialForm", () => {
+  it("requires weekday when scheduling a demo", () => {
+    const errors = validateTrialForm({
+      name: "Ali",
+      email: "ali@school.test",
+      schoolName: "Test School",
+      schoolWebsite: "",
+      city: "Karachi",
+      phone: "",
+      studentCount: "",
+      branchCount: "",
+      existingSystem: "",
+      notes: "",
+      scheduleMode: "schedule",
+      preferredWeekday: "",
+      preferredTime: "",
+    });
+    assert.ok(errors.preferredWeekday);
   });
 });

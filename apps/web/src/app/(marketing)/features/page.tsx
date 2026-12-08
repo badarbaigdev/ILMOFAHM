@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageIntro } from "@/components/marketing/PageIntro";
-import { primaryButtonClass } from "@/components/marketing/form-styles";
-import { featuresContent, marketingCta } from "@/features/marketing/content";
+import { MarketingDarkHero } from "@/components/marketing/MarketingDarkHero";
+import { accentOutlineButtonClass } from "@/components/marketing/form-styles";
+import { featuresContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Features",
@@ -13,63 +13,58 @@ export const metadata: Metadata = {
 
 export default function FeaturesPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-6xl flex-1 px-6 py-16 outline-none sm:px-10"
-    >
-      <PageIntro
-        heading={featuresContent.heading}
+    <main id="main-content" tabIndex={-1} className="outline-none">
+      <MarketingDarkHero
+        title={featuresContent.heading}
         lead={featuresContent.lead}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Features" },
+        ]}
+        showActions={false}
+        compact
       />
 
-      <div className="mt-14 space-y-14">
-        {featuresContent.groups.map((group) => (
-          <section
-            key={group.title}
-            aria-labelledby={`${group.title.replace(/\s+/g, "-").toLowerCase()}-heading`}
-          >
-            <h2
-              id={`${group.title.replace(/\s+/g, "-").toLowerCase()}-heading`}
-              className="font-display text-2xl tracking-tight text-ink sm:text-3xl"
-            >
-              {group.title}
-            </h2>
-            <ul className="mt-6 divide-y divide-line border-y border-line">
-              {group.items.map((item) => (
-                <li
-                  key={item.title}
-                  className="flex flex-col gap-2 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-10"
-                >
-                  <div className="max-w-3xl">
-                    <h3 className="text-base font-medium text-ink">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {item.body}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-xs font-semibold tracking-wide text-teal uppercase">
-                    {featuresContent.availabilityLabels[item.availability]}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <section className="bg-paper py-10 sm:py-12">
+        <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {featuresContent.groups.map((group) => (
+              <li
+                key={group.title}
+                className="rounded-3xl border border-line bg-paper-elevated p-5"
+              >
+                <h2 className="font-display text-xl tracking-tight text-ink">
+                  {group.title}
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {group.items.map((item) => (
+                    <li key={item.title} className="flex gap-3 text-sm">
+                      <span
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent"
+                        aria-hidden
+                      />
+                      <p>
+                        <span className="font-medium text-ink">{item.title}</span>
+                        <span className="mx-2 text-muted">·</span>
+                        <span className="text-xs font-semibold tracking-wide text-teal uppercase">
+                          {featuresContent.availabilityLabels[item.availability]}
+                        </span>
+                        <span className="mt-1 block text-muted">{item.body}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
 
-      <div className="mt-16 flex flex-wrap items-center gap-4 border-t border-line pt-10">
-        <Link href={marketingCta.register.href} className={primaryButtonClass}>
-          {marketingCta.register.label}
-        </Link>
-        <Link
-          href="/pricing"
-          className="text-sm font-semibold text-ink underline-offset-2 hover:underline"
-        >
-          View pricing examples
-        </Link>
-      </div>
+          <p className="mt-8 text-center text-sm text-muted">
+            <Link href="/free-trial" className={accentOutlineButtonClass}>
+              Request free trial
+            </Link>
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

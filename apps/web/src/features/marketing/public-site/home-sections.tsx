@@ -43,7 +43,7 @@ export function HeadlinesCarousel({
       aria-labelledby="public-headlines-heading"
       className="border-y border-teal/20 bg-gradient-to-r from-teal/10 via-white to-ink/5"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-8 sm:px-10 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-5 sm:px-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-3xl">
           <p className="text-xs font-semibold tracking-[0.2em] text-teal uppercase">
             Announcements
@@ -91,7 +91,7 @@ export function NotificationsStrip({
 
   return (
     <section aria-label="Public notifications" className="border-b border-line/80 bg-paper-elevated/60">
-      <ul className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-6 sm:px-10">
+      <ul className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-4 sm:px-10">
         {notifications.map((item) => (
           <li
             key={item.id}
@@ -210,18 +210,18 @@ export function SchoolShowcaseSlider({
       aria-labelledby="school-showcase-heading"
       className="border-t border-line/80 bg-[#ececea]"
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 sm:px-10">
+      <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-10">
         <h2
           id="school-showcase-heading"
-          className="font-display text-3xl tracking-tight text-ink sm:text-4xl"
+          className="font-display text-2xl tracking-tight text-ink sm:text-3xl"
         >
           Schools directory
         </h2>
-        <p className="mt-3 max-w-2xl text-sm text-muted">
+        <p className="mt-2 max-w-2xl text-sm text-muted">
           Listings are submitted by school administrators and published after
           platform approval.
         </p>
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((school) => (
             <li key={school.id}>
               <PublicSchoolDirectoryCard school={school} />
@@ -247,14 +247,14 @@ export function PublicReviewsSection({
       aria-labelledby="public-reviews-heading"
       className="border-t border-line/80"
     >
-      <div className="mx-auto w-full max-w-6xl px-6 py-16 sm:px-10">
+      <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-10">
         <h2
           id="public-reviews-heading"
-          className="font-display text-3xl tracking-tight text-ink"
+          className="font-display text-2xl tracking-tight text-ink"
         >
           What schools are saying
         </h2>
-        <ul className="mt-8 grid gap-4 md:grid-cols-2">
+        <ul className="mt-5 grid gap-3 md:grid-cols-2">
           {reviews.map((review) => (
             <li
               key={review.id}
@@ -292,7 +292,7 @@ export function SchoolLogosRow({
   }
 
   return (
-    <section aria-label="School logos" className="border-t border-line/80 py-10">
+    <section aria-label="School logos" className="border-t border-line/80 py-6">
       <ul className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-6 px-6 sm:px-10">
         {withLogos.map((school) => (
           <li key={school.id}>

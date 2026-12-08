@@ -8,7 +8,8 @@ import {
   fieldInputClass,
   fieldLabelClass,
   fieldTextareaClass,
-  primaryButtonClass,
+  marketingFormGridClass,
+  marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
 import { formNotices } from "@/features/marketing/content";
 import {
@@ -24,7 +25,7 @@ const empty: ContactFormValues = {
   message: "",
 };
 
-export function ContactForm() {
+export function ContactForm({ panel = false }: { panel?: boolean }) {
   const formId = useId();
   const [values, setValues] = useState<ContactFormValues>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -54,7 +55,10 @@ export function ContactForm() {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="mx-auto w-full max-w-xl space-y-5"
+      className={[
+        "w-full space-y-5",
+        panel ? "" : "mx-auto max-w-xl",
+      ].join(" ")}
       aria-describedby={`${formId}-notice`}
     >
       <p
@@ -81,6 +85,11 @@ export function ContactForm() {
         </p>
       ) : null}
 
+      <div
+        className={
+          panel ? marketingFormGridClass : "flex flex-col gap-5 [&>div]:w-full"
+        }
+      >
       <div>
         <label className={fieldLabelClass} htmlFor={`${formId}-name`}>
           Name
@@ -146,7 +155,7 @@ export function ContactForm() {
         ) : null}
       </div>
 
-      <div>
+      <div className={panel ? "sm:col-span-2" : ""}>
         <label className={fieldLabelClass} htmlFor={`${formId}-message`}>
           Message
         </label>
@@ -169,9 +178,10 @@ export function ContactForm() {
           <p className={fieldHintClass}>At least 10 characters.</p>
         )}
       </div>
+      </div>
 
-      <button type="submit" className={primaryButtonClass}>
-        Validate message
+      <button type="submit" className={marketingFormSubmitClass}>
+        Send message
       </button>
     </form>
   );
