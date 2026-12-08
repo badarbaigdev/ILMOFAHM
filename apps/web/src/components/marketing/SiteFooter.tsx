@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { marketingCta, marketingNav } from "@/features/marketing/content";
+import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { brand } from "@/lib/brand";
 
 const legalLinks = [
@@ -10,6 +11,8 @@ const legalLinks = [
 ] as const;
 
 export function SiteFooter() {
+  const whatsappHref = getWhatsAppTrialHref();
+
   return (
     <footer className="mt-auto border-t border-line/80 bg-ink text-paper-elevated">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -23,12 +26,22 @@ export function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper-elevated/75">
             {brand.tagline} {brand.descriptor}
           </p>
-          <Link
-            href={marketingCta.register.href}
-            className="mt-5 inline-flex text-sm font-semibold text-teal-bright underline-offset-2 hover:underline"
-          >
-            {marketingCta.register.label}
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+            <Link
+              href={marketingCta.register.href}
+              className="text-teal-bright underline-offset-2 hover:underline"
+            >
+              {marketingCta.register.label}
+            </Link>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-teal-bright underline-offset-2 hover:underline"
+            >
+              {marketingCta.whatsapp.label}
+            </a>
+          </div>
         </div>
 
         <div>

@@ -2,7 +2,7 @@
 
 export const demoPageContent = {
   heading: "Request a demo",
-  lead: "Tell us about your school. We use this to prepare a guided walkthrough once request delivery is connected.",
+  lead: "Tell us about your school so we can prepare a focused walkthrough for your team.",
   agenda: {
     title: "Typical 45-minute walkthrough",
     items: [
