@@ -1,8 +1,3 @@
-import {
-  isSchoolManagerRole,
-  type SchoolRole,
-} from "@/features/schools/authorization";
-
 export type PostInviteRedirectInput = {
   schoolId: string;
   role: string;
@@ -28,11 +23,11 @@ export function buildPostSchoolInviteRedirect({
     params.set("setPassword", "1");
   }
 
-  const schoolRole = role as SchoolRole;
   const needsSetup =
     schoolStatus === "pending_setup" || setupCompletedAt == null;
+  const isManager = role === "owner" || role === "admin";
 
-  if (isSchoolManagerRole(schoolRole) && needsSetup) {
+  if (isManager && needsSetup) {
     return `/school/setup?${params.toString()}`;
   }
 

@@ -85,15 +85,24 @@ try {
     join(outDir, relative(srcRoot, file).replace(/\.tsx?$/, ".js")),
   );
 
+  const registerHook = join(__dirname, "unit-test-register.cjs");
+
   const result = spawnSync(
     process.execPath,
-    ["--test", ...passthroughArgs, ...compiledTests],
+    [
+      "--require",
+      registerHook,
+      "--test",
+      ...passthroughArgs,
+      ...compiledTests,
+    ],
     {
       cwd: appRoot,
       stdio: "inherit",
       env: {
         ...process.env,
         NODE_ENV: "test",
+        ILM_UNIT_OUT_DIR: outDir,
       },
     },
   );
