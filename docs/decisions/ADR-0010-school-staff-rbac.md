@@ -18,7 +18,7 @@ Deliver RBAC in phases inside the existing modular monolith. Reuse `school_membe
 | ----- | ----- |
 | **1 (this ADR)** | Permission matrix alignment; `school_teacher_section_assignments`; SQL helpers (`teacher_can_access_student`, `can_read_school_student`); student/enrolment/guardian **read** RLS; selected student/guardian **write** RPCs; staff UI to assign sections; filtered school nav; role-specific dashboard shells; app-layer `authorizeSchoolStudent`. |
 | **2** | Delivered in `20261209160000_school_rbac_phase2_attendance_fees.sql`: attendance session/marks RLS + RPC section scope; fee table read restricted to fee managers; `update_school_guardian` for assigned teachers; settings/setup page guards; attendance UI section filter. |
-| **3** | Password reset audit surfacing; login activity views; principal “accountant/teacher create” UX polish; remaining RPCs gated only by `is_school_manager`; academic section UI filter. |
+| **3** | Delivered in `20261209180000_school_rbac_phase3_staff_ops.sql` + app wiring: managers read `school_password_recovery_requests` and submit `request_school_staff_password_recovery`; staff audit activity on Members; guardian unlink / enrolment withdraw RPCs respect class-scoped teachers; academic Classes page section filter for teachers. |
 
 `owner` and `admin` are treated as **school principal / administrator** (full school access) for the permission matrix.
 
@@ -31,5 +31,7 @@ Deliver RBAC in phases inside the existing modular monolith. Reuse `school_membe
 ## References
 
 - `supabase/migrations/20261209140000_school_teacher_section_rbac.sql`
+- `supabase/migrations/20261209160000_school_rbac_phase2_attendance_fees.sql`
+- `supabase/migrations/20261209180000_school_rbac_phase3_staff_ops.sql`
 - `apps/web/src/features/schools/permissions.ts`
 - `apps/web/src/features/schools/school-console-nav.ts`

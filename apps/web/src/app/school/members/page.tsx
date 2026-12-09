@@ -13,6 +13,14 @@ import {
   listPendingSchoolInvitations,
   listSchoolMembers,
 } from "@/features/schools/members/queries";
+import {
+  listSchoolPasswordRecoveryRequests,
+  listSchoolStaffAuditEvents,
+} from "@/features/schools/members/staff-ops-queries";
+import {
+  SchoolPasswordRecoveryPanel,
+  SchoolStaffActivityPanel,
+} from "@/features/schools/members/staff-ops-panels";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { getRequestSchoolSlug } from "@/lib/tenancy/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -176,6 +184,22 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
     }
   }
 
+  let staffAuditEvents: Awaited<ReturnType<typeof listSchoolStaffAuditEvents>> =
+    [];
+  let passwordRecoveryRequests: Awaited<
+    ReturnType<typeof listSchoolPasswordRecoveryRequests>
+  > = [];
+  if (canManageStatus) {
+    try {
+      [staffAuditEvents, passwordRecoveryRequests] = await Promise.all([
+        listSchoolStaffAuditEvents(supabase, active.school.id),
+        listSchoolPasswordRecoveryRequests(supabase, active.school.id),
+      ]);
+    } catch {
+      // Manager panels omitted when staff ops data fails to load.
+    }
+  }
+
   return (
     <main
       id="main-content"
@@ -216,6 +240,38 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
           teacherAssignments={teacherAssignments}
         />
       </div>
+
+      {canManageStatus ? (
+        <div className="mt-12 space-y-10">
+          <section>
+            <h2 className="font-display text-2xl tracking-tight text-ink">
+              Password recovery requests
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Requests submitted by principals for platform-operated password
+              resets. Status updates appear here; passwords are never shown in
+              the school portal.
+            </p>
+            <div className="mt-4">
+              <SchoolPasswordRecoveryPanel
+                requests={passwordRecoveryRequests}
+              />
+            </div>
+          </section>
+          <section>
+            <h2 className="font-display text-2xl tracking-tight text-ink">
+              Staff activity
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Recent membership, class assignment, and password recovery audit
+              events for this school.
+            </p>
+            <div className="mt-4">
+              <SchoolStaffActivityPanel events={staffAuditEvents} />
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

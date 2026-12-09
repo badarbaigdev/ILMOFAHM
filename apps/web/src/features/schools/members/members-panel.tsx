@@ -2,12 +2,18 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import {
+  DialogField,
+  DialogSelect,
+  DialogTextarea,
+  FormDialog,
+} from "@/components/ui/dialog";
 import { pushToast } from "@/components/ui/toast";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   createSchoolInvitationAction,
   revokeSchoolInvitationAction,
+  requestSchoolStaffPasswordRecoveryAction,
   setSchoolMembershipRoleAction,
   setSchoolMembershipStatusAction,
   type SchoolMembershipActionState,
@@ -299,8 +305,13 @@ function MemberActions({
     setSchoolMembershipStatusAction,
     initialState,
   );
+  const [recoveryState, recoveryAction, recoveryPending] = useActionState(
+    requestSchoolStaffPasswordRecoveryAction,
+    initialState,
+  );
   const roleDialog = useActionDialog(roleState);
   const statusDialog = useActionDialog(statusState);
+  const recoveryDialog = useActionDialog(recoveryState);
   const [nextStatus, setNextStatus] = useState<
     "active" | "suspended" | "revoked" | null
   >(null);
@@ -309,8 +320,10 @@ function MemberActions({
     canManageClassAssignments &&
     member.role === "teacher" &&
     member.status === "active";
+  const showRecovery =
+    canManageStatus && !isSelf && !isOwner && member.status === "active";
 
-  if (!showRole && !showStatus && !showClasses) {
+  if (!showRole && !showStatus && !showClasses && !showRecovery) {
     return <span className="text-muted">—</span>;
   }
 
@@ -324,6 +337,15 @@ function MemberActions({
           sections={sections}
           assignments={teacherAssignments}
         />
+      ) : null}
+      {showRecovery ? (
+        <button
+          type="button"
+          onClick={recoveryDialog.openDialog}
+          className="text-ink-soft underline-offset-2 hover:underline"
+        >
+          Request password reset
+        </button>
       ) : null}
       {showRole ? (
         <button
@@ -435,6 +457,29 @@ function MemberActions({
         <input type="hidden" name="membership_id" value={member.id} />
         <input type="hidden" name="school_id" value={schoolId} />
         <input type="hidden" name="status" value={nextStatus ?? ""} />
+      </FormDialog>
+
+      <FormDialog
+        open={recoveryDialog.open}
+        onClose={recoveryDialog.closeDialog}
+        title="Request password reset"
+        description={`Submit a platform recovery request for ${member.fullName ?? "this member"}. You cannot set or see their password.`}
+        submitLabel="Submit request"
+        formAction={recoveryAction}
+        busy={recoveryPending}
+        onDirtyChange={recoveryDialog.setDirty}
+        error={recoveryState.error}
+      >
+        <input type="hidden" name="membership_id" value={member.id} />
+        <input type="hidden" name="school_id" value={schoolId} />
+        <DialogTextarea
+          id={`recovery-reason-${member.id}`}
+          name="reason"
+          label="Reason for reset"
+          required
+          rows={3}
+          placeholder="For example: staff member locked out after device change."
+        />
       </FormDialog>
     </div>
   );
