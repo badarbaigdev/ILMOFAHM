@@ -31,9 +31,33 @@ create index school_teacher_section_assignments_school_user_idx
 create index school_teacher_section_assignments_section_idx
   on public.school_teacher_section_assignments (section_id);
 
+-- Section must belong to the same school (school_id is not derivable from section_id alone in RLS).
+create or replace function public.validate_school_teacher_section_assignment()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1
+    from public.school_sections as s
+    where s.id = new.section_id
+      and s.school_id = new.school_id
+  ) then
+    raise exception 'Section does not belong to this school' using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger school_teacher_section_assignments_validate_section_school
+before insert or update of school_id, section_id
+on public.school_teacher_section_assignments
+for each row execute function public.validate_school_teacher_section_assignment();
+
 create trigger school_teacher_section_assignments_reject_school_id_change
 before update on public.school_teacher_section_assignments
-for each row execute function public.reject_tenant_column_change('school_id');
+for each row execute function public.reject_school_id_change();
 
 alter table public.school_teacher_section_assignments enable row level security;
 alter table public.school_teacher_section_assignments force row level security;

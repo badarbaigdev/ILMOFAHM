@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 
 import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import {
+  authorizeSchool,
+  isSchoolAuthorizationError,
+} from "@/features/schools/authorization";
+import {
   loadSchoolContext,
   listSchoolHolidays,
   type SchoolHolidayRecord,
@@ -101,6 +105,34 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
   }
 
   const { active } = loaded;
+
+  try {
+    await authorizeSchool(
+      supabase,
+      user.id,
+      active.school.id,
+      "school.setup.manage",
+    );
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return (
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
+        >
+          <h1 className="font-display text-3xl tracking-tight text-ink">
+            School setup
+          </h1>
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            {error.message}
+          </p>
+        </main>
+      );
+    }
+    throw error;
+  }
+
   let holidays: SchoolHolidayRecord[] = [];
   try {
     holidays = await listSchoolHolidays(supabase, active.school.id);

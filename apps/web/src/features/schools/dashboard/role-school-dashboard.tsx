@@ -165,11 +165,7 @@ function ManagerSchoolDashboard({
         attendanceDay={attendanceDay}
         attendanceOpen={attendanceOpen}
       />
-      <AttendanceSection
-        q={q}
-        today={today}
-        attendanceDay={attendanceDay}
-      />
+      <AttendanceSection q={q} today={today} attendanceDay={attendanceDay} />
       <section className="mt-4 grid gap-4 lg:grid-cols-3">
         <DonutChart
           title="Attendance mix"
@@ -189,7 +185,10 @@ function ManagerSchoolDashboard({
           centerLabel="Students"
           emptyLabel="Add students to see the mix."
         />
-        <QuickLinks shortcuts={shortcuts} footer={`Fees due ${formatMoney(feeDue)} · Teachers ${teacherCount}`} />
+        <QuickLinks
+          shortcuts={shortcuts}
+          footer={`Fees due ${formatMoney(feeDue)} · Teachers ${teacherCount}`}
+        />
       </section>
     </>
   );
@@ -246,7 +245,10 @@ function TeacherSchoolDashboard({
         }}
       />
       {assigned === 0 ? (
-        <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p
+          role="status"
+          className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
           No class assignments yet. Ask your school principal to assign sections
           under Staff & roles → Class assignments.
         </p>
@@ -357,7 +359,10 @@ function AccountantSchoolDashboard({
         />
       </section>
       <section className="mt-4">
-        <QuickLinks shortcuts={shortcuts} footer="Financial reports live under Fees." />
+        <QuickLinks
+          shortcuts={shortcuts}
+          footer="Financial reports live under Fees."
+        />
       </section>
     </>
   );

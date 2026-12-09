@@ -75,7 +75,10 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("accountant", "fee.manage"), true);
     assert.equal(schoolRoleHasPermission("accountant", "fee.read"), true);
     assert.equal(schoolRoleHasPermission("accountant", "student.read"), true);
-    assert.equal(schoolRoleHasPermission("accountant", "student.manage"), false);
+    assert.equal(
+      schoolRoleHasPermission("accountant", "student.manage"),
+      false,
+    );
     assert.equal(schoolRoleHasPermission("accountant", "guardian.read"), false);
     assert.equal(
       schoolRoleHasPermission("accountant", "attendance.read"),

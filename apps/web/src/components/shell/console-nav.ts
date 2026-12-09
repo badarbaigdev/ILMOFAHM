@@ -2,9 +2,8 @@ import type { ConsoleNavGroup } from "@/components/shell/ConsoleShell";
 import { schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 
 /** Default school nav for owner/admin (full access). Prefer role-filtered nav in layout. */
-export const SCHOOL_CONSOLE_NAV: ConsoleNavGroup[] = schoolConsoleNavForRole(
-  "admin",
-);
+export const SCHOOL_CONSOLE_NAV: ConsoleNavGroup[] =
+  schoolConsoleNavForRole("admin");
 
 export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
   {

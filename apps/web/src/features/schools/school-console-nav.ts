@@ -32,7 +32,11 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
   {
     label: "People",
     items: [
-      { href: "/school/students", label: "Students", permission: "student.read" },
+      {
+        href: "/school/students",
+        label: "Students",
+        permission: "student.read",
+      },
       {
         href: "/school/guardians",
         label: "Guardians",
@@ -53,7 +57,11 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
   {
     label: "Operations",
     items: [
-      { href: "/school/academic", label: "Classes", permission: "academic.read" },
+      {
+        href: "/school/academic",
+        label: "Classes",
+        permission: "academic.read",
+      },
       {
         href: "/school/timetable",
         label: "Timetable",

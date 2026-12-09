@@ -74,12 +74,7 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
     "attendance.manage",
     "exam.read",
   ],
-  accountant: [
-    "school.read",
-    "student.read",
-    "fee.read",
-    "fee.manage",
-  ],
+  accountant: ["school.read", "student.read", "fee.read", "fee.manage"],
 };
 
 export function schoolPermissionsForRole(

@@ -216,3 +216,48 @@ export async function authorizeSchoolStudent(
   }
   return membership;
 }
+
+type SectionScopedPermission = "attendance.read" | "attendance.manage";
+
+/**
+ * Class-scoped check for section attendance. Teachers must be assigned; staff
+ * and managers use the role matrix only.
+ */
+export async function authorizeSchoolSection(
+  supabase: SupabaseClient,
+  userId: string,
+  schoolId: string,
+  sectionId: string,
+  permission: SectionScopedPermission,
+): Promise<SchoolMembership> {
+  const membership = await authorizeSchool(
+    supabase,
+    userId,
+    schoolId,
+    permission,
+  );
+  if (isSchoolManagerRole(membership.role)) {
+    return membership;
+  }
+  if (membership.role === "staff") {
+    return membership;
+  }
+  if (membership.role !== "teacher") {
+    return membership;
+  }
+
+  const { data: allowed, error } = await supabase.rpc(
+    "teacher_assigned_to_section",
+    {
+      p_school_id: schoolId,
+      p_section_id: sectionId,
+    },
+  );
+  if (error || !allowed) {
+    throw new SchoolAuthorizationError(
+      "This class is not assigned to you.",
+      "forbidden",
+    );
+  }
+  return membership;
+}

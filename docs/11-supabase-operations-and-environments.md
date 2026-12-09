@@ -30,7 +30,7 @@ Do **not** point local and production at the same project unless you accept that
 ```bash
 supabase login
 supabase link --project-ref <your-project-ref>
-supabase migration list
+supabase migration list --remote
 ```
 
 ### 4. Web app env
@@ -65,13 +65,13 @@ Supabase **Authentication → URL configuration**: Site URL and redirect allow-l
 
 ## Apply migrations
 
-Migrations live in `supabase/migrations/` (source of truth).
+Migrations live in `supabase/migrations/` (source of truth). Authoring guide: `supabase/MIGRATIONS.md`.
 
 | Target | Command |
 | --- | --- |
 | Local Docker (wipes data) | `./scripts/supabase-local.sh reset` |
 | Local Docker (incremental) | `supabase migration up` or `supabase db push --local` |
-| Linked cloud | `./scripts/supabase-migrate-linked.sh` or `supabase db push` |
+| Linked cloud | `./scripts/supabase-migrate-linked.sh` or `supabase db push --remote` |
 
 **Marketing forms** need at least:
 
@@ -79,6 +79,30 @@ Migrations live in `supabase/migrations/` (source of truth).
 - `20261208130000_fix_marketing_inbound_audit_calls.sql` (fixes submit RPC if the first version had a bad audit call)
 
 **Never** edit applied migrations on a shared DB; add a new forward migration instead.
+
+Pending school RBAC (branch `school-roles`): `20261209140000_school_teacher_section_rbac.sql` — push after review with `supabase db push`.
+
+### CLI: `failed to initialise login role: TransportError`
+
+**CLI v4+** targets **local Docker by default**. For your linked cloud project, always pass **`--remote`** (`migration list --remote`, `db push --remote`). If you see `ECONNREFUSED 127.0.0.1:54322`, you ran a local-target command without `supabase start`.
+
+Linked remote commands call Supabase Management API (`/v1/projects/<ref>/cli/login-role`) before opening Postgres. A **TransportError** is usually network or auth, not a broken SQL file.
+
+1. `supabase login` (refresh session).
+2. Retry: `supabase migration list --remote --debug` and confirm `HTTP POST: .../cli/login-role` succeeds.
+3. Check VPN/firewall/DNS to `api.supabase.com`; try another network if it fails consistently.
+4. Ensure the project is not paused (Dashboard → project status).
+5. Upgrade CLI (v2.121+ is fine; v3.x fixes some transport bugs): [CLI updates](https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli).
+
+If login-role keeps failing but you have the DB password from **Project Settings → Database**, you can apply migrations with a direct URL (one-off):
+
+```bash
+supabase db push --db-url "postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres"
+```
+
+(`--db-url` skips the login-role handshake.)
+
+Migration authoring notes: `supabase/MIGRATIONS.md` (keep only `*_*.sql` files under `supabase/migrations/`).
 
 ## Seed data
 

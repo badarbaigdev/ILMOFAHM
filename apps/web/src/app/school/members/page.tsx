@@ -158,12 +158,7 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
         "membership.manage_status",
       ),
       canSchool(supabase, user.id, active.school.id, "membership.manage_role"),
-      canSchool(
-        supabase,
-        user.id,
-        active.school.id,
-        "class_assignment.manage",
-      ),
+      canSchool(supabase, user.id, active.school.id, "class_assignment.manage"),
     ]);
 
   let sections: Awaited<ReturnType<typeof listSchoolSections>> = [];
