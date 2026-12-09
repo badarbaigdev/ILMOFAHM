@@ -89,13 +89,7 @@ try {
 
   const result = spawnSync(
     process.execPath,
-    [
-      "--require",
-      registerHook,
-      "--test",
-      ...passthroughArgs,
-      ...compiledTests,
-    ],
+    ["--require", registerHook, "--test", ...passthroughArgs, ...compiledTests],
     {
       cwd: appRoot,
       stdio: "inherit",

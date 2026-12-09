@@ -54,11 +54,5 @@ Module._resolveFilename = function resolveFilename(
   if (aliased) {
     return aliased;
   }
-  return originalResolveFilename.call(
-    this,
-    request,
-    parent,
-    isMain,
-    options,
-  );
+  return originalResolveFilename.call(this, request, parent, isMain, options);
 };
