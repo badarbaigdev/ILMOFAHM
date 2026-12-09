@@ -115,22 +115,13 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
     );
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
-          <h1 className="font-display text-3xl tracking-tight text-ink">
-            School setup
-          </h1>
-          <p role="alert" className="mt-4 text-sm text-red-700">
-            {error.message}
-          </p>
-        </main>
-      );
+      redirect(`/school?school=${active.school.id}`);
     }
     throw error;
+  }
+
+  if (!active.needsSetup) {
+    redirect(`/school?school=${active.school.id}`);
   }
 
   let holidays: SchoolHolidayRecord[] = [];

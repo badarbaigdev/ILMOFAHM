@@ -22,7 +22,7 @@ import { getRequestSchoolSlug } from "@/lib/tenancy/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
-  searchParams: Promise<{ school?: string }>;
+  searchParams: Promise<{ school?: string; setPassword?: string }>;
 };
 
 /**
@@ -37,6 +37,9 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const promptPassword =
+    params.setPassword === "1" ||
+    Boolean(user?.user_metadata?.must_set_password);
 
   if (!user) {
     const next = requestedSchoolId
@@ -203,6 +206,21 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
+      {promptPassword ? (
+        <p
+          role="status"
+          className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+        >
+          You entered via an invitation link.{" "}
+          <Link
+            href="/auth/update-password"
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            Set a password
+          </Link>{" "}
+          so you can sign in again later.
+        </p>
+      ) : null}
       <RoleSchoolDashboard
         role={role}
         schoolId={schoolId}
