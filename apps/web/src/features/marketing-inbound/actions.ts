@@ -13,6 +13,12 @@ import type {
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 import { isEnvValidationError } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  applySubmitDiagnostics,
+  mapEnvSubmitError,
+  mapSupabaseSubmitError,
+  mapUnknownSubmitError,
+} from "@/lib/supabase/submit-error";
 
 export type { SubmitMarketingLeadState };
 
@@ -64,6 +70,7 @@ export async function submitMarketingLead(
       return {
         ...initialSubmitMarketingLeadState,
         error: `Too many submissions. Please wait about ${rate.retryAfterSeconds} seconds and try again.`,
+        errorCode: "rate_limit",
       };
     }
 
@@ -83,17 +90,14 @@ export async function submitMarketingLead(
     });
 
     if (error) {
-      if (error.code === "42501") {
-        return {
+      const mapped = mapSupabaseSubmitError(error, "marketing_rpc");
+      return applySubmitDiagnostics(
+        {
           ...initialSubmitMarketingLeadState,
-          error: "Submission was rejected. Please try again.",
-        };
-      }
-      return {
-        ...initialSubmitMarketingLeadState,
-        error:
-          "Could not save your request. Please try again in a few minutes.",
-      };
+          error: mapped.userMessage,
+        },
+        mapped,
+      );
     }
 
     return {
@@ -106,14 +110,22 @@ export async function submitMarketingLead(
     };
   } catch (err) {
     if (isEnvValidationError(err)) {
-      return {
-        ...initialSubmitMarketingLeadState,
-        error: "Please try again in a few minutes.",
-      };
+      const mapped = mapEnvSubmitError(err.missing);
+      return applySubmitDiagnostics(
+        {
+          ...initialSubmitMarketingLeadState,
+          error: mapped.userMessage,
+        },
+        mapped,
+      );
     }
-    return {
-      ...initialSubmitMarketingLeadState,
-      error: "Could not save your request. Please try again in a few minutes.",
-    };
+    const mapped = mapUnknownSubmitError();
+    return applySubmitDiagnostics(
+      {
+        ...initialSubmitMarketingLeadState,
+        error: mapped.userMessage,
+      },
+      mapped,
+    );
   }
 }

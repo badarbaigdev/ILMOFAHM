@@ -21,10 +21,20 @@ cmd="${1:-}"
 shift || true
 
 case "$cmd" in
+  repair)
+    bash "$ROOT/scripts/supabase-local-repair.sh"
+    ;;
   start)
     need_cmd docker
     need_cmd supabase
-    supabase start
+    if ! supabase start; then
+      echo "" >&2
+      echo "supabase start failed. Common fixes:" >&2
+      echo "  ./scripts/supabase-local.sh repair" >&2
+      echo "  Upgrade CLI (v3.x recommended): npm install -g supabase@latest" >&2
+      echo "  See supabase/README.md → Troubleshooting" >&2
+      exit 1
+    fi
     supabase status
     ;;
   status)
@@ -57,6 +67,7 @@ Usage: ./scripts/supabase-local.sh <command>
 
 Commands:
   start            Start local Supabase (Docker) and print status
+  repair           Clear bad .temp image version cache; then upgrade CLI and start again
   status           Show local API/DB/Studio URLs and demo keys
   reset            Drop local DB, re-apply all migrations, run seed.sql
   test             Run pgTAP SQL tests (supabase/tests/database)

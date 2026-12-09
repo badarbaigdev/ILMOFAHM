@@ -7,11 +7,21 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import { loadSchoolContext } from "@/features/schools/context";
+import { listSchoolSections } from "@/features/schools/academic/queries";
 import { SchoolMembersPanel } from "@/features/schools/members/members-panel";
 import {
   listPendingSchoolInvitations,
   listSchoolMembers,
 } from "@/features/schools/members/queries";
+import {
+  listSchoolPasswordRecoveryRequests,
+  listSchoolStaffAuditEvents,
+} from "@/features/schools/members/staff-ops-queries";
+import {
+  SchoolPasswordRecoveryPanel,
+  SchoolStaffActivityPanel,
+} from "@/features/schools/members/staff-ops-panels";
+import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { getRequestSchoolSlug } from "@/lib/tenancy/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -146,11 +156,49 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
     );
   }
 
-  const [canInvite, canManageStatus, canManageRole] = await Promise.all([
-    canSchool(supabase, user.id, active.school.id, "membership.invite"),
-    canSchool(supabase, user.id, active.school.id, "membership.manage_status"),
-    canSchool(supabase, user.id, active.school.id, "membership.manage_role"),
-  ]);
+  const [canInvite, canManageStatus, canManageRole, canManageClassAssignments] =
+    await Promise.all([
+      canSchool(supabase, user.id, active.school.id, "membership.invite"),
+      canSchool(
+        supabase,
+        user.id,
+        active.school.id,
+        "membership.manage_status",
+      ),
+      canSchool(supabase, user.id, active.school.id, "membership.manage_role"),
+      canSchool(supabase, user.id, active.school.id, "class_assignment.manage"),
+    ]);
+
+  let sections: Awaited<ReturnType<typeof listSchoolSections>> = [];
+  let teacherAssignments: Awaited<
+    ReturnType<typeof listTeacherSectionAssignments>
+  > = [];
+  if (canManageClassAssignments) {
+    try {
+      [sections, teacherAssignments] = await Promise.all([
+        listSchoolSections(supabase, active.school.id),
+        listTeacherSectionAssignments(supabase, active.school.id),
+      ]);
+    } catch {
+      // Panel still renders without assignment editor data.
+    }
+  }
+
+  let staffAuditEvents: Awaited<ReturnType<typeof listSchoolStaffAuditEvents>> =
+    [];
+  let passwordRecoveryRequests: Awaited<
+    ReturnType<typeof listSchoolPasswordRecoveryRequests>
+  > = [];
+  if (canManageStatus) {
+    try {
+      [staffAuditEvents, passwordRecoveryRequests] = await Promise.all([
+        listSchoolStaffAuditEvents(supabase, active.school.id),
+        listSchoolPasswordRecoveryRequests(supabase, active.school.id),
+      ]);
+    } catch {
+      // Manager panels omitted when staff ops data fails to load.
+    }
+  }
 
   return (
     <main
@@ -184,11 +232,46 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
           canInvite={canInvite}
           canManageStatus={canManageStatus}
           canManageRole={canManageRole}
+          canManageClassAssignments={canManageClassAssignments}
           currentUserId={user.id}
           members={members}
           invitations={invitations}
+          sections={sections}
+          teacherAssignments={teacherAssignments}
         />
       </div>
+
+      {canManageStatus ? (
+        <div className="mt-12 space-y-10">
+          <section>
+            <h2 className="font-display text-2xl tracking-tight text-ink">
+              Password recovery requests
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Requests submitted by principals for platform-operated password
+              resets. Status updates appear here; passwords are never shown in
+              the school portal.
+            </p>
+            <div className="mt-4">
+              <SchoolPasswordRecoveryPanel
+                requests={passwordRecoveryRequests}
+              />
+            </div>
+          </section>
+          <section>
+            <h2 className="font-display text-2xl tracking-tight text-ink">
+              Staff activity
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Recent membership, class assignment, and password recovery audit
+              events for this school.
+            </p>
+            <div className="mt-4">
+              <SchoolStaffActivityPanel events={staffAuditEvents} />
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

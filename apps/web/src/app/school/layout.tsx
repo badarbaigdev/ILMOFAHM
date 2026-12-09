@@ -1,5 +1,6 @@
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
-import { SCHOOL_CONSOLE_NAV } from "@/components/shell/console-nav";
+import type { SchoolRole } from "@/features/schools/authorization";
+import { schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 import { signOutAction } from "@/features/auth/actions";
 import {
   schoolBrandLogoUrl,
@@ -16,6 +17,7 @@ export default async function SchoolLayout({
 }) {
   let userLabel = "School user";
   let userRole = "Member";
+  let navRole: SchoolRole = "staff";
   let brandLabel = "School console";
   let brandLogoUrl: string | null = null;
   let supportBanner: {
@@ -52,6 +54,7 @@ export default async function SchoolLayout({
 
       if (membership?.role) {
         userRole = String(membership.role);
+        navRole = membership.role as SchoolRole;
       }
 
       const schoolJoin = membership?.schools;
@@ -93,6 +96,7 @@ export default async function SchoolLayout({
           reason: open.reason,
         };
         userRole = "Platform support";
+        navRole = "admin";
         if (school) {
           brandLabel = schoolBrandName({
             name: String(school.name),
@@ -117,7 +121,7 @@ export default async function SchoolLayout({
   return (
     <ConsoleShell
       variant="school"
-      navGroups={SCHOOL_CONSOLE_NAV}
+      navGroups={schoolConsoleNavForRole(navRole)}
       userLabel={userLabel}
       userRole={userRole}
       signOutAction={signOutAction}

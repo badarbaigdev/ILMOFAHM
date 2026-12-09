@@ -13,6 +13,7 @@ import {
   marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
 import { submitContactLeadFromForm } from "@/features/marketing-inbound/form-submitters";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 
@@ -39,9 +40,11 @@ export function ContactForm({ panel = false }: { panel?: boolean }) {
         </div>
 
         {state.error ? (
-          <p className="text-sm text-red-800" role="alert">
-            {state.error}
-          </p>
+          <FormSubmitErrorAlert
+            error={state.error}
+            errorCode={state.errorCode}
+            errorHint={state.errorHint}
+          />
         ) : null}
 
         <div

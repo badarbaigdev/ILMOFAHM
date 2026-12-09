@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 reset role;
 
@@ -145,6 +145,24 @@ values (
 );
 
 set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  true
+);
+select set_config('request.jwt.claim.role', 'authenticated', true);
+
+select lives_ok(
+  $$
+    select public.set_teacher_section_assignments(
+      '11111111-1111-1111-1111-111111111111',
+      'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      array['cccccccc-1111-4111-8111-111111111111'::uuid]
+    )
+  $$,
+  'owner assigns teacher to attendance section'
+);
+
 select set_config(
   'request.jwt.claim.sub',
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',

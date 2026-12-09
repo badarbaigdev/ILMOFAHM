@@ -30,9 +30,12 @@ export default function SchoolMembersUiPreviewPage() {
         canInvite
         canManageStatus
         canManageRole
+        canManageClassAssignments
         currentUserId={PREVIEW_OWNER_USER_ID}
         members={previewMembers}
         invitations={previewInvitations}
+        sections={[]}
+        teacherAssignments={[]}
       />
     </SchoolAdminPreviewShell>
   );
