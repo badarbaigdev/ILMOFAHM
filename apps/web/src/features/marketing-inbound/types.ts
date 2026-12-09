@@ -29,12 +29,18 @@ export type MarketingFormSuccessDetails = {
 
 export type SubmitMarketingLeadState = {
   error: string | null;
+  /** Short code for support (e.g. PGRST202, env_missing). */
+  errorCode: string | null;
+  /** Operator hint when FORM_SUBMIT_DEBUG is enabled on the server. */
+  errorHint: string | null;
   success: MarketingFormSuccessDetails | null;
   fieldErrors: Record<string, string>;
 };
 
 export const initialSubmitMarketingLeadState: SubmitMarketingLeadState = {
   error: null,
+  errorCode: null,
+  errorHint: null,
   success: null,
   fieldErrors: {},
 };

@@ -87,6 +87,10 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
     ],
   },
   {
+    label: "Operations",
+    items: [{ href: "/platform/backend", label: "Backend & data" }],
+  },
+  {
     label: "Access",
     items: [
       { href: "/platform/password-recovery", label: "Password recovery" },
