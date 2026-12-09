@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import {
-  authorizeSchool,
+  authorizeSchoolStudent,
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
@@ -73,7 +73,13 @@ export default async function SchoolStudentProfilePage({
   const { active } = loaded;
 
   try {
-    await authorizeSchool(supabase, user.id, active.school.id, "student.read");
+    await authorizeSchoolStudent(
+      supabase,
+      user.id,
+      active.school.id,
+      studentId,
+      "student.read",
+    );
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (

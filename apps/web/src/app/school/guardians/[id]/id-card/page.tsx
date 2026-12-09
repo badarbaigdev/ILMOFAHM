@@ -76,7 +76,7 @@ export default async function SchoolGuardianIdCardPage({
   const { active } = loaded;
 
   try {
-    await authorizeSchool(supabase, user.id, active.school.id, "student.read");
+    await authorizeSchool(supabase, user.id, active.school.id, "student_card.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (

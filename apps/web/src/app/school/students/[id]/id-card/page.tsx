@@ -6,7 +6,7 @@ import {
   listSchoolSections,
 } from "@/features/schools/academic/queries";
 import {
-  authorizeSchool,
+  authorizeSchoolStudent,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import {
@@ -80,7 +80,13 @@ export default async function SchoolStudentIdCardPage({
   const { active } = loaded;
 
   try {
-    await authorizeSchool(supabase, user.id, active.school.id, "student.read");
+    await authorizeSchoolStudent(
+      supabase,
+      user.id,
+      active.school.id,
+      studentId,
+      "student_card.read",
+    );
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (

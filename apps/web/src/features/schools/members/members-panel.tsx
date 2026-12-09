@@ -12,10 +12,13 @@ import {
   setSchoolMembershipStatusAction,
   type SchoolMembershipActionState,
 } from "@/features/schools/members/actions";
+import type { SchoolSectionRow } from "@/features/schools/academic/queries";
 import type {
   SchoolMemberRow,
   SchoolPendingInviteRow,
 } from "@/features/schools/members/queries";
+import { TeacherClassAssignmentsDialog } from "@/features/schools/teacher-assignments/teacher-class-assignments-dialog";
+import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
 import {
   PersonCell,
   SchoolDataTable,
@@ -35,18 +38,24 @@ export function SchoolMembersPanel({
   canInvite,
   canManageStatus,
   canManageRole,
+  canManageClassAssignments,
   currentUserId,
   members,
   invitations,
+  sections,
+  teacherAssignments,
 }: {
   schoolId: string;
   schoolName: string;
   canInvite: boolean;
   canManageStatus: boolean;
   canManageRole: boolean;
+  canManageClassAssignments: boolean;
   currentUserId: string;
   members: SchoolMemberRow[];
   invitations: SchoolPendingInviteRow[];
+  sections: SchoolSectionRow[];
+  teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const [inviteState, inviteAction, invitePending] = useActionState(
     createSchoolInvitationAction,
@@ -150,6 +159,9 @@ export function SchoolMembersPanel({
                   currentUserId={currentUserId}
                   canManageRole={canManageRole}
                   canManageStatus={canManageStatus}
+                  canManageClassAssignments={canManageClassAssignments}
+                  sections={sections}
+                  teacherAssignments={teacherAssignments}
                 />
               ),
             },
@@ -261,12 +273,18 @@ function MemberActions({
   currentUserId,
   canManageRole,
   canManageStatus,
+  canManageClassAssignments,
+  sections,
+  teacherAssignments,
 }: {
   member: SchoolMemberRow;
   schoolId: string;
   currentUserId: string;
   canManageRole: boolean;
   canManageStatus: boolean;
+  canManageClassAssignments: boolean;
+  sections: SchoolSectionRow[];
+  teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const isSelf = member.userId === currentUserId;
   const isOwner = member.role === "owner";
@@ -287,12 +305,26 @@ function MemberActions({
     "active" | "suspended" | "revoked" | null
   >(null);
 
-  if (!showRole && !showStatus) {
+  const showClasses =
+    canManageClassAssignments &&
+    member.role === "teacher" &&
+    member.status === "active";
+
+  if (!showRole && !showStatus && !showClasses) {
     return <span className="text-muted">—</span>;
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
+      {showClasses ? (
+        <TeacherClassAssignmentsDialog
+          schoolId={schoolId}
+          teacherUserId={member.userId}
+          teacherName={member.fullName ?? "Teacher"}
+          sections={sections}
+          assignments={teacherAssignments}
+        />
+      ) : null}
       {showRole ? (
         <button
           type="button"
