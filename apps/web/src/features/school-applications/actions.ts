@@ -7,12 +7,19 @@ import {
   checkRateLimit,
 } from "@/features/school-applications/rate-limit";
 import type { SubmitSchoolApplicationState } from "@/features/school-applications/types";
+import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
 import {
   schoolApplicationFromFormData,
   validateSchoolApplicationInput,
 } from "@/features/school-applications/validate";
 import { isEnvValidationError } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  applySubmitDiagnostics,
+  mapEnvSubmitError,
+  mapSupabaseSubmitError,
+  mapUnknownSubmitError,
+} from "@/lib/supabase/submit-error";
 
 export type { SubmitSchoolApplicationState };
 
@@ -39,8 +46,8 @@ export async function submitSchoolApplicationAction(
 
   if (!validated.ok) {
     return {
+      ...initialSubmitSchoolApplicationState,
       error: validated.error,
-      success: null,
       fieldErrors: validated.fieldErrors,
     };
   }
@@ -54,15 +61,15 @@ export async function submitSchoolApplicationAction(
     const rate = checkRateLimit(rateKey);
     if (!rate.allowed) {
       return {
+        ...initialSubmitSchoolApplicationState,
         error: `Too many submissions. Please wait about ${rate.retryAfterSeconds} seconds and try again.`,
-        success: null,
+        errorCode: "rate_limit",
         fieldErrors: {},
       };
     }
 
     const supabase = await createServerSupabaseClient();
 
-    // Only public-safe columns. Never send status/reviewer/provisioning fields.
     const { error } = await supabase.from("school_applications").insert({
       school_name: validated.value.schoolName,
       applicant_name: validated.value.applicantName,
@@ -76,25 +83,19 @@ export async function submitSchoolApplicationAction(
     });
 
     if (error) {
-      if (error.code === "23505") {
-        return {
-          error:
-            "An open application for this school and email already exists. A platform administrator will review it — you do not need to submit again.",
-          success: null,
+      const mapped = mapSupabaseSubmitError(error, "school_application_insert");
+      return applySubmitDiagnostics(
+        {
+          ...initialSubmitSchoolApplicationState,
+          error: mapped.userMessage,
           fieldErrors: {},
-        };
-      }
-
-      return {
-        error:
-          "Could not save your application. Please try again in a few minutes.",
-        success: null,
-        fieldErrors: {},
-      };
+        },
+        mapped,
+      );
     }
 
     return {
-      error: null,
+      ...initialSubmitSchoolApplicationState,
       success: {
         contactName: validated.value.applicantName,
         schoolName: validated.value.schoolName,
@@ -104,18 +105,24 @@ export async function submitSchoolApplicationAction(
     };
   } catch (error) {
     if (isEnvValidationError(error)) {
-      return {
-        error:
-          "Registration is temporarily unavailable. Please try again later.",
-        success: null,
-        fieldErrors: {},
-      };
+      const mapped = mapEnvSubmitError(error.missing);
+      return applySubmitDiagnostics(
+        {
+          ...initialSubmitSchoolApplicationState,
+          error: mapped.userMessage,
+          fieldErrors: {},
+        },
+        mapped,
+      );
     }
-    return {
-      error:
-        "Could not save your application. Please try again in a few minutes.",
-      success: null,
-      fieldErrors: {},
-    };
+    const mapped = mapUnknownSubmitError();
+    return applySubmitDiagnostics(
+      {
+        ...initialSubmitSchoolApplicationState,
+        error: mapped.userMessage,
+        fieldErrors: {},
+      },
+      mapped,
+    );
   }
 }

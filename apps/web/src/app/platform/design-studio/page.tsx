@@ -17,10 +17,10 @@ export default async function DesignStudioPage() {
         Design studio
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Brand kit, reply email templates, playbook cards, and presentation
-        assets for sales and school onboarding.
+        Brand kit, email and handout layouts with live print preview, editable
+        contact details, and playbook cards for sales and onboarding.
       </p>
-      <div className="mt-8 max-w-5xl">
+      <div className="mt-8 max-w-6xl">
         <MarketingStudioPanel />
       </div>
     </main>

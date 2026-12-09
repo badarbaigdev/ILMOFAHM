@@ -1,46 +1,9 @@
 import type { ConsoleNavGroup } from "@/components/shell/ConsoleShell";
+import { schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 
-export const SCHOOL_CONSOLE_NAV: ConsoleNavGroup[] = [
-  {
-    label: "Overview",
-    items: [
-      {
-        href: "/school",
-        label: "Dashboard",
-        exact: true,
-      },
-    ],
-  },
-  {
-    label: "People",
-    items: [
-      { href: "/school/students", label: "Students" },
-      { href: "/school/teachers", label: "Teachers" },
-      { href: "/school/guardians", label: "Guardians" },
-      { href: "/school/members", label: "Staff & roles" },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      { href: "/school/academic", label: "Classes" },
-      { href: "/school/timetable", label: "Timetable" },
-      { href: "/school/attendance", label: "Attendance" },
-      { href: "/school/exams", label: "Exams" },
-      { href: "/school/fees", label: "Fees" },
-      { href: "/school/inventory", label: "Inventory" },
-    ],
-  },
-  {
-    label: "School",
-    items: [
-      { href: "/school/settings", label: "School profile" },
-      { href: "/school/billing", label: "Plan & billing" },
-      { href: "/school/account", label: "My account" },
-      { href: "/school/setup", label: "Setup" },
-    ],
-  },
-];
+/** Default school nav for owner/admin (full access). Prefer role-filtered nav in layout. */
+export const SCHOOL_CONSOLE_NAV: ConsoleNavGroup[] =
+  schoolConsoleNavForRole("admin");
 
 export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
   {
@@ -85,6 +48,10 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
         exact: true,
       },
     ],
+  },
+  {
+    label: "Operations",
+    items: [{ href: "/platform/backend", label: "Backend & data" }],
   },
   {
     label: "Access",

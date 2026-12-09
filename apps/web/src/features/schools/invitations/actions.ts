@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
+import { buildPostSchoolInviteRedirect } from "@/features/schools/invitations/post-invite-redirect";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type AcceptSchoolInviteState = {
@@ -75,6 +76,8 @@ export async function acceptSchoolInvitationAction(
 
   const row = (Array.isArray(data) ? data[0] : data) as {
     out_school_id: string;
+    out_role: string;
+    out_school_status: string;
   } | null;
 
   if (!row?.out_school_id) {
@@ -84,7 +87,28 @@ export async function acceptSchoolInvitationAction(
     };
   }
 
-  // New owners land on setup; already-complete schools still open /school/setup
-  // which redirects managers as needed.
-  redirect(`/school/setup?school=${row.out_school_id}`);
+  const { data: schoolRow, error: schoolLoadError } = await supabase
+    .from("schools")
+    .select("status, setup_completed_at")
+    .eq("id", row.out_school_id)
+    .maybeSingle();
+
+  if (schoolLoadError || !schoolRow) {
+    return {
+      error: "Could not open the school after accepting the invitation.",
+      success: null,
+    };
+  }
+
+  redirect(
+    buildPostSchoolInviteRedirect({
+      schoolId: row.out_school_id,
+      role: row.out_role,
+      schoolStatus: String(schoolRow.status ?? row.out_school_status),
+      setupCompletedAt:
+        schoolRow.setup_completed_at == null
+          ? null
+          : String(schoolRow.setup_completed_at),
+    }),
+  );
 }

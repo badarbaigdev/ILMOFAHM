@@ -13,6 +13,7 @@ import {
 } from "@/components/marketing/form-styles";
 import { MarketingSuccessDialog } from "@/components/marketing/MarketingSuccessDialog";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
 import { formHelpers } from "@/features/marketing/content";
 import { submitSchoolApplicationAction } from "@/features/school-applications/actions";
 import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
@@ -51,9 +52,11 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
         </div>
 
         {state.error ? (
-          <p className="text-sm text-red-800" role="alert">
-            {state.error}
-          </p>
+          <FormSubmitErrorAlert
+            error={state.error}
+            errorCode={state.errorCode}
+            errorHint={state.errorHint}
+          />
         ) : null}
 
         <div className={panel ? marketingFormGridClass : "contents"}>
