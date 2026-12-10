@@ -116,3 +116,17 @@ export function schoolConsoleNavForRole(role: SchoolRole): ConsoleNavGroup[] {
       .map(({ href, label, exact }) => ({ href, label, exact })),
   })).filter((group) => group.items.length > 0);
 }
+
+/**
+ * Signed-in users without a school membership: show the full module list
+ * disabled so the console layout matches post-provision navigation.
+ */
+export function schoolConsoleNavForProspect(): ConsoleNavGroup[] {
+  return schoolConsoleNavForRole("owner").map((group) => ({
+    label: group.label,
+    items: group.items.map((item) => ({
+      ...item,
+      disabled: item.href !== "/school/account",
+    })),
+  }));
+}

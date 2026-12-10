@@ -45,16 +45,29 @@ export async function updateSession(
   request: NextRequest,
   options: SessionMiddlewareOptions = {},
 ) {
-  const recreateBase =
+  const pathname = options.pathname ?? request.nextUrl.pathname;
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+
+  const recreateWithPath =
     options.createBaseResponse ??
     (() =>
       NextResponse.next({
-        request,
+        request: { headers: requestHeaders },
       }));
-  let supabaseResponse = recreateBase();
+  let supabaseResponse = recreateWithPath();
   let sessionCookies: CookieToSet[] = [];
 
-  const pathname = options.pathname ?? request.nextUrl.pathname;
+  // Supabase email links sometimes land on /?code=... when Site URL omits /auth/callback.
+  if (
+    pathname === "/" &&
+    request.nextUrl.searchParams.has("code") &&
+    !request.nextUrl.searchParams.has("error")
+  ) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(redirectUrl);
+  }
 
   // Legacy org workspace removed from the live product surface.
   if (pathname === "/app" || pathname.startsWith("/app/")) {
@@ -116,7 +129,7 @@ export async function updateSession(
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
         }
-        supabaseResponse = recreateBase();
+        supabaseResponse = recreateWithPath();
         for (const { name, value, options } of cookiesToSet) {
           supabaseResponse.cookies.set(name, value, options);
         }
@@ -177,7 +190,7 @@ export async function updateSession(
 
     if (!operator) {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/platform/unauthorized";
+      redirectUrl.pathname = "/school";
       redirectUrl.search = "";
       return redirectWithSessionCookies(redirectUrl, sessionCookies);
     }

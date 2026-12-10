@@ -18,7 +18,17 @@ import { formHelpers } from "@/features/marketing/content";
 import { submitSchoolApplicationAction } from "@/features/school-applications/actions";
 import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
 
-export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
+export function RegisterSchoolForm({
+  panel = false,
+  lockedApplicantEmail,
+  defaultApplicantName,
+}: {
+  panel?: boolean;
+  /** Lock work email (signed-in school prospect). */
+  lockedApplicantEmail?: string;
+  defaultApplicantName?: string;
+}) {
+  const lockedEmail = lockedApplicantEmail?.trim().toLowerCase() || null;
   const formId = useId();
   const [state, formAction, pending] = useActionState(
     submitSchoolApplicationAction,
@@ -93,6 +103,7 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
               className={fieldInputClass}
               required
               disabled={pending}
+              defaultValue={defaultApplicantName}
               aria-invalid={Boolean(errors.applicantName)}
               aria-describedby={
                 errors.applicantName ? `${formId}-applicant-error` : undefined
@@ -116,7 +127,9 @@ export function RegisterSchoolForm({ panel = false }: { panel?: boolean }) {
               autoComplete="email"
               className={fieldInputClass}
               required
-              disabled={pending}
+              disabled={pending || Boolean(lockedEmail)}
+              readOnly={Boolean(lockedEmail)}
+              defaultValue={lockedEmail ?? undefined}
               aria-invalid={Boolean(errors.applicantEmail)}
               aria-describedby={
                 errors.applicantEmail ? `${formId}-email-error` : undefined

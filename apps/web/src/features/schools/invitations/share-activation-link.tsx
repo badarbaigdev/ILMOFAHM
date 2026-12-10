@@ -71,18 +71,20 @@ function CopyableLink({ url }: { url: string }) {
  */
 export function FreshActivationLinkPanel({
   token,
-  applicantEmail,
+  contactEmail,
+  ownerLoginEmail,
   schoolName,
 }: {
   token: string;
-  applicantEmail: string;
+  contactEmail: string;
+  ownerLoginEmail: string;
   schoolName: string;
 }) {
   const url = activationUrl(token);
-  const mailto = `mailto:${encodeURIComponent(applicantEmail)}?subject=${encodeURIComponent(
+  const mailto = `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(
     `Activate ${schoolName} on ILMOFAHM`,
   )}&body=${encodeURIComponent(
-    `Your school registration for ${schoolName} was approved.\n\nOpen this link and choose “Open school dashboard” (signed in as ${applicantEmail}). You can set a password after you enter:\n\n${url}\n\nThis link is personal to ${applicantEmail}.`,
+    `Your school registration for ${schoolName} was approved.\n\nSchool login email: ${ownerLoginEmail}\n\nOpen this link and choose “Open school dashboard”. Set a password after you enter:\n\n${url}\n\nThis activation is for ${ownerLoginEmail}.`,
   )}`;
 
   return (
@@ -99,13 +101,14 @@ export function FreshActivationLinkPanel({
       <ol className="list-decimal space-y-1 pl-5 text-sm text-ink">
         <li>Copy the activation link below (or open mail draft).</li>
         <li>
-          Send it to <span className="font-medium">{applicantEmail}</span>{" "}
-          (locked — they cannot change the email).
+          Send it to <span className="font-medium">{contactEmail}</span> (their
+          contact email from the application).
         </li>
         <li>
           They open the link and click{" "}
-          <span className="font-medium">Open school dashboard</span> — no signup
-          form. They can set a password after entering.
+          <span className="font-medium">Open school dashboard</span>. The school
+          account is <span className="font-mono">{ownerLoginEmail}</span> — they
+          set a password after entering.
         </li>
       </ol>
       <CopyableLink url={url} />
@@ -114,7 +117,7 @@ export function FreshActivationLinkPanel({
           href={mailto}
           className="text-sm font-medium text-ink underline-offset-2 hover:underline"
         >
-          Open email draft to {applicantEmail}
+          Open email draft to {contactEmail}
         </a>
       </p>
       <p className="text-xs text-muted">
@@ -139,12 +142,14 @@ const reissueInitial: ReissueOwnerInviteState = {
 export function ReissueActivationLinkPanel({
   schoolId,
   schoolName,
-  applicantEmail,
+  contactEmail,
+  ownerLoginEmail,
   invitationStatus,
 }: {
   schoolId: string;
   schoolName: string;
-  applicantEmail: string;
+  contactEmail: string;
+  ownerLoginEmail: string;
   invitationStatus: string | null;
 }) {
   const [state, action, pending] = useActionState(
@@ -200,15 +205,17 @@ export function ReissueActivationLinkPanel({
       </h2>
       <p className="text-sm text-muted">
         Share a one-time link with{" "}
-        <span className="font-medium text-ink">{applicantEmail}</span> so they
-        can enter <span className="font-medium text-ink">{schoolName}</span>.
+        <span className="font-medium text-ink">{contactEmail}</span> so they can
+        enter <span className="font-medium text-ink">{schoolName}</span> as{" "}
+        <span className="font-mono text-ink">{ownerLoginEmail}</span>.
         Generating a new link revokes any previous unused owner link.
       </p>
 
       {token ? (
         <FreshActivationLinkPanel
           token={token}
-          applicantEmail={state.email ?? applicantEmail}
+          contactEmail={contactEmail}
+          ownerLoginEmail={state.email ?? ownerLoginEmail}
           schoolName={schoolName}
         />
       ) : null}

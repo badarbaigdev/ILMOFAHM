@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ConsoleEmptyPlaceholder } from "@/components/ui/console-empty-placeholder";
+import { EmailHtmlPreview } from "@/components/ui/email-html-preview";
 
 import {
   marketingLeadKindLabel,
@@ -190,12 +191,13 @@ export function MarketingLeadDetail({
           <div className="rounded-xl border border-line bg-paper-elevated p-5">
             <h3 className="font-semibold text-ink">Reply email</h3>
             <p className="mt-1 text-sm text-muted">
-              Branded message ready to send to {lead.contactEmail}.
+              Branded message ready to send to {lead.contactEmail}. Uses saved
+              settings from Design studio → Email.
             </p>
-            <iframe
+            <EmailHtmlPreview
               title="Email preview"
-              srcDoc={emailHtml}
-              className="mt-3 h-64 w-full rounded-lg border border-line bg-white"
+              html={emailHtml}
+              className="mt-3 w-full"
             />
             <details className="mt-3">
               <summary className="cursor-pointer text-sm font-medium text-teal">
@@ -203,7 +205,8 @@ export function MarketingLeadDetail({
               </summary>
               <textarea
                 readOnly
-                className="mt-2 h-40 w-full font-mono text-xs"
+                className="mt-2 max-h-64 w-full overflow-auto font-mono text-xs"
+                rows={12}
                 value={emailHtml}
               />
             </details>
@@ -213,7 +216,7 @@ export function MarketingLeadDetail({
             <h3 className="font-semibold text-ink">Reply email</h3>
             <ConsoleEmptyPlaceholder
               title="Email preview"
-              description="Select a template in Design studio to generate a branded reply."
+              description="Save email layout in Design studio → Email to generate branded replies here."
               minHeight="10rem"
             />
           </div>
