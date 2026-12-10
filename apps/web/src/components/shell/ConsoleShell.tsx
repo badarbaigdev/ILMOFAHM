@@ -133,7 +133,8 @@ export function ConsoleShell({
               </p>
               <ul className="mt-2 space-y-0.5">
                 {group.items.map((item) => {
-                  const active = !item.disabled && isConsoleNavActive(pathname, item);
+                  const active =
+                    !item.disabled && isConsoleNavActive(pathname, item);
                   return (
                     <li key={item.href}>
                       {item.disabled ? (

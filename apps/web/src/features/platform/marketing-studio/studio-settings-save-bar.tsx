@@ -38,11 +38,7 @@ export function StudioSettingsSaveBar({
   return (
     <div className="mb-4 rounded-lg border border-line bg-paper-elevated px-4 py-3">
       <form action={formAction} className="flex flex-wrap items-center gap-3">
-        <input
-          type="hidden"
-          name="snapshot"
-          value={JSON.stringify(snapshot)}
-        />
+        <input type="hidden" name="snapshot" value={JSON.stringify(snapshot)} />
         <button
           type="submit"
           disabled={pending}

@@ -56,8 +56,7 @@ async function saveMarketingStudioSettingsAction(
   if (error) {
     return {
       error:
-        error.message?.includes("Not authorized") ||
-        error.code === "42501"
+        error.message?.includes("Not authorized") || error.code === "42501"
           ? "You do not have permission to save design studio settings."
           : "Could not save design studio settings. Try again.",
       success: null,
