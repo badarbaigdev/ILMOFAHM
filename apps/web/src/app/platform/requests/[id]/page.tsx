@@ -10,6 +10,7 @@ import {
   isInstitutionType,
 } from "@/features/institution/mode";
 import { RegistrationEmailDraft } from "@/features/platform/marketing-studio/registration-email-draft";
+import { loadMarketingStudioRenderContext } from "@/features/platform/marketing-studio/studio-settings-store";
 import { getSchoolProvisioningSnapshot } from "@/features/schools/platform-queries";
 
 type Params = Promise<{ id: string }>;
@@ -56,12 +57,15 @@ export default async function PlatformRequestDetailPage({
     notFound();
   }
 
-  const provisioning = application.provisionedSchoolId
-    ? await getSchoolProvisioningSnapshot(
-        supabase,
-        application.provisionedSchoolId,
-      ).catch(() => null)
-    : null;
+  const [provisioning, emailRenderContext] = await Promise.all([
+    application.provisionedSchoolId
+      ? getSchoolProvisioningSnapshot(
+          supabase,
+          application.provisionedSchoolId,
+        ).catch(() => null)
+      : Promise.resolve(null),
+    loadMarketingStudioRenderContext(supabase),
+  ]);
 
   return (
     <main
@@ -215,15 +219,18 @@ export default async function PlatformRequestDetailPage({
       <RegistrationEmailDraft
         applicantName={application.applicantName}
         schoolName={application.schoolName}
+        renderContext={emailRenderContext}
       />
 
       <SchoolApplicationReviewForms
+        emailRenderContext={emailRenderContext}
         applicationId={application.id}
         status={application.status}
         currentReviewNotes={application.reviewNotes}
         provisionedSchoolId={application.provisionedSchoolId}
         provisioningComplete={provisioning?.complete ?? null}
         applicantEmail={application.applicantEmail}
+        applicantName={application.applicantName}
         schoolName={application.schoolName}
         invitationStatus={provisioning?.invitationStatus ?? null}
       />

@@ -12,12 +12,6 @@ import {
   getEmailTemplate,
 } from "@/features/platform/marketing-studio/email-templates";
 import { StudioDocumentPreview } from "@/features/platform/marketing-studio/studio-document-preview";
-import {
-  defaultBusinessCardConfig,
-  defaultEmailStudioConfig,
-  defaultHandoutPrintConfig,
-  defaultStudioDocumentOptions,
-} from "@/features/platform/marketing-studio/studio-defaults";
 import { StudioEmailIncludeFields } from "@/features/platform/marketing-studio/studio-email-include-fields";
 import {
   StudioContactFields,
@@ -27,6 +21,8 @@ import {
   marketingBrandKit,
   playbookCards,
 } from "@/features/platform/marketing-studio/brand-kit";
+import { StudioSettingsSaveBar } from "@/features/platform/marketing-studio/studio-settings-save-bar";
+import type { MarketingStudioSettingsSnapshot } from "@/features/platform/marketing-studio/studio-settings-store";
 import type { HandoutSectionId } from "@/features/platform/marketing-studio/studio-types";
 
 const tabs = [
@@ -53,15 +49,19 @@ const HANDOUT_SECTION_LABELS: Record<HandoutSectionId, string> = {
   contact_footer: "Contact footer (email, phone, WhatsApp)",
 };
 
-export function MarketingStudioPanel() {
+export function MarketingStudioPanel({
+  initial,
+  canManage,
+}: {
+  initial: MarketingStudioSettingsSnapshot;
+  canManage: boolean;
+}) {
   const formId = useId();
   const [tab, setTab] = useState<TabId>("email");
-  const [documentOptions, setDocumentOptions] = useState(
-    defaultStudioDocumentOptions,
-  );
-  const [handoutConfig, setHandoutConfig] = useState(defaultHandoutPrintConfig);
-  const [emailConfig, setEmailConfig] = useState(defaultEmailStudioConfig);
-  const [businessCard, setBusinessCard] = useState(defaultBusinessCardConfig);
+  const [documentOptions, setDocumentOptions] = useState(initial.document);
+  const [handoutConfig, setHandoutConfig] = useState(initial.handout);
+  const [emailConfig, setEmailConfig] = useState(initial.email);
+  const [businessCard, setBusinessCard] = useState(initial.businessCard);
 
   const [templateId, setTemplateId] =
     useState<EmailTemplateId>("demo_confirmation");
@@ -74,6 +74,16 @@ export function MarketingStudioPanel() {
   const renderContext = useMemo(
     () => ({ document: documentOptions, email: emailConfig }),
     [documentOptions, emailConfig],
+  );
+
+  const persistSnapshot = useMemo(
+    (): MarketingStudioSettingsSnapshot => ({
+      document: documentOptions,
+      email: emailConfig,
+      handout: handoutConfig,
+      businessCard,
+    }),
+    [documentOptions, emailConfig, handoutConfig, businessCard],
   );
 
   const emailHtml = useMemo(() => {
@@ -139,6 +149,7 @@ export function MarketingStudioPanel() {
 
   return (
     <div>
+      <StudioSettingsSaveBar snapshot={persistSnapshot} canManage={canManage} />
       <div className="flex flex-wrap gap-2 border-b border-line pb-3">
         {tabs.map((t) => (
           <button

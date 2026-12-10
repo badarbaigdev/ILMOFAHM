@@ -146,7 +146,7 @@ export function SignUpForm({
       description={
         lockedEmail
           ? `Use ${lockedEmail} — this activation link only works for that address.`
-          : "Creates a login only — not platform admin and not school admin. School access requires an invitation. Platform admin is granted only by an existing operator (or a secret-gated local bootstrap)."
+          : "Create your account, then register your institution in the school portal. Platform operators review applications before your school is provisioned. After approval you sign in with your school login email. This does not grant platform admin access."
       }
       action={signUpAction}
       submitLabel="Create account"

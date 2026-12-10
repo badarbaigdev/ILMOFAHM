@@ -1,11 +1,17 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { AppDialog } from "@/components/ui/dialog";
 import type { MarketingFormSuccessDetails } from "@/features/marketing-inbound/types";
 
+function emphasis(text: string): ReactNode {
+  return <span className="font-semibold text-ink">{text}</span>;
+}
+
 function successCopy(details: MarketingFormSuccessDetails): {
   title: string;
-  body: string;
+  body: ReactNode;
 } {
   const name = details.contactName.trim() || "there";
   const school = details.schoolName?.trim();
@@ -14,30 +20,64 @@ function successCopy(details: MarketingFormSuccessDetails): {
     case "school_registration":
       return {
         title: "Registration submitted",
-        body: school
-          ? `Request submitted successfully. Thank you, ${name}. We received the registration request for ${school}. Our team will review it and contact you by email.`
-          : `Request submitted successfully. Thank you, ${name}. We received your school registration request and will contact you by email.`,
+        body: school ? (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received the registration request for {emphasis(school)}. Our team
+            will review it and contact you by email.
+          </>
+        ) : (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received your school registration request and will contact you by
+            email.
+          </>
+        ),
       };
     case "contact":
       return {
         title: "Message sent",
-        body: `Request submitted successfully. Thank you, ${name}. We received your message and will reply to your email shortly.`,
+        body: (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received your message and will reply to your email shortly.
+          </>
+        ),
       };
     case "free_trial":
       return {
         title: "Free trial request received",
-        body: school
-          ? `Request submitted successfully. Thank you, ${name}. We received the free trial request for ${school} and will confirm next steps by email.`
-          : `Request submitted successfully. Thank you, ${name}. We received your free trial request and will confirm next steps by email.`,
+        body: school ? (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received the free trial request for {emphasis(school)} and will
+            confirm next steps by email.
+          </>
+        ) : (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received your free trial request and will confirm next steps by
+            email.
+          </>
+        ),
       };
     case "demo_booking":
     case "demo_request":
     default:
       return {
         title: "Demo request received",
-        body: school
-          ? `Request submitted successfully. Thank you, ${name}. We received the demo request for ${school} and will confirm your time by email.`
-          : `Request submitted successfully. Thank you, ${name}. We received your demo request and will confirm your time by email.`,
+        body: school ? (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received the demo request for {emphasis(school)} and will confirm
+            your time by email.
+          </>
+        ) : (
+          <>
+            Request submitted successfully. Thank you, {emphasis(name)}. We
+            received your demo request and will confirm your time by email.
+          </>
+        ),
       };
   }
 }

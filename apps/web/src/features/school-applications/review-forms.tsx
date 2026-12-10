@@ -21,10 +21,15 @@ import {
   schoolApplicationStatusLabel,
   type SchoolApplicationStatus,
 } from "@/features/school-applications/transitions";
+import { ApproveProvisionFields } from "@/features/school-applications/approve-provision-fields";
+import { SchoolActivationEmailDraft } from "@/features/school-applications/school-activation-email-draft";
+import { buildSchoolInviteAcceptUrl } from "@/features/auth/paths";
 import {
   FreshActivationLinkPanel,
   ReissueActivationLinkPanel,
 } from "@/features/schools/invitations/share-activation-link";
+import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
+import { getPublicEnv } from "@/lib/env";
 import {
   provisionSchoolFromApplicationAction,
   type ProvisionSchoolActionState,
@@ -40,6 +45,8 @@ const initialApproveState: ApproveSchoolApplicationState = {
   success: null,
   invitationToken: null,
   schoolId: null,
+  schoolSlug: null,
+  ownerLoginEmail: null,
   alreadyProvisioned: false,
 };
 
@@ -48,28 +55,34 @@ const initialProvisionState: ProvisionSchoolActionState = {
   success: null,
   invitationToken: null,
   schoolId: null,
+  schoolSlug: null,
+  ownerLoginEmail: null,
   alreadyProvisioned: false,
   healed: false,
 };
 
 type Props = {
+  emailRenderContext: StudioRenderContext;
   applicationId: string;
   status: SchoolApplicationStatus;
   currentReviewNotes: string | null;
   provisionedSchoolId: string | null;
   provisioningComplete: boolean | null;
   applicantEmail: string;
+  applicantName: string;
   schoolName: string;
   invitationStatus: string | null;
 };
 
 export function SchoolApplicationReviewForms({
+  emailRenderContext,
   applicationId,
   status,
   currentReviewNotes,
   provisionedSchoolId,
   provisioningComplete,
   applicantEmail,
+  applicantName,
   schoolName,
   invitationStatus,
 }: Props) {
@@ -106,6 +119,22 @@ export function SchoolApplicationReviewForms({
 
   const freshToken =
     approveState.invitationToken ?? provisionState.invitationToken ?? null;
+  const resolvedSlug =
+    approveState.schoolSlug ?? provisionState.schoolSlug ?? null;
+  const resolvedOwnerEmail =
+    approveState.ownerLoginEmail ?? provisionState.ownerLoginEmail ?? null;
+
+  let activationUrl = "";
+  if (freshToken) {
+    try {
+      activationUrl = buildSchoolInviteAcceptUrl(
+        getPublicEnv().appUrl,
+        freshToken,
+      );
+    } catch {
+      activationUrl = `/auth/accept-school-invite?token=${encodeURIComponent(freshToken)}`;
+    }
+  }
 
   return (
     <div className="mt-10 space-y-8">
@@ -218,7 +247,7 @@ export function SchoolApplicationReviewForms({
         open={approveDialog.open}
         onClose={approveDialog.closeDialog}
         title="Approve and create school"
-        description={`Creates the school, a default campus, and an activation link for ${applicantEmail}.`}
+        description="Set the school name and slug, then provision an owner login at {slug}.school@ilmofahm.com."
         submitLabel="Approve and create school"
         formAction={approveAction}
         busy={approvePending}
@@ -240,6 +269,11 @@ export function SchoolApplicationReviewForms({
           name="campus_name"
           label="Default campus name"
           defaultValue="Main campus"
+        />
+        <ApproveProvisionFields
+          idPrefix="approve"
+          defaultSchoolName={schoolName}
+          contactEmail={applicantEmail}
         />
         <label className="flex items-start gap-2 text-sm text-ink">
           <input
@@ -279,12 +313,18 @@ export function SchoolApplicationReviewForms({
           label="Default campus name"
           defaultValue="Main campus"
         />
+        <ApproveProvisionFields
+          idPrefix="provision"
+          defaultSchoolName={schoolName}
+          contactEmail={applicantEmail}
+        />
       </FormDialog>
 
       {approveState.invitationToken ? (
         <FreshActivationLinkPanel
           token={approveState.invitationToken}
-          applicantEmail={applicantEmail}
+          contactEmail={applicantEmail}
+          ownerLoginEmail={resolvedOwnerEmail ?? ""}
           schoolName={schoolName}
         />
       ) : null}
@@ -292,8 +332,21 @@ export function SchoolApplicationReviewForms({
       {provisionState.invitationToken && !approveState.invitationToken ? (
         <FreshActivationLinkPanel
           token={provisionState.invitationToken}
-          applicantEmail={applicantEmail}
+          contactEmail={applicantEmail}
+          ownerLoginEmail={resolvedOwnerEmail ?? ""}
           schoolName={schoolName}
+        />
+      ) : null}
+
+      {freshToken && resolvedOwnerEmail && resolvedSlug ? (
+        <SchoolActivationEmailDraft
+          contactEmail={applicantEmail}
+          recipientName={applicantName}
+          schoolName={schoolName}
+          ownerLoginEmail={resolvedOwnerEmail}
+          schoolSlug={resolvedSlug}
+          activationUrl={activationUrl}
+          renderContext={emailRenderContext}
         />
       ) : null}
 
@@ -301,15 +354,17 @@ export function SchoolApplicationReviewForms({
         <ReissueActivationLinkPanel
           schoolId={provisionedSchoolId}
           schoolName={schoolName}
-          applicantEmail={applicantEmail}
+          contactEmail={applicantEmail}
+          ownerLoginEmail={resolvedOwnerEmail ?? applicantEmail}
           invitationStatus={invitationStatus}
         />
       ) : null}
 
       {showSharePanel && freshToken ? (
         <p className="text-sm text-muted">
-          After sharing the link, the school admin opens it, signs in with{" "}
-          {applicantEmail}, and enters their school dashboard.{" "}
+          After sharing the link, the school admin activates with{" "}
+          <span className="font-mono text-ink">{resolvedOwnerEmail}</span>, then
+          sets a password.{" "}
           <Link
             href="/platform/schools"
             className="text-ink underline-offset-2 hover:underline"
