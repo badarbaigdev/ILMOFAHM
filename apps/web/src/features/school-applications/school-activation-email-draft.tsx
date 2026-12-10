@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 
-import { StudioEmailIncludeFields } from "@/features/platform/marketing-studio/studio-email-include-fields";
-import { defaultEmailStudioConfig } from "@/features/platform/marketing-studio/studio-defaults";
-import type { EmailStudioConfig } from "@/features/platform/marketing-studio/studio-types";
+import { EmailHtmlPreview } from "@/components/ui/email-html-preview";
 import {
   renderSchoolOwnerActivationEmail,
   schoolOwnerActivationEmailSubject,
 } from "@/features/school-applications/school-activation-email";
+import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
 
 type Props = {
   contactEmail: string;
@@ -17,6 +17,7 @@ type Props = {
   ownerLoginEmail: string;
   schoolSlug: string;
   activationUrl: string;
+  renderContext: StudioRenderContext;
 };
 
 export function SchoolActivationEmailDraft({
@@ -26,9 +27,8 @@ export function SchoolActivationEmailDraft({
   ownerLoginEmail,
   schoolSlug,
   activationUrl,
+  renderContext,
 }: Props) {
-  const [emailConfig, setEmailConfig] = useState(defaultEmailStudioConfig);
-
   const subject = schoolOwnerActivationEmailSubject(schoolName);
   const html = useMemo(
     () =>
@@ -40,7 +40,7 @@ export function SchoolActivationEmailDraft({
           activationUrl,
           portalHost: `${schoolSlug}.ilmofahm.com`,
         },
-        { email: emailConfig },
+        renderContext,
       ),
     [
       recipientName,
@@ -48,7 +48,7 @@ export function SchoolActivationEmailDraft({
       ownerLoginEmail,
       activationUrl,
       schoolSlug,
-      emailConfig,
+      renderContext,
     ],
   );
 
@@ -76,28 +76,27 @@ export function SchoolActivationEmailDraft({
         Send to <span className="font-medium text-ink">{contactEmail}</span>.
         The school signs in with{" "}
         <span className="font-mono text-ink">{ownerLoginEmail}</span> after
-        activation.
+        activation. Header, footer, and include options match{" "}
+        <Link
+          href="/platform/design-studio"
+          className="font-medium text-ink underline-offset-2 hover:underline"
+        >
+          Design studio → Email
+        </Link>
+        .
       </p>
-
-      <StudioEmailIncludeFields
-        idPrefix="activation-email"
-        config={emailConfig}
-        onChange={setEmailConfig}
-      />
 
       <div className="space-y-1">
         <p className="text-xs font-semibold text-muted uppercase">Subject</p>
         <p className="text-sm text-ink">{subject}</p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-line">
-        <iframe
-          title="Activation email preview"
-          srcDoc={html}
-          className="min-h-[280px] w-full bg-white"
-          sandbox=""
-        />
-      </div>
+      <EmailHtmlPreview
+        title="Activation email preview"
+        html={html}
+        className="w-full"
+        maxHeight="min(75vh, 48rem)"
+      />
 
       <div className="flex flex-wrap gap-2">
         <a

@@ -28,6 +28,7 @@ import {
   FreshActivationLinkPanel,
   ReissueActivationLinkPanel,
 } from "@/features/schools/invitations/share-activation-link";
+import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
 import { getPublicEnv } from "@/lib/env";
 import {
   provisionSchoolFromApplicationAction,
@@ -61,6 +62,7 @@ const initialProvisionState: ProvisionSchoolActionState = {
 };
 
 type Props = {
+  emailRenderContext: StudioRenderContext;
   applicationId: string;
   status: SchoolApplicationStatus;
   currentReviewNotes: string | null;
@@ -73,6 +75,7 @@ type Props = {
 };
 
 export function SchoolApplicationReviewForms({
+  emailRenderContext,
   applicationId,
   status,
   currentReviewNotes,
@@ -343,6 +346,7 @@ export function SchoolApplicationReviewForms({
           ownerLoginEmail={resolvedOwnerEmail}
           schoolSlug={resolvedSlug}
           activationUrl={activationUrl}
+          renderContext={emailRenderContext}
         />
       ) : null}
 
