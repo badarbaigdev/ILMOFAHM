@@ -73,13 +73,13 @@ export function ConsoleShell({
       .toUpperCase() || "U";
 
   return (
-    <div className="flex min-h-screen bg-[#eef1f4] text-ink">
+    <div className="flex h-dvh max-h-dvh overflow-hidden bg-[#eef1f4] text-ink">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <aside className="hidden w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
-        <div className="border-b border-white/10 px-5 py-5">
+      <aside className="hidden h-full max-h-dvh w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
+        <div className="shrink-0 border-b border-white/10 px-5 py-5">
           <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal-bright uppercase">
             {brand.productName}
           </p>
@@ -100,7 +100,7 @@ export function ConsoleShell({
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+        <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-5 py-4">
           <div
             aria-hidden
             className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-sm font-semibold"
@@ -165,7 +165,7 @@ export function ConsoleShell({
           ))}
         </nav>
 
-        <div className="border-t border-white/10 px-5 py-3">
+        <div className="shrink-0 border-t border-white/10 px-5 py-3">
           {variant === "school" && accountHref ? (
             <Link
               href={accountHref}
@@ -185,9 +185,9 @@ export function ConsoleShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {variant === "platform" ? (
-          <header className="flex flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
+          <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
             <div className="min-w-0 flex-1">
               <label className="sr-only" htmlFor="console-search">
                 Search
@@ -215,7 +215,7 @@ export function ConsoleShell({
             </form>
           </header>
         ) : (
-          <header className="flex items-center justify-end border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
+          <header className="flex shrink-0 items-center justify-end border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
             <AccountMenu
               userLabel={userLabel}
               accountHref={accountHref}
@@ -226,7 +226,7 @@ export function ConsoleShell({
 
         <nav
           aria-label="Mobile modules"
-          className="flex gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
+          className="flex shrink-0 gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
         >
           {flatItems.map((item) => {
             const active = !item.disabled && isConsoleNavActive(pathname, item);
@@ -258,7 +258,9 @@ export function ConsoleShell({
           })}
         </nav>
 
-        <div className="flex-1">{children}</div>
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          {children}
+        </div>
         <ToastHost />
       </div>
     </div>

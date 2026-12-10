@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SchoolProspectHome } from "@/features/school-applications/school-prospect-home";
@@ -115,7 +116,6 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   }
 
   const schoolId = active.school.id;
-  const q = `school=${schoolId}`;
   const today = new Date().toISOString().slice(0, 10);
 
   const role = active.membership.role;

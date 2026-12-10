@@ -102,7 +102,6 @@ export function SchoolExamsPanel({
   const [examId, setExamId] = useState(examinations[0]?.id ?? "");
   const [paperId, setPaperId] = useState("");
   const [sectionFilter, setSectionFilter] = useState("");
-  const [studentFilter, setStudentFilter] = useState("");
   const [search, setSearch] = useState("");
   const [reportStudentId, setReportStudentId] = useState("");
 
@@ -126,8 +125,10 @@ export function SchoolExamsPanel({
     unpublishSchoolExaminationAction,
     initial,
   );
-  const [deletePaperState, deletePaperAction, deletePaperPending] =
-    useActionState(deleteSchoolExamPaperAction, initial);
+  const [, deletePaperAction, deletePaperPending] = useActionState(
+    deleteSchoolExamPaperAction,
+    initial,
+  );
 
   const createDialog = useActionDialog(createState);
   const paperDialog = useActionDialog(paperState);
@@ -249,9 +250,6 @@ export function SchoolExamsPanel({
         );
       });
     }
-    if (studentFilter) {
-      ranked = ranked.filter((r) => r.studentId === studentFilter);
-    }
     return ranked;
   }, [
     exam,
@@ -263,10 +261,8 @@ export function SchoolExamsPanel({
     marks,
     subjectName,
     bandsForExam,
-    exam?.publishRanks,
     search,
     studentById,
-    studentFilter,
   ]);
 
   const paperStudents = useMemo(() => {

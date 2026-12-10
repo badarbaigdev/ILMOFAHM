@@ -4,20 +4,11 @@ import { platformOperatorHasPermission } from "@/features/platform/operator/perm
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
 
 export default async function DesignStudioPage() {
-  const { supabase, user } = await requirePlatformOperatorPage(
+  const { supabase } = await requirePlatformOperatorPage(
     "platform.marketing.read",
   );
   const initial = await loadMarketingStudioSettings(supabase);
-  const { data: operatorRow } = await supabase
-    .from("platform_operators")
-    .select("role")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .maybeSingle();
-  const canManage = platformOperatorHasPermission(
-    operatorRow?.role ?? "operator",
-    "platform.marketing.manage",
-  );
+  const canManage = platformOperatorHasPermission("platform.marketing.manage");
 
   return (
     <main
