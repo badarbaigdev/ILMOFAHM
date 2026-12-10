@@ -22,6 +22,8 @@ export type ApproveSchoolApplicationState = {
   success: string | null;
   invitationToken: string | null;
   schoolId: string | null;
+  schoolSlug: string | null;
+  ownerLoginEmail: string | null;
   alreadyProvisioned: boolean;
 };
 
@@ -57,7 +59,25 @@ function mapRpcError(message: string | undefined): string {
   if (msg.includes("Use approve_school_application")) {
     return "Approvals must use the approve action.";
   }
+  if (
+    msg.includes("slug is already in use") ||
+    msg.includes("slug is reserved")
+  ) {
+    return msg;
+  }
+  if (msg.includes("School slug must")) {
+    return msg;
+  }
   return msg || "Could not update the application.";
+}
+
+function readProvisionFields(formData: FormData) {
+  const schoolName = String(formData.get("school_name") ?? "").trim();
+  const schoolSlug = String(formData.get("school_slug") ?? "").trim();
+  const ownerLoginEmail = String(
+    formData.get("owner_login_email") ?? "",
+  ).trim();
+  return { schoolName, schoolSlug, ownerLoginEmail };
 }
 
 export async function reviewSchoolApplicationAction(
@@ -146,6 +166,8 @@ export async function approveSchoolApplicationAction(
   const reviewNotes = String(formData.get("review_notes") ?? "").trim();
   const campusName = String(formData.get("campus_name") ?? "").trim();
   const confirm = String(formData.get("confirm_approve") ?? "") === "yes";
+  const { schoolName, schoolSlug, ownerLoginEmail } =
+    readProvisionFields(formData);
 
   if (!applicationId) {
     return {
@@ -153,6 +175,19 @@ export async function approveSchoolApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
+      alreadyProvisioned: false,
+    };
+  }
+  if (!schoolName || !schoolSlug || !ownerLoginEmail) {
+    return {
+      error: "Enter a school name and slug before approving.",
+      success: null,
+      invitationToken: null,
+      schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
     };
   }
@@ -162,6 +197,8 @@ export async function approveSchoolApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
     };
   }
@@ -175,6 +212,8 @@ export async function approveSchoolApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
     };
   }
@@ -192,6 +231,8 @@ export async function approveSchoolApplicationAction(
         success: null,
         invitationToken: null,
         schoolId: null,
+        schoolSlug: null,
+        ownerLoginEmail: null,
         alreadyProvisioned: false,
       };
     }
@@ -202,6 +243,9 @@ export async function approveSchoolApplicationAction(
     p_application_id: applicationId,
     p_review_notes: reviewNotes || null,
     p_campus_name: campusName || "Main campus",
+    p_school_name: schoolName,
+    p_school_slug: schoolSlug,
+    p_owner_login_email: ownerLoginEmail,
   });
 
   if (error) {
@@ -210,6 +254,8 @@ export async function approveSchoolApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
     };
   }
@@ -218,6 +264,10 @@ export async function approveSchoolApplicationAction(
   const schoolId = (row?.school_id as string | undefined) ?? null;
   const invitationToken =
     (row?.invitation_token as string | null | undefined) ?? null;
+  const schoolSlugResult =
+    (row?.school_slug as string | undefined) ?? schoolSlug;
+  const ownerLoginEmailResult =
+    (row?.owner_login_email as string | undefined) ?? ownerLoginEmail;
   const alreadyProvisioned = Boolean(row?.already_provisioned);
 
   revalidatePath("/platform");
@@ -232,6 +282,8 @@ export async function approveSchoolApplicationAction(
       : "Application approved. School, default campus, and owner invitation were created.",
     invitationToken,
     schoolId,
+    schoolSlug: schoolSlugResult,
+    ownerLoginEmail: ownerLoginEmailResult,
     alreadyProvisioned,
   };
 }

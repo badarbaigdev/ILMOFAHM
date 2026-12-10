@@ -224,6 +224,7 @@ export default async function PlatformRequestDetailPage({
         provisionedSchoolId={application.provisionedSchoolId}
         provisioningComplete={provisioning?.complete ?? null}
         applicantEmail={application.applicantEmail}
+        applicantName={application.applicantName}
         schoolName={application.schoolName}
         invitationStatus={provisioning?.invitationStatus ?? null}
       />
