@@ -13,6 +13,8 @@ export type ConsoleNavItem = {
   label: string;
   /** When true, only the exact pathname matches (dashboard roots). */
   exact?: boolean;
+  /** Shown but not navigable (e.g. school prospect before approval). */
+  disabled?: boolean;
 };
 
 export type ConsoleNavGroup = {
@@ -131,21 +133,30 @@ export function ConsoleShell({
               </p>
               <ul className="mt-2 space-y-0.5">
                 {group.items.map((item) => {
-                  const active = isConsoleNavActive(pathname, item);
+                  const active = !item.disabled && isConsoleNavActive(pathname, item);
                   return (
                     <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        aria-current={active ? "page" : undefined}
-                        className={
-                          active
-                            ? "block rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline"
-                            : "block rounded-md px-3 py-2 text-sm text-white/75 no-underline hover:bg-white/5 hover:text-white"
-                        }
-                      >
-                        {item.label}
-                      </Link>
+                      {item.disabled ? (
+                        <span
+                          className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-white/35"
+                          aria-disabled="true"
+                        >
+                          {item.label}
+                        </span>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          prefetch={false}
+                          aria-current={active ? "page" : undefined}
+                          className={
+                            active
+                              ? "block rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline"
+                              : "block rounded-md px-3 py-2 text-sm text-white/75 no-underline hover:bg-white/5 hover:text-white"
+                          }
+                        >
+                          {item.label}
+                        </Link>
+                      )}
                     </li>
                   );
                 })}
@@ -218,7 +229,18 @@ export function ConsoleShell({
           className="flex gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
         >
           {flatItems.map((item) => {
-            const active = isConsoleNavActive(pathname, item);
+            const active = !item.disabled && isConsoleNavActive(pathname, item);
+            if (item.disabled) {
+              return (
+                <span
+                  key={item.href}
+                  aria-disabled="true"
+                  className="shrink-0 cursor-not-allowed rounded-md border border-line/60 px-3 py-1.5 text-xs text-muted"
+                >
+                  {item.label}
+                </span>
+              );
+            }
             return (
               <Link
                 key={item.href}

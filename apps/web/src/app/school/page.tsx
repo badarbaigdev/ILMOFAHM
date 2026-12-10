@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SchoolProspectHome } from "@/features/school-applications/school-prospect-home";
 import {
   listSchoolAttendanceMarksForDate,
   listSchoolAttendanceSessions,
@@ -74,28 +74,37 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   }
 
   if (!loaded.active) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+    const applicantName =
+      (profile?.full_name as string | undefined)?.trim() ||
+      (typeof user.user_metadata?.full_name === "string"
+        ? user.user_metadata.full_name.trim()
+        : "") ||
+      null;
+    const applicantEmail = (user.email ?? "").trim().toLowerCase();
+    if (!applicantEmail) {
+      return (
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
+        >
+          <p role="alert" className="text-sm text-red-700">
+            Your account has no email address. Sign out and sign in with an
+            email-based account to register a school.
+          </p>
+        </main>
+      );
+    }
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          School portal
-        </h1>
-        <p className="mt-4 text-sm text-muted">
-          You are signed in, but this account is not a school admin yet. Accept
-          a school invitation after platform approval to get access.
-        </p>
-        <p className="mt-6 text-sm">
-          <Link
-            href="/auth/accept-school-invite"
-            className="text-ink underline-offset-2 hover:underline"
-          >
-            Have a school invite?
-          </Link>
-        </p>
-      </main>
+      <SchoolProspectHome
+        applicantEmail={applicantEmail}
+        applicantName={applicantName}
+      />
     );
   }
 
