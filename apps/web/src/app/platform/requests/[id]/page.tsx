@@ -232,6 +232,11 @@ export default async function PlatformRequestDetailPage({
         applicantEmail={application.applicantEmail}
         applicantName={application.applicantName}
         schoolName={application.schoolName}
+        institutionType={
+          isInstitutionType(application.institutionType)
+            ? application.institutionType
+            : "school"
+        }
         invitationStatus={provisioning?.invitationStatus ?? null}
       />
     </main>

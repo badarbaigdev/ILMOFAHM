@@ -51,7 +51,10 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
   },
   {
     label: "Operations",
-    items: [{ href: "/platform/backend", label: "Backend & data" }],
+    items: [
+      { href: "/platform/audit", label: "System audit log" },
+      { href: "/platform/backend", label: "Backend & data" },
+    ],
   },
   {
     label: "Access",

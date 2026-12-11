@@ -48,6 +48,16 @@ export async function updateSession(
   const pathname = options.pathname ?? request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
+  const schoolQuery = request.nextUrl.searchParams.get("school")?.trim() ?? "";
+  if (
+    schoolQuery &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      schoolQuery,
+    ) &&
+    (pathname === "/school" || pathname.startsWith("/school/"))
+  ) {
+    requestHeaders.set("x-school-query-id", schoolQuery);
+  }
 
   const recreateWithPath =
     options.createBaseResponse ??

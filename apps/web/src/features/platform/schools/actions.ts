@@ -20,6 +20,8 @@ export type PlatformSchoolAdminActionState = {
   success: string | null;
   inviteUrl?: string | null;
   recoveryUrl?: string | null;
+  /** Open in a new tab after starting a platform support session. */
+  schoolConsoleUrl?: string | null;
 };
 
 const MEMBERSHIP_STATUSES = new Set(["active", "suspended", "revoked"]);
@@ -416,7 +418,13 @@ export async function startSchoolSupportSessionAction(
   }
 
   revalidateSchoolAdmin(schoolId);
-  redirect(`/school?school=${encodeURIComponent(schoolId)}`);
+  revalidatePath("/school");
+  return {
+    error: null,
+    success:
+      "Support session started. The school console will open in a new browser tab.",
+    schoolConsoleUrl: `/school?school=${encodeURIComponent(schoolId)}`,
+  };
 }
 
 export async function endSchoolSupportSessionAction(

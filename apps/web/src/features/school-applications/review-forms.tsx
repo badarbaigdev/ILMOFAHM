@@ -28,6 +28,7 @@ import {
   FreshActivationLinkPanel,
   ReissueActivationLinkPanel,
 } from "@/features/schools/invitations/share-activation-link";
+import type { InstitutionType } from "@/features/institution/mode";
 import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
 import { getPublicEnv } from "@/lib/env";
 import {
@@ -71,6 +72,7 @@ type Props = {
   applicantEmail: string;
   applicantName: string;
   schoolName: string;
+  institutionType: InstitutionType;
   invitationStatus: string | null;
 };
 
@@ -84,6 +86,7 @@ export function SchoolApplicationReviewForms({
   applicantEmail,
   applicantName,
   schoolName,
+  institutionType,
   invitationStatus,
 }: Props) {
   const reviewTargets = reviewTargetsFor(status);
@@ -247,13 +250,14 @@ export function SchoolApplicationReviewForms({
         open={approveDialog.open}
         onClose={approveDialog.closeDialog}
         title="Approve and create school"
-        description="Set the school name and slug, then provision an owner login at {slug}.school@ilmofahm.com."
+        description="Choose slug and principal login from system-generated options, preview the welcome email, then approve."
         submitLabel="Approve and create school"
         formAction={approveAction}
         busy={approvePending}
         dirty={approveDialog.dirty}
         onDirtyChange={approveDialog.setDirty}
         error={approveState.error}
+        size="lg"
       >
         <input type="hidden" name="application_id" value={applicationId} />
         <input type="hidden" name="from_status" value={status} />
@@ -274,6 +278,9 @@ export function SchoolApplicationReviewForms({
           idPrefix="approve"
           defaultSchoolName={schoolName}
           contactEmail={applicantEmail}
+          applicantName={applicantName}
+          institutionType={institutionType}
+          emailRenderContext={emailRenderContext}
         />
         <label className="flex items-start gap-2 text-sm text-ink">
           <input
@@ -305,6 +312,7 @@ export function SchoolApplicationReviewForms({
         dirty={provisionDialog.dirty}
         onDirtyChange={provisionDialog.setDirty}
         error={provisionState.error}
+        size="lg"
       >
         <input type="hidden" name="application_id" value={applicationId} />
         <DialogField
@@ -317,6 +325,9 @@ export function SchoolApplicationReviewForms({
           idPrefix="provision"
           defaultSchoolName={schoolName}
           contactEmail={applicantEmail}
+          applicantName={applicantName}
+          institutionType={institutionType}
+          emailRenderContext={emailRenderContext}
         />
       </FormDialog>
 
