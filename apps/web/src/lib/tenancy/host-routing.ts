@@ -115,6 +115,7 @@ export function buildHostContinueResponse(
   plan: Extract<HostRoutingPlan, { action: "continue" }>,
 ): NextResponse {
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", plan.pathname);
   requestHeaders.set(TENANCY_SURFACE_HEADER, plan.surface.kind);
   if (plan.schoolSlug) {
     requestHeaders.set(TENANCY_SCHOOL_SLUG_HEADER, plan.schoolSlug);

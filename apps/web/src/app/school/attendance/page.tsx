@@ -2,9 +2,11 @@ import { redirect } from "next/navigation";
 
 import {
   authorizeSchool,
+  authorizeSchoolSection,
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
+import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import {
   schoolBrandLogoUrl,
   schoolBrandName,
@@ -184,6 +186,22 @@ export default async function SchoolAttendancePage({
     );
   }
 
+  if (active.membership.role === "teacher") {
+    const assignments = await listTeacherSectionAssignments(
+      supabase,
+      active.school.id,
+      user.id,
+    ).catch(() => []);
+    const allowedSectionIds = new Set(assignments.map((a) => a.sectionId));
+    sections = sections.filter((section) => allowedSectionIds.has(section.id));
+    daySessions = daySessions.filter((session) =>
+      allowedSectionIds.has(session.sectionId),
+    );
+    sessions = sessions.filter((session) =>
+      allowedSectionIds.has(session.sectionId),
+    );
+  }
+
   const daySummary = summarizeSchoolAttendanceDay({
     date: selectedDate,
     sessions: daySessions,
@@ -200,6 +218,13 @@ export default async function SchoolAttendancePage({
   let marks: Awaited<ReturnType<typeof listSchoolAttendanceMarks>> = [];
   if (selectedSectionId) {
     try {
+      await authorizeSchoolSection(
+        supabase,
+        user.id,
+        active.school.id,
+        selectedSectionId,
+        "attendance.read",
+      );
       activeSession = await getSchoolAttendanceSession(
         supabase,
         active.school.id,

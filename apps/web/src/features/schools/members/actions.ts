@@ -278,3 +278,64 @@ export async function setSchoolMembershipRoleAction(
   revalidateMembers(schoolId);
   return { error: null, success: "Membership role updated." };
 }
+
+export async function requestSchoolStaffPasswordRecoveryAction(
+  _prev: SchoolMembershipActionState,
+  formData: FormData,
+): Promise<SchoolMembershipActionState> {
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  const membershipId = String(formData.get("membership_id") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (
+    !schoolId ||
+    !isUuid(schoolId) ||
+    !membershipId ||
+    !isUuid(membershipId)
+  ) {
+    return { error: "Invalid school or member.", success: null };
+  }
+  if (reason.length < 8) {
+    return {
+      error: "Describe why a reset is needed (at least 8 characters).",
+      success: null,
+    };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(
+      supabase,
+      user.id,
+      schoolId,
+      "membership.manage_status",
+    );
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return { error: error.message, success: null };
+    }
+    throw error;
+  }
+
+  const { error } = await supabase.rpc(
+    "request_school_staff_password_recovery",
+    {
+      p_membership_id: membershipId,
+      p_reason: reason,
+    },
+  );
+
+  if (error) {
+    return {
+      error: error.message || "Could not submit password recovery request.",
+      success: null,
+    };
+  }
+
+  revalidateMembers(schoolId);
+  return {
+    error: null,
+    success:
+      "Password recovery request submitted. Platform operators will review it.",
+  };
+}

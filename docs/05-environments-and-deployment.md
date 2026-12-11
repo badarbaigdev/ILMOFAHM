@@ -82,6 +82,8 @@ Summary:
 
 Cursor cannot create Vercel/Supabase/GitHub resources without authorized human access; do not invent project IDs or domains in the repository.
 
+Step-by-step Supabase checks, backups, and form troubleshooting: [`11-supabase-operations-and-environments.md`](11-supabase-operations-and-environments.md).
+
 ## Database migration release
 
 - Write a new timestamped SQL migration in `supabase/migrations/`.

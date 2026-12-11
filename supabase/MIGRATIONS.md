@@ -14,6 +14,8 @@ Create files with:
 supabase migration new short_snake_description
 ```
 
+Only `*.sql` files matching `<timestamp>_name.sql` belong in `migrations/`. Notes live here, not as `README.md` inside `migrations/` (the CLI skips non-matching names and prints a warning).
+
 ## Apply from a clean database
 
 ```bash

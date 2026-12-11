@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { redirect } from "next/navigation";
 
+import { buildPostSchoolInviteRedirect } from "@/features/schools/invitations/post-invite-redirect";
 import { peekSchoolInvitation } from "@/features/schools/invitations/peek";
 import { createServiceSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -139,10 +140,22 @@ export async function activateSchoolInviteAction(
 
   const row = (Array.isArray(activated) ? activated[0] : activated) as {
     out_school_id?: string;
+    out_role?: string;
+    out_school_status?: string;
   } | null;
   const schoolId = row?.out_school_id;
   if (!schoolId) {
     return { error: "Could not open the school after activation." };
+  }
+
+  const { data: schoolRow, error: schoolLoadError } = await admin
+    .from("schools")
+    .select("status, setup_completed_at")
+    .eq("id", schoolId)
+    .maybeSingle();
+
+  if (schoolLoadError || !schoolRow) {
+    return { error: "Could not load the school after activation." };
   }
 
   const link = await admin.auth.admin.generateLink({
@@ -178,8 +191,18 @@ export async function activateSchoolInviteAction(
     });
   }
 
-  const next =
-    `/school/setup?school=${encodeURIComponent(schoolId)}` +
-    (mustSetPassword ? "&setPassword=1" : "");
-  redirect(next);
+  redirect(
+    buildPostSchoolInviteRedirect({
+      schoolId,
+      role: row.out_role ?? "staff",
+      schoolStatus: String(
+        schoolRow.status ?? row.out_school_status ?? "pending_setup",
+      ),
+      setupCompletedAt:
+        schoolRow.setup_completed_at == null
+          ? null
+          : String(schoolRow.setup_completed_at),
+      mustSetPassword,
+    }),
+  );
 }

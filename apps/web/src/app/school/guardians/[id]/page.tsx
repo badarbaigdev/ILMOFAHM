@@ -66,7 +66,7 @@ export default async function SchoolGuardianProfilePage({
   const { active } = loaded;
 
   try {
-    await authorizeSchool(supabase, user.id, active.school.id, "student.read");
+    await authorizeSchool(supabase, user.id, active.school.id, "guardian.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
@@ -83,7 +83,7 @@ export default async function SchoolGuardianProfilePage({
     supabase,
     user.id,
     active.school.id,
-    "student.manage",
+    "guardian.manage",
   );
 
   let guardian;

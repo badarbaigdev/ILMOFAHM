@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(17);
 
 reset role;
 
@@ -146,11 +146,20 @@ select lives_ok(
   'owner can enrol student'
 );
 
--- Teacher denied writes, can read
+-- Teacher denied writes; reads only assigned sections
 select set_config(
   'request.jwt.claim.sub',
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   true
+);
+
+select results_eq(
+  $$
+    select count(*)::integer from public.school_students
+    where school_id = '11111111-1111-1111-1111-111111111111'
+  $$,
+  $$ values (0) $$,
+  'teacher without assignments cannot select students'
 );
 
 select throws_ok(
@@ -162,7 +171,43 @@ select throws_ok(
   $$,
   '42501',
   'Not authorized to manage students',
-  'teacher cannot create student'
+  'teacher without assignments cannot create student'
+);
+
+select set_config(
+  'request.jwt.claim.sub',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  true
+);
+
+select lives_ok(
+  $$
+    select public.set_teacher_section_assignments(
+      '11111111-1111-1111-1111-111111111111',
+      'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      array[
+        (select id from public.school_sections
+         where school_id = '11111111-1111-1111-1111-111111111111' limit 1)
+      ]
+    )
+  $$,
+  'owner assigns teacher to a section'
+);
+
+select set_config(
+  'request.jwt.claim.sub',
+  'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+  true
+);
+
+select lives_ok(
+  $$
+    select public.create_school_student(
+      '11111111-1111-1111-1111-111111111111',
+      'STU-002', 'Sara', 'Ali', null, null, null
+    )
+  $$,
+  'assigned teacher can create student'
 );
 
 select results_eq(
@@ -171,7 +216,7 @@ select results_eq(
     where school_id = '11111111-1111-1111-1111-111111111111'
   $$,
   $$ values (1) $$,
-  'teacher can select students'
+  'teacher sees only students enrolled in assigned sections'
 );
 
 select results_eq(

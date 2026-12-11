@@ -74,7 +74,7 @@ enable_anonymous_sign_ins = false
 minimum_password_length = 8
 
 [auth.email]
-enable_signup = true
+enabled = true
 double_confirm_changes = true
 # Local Mailpit ([local_smtp]) captures mail; confirmations stay off for faster
 # local sign-in until Auth lifecycle work lands in M1.
@@ -82,7 +82,7 @@ enable_confirmations = false
 max_frequency = "1s"
 
 [auth.sms]
-enable_signup = false
+enabled = false
 enable_confirmations = false
 
 [edge_runtime]

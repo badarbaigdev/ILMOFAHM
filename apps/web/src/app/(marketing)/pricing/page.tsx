@@ -1,79 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PageIntro } from "@/components/marketing/PageIntro";
-import {
-  primaryButtonClass,
-  secondaryButtonClass,
-} from "@/components/marketing/form-styles";
-import { pricingPage, pricingPlans } from "@/features/marketing/pricing";
+import { MarketingDarkHero } from "@/components/marketing/MarketingDarkHero";
+import { MarketingPricingGrid } from "@/components/marketing/MarketingPricingGrid";
+import { accentButtonClass } from "@/components/marketing/form-styles";
+import { pricingPage } from "@/features/marketing/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Illustrative ILMOFAHM plan shapes. Contact for confirmed commercial pricing.",
+    "Illustrative ILMOFAHM school management pricing by student capacity in PKR.",
 };
 
 export default function PricingPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-6xl flex-1 px-6 py-16 outline-none sm:px-10"
-    >
-      <PageIntro
-        heading={pricingPage.heading}
+    <main id="main-content" tabIndex={-1} className="outline-none">
+      <MarketingDarkHero
+        title={pricingPage.heading}
         lead={pricingPage.lead}
-        notice={pricingPage.notice}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Pricing" }]}
+        showActions={false}
+        compact
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <Link href="/demo" className={accentButtonClass}>
+              Request a demo
+            </Link>
+            <Link
+              href="/features"
+              className="inline-flex items-center rounded-xl border border-white/35 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              See what is included
+            </Link>
+          </div>
+        }
       />
 
-      <ul className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        {pricingPlans.map((plan) => (
-          <li
-            key={plan.id}
-            className={[
-              "flex flex-col border bg-paper-elevated/55 px-6 py-7",
-              plan.emphasized
-                ? "border-ink/40 shadow-[0_0_0_1px_rgba(11,31,51,0.08)]"
-                : "border-line",
-            ].join(" ")}
+      <section className="bg-paper py-10 sm:py-12">
+        <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
+          <p className="text-sm text-muted" role="note">
+            {pricingPage.notice}
+          </p>
+          <MarketingPricingGrid />
+        </div>
+      </section>
+
+      <section className="bg-ink py-10 text-center text-paper-elevated sm:py-12">
+        <div className="mx-auto max-w-2xl px-6">
+          <h2 className="font-display text-2xl sm:text-3xl">
+            See the product before you decide
+          </h2>
+          <p className="mt-3 text-sm text-white/75">
+            Book a live office walkthrough — not a slide deck — then start your
+            trial school.
+          </p>
+          <Link
+            href="/free-trial"
+            className={[accentButtonClass, "mt-6 inline-flex"].join(" ")}
           >
-            <h2 className="font-display text-2xl text-ink">{plan.name}</h2>
-            <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
-              {plan.summary}
-            </p>
-            <p className="mt-6 text-lg font-medium text-ink">
-              {plan.examplePrice
-                ? plan.examplePrice.amountLabel
-                : "Contact for pricing"}
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {plan.examplePrice
-                ? plan.examplePrice.currencyNote
-                : "Custom institutional quote"}
-            </p>
-            <ul className="mt-6 space-y-2 text-sm text-ink-soft">
-              {plan.highlights.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span aria-hidden="true" className="text-teal">
-                    —
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={plan.cta.href}
-              className={[
-                "mt-8",
-                plan.emphasized ? primaryButtonClass : secondaryButtonClass,
-              ].join(" ")}
-            >
-              {plan.cta.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+            Request free trial
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

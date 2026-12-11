@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 
 import { marketingCta, marketingNav } from "@/features/marketing/content";
+import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { brand } from "@/lib/brand";
 
 function navLinkClass(active: boolean) {
@@ -18,6 +19,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const whatsappHref = getWhatsAppTrialHref();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper-elevated/90 backdrop-blur-md">
@@ -48,15 +50,23 @@ export function SiteHeader() {
           ))}
           <Link
             href={marketingCta.signIn.href}
-            className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline"
+            className="hidden text-sm text-muted underline-offset-2 hover:text-ink hover:underline xl:inline"
           >
             {marketingCta.signIn.label}
           </Link>
-          <Link
-            href={marketingCta.register.href}
-            className="inline-flex items-center rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-paper-elevated hover:bg-ink-soft"
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-md bg-[#128C7E] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0f7a6e] md:inline-flex"
           >
-            {marketingCta.register.label}
+            {marketingCta.whatsapp.label}
+          </a>
+          <Link
+            href="/free-trial"
+            className="inline-flex items-center rounded-xl bg-accent px-3.5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          >
+            Free trial
           </Link>
         </nav>
 
@@ -100,12 +110,23 @@ export function SiteHeader() {
               </Link>
             </li>
             <li>
-              <Link
-                href={marketingCta.register.href}
-                className="inline-flex items-center rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-paper-elevated"
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-md bg-[#128C7E] px-3.5 py-2 text-sm font-semibold text-white"
                 onClick={() => setOpen(false)}
               >
-                {marketingCta.register.label}
+                {marketingCta.whatsapp.label}
+              </a>
+            </li>
+            <li>
+              <Link
+                href="/free-trial"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-3.5 py-2 text-sm font-semibold text-white"
+                onClick={() => setOpen(false)}
+              >
+                Free trial
               </Link>
             </li>
           </ul>

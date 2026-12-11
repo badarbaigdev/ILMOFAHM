@@ -252,13 +252,12 @@ select throws_ok(
   'teacher cannot manage fees'
 );
 
-select results_eq(
+select is_empty(
   $$
-    select count(*)::integer from public.school_fee_charges
+    select id from public.school_fee_charges
     where school_id = '11111111-1111-1111-1111-111111111111'
   $$,
-  $$ values (2) $$,
-  'teacher can select fee charges'
+  'teacher cannot select fee charges'
 );
 
 select set_config(

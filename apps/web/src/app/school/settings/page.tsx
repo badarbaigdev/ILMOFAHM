@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 
 import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import {
+  authorizeSchool,
+  isSchoolAuthorizationError,
+} from "@/features/schools/authorization";
+import {
   loadSchoolContext,
   listSchoolHolidays,
   type SchoolHolidayRecord,
@@ -14,6 +18,8 @@ import {
   SchoolProfilePanel,
 } from "@/features/schools/setup/setup-panels";
 import { getRequestSchoolSlug } from "@/lib/tenancy/request";
+import { loadSchoolPublicListingDefaults } from "@/features/schools/public-listing/queries";
+import { SchoolPublicListingPanel } from "@/features/schools/public-listing/panel";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const SETTINGS_SECTIONS = [
@@ -21,6 +27,11 @@ const SETTINGS_SECTIONS = [
   { id: "branding", label: "Customize", headingId: "school-branding-heading" },
   { id: "locale", label: "Localization", headingId: "school-locale-heading" },
   { id: "campuses", label: "Campuses", headingId: "school-campuses-heading" },
+  {
+    id: "public-listing",
+    label: "Public listing",
+    headingId: "school-public-listing-heading",
+  },
 ] as const;
 
 type PageProps = {
@@ -78,6 +89,33 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
 
   const { active } = loaded;
 
+  try {
+    await authorizeSchool(
+      supabase,
+      user.id,
+      active.school.id,
+      "school.settings.manage",
+    );
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return (
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
+        >
+          <h1 className="font-display text-3xl tracking-tight text-ink">
+            School settings
+          </h1>
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            {error.message}
+          </p>
+        </main>
+      );
+    }
+    throw error;
+  }
+
   if (active.needsSetup && active.canManage) {
     redirect(`/school/setup?school=${active.school.id}`);
   }
@@ -93,6 +131,14 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   const activeMeta =
     SETTINGS_SECTIONS.find((s) => s.id === activeSection) ??
     SETTINGS_SECTIONS[0];
+
+  let publicListingDefaults = null;
+  if (activeSection === "public-listing" && active.canManage) {
+    publicListingDefaults = await loadSchoolPublicListingDefaults(
+      supabase,
+      active.school,
+    );
+  }
 
   return (
     <main
@@ -155,6 +201,22 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
             campuses={active.campuses}
             canManage={active.canManage}
           />
+        ) : null}
+        {activeSection === "public-listing" ? (
+          active.canManage ? (
+            publicListingDefaults ? (
+              <SchoolPublicListingPanel defaults={publicListingDefaults} />
+            ) : (
+              <p className="mt-4 text-sm text-muted">
+                Public listing is not available until database migrations are
+                applied.
+              </p>
+            )
+          ) : (
+            <p className="mt-4 text-sm text-muted">
+              Only school administrators can submit a public website listing.
+            </p>
+          )
         ) : null}
       </div>
     </main>

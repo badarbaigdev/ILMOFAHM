@@ -20,6 +20,7 @@ import {
 } from "@/features/schools/authorization";
 import { loadSchoolContext } from "@/features/schools/context";
 import { listSchoolEnrolments } from "@/features/schools/students/queries";
+import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { getRequestSchoolSlug } from "@/lib/tenancy/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -173,6 +174,25 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
           Could not load academic structure.
         </p>
       </main>
+    );
+  }
+
+  if (active.membership.role === "teacher" && supportsSchoolStructure) {
+    const assignments = await listTeacherSectionAssignments(
+      supabase,
+      active.school.id,
+      user.id,
+    ).catch(() => []);
+    const allowedSectionIds = new Set(assignments.map((a) => a.sectionId));
+    sections = sections.filter((section) => allowedSectionIds.has(section.id));
+    const allowedGradeIds = new Set(
+      sections.map((section) => section.gradeId).filter(Boolean),
+    );
+    grades = grades.filter((grade) => allowedGradeIds.has(grade.id));
+    enrolments = enrolments.filter(
+      (enrolment) =>
+        enrolment.sectionId != null &&
+        allowedSectionIds.has(enrolment.sectionId),
     );
   }
 

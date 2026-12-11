@@ -1,3 +1,4 @@
+import { MarketingMobileCtaBar } from "@/components/marketing/MarketingMobileCtaBar";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 
@@ -16,7 +17,8 @@ export function MarketingShell({ children }: MarketingShellProps) {
         Skip to main content
       </a>
       <SiteHeader />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <div className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</div>
+      <MarketingMobileCtaBar />
       <SiteFooter />
     </div>
   );

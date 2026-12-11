@@ -91,12 +91,12 @@ export function SchoolAdminPreviewShell({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-[#eef1f4] text-ink">
+    <div className="flex h-dvh max-h-dvh overflow-hidden bg-[#eef1f4] text-ink">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <aside className="hidden w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
+      <aside className="hidden h-full max-h-dvh w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
         <div className="border-b border-white/10 px-5 py-5">
           <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal-bright uppercase">
             ILMOFAHM
@@ -157,16 +157,16 @@ export function SchoolAdminPreviewShell({
         </p>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div
           role="status"
-          className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 sm:px-4 lg:px-5"
+          className="shrink-0 border-b border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950 sm:px-4 lg:px-5"
         >
           Hardcoded preview for layout review. Forms do not save to a live
           school.
         </div>
 
-        <div className="border-b border-line bg-paper-elevated px-3 py-4 sm:px-4 lg:px-5">
+        <div className="shrink-0 border-b border-line bg-paper-elevated px-3 py-4 sm:px-4 lg:px-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               {breadcrumbs && breadcrumbs.length > 0 ? (
@@ -185,7 +185,7 @@ export function SchoolAdminPreviewShell({
         {/* Mobile nav */}
         <nav
           aria-label="School modules mobile"
-          className="flex gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
+          className="flex shrink-0 gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
         >
           {NAV_GROUPS.flatMap((g) => g.items).map((item) => {
             const active = isActive(pathname, item);
@@ -208,7 +208,7 @@ export function SchoolAdminPreviewShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-3 py-6 outline-none sm:px-4 lg:px-5"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-6 outline-none sm:px-4 lg:px-5"
         >
           {children}
         </main>

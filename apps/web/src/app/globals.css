@@ -9,6 +9,9 @@
   --paper-elevated: #ffffff;
   --muted: #5b6b7c;
   --line: #d7e0ea;
+  --accent: #c4825a;
+  --accent-hover: #a86d48;
+  --field-fill: #f3efe8;
   /* Overridden by next/font variables on <html> when available */
   --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   --font-body: "Source Sans 3", "Segoe UI", "Helvetica Neue", sans-serif;
@@ -31,6 +34,8 @@
   --color-paper-elevated: var(--paper-elevated);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-field-fill: var(--field-fill);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
 }

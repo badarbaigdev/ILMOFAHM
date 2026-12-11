@@ -12,6 +12,8 @@ export type ProvisionSchoolActionState = {
   success: string | null;
   invitationToken: string | null;
   schoolId: string | null;
+  schoolSlug: string | null;
+  ownerLoginEmail: string | null;
   alreadyProvisioned: boolean;
   healed: boolean;
 };
@@ -51,6 +53,11 @@ export async function provisionSchoolFromApplicationAction(
 ): Promise<ProvisionSchoolActionState> {
   const applicationId = String(formData.get("application_id") ?? "").trim();
   const campusName = String(formData.get("campus_name") ?? "").trim();
+  const schoolName = String(formData.get("school_name") ?? "").trim();
+  const schoolSlug = String(formData.get("school_slug") ?? "").trim();
+  const ownerLoginEmail = String(
+    formData.get("owner_login_email") ?? "",
+  ).trim();
 
   if (!applicationId) {
     return {
@@ -58,6 +65,8 @@ export async function provisionSchoolFromApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
       healed: false,
     };
@@ -76,6 +85,8 @@ export async function provisionSchoolFromApplicationAction(
         success: null,
         invitationToken: null,
         schoolId: null,
+        schoolSlug: null,
+        ownerLoginEmail: null,
         alreadyProvisioned: false,
         healed: false,
       };
@@ -88,6 +99,9 @@ export async function provisionSchoolFromApplicationAction(
     {
       p_application_id: applicationId,
       p_campus_name: campusName || "Main campus",
+      p_school_name: schoolName || null,
+      p_school_slug: schoolSlug || null,
+      p_owner_login_email: ownerLoginEmail || null,
     },
   );
 
@@ -97,6 +111,8 @@ export async function provisionSchoolFromApplicationAction(
       success: null,
       invitationToken: null,
       schoolId: null,
+      schoolSlug: null,
+      ownerLoginEmail: null,
       alreadyProvisioned: false,
       healed: false,
     };
@@ -106,6 +122,9 @@ export async function provisionSchoolFromApplicationAction(
   const schoolId = (row?.school_id as string | undefined) ?? null;
   const invitationToken =
     (row?.invitation_token as string | null | undefined) ?? null;
+  const schoolSlugResult = (row?.school_slug as string | undefined) ?? null;
+  const ownerLoginEmailResult =
+    (row?.owner_login_email as string | undefined) ?? null;
   const alreadyProvisioned = Boolean(row?.already_provisioned);
   const healed = Boolean(row?.healed);
 
@@ -129,6 +148,8 @@ export async function provisionSchoolFromApplicationAction(
     success,
     invitationToken,
     schoolId,
+    schoolSlug: schoolSlugResult,
+    ownerLoginEmail: ownerLoginEmailResult,
     alreadyProvisioned,
     healed,
   };

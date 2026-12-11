@@ -26,11 +26,53 @@ export type PricingPlan = {
 };
 
 export const pricingPage = {
-  heading: "Pricing",
-  lead: "Choose a capacity band that matches your school. Demo is for evaluation; Basic and Premium cover the modules shipping today; Custom is quoted for larger networks.",
+  heading: "School management software price — one school, one plan",
+  lead: "Illustrative Pakistani rupee amounts per school per month, based on student capacity. Every band includes the modules shipping today — you pay for scale, not à-la-carte add-ons.",
   notice:
-    "Example plan shapes only — commercial amounts are confirmed with you before billing. SaaS plans are separate from student fee collection inside a school.",
+    "Example figures for planning conversations only — confirmed quotes come before billing. SaaS subscription is separate from fee collection inside your school.",
 } as const;
+
+/** Illustrative capacity tiers for the public pricing grid (not live billing). */
+export type CapacityPricingTier = {
+  id: string;
+  studentLabel: string;
+  amountLabel: string;
+  summary: string;
+  highlights: readonly string[];
+  emphasized?: boolean;
+};
+
+export const capacityPricingTiers: readonly CapacityPricingTier[] = [
+  {
+    id: "cap-300",
+    studentLabel: "Up to 300 students",
+    amountLabel: "Rs 4,000",
+    summary: "Single-campus schools starting digitization.",
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
+  },
+  {
+    id: "cap-500",
+    studentLabel: "Up to 500 students",
+    amountLabel: "Rs 5,000",
+    summary: "Growing schools that need one system of record.",
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
+  },
+  {
+    id: "cap-1000",
+    studentLabel: "Up to 1,000 students",
+    amountLabel: "Rs 6,000",
+    summary: "Established schools with multiple grades and sections.",
+    emphasized: true,
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
+  },
+  {
+    id: "cap-3000",
+    studentLabel: "2,000–3,000 students",
+    amountLabel: "Rs 7,500",
+    summary: "Larger campuses still on a single ILMOFAHM school tenant.",
+    highlights: ["Student records", "Fee plans", "Attendance", "Report cards"],
+  },
+] as const;
 
 function toPricingPlan(plan: CatalogPlan): PricingPlan {
   const isCustom = plan.id === "custom";

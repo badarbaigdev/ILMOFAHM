@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 
 import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import {
+  authorizeSchool,
+  isSchoolAuthorizationError,
+} from "@/features/schools/authorization";
+import {
   loadSchoolContext,
   listSchoolHolidays,
   type SchoolHolidayRecord,
@@ -101,6 +105,25 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
   }
 
   const { active } = loaded;
+
+  try {
+    await authorizeSchool(
+      supabase,
+      user.id,
+      active.school.id,
+      "school.setup.manage",
+    );
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      redirect(`/school?school=${active.school.id}`);
+    }
+    throw error;
+  }
+
+  if (!active.needsSetup) {
+    redirect(`/school?school=${active.school.id}`);
+  }
+
   let holidays: SchoolHolidayRecord[] = [];
   try {
     holidays = await listSchoolHolidays(supabase, active.school.id);

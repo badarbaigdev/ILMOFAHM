@@ -2,7 +2,7 @@
 
 export const contactPageContent = {
   heading: "Contact",
-  lead: "Reach the ILMOFAHM team about onboarding, partnerships, or product questions. The form validates in your browser; message delivery connects in a later milestone.",
+  lead: "Reach the ILMOFAHM team about onboarding, partnerships, or product questions. We respond by email during business hours.",
   channels: [
     {
       title: "School onboarding",

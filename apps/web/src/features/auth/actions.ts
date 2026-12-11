@@ -56,8 +56,30 @@ export async function signInAction(
   });
 
   if (error || !data.user) {
+    const raw = error?.message ?? "";
+    const msg = raw.toLowerCase();
+    if (
+      msg.includes("email not confirmed") ||
+      msg.includes("not confirmed") ||
+      error?.code === "email_not_confirmed"
+    ) {
+      return {
+        error:
+          "This account is not confirmed yet. In Supabase Dashboard → Authentication → Users, open your user and confirm the email, or turn off “Confirm email” under Providers → Email until SMTP is configured.",
+        success: null,
+      };
+    }
+    if (msg.includes("invalid login credentials") || msg.includes("invalid")) {
+      return {
+        error:
+          "Invalid email or password. If you just signed up, confirm your email in Supabase or use Forgot password.",
+        success: null,
+      };
+    }
     return {
-      error: "Sign-in failed. Check your email and password.",
+      error: raw
+        ? `Sign-in failed: ${raw}`
+        : "Sign-in failed. Check your email and password.",
       success: null,
     };
   }
@@ -172,7 +194,7 @@ export async function signUpAction(
   return {
     error: null,
     success:
-      "Account created. Sign in to continue. School access requires an invitation; platform admin is never granted by signup.",
+      "Account created. Sign in to register your institution in the school portal. Platform admin is never granted by signup.",
   };
 }
 

@@ -2,20 +2,29 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import {
+  DialogField,
+  DialogSelect,
+  DialogTextarea,
+  FormDialog,
+} from "@/components/ui/dialog";
 import { pushToast } from "@/components/ui/toast";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   createSchoolInvitationAction,
   revokeSchoolInvitationAction,
+  requestSchoolStaffPasswordRecoveryAction,
   setSchoolMembershipRoleAction,
   setSchoolMembershipStatusAction,
   type SchoolMembershipActionState,
 } from "@/features/schools/members/actions";
+import type { SchoolSectionRow } from "@/features/schools/academic/queries";
 import type {
   SchoolMemberRow,
   SchoolPendingInviteRow,
 } from "@/features/schools/members/queries";
+import { TeacherClassAssignmentsDialog } from "@/features/schools/teacher-assignments/teacher-class-assignments-dialog";
+import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
 import {
   PersonCell,
   SchoolDataTable,
@@ -35,18 +44,24 @@ export function SchoolMembersPanel({
   canInvite,
   canManageStatus,
   canManageRole,
+  canManageClassAssignments,
   currentUserId,
   members,
   invitations,
+  sections,
+  teacherAssignments,
 }: {
   schoolId: string;
   schoolName: string;
   canInvite: boolean;
   canManageStatus: boolean;
   canManageRole: boolean;
+  canManageClassAssignments: boolean;
   currentUserId: string;
   members: SchoolMemberRow[];
   invitations: SchoolPendingInviteRow[];
+  sections: SchoolSectionRow[];
+  teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const [inviteState, inviteAction, invitePending] = useActionState(
     createSchoolInvitationAction,
@@ -150,6 +165,9 @@ export function SchoolMembersPanel({
                   currentUserId={currentUserId}
                   canManageRole={canManageRole}
                   canManageStatus={canManageStatus}
+                  canManageClassAssignments={canManageClassAssignments}
+                  sections={sections}
+                  teacherAssignments={teacherAssignments}
                 />
               ),
             },
@@ -261,12 +279,18 @@ function MemberActions({
   currentUserId,
   canManageRole,
   canManageStatus,
+  canManageClassAssignments,
+  sections,
+  teacherAssignments,
 }: {
   member: SchoolMemberRow;
   schoolId: string;
   currentUserId: string;
   canManageRole: boolean;
   canManageStatus: boolean;
+  canManageClassAssignments: boolean;
+  sections: SchoolSectionRow[];
+  teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const isSelf = member.userId === currentUserId;
   const isOwner = member.role === "owner";
@@ -281,18 +305,48 @@ function MemberActions({
     setSchoolMembershipStatusAction,
     initialState,
   );
+  const [recoveryState, recoveryAction, recoveryPending] = useActionState(
+    requestSchoolStaffPasswordRecoveryAction,
+    initialState,
+  );
   const roleDialog = useActionDialog(roleState);
   const statusDialog = useActionDialog(statusState);
+  const recoveryDialog = useActionDialog(recoveryState);
   const [nextStatus, setNextStatus] = useState<
     "active" | "suspended" | "revoked" | null
   >(null);
 
-  if (!showRole && !showStatus) {
+  const showClasses =
+    canManageClassAssignments &&
+    member.role === "teacher" &&
+    member.status === "active";
+  const showRecovery =
+    canManageStatus && !isSelf && !isOwner && member.status === "active";
+
+  if (!showRole && !showStatus && !showClasses && !showRecovery) {
     return <span className="text-muted">—</span>;
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
+      {showClasses ? (
+        <TeacherClassAssignmentsDialog
+          schoolId={schoolId}
+          teacherUserId={member.userId}
+          teacherName={member.fullName ?? "Teacher"}
+          sections={sections}
+          assignments={teacherAssignments}
+        />
+      ) : null}
+      {showRecovery ? (
+        <button
+          type="button"
+          onClick={recoveryDialog.openDialog}
+          className="text-ink-soft underline-offset-2 hover:underline"
+        >
+          Request password reset
+        </button>
+      ) : null}
       {showRole ? (
         <button
           type="button"
@@ -403,6 +457,29 @@ function MemberActions({
         <input type="hidden" name="membership_id" value={member.id} />
         <input type="hidden" name="school_id" value={schoolId} />
         <input type="hidden" name="status" value={nextStatus ?? ""} />
+      </FormDialog>
+
+      <FormDialog
+        open={recoveryDialog.open}
+        onClose={recoveryDialog.closeDialog}
+        title="Request password reset"
+        description={`Submit a platform recovery request for ${member.fullName ?? "this member"}. You cannot set or see their password.`}
+        submitLabel="Submit request"
+        formAction={recoveryAction}
+        busy={recoveryPending}
+        onDirtyChange={recoveryDialog.setDirty}
+        error={recoveryState.error}
+      >
+        <input type="hidden" name="membership_id" value={member.id} />
+        <input type="hidden" name="school_id" value={schoolId} />
+        <DialogTextarea
+          id={`recovery-reason-${member.id}`}
+          name="reason"
+          label="Reason for reset"
+          required
+          rows={3}
+          placeholder="For example: staff member locked out after device change."
+        />
       </FormDialog>
     </div>
   );

@@ -37,7 +37,9 @@ export function AcceptSchoolInviteForm({
       <ol className="mt-6 list-decimal space-y-1 pl-5 text-sm text-ink">
         <li>Confirm you are signed in with the invited email.</li>
         <li>Accept the invitation.</li>
-        <li>You will go to school setup, then your school home.</li>
+        <li>
+          You will open your school home (owners finish setup there first).
+        </li>
       </ol>
       <form action={formAction} className="mt-8 space-y-4">
         <input type="hidden" name="token" value={token} />
