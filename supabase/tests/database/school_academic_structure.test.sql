@@ -305,7 +305,7 @@ select throws_ok(
   'direct insert into school_academic_years is denied'
 );
 
--- Academy owner: years ok, grades blocked
+-- Academy owner: years and grades (school console ERP)
 select set_config(
   'request.jwt.claim.sub',
   'dddddddd-dddd-dddd-dddd-dddddddddddd',
@@ -326,16 +326,14 @@ select lives_ok(
   'academy owner can create academic year'
 );
 
-select throws_ok(
+select lives_ok(
   $$
     select public.create_school_grade(
       '33333333-3333-3333-3333-333333333333',
       'Grade 1', null, 1, null
     )
   $$,
-  '22023',
-  'Grades require a school or mixed institution',
-  'academy institution cannot create grades'
+  'academy institution can create grades'
 );
 
 -- Term dates outside year rejected

@@ -1204,7 +1204,7 @@ export function SchoolAcademicPanel({
           />
         ) : (
           <p className="text-sm text-muted">
-            Grades and sections are available for school or mixed institutions.
+            Grades and sections are not available for this institution type.
           </p>
         )
       ) : null}
@@ -1228,7 +1228,7 @@ export function SchoolAcademicPanel({
           />
         ) : (
           <p className="text-sm text-muted">
-            Subjects are available for school or mixed institutions.
+            Subjects are not available for this institution type.
           </p>
         )
       ) : null}

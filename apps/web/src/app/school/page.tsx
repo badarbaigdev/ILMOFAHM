@@ -7,8 +7,14 @@ import {
   listSchoolAttendanceSessions,
   listSchoolAttendanceSessionsForDate,
 } from "@/features/schools/attendance/queries";
+import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
+import {
+  listSchoolAcademicYears,
+  listSchoolGrades,
+} from "@/features/schools/academic/queries";
 import { loadSchoolContext } from "@/features/schools/context";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
@@ -209,6 +215,25 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     { weekday: "short", month: "short", day: "numeric" },
   );
 
+  let hasAcademicYear = true;
+  let hasGrade = true;
+  if (
+    active.canManage &&
+    supportsSchoolWorkflows(active.school.institutionType)
+  ) {
+    try {
+      const [years, grades] = await Promise.all([
+        listSchoolAcademicYears(supabase, schoolId),
+        listSchoolGrades(supabase, schoolId),
+      ]);
+      hasAcademicYear = years.length > 0;
+      hasGrade = grades.length > 0;
+    } catch {
+      hasAcademicYear = false;
+      hasGrade = false;
+    }
+  }
+
   return (
     <main
       id="main-content"
@@ -229,6 +254,13 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           </Link>{" "}
           so you can sign in again later.
         </p>
+      ) : null}
+      {active.canManage ? (
+        <SchoolGettingStartedBanner
+          schoolId={schoolId}
+          hasAcademicYear={hasAcademicYear}
+          hasGrade={hasGrade}
+        />
       ) : null}
       <RoleSchoolDashboard
         role={role}

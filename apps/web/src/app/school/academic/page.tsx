@@ -18,6 +18,7 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
+import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { loadSchoolContext } from "@/features/schools/context";
 import { listSchoolEnrolments } from "@/features/schools/students/queries";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
@@ -135,9 +136,9 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     "academic.manage",
   );
 
-  const supportsSchoolStructure =
-    active.school.institutionType === "school" ||
-    active.school.institutionType === "both";
+  const supportsSchoolStructure = supportsSchoolWorkflows(
+    active.school.institutionType,
+  );
 
   let years;
   let terms;

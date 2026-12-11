@@ -16,6 +16,17 @@ export function supportsSchool(type: InstitutionType): boolean {
   return type === "school" || type === "both";
 }
 
+/**
+ * School console ERP (students, classes, fees, attendance).
+ * Academy tenants use the same workflows until dedicated academy-only tracks exist.
+ */
+export function supportsSchoolWorkflows(
+  type: InstitutionType | string,
+): boolean {
+  const t = String(type).toLowerCase();
+  return t === "school" || t === "both" || t === "academy";
+}
+
 export function supportsAcademy(type: InstitutionType): boolean {
   return type === "academy" || type === "both";
 }

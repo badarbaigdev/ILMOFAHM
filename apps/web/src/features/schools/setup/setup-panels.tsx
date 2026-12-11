@@ -589,7 +589,8 @@ export function CompleteSchoolSetupPanel({
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         When profile, locale, and at least one active campus look right, mark
-        setup complete to open the school portal dashboard.
+        setup complete. Then open <strong>Classes</strong> to add an academic
+        year, grades, and sections before students and teachers.
       </p>
       {canManage ? (
         <form action={action} className="mt-6 space-y-3">
