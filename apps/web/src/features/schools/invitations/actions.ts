@@ -78,6 +78,7 @@ export async function acceptSchoolInvitationAction(
     out_school_id: string;
     out_role: string;
     out_school_status: string;
+    out_setup_completed_at?: string | null;
   } | null;
 
   if (!row?.out_school_id) {
@@ -87,28 +88,28 @@ export async function acceptSchoolInvitationAction(
     };
   }
 
-  const { data: schoolRow, error: schoolLoadError } = await supabase
-    .from("schools")
-    .select("status, setup_completed_at")
-    .eq("id", row.out_school_id)
-    .maybeSingle();
+  let setupCompletedAt: string | null =
+    row.out_setup_completed_at == null
+      ? null
+      : String(row.out_setup_completed_at);
 
-  if (schoolLoadError || !schoolRow) {
-    return {
-      error: "Could not open the school after accepting the invitation.",
-      success: null,
-    };
+  if (setupCompletedAt === null) {
+    const { data: schoolRow } = await supabase
+      .from("schools")
+      .select("setup_completed_at")
+      .eq("id", row.out_school_id)
+      .maybeSingle();
+    if (schoolRow?.setup_completed_at != null) {
+      setupCompletedAt = String(schoolRow.setup_completed_at);
+    }
   }
 
   redirect(
     buildPostSchoolInviteRedirect({
       schoolId: row.out_school_id,
       role: row.out_role,
-      schoolStatus: String(schoolRow.status ?? row.out_school_status),
-      setupCompletedAt:
-        schoolRow.setup_completed_at == null
-          ? null
-          : String(schoolRow.setup_completed_at),
+      schoolStatus: String(row.out_school_status ?? "pending_setup"),
+      setupCompletedAt,
     }),
   );
 }
