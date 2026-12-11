@@ -32,7 +32,22 @@ type Props = {
   brandLabel?: string;
   brandLogoUrl?: string | null;
   accountHref?: string;
+  /** When set (platform support session), school nav links keep this tenant in the query. */
+  schoolScopeId?: string;
 };
+
+function hrefWithSchoolScope(href: string, schoolId?: string): string {
+  if (!schoolId || !href.startsWith("/school")) {
+    return href;
+  }
+  const hashIdx = href.indexOf("#");
+  const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+  const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+  const [path, search = ""] = withoutHash.split("?");
+  const params = new URLSearchParams(search);
+  params.set("school", schoolId);
+  return `${path}?${params.toString()}${hash}`;
+}
 
 export function isConsoleNavActive(
   pathname: string,
@@ -57,10 +72,17 @@ export function ConsoleShell({
   brandLabel,
   brandLogoUrl,
   accountHref,
+  schoolScopeId,
 }: Props) {
   const pathname =
     usePathname() ?? (variant === "platform" ? "/platform" : "/school");
-  const homeHref = variant === "platform" ? "/platform" : "/school";
+  const homeHref = hrefWithSchoolScope(
+    variant === "platform" ? "/platform" : "/school",
+    schoolScopeId,
+  );
+  const scopedAccountHref = accountHref
+    ? hrefWithSchoolScope(accountHref, schoolScopeId)
+    : undefined;
   const flatItems = navGroups.flatMap((g) => g.items);
   const schoolBrand =
     variant === "school" ? brandLabel?.trim() || "School console" : null;
@@ -108,9 +130,9 @@ export function ConsoleShell({
             {initials}
           </div>
           <div className="min-w-0">
-            {variant === "school" && accountHref ? (
+            {variant === "school" && scopedAccountHref ? (
               <Link
-                href={accountHref}
+                href={scopedAccountHref}
                 className="block truncate text-sm font-medium text-white no-underline hover:underline"
               >
                 {userLabel}
@@ -146,7 +168,7 @@ export function ConsoleShell({
                         </span>
                       ) : (
                         <Link
-                          href={item.href}
+                          href={hrefWithSchoolScope(item.href, schoolScopeId)}
                           prefetch={false}
                           aria-current={active ? "page" : undefined}
                           className={
@@ -167,9 +189,9 @@ export function ConsoleShell({
         </nav>
 
         <div className="shrink-0 border-t border-white/10 px-5 py-3">
-          {variant === "school" && accountHref ? (
+          {variant === "school" && scopedAccountHref ? (
             <Link
-              href={accountHref}
+              href={scopedAccountHref}
               className="mb-2 block text-xs text-white/60 no-underline underline-offset-2 hover:text-white hover:underline"
             >
               Account
@@ -219,7 +241,7 @@ export function ConsoleShell({
           <header className="flex shrink-0 items-center justify-end border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
             <AccountMenu
               userLabel={userLabel}
-              accountHref={accountHref}
+              accountHref={scopedAccountHref}
               signOutAction={signOutAction}
             />
           </header>
@@ -245,7 +267,7 @@ export function ConsoleShell({
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefWithSchoolScope(item.href, schoolScopeId)}
                 prefetch={false}
                 className={
                   active
