@@ -28,6 +28,7 @@ import {
   FreshActivationLinkPanel,
   ReissueActivationLinkPanel,
 } from "@/features/schools/invitations/share-activation-link";
+import type { InstitutionType } from "@/features/institution/mode";
 import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
 import { getPublicEnv } from "@/lib/env";
 import {
@@ -71,6 +72,7 @@ type Props = {
   applicantEmail: string;
   applicantName: string;
   schoolName: string;
+  institutionType: InstitutionType;
   invitationStatus: string | null;
 };
 
@@ -84,6 +86,7 @@ export function SchoolApplicationReviewForms({
   applicantEmail,
   applicantName,
   schoolName,
+  institutionType,
   invitationStatus,
 }: Props) {
   const reviewTargets = reviewTargetsFor(status);
@@ -247,7 +250,7 @@ export function SchoolApplicationReviewForms({
         open={approveDialog.open}
         onClose={approveDialog.closeDialog}
         title="Approve and create school"
-        description="Set the school name and slug, then provision an owner login at {slug}.school@ilmofahm.com."
+        description="Set the school name and slug, then provision an owner login at {slug}.school@ or {slug}.academy@ilmofahm.com."
         submitLabel="Approve and create school"
         formAction={approveAction}
         busy={approvePending}
@@ -274,6 +277,7 @@ export function SchoolApplicationReviewForms({
           idPrefix="approve"
           defaultSchoolName={schoolName}
           contactEmail={applicantEmail}
+          institutionType={institutionType}
         />
         <label className="flex items-start gap-2 text-sm text-ink">
           <input
@@ -317,6 +321,7 @@ export function SchoolApplicationReviewForms({
           idPrefix="provision"
           defaultSchoolName={schoolName}
           contactEmail={applicantEmail}
+          institutionType={institutionType}
         />
       </FormDialog>
 

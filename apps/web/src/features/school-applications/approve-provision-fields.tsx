@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 
 import { inspectSchoolOwnerLoginEmail } from "@/features/school-applications/owner-login-inspect";
+import type { InstitutionType } from "@/features/institution/mode";
 import {
   formatSchoolOwnerLoginEmail,
   isValidSchoolProvisionSlug,
+  ownerLoginEmailLabelForInstitution,
+  type OwnerLoginEmailLabel,
   slugifySchoolProvisionName,
 } from "@/features/school-applications/provision-slug";
 
@@ -13,6 +16,7 @@ type Props = {
   idPrefix: string;
   defaultSchoolName: string;
   contactEmail: string;
+  institutionType: InstitutionType;
   initialSlug?: string;
 };
 
@@ -20,6 +24,7 @@ export function ApproveProvisionFields({
   idPrefix,
   defaultSchoolName,
   contactEmail,
+  institutionType,
   initialSlug,
 }: Props) {
   const [schoolName, setSchoolName] = useState(defaultSchoolName);
@@ -27,7 +32,14 @@ export function ApproveProvisionFields({
     initialSlug?.trim() || slugifySchoolProvisionName(defaultSchoolName),
   );
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug?.trim()));
-  const ownerLoginEmail = formatSchoolOwnerLoginEmail(slug);
+  const defaultLabel = ownerLoginEmailLabelForInstitution(institutionType);
+  const [loginLabel, setLoginLabel] = useState<OwnerLoginEmailLabel>(
+    institutionType === "both" ? "school" : defaultLabel,
+  );
+  const ownerLoginEmail = formatSchoolOwnerLoginEmail(
+    slug,
+    institutionType === "both" ? loginLabel : institutionType,
+  );
   const slugValid = isValidSchoolProvisionSlug(slug);
 
   const [inspectError, setInspectError] = useState<string | null>(null);
@@ -132,6 +144,48 @@ export function ApproveProvisionFields({
           </p>
         ) : null}
       </div>
+
+      {institutionType === "both" ? (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-ink">
+            Owner login email suffix
+          </legend>
+          <label className="mr-4 text-sm text-ink">
+            <input
+              type="radio"
+              name={`${idPrefix}-login-label`}
+              className="mr-1.5"
+              checked={loginLabel === "school"}
+              onChange={() => setLoginLabel("school")}
+            />
+            <span className="font-mono">{slug || "slug"}.school@</span>
+          </label>
+          <label className="text-sm text-ink">
+            <input
+              type="radio"
+              name={`${idPrefix}-login-label`}
+              className="mr-1.5"
+              checked={loginLabel === "academy"}
+              onChange={() => setLoginLabel("academy")}
+            />
+            <span className="font-mono">{slug || "slug"}.academy@</span>
+          </label>
+          <p className="text-xs text-muted">
+            Campus subdomain stays{" "}
+            <span className="font-mono">{slug || "slug"}.ilmofahm.com</span>;
+            this only changes the @ilmofahm.com sign-in address.
+          </p>
+        </fieldset>
+      ) : (
+        <p className="text-xs text-muted">
+          Login suffix:{" "}
+          <span className="font-mono">
+            .{ownerLoginEmailLabelForInstitution(institutionType)}@
+          </span>{" "}
+          from institution type (
+          {institutionType === "academy" ? "academy" : "school"}).
+        </p>
+      )}
 
       <p className="rounded-md border border-line bg-paper px-3 py-2 text-sm text-muted">
         Contact on application:{" "}

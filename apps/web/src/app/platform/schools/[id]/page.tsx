@@ -40,7 +40,10 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
   const ownerLoginEmail =
     snapshot.invitationEmail?.trim() ||
     (snapshot.schoolSlug
-      ? formatSchoolOwnerLoginEmail(snapshot.schoolSlug)
+      ? formatSchoolOwnerLoginEmail(
+          snapshot.schoolSlug,
+          snapshot.institutionType,
+        )
       : "");
   const contactEmail =
     (linkedApplication?.applicant_email as string | undefined)?.trim() ||
