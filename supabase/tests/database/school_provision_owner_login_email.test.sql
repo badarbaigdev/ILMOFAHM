@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(5);
+select plan(6);
 
 select is(
   public.format_school_owner_login_email('allied'),
@@ -15,6 +15,14 @@ select is(
   public.format_school_owner_login_email('allied', 'academy'),
   'allied.academy@ilmofahm.com',
   'formats academy owner login email'
+);
+
+select ok(
+  public.is_valid_school_owner_login_email_for_slug(
+    'allied.campus@ilmofahm.com',
+    'allied'
+  ),
+  'campus owner login is allowed for slug'
 );
 
 select throws_ok(
