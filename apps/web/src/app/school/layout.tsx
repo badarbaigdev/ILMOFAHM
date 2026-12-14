@@ -145,6 +145,7 @@ export default async function SchoolLayout({
       brandLabel={brandLabel}
       brandLogoUrl={brandLogoUrl}
       accountHref="/school/account"
+      schoolScopeId={supportBanner?.schoolId}
     >
       {supportBanner ? (
         <SchoolSupportBanner

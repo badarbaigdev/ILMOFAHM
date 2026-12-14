@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
@@ -96,6 +96,16 @@ export function PlatformSchoolAdminPanel({
     status: string;
   } | null>(null);
 
+  const lastOpenedConsoleUrl = useRef<string | null>(null);
+  useEffect(() => {
+    const url = supportState.schoolConsoleUrl?.trim();
+    if (!url || url === lastOpenedConsoleUrl.current) {
+      return;
+    }
+    lastOpenedConsoleUrl.current = url;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }, [supportState.schoolConsoleUrl]);
+
   const feedback =
     inviteState.success ||
     statusState.success ||
@@ -140,7 +150,9 @@ export function PlatformSchoolAdminPanel({
             {activeSupport ? (
               <>
                 <a
-                  href={`/school?school=${schoolId}`}
+                  href={`/school?school=${encodeURIComponent(schoolId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white no-underline"
                 >
                   Open school console

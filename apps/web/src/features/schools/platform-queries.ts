@@ -21,6 +21,7 @@ export type SchoolProvisioningSnapshot = {
   schoolStatus: string;
   schoolName: string;
   schoolSlug: string | null;
+  institutionType: string;
   campusId: string | null;
   campusName: string | null;
   invitationId: string | null;
@@ -124,7 +125,7 @@ export async function getSchoolProvisioningSnapshot(
 ): Promise<SchoolProvisioningSnapshot | null> {
   const { data: school, error } = await supabase
     .from("schools")
-    .select("id, name, slug, status")
+    .select("id, name, slug, status, institution_type")
     .eq("id", schoolId)
     .maybeSingle();
 
@@ -159,6 +160,7 @@ export async function getSchoolProvisioningSnapshot(
     schoolStatus: school.status as string,
     schoolName: school.name as string,
     schoolSlug: (school.slug as string | null) ?? null,
+    institutionType: String(school.institution_type ?? "school"),
     campusId: (campus?.id as string | undefined) ?? null,
     campusName: (campus?.name as string | undefined) ?? null,
     invitationId: (invite?.id as string | undefined) ?? null,

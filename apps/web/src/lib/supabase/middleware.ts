@@ -48,12 +48,15 @@ export async function updateSession(
   const pathname = options.pathname ?? request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
-  if (pathname === "/school" || pathname.startsWith("/school/")) {
-    const schoolScopeId =
-      request.nextUrl.searchParams.get("school")?.trim() ?? "";
-    if (schoolScopeId.length > 0) {
-      requestHeaders.set("x-school-scope-id", schoolScopeId);
-    }
+  const schoolQuery = request.nextUrl.searchParams.get("school")?.trim() ?? "";
+  if (
+    schoolQuery &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      schoolQuery,
+    ) &&
+    (pathname === "/school" || pathname.startsWith("/school/"))
+  ) {
+    requestHeaders.set("x-school-scope-id", schoolQuery);
   }
 
   const recreateWithPath =

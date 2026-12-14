@@ -2,10 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-import { inspectSchoolOwnerLoginEmail } from "@/features/school-applications/owner-login-inspect";
+import type { InstitutionType } from "@/features/institution/mode";
+import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
+import {
+  OWNER_ACTIVATION_URL_PLACEHOLDER,
+  recommendedOwnerLoginLabel,
+} from "@/features/school-applications/owner-login-email-candidates";
+import { OwnerLoginEmailPicker } from "@/features/school-applications/owner-login-email-picker";
+import { SchoolActivationEmailDraft } from "@/features/school-applications/school-activation-email-draft";
 import {
   formatSchoolOwnerLoginEmail,
   isValidSchoolProvisionSlug,
+  type OwnerLoginEmailLabel,
   slugifySchoolProvisionName,
 } from "@/features/school-applications/provision-slug";
 
@@ -13,60 +21,37 @@ type Props = {
   idPrefix: string;
   defaultSchoolName: string;
   contactEmail: string;
+  applicantName: string;
+  institutionType: InstitutionType;
+  emailRenderContext: StudioRenderContext;
   initialSlug?: string;
+  showWelcomePreview?: boolean;
 };
 
 export function ApproveProvisionFields({
   idPrefix,
   defaultSchoolName,
   contactEmail,
+  applicantName,
+  institutionType,
+  emailRenderContext,
   initialSlug,
+  showWelcomePreview = true,
 }: Props) {
   const [schoolName, setSchoolName] = useState(defaultSchoolName);
   const [slug, setSlug] = useState(
     initialSlug?.trim() || slugifySchoolProvisionName(defaultSchoolName),
   );
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug?.trim()));
-  const ownerLoginEmail = formatSchoolOwnerLoginEmail(slug);
+  const [selectedLabel, setSelectedLabel] = useState<OwnerLoginEmailLabel>(
+    recommendedOwnerLoginLabel(institutionType),
+  );
   const slugValid = isValidSchoolProvisionSlug(slug);
-
-  const [inspectError, setInspectError] = useState<string | null>(null);
-  const [authExists, setAuthExists] = useState(false);
-  const [inviteExists, setInviteExists] = useState(false);
-  const [operatorExists, setOperatorExists] = useState(false);
-  const [checking, setChecking] = useState(false);
+  const ownerLoginEmail = formatSchoolOwnerLoginEmail(slug, selectedLabel);
 
   useEffect(() => {
-    if (!slugValid) {
-      setAuthExists(false);
-      setInviteExists(false);
-      setOperatorExists(false);
-      setInspectError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setChecking(true);
-    void inspectSchoolOwnerLoginEmail(ownerLoginEmail).then((result) => {
-      if (cancelled) return;
-      setChecking(false);
-      if (!result.ok) {
-        setInspectError(result.error);
-        return;
-      }
-      setInspectError(null);
-      setAuthExists(result.inspect.authUserExists);
-      setInviteExists(result.inspect.pendingInvitationExists);
-      setOperatorExists(result.inspect.activePlatformOperatorExists);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [ownerLoginEmail, slugValid]);
-
-  const showWarning =
-    slugValid && (authExists || inviteExists || operatorExists);
+    setSelectedLabel(recommendedOwnerLoginLabel(institutionType));
+  }, [slug, institutionType]);
 
   return (
     <div className="space-y-4">
@@ -118,12 +103,10 @@ export function ApproveProvisionFields({
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
         />
         <p className="text-xs text-muted">
-          Portal:{" "}
+          Portal host:{" "}
           <span className="font-mono text-ink">
             {slug || "slug"}.ilmofahm.com
           </span>
-          {" · "}
-          Login: <span className="font-mono text-ink">{ownerLoginEmail}</span>
         </p>
         {!slugValid && slug.length > 0 ? (
           <p role="alert" className="text-sm text-red-700">
@@ -133,34 +116,39 @@ export function ApproveProvisionFields({
         ) : null}
       </div>
 
+      <OwnerLoginEmailPicker
+        idPrefix={idPrefix}
+        slug={slug}
+        slugValid={slugValid}
+        institutionType={institutionType}
+        selectedLabel={selectedLabel}
+        onSelectLabel={setSelectedLabel}
+      />
+
       <p className="rounded-md border border-line bg-paper px-3 py-2 text-sm text-muted">
-        Contact on application:{" "}
-        <span className="font-medium text-ink">{contactEmail}</span> — send the
-        activation email here (not to the @ilmofahm.com login).
+        Welcome / activation email goes to{" "}
+        <span className="font-medium text-ink">{contactEmail}</span> (applicant
+        contact). They sign in later with{" "}
+        <span className="font-mono text-ink">{ownerLoginEmail}</span>.
       </p>
 
-      {checking ? (
-        <p className="text-sm text-muted">Checking login email…</p>
-      ) : null}
-      {inspectError ? (
-        <p role="alert" className="text-sm text-red-700">
-          {inspectError}
-        </p>
-      ) : null}
-      {showWarning ? (
-        <div
-          role="alert"
-          className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
-        >
-          <strong>Heads up:</strong>{" "}
-          {authExists ? "An Auth user already uses this login email. " : null}
-          {inviteExists
-            ? "A pending invitation already uses this email. "
-            : null}
-          {operatorExists
-            ? "This email belongs to an active platform operator. "
-            : null}
-          You can still provision if intended; double-check the slug.
+      {showWelcomePreview && slugValid ? (
+        <div className="rounded-md border border-line/80 bg-paper">
+          <p className="border-b border-line px-3 py-2 text-xs font-medium text-muted">
+            Welcome email preview (updates as you change slug or login address)
+          </p>
+          <div className="max-h-[min(420px,50vh)] overflow-y-auto p-1">
+            <SchoolActivationEmailDraft
+              contactEmail={contactEmail}
+              recipientName={applicantName}
+              schoolName={schoolName}
+              ownerLoginEmail={ownerLoginEmail}
+              schoolSlug={slug}
+              activationUrl={OWNER_ACTIVATION_URL_PLACEHOLDER}
+              renderContext={emailRenderContext}
+              compact
+            />
+          </div>
         </div>
       ) : null}
     </div>

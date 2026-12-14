@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   type ConsoleNavGroup,
   type ConsoleNavItem,
+  hrefWithSchoolScope,
   isConsoleNavActive,
 } from "@/components/shell/console-nav-model";
 
@@ -18,10 +19,12 @@ function groupHasActive(pathname: string, group: ConsoleNavGroup): boolean {
 function NavItemLink({
   item,
   pathname,
+  schoolScopeId,
   onNavigate,
 }: {
   item: ConsoleNavItem;
   pathname: string;
+  schoolScopeId?: string;
   onNavigate?: () => void;
 }) {
   const active = !item.disabled && isConsoleNavActive(pathname, item);
@@ -37,7 +40,8 @@ function NavItemLink({
   }
   return (
     <Link
-      href={item.href}
+      href={hrefWithSchoolScope(item.href, schoolScopeId)}
+      prefetch={false}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={
@@ -54,10 +58,12 @@ function NavItemLink({
 function CollapsibleGroup({
   group,
   pathname,
+  schoolScopeId,
   onNavigate,
 }: {
   group: ConsoleNavGroup;
   pathname: string;
+  schoolScopeId?: string;
   onNavigate?: () => void;
 }) {
   const activeInGroup = groupHasActive(pathname, group);
@@ -81,6 +87,7 @@ function CollapsibleGroup({
             <NavItemLink
               item={group.items[0]!}
               pathname={pathname}
+              schoolScopeId={schoolScopeId}
               onNavigate={onNavigate}
             />
           </li>
@@ -115,6 +122,7 @@ function CollapsibleGroup({
               <NavItemLink
                 item={item}
                 pathname={pathname}
+                schoolScopeId={schoolScopeId}
                 onNavigate={onNavigate}
               />
             </li>
@@ -128,10 +136,12 @@ function CollapsibleGroup({
 export function ConsoleNavGroups({
   groups,
   pathname,
+  schoolScopeId,
   onNavigate,
 }: {
   groups: ConsoleNavGroup[];
   pathname: string;
+  schoolScopeId?: string;
   onNavigate?: () => void;
 }) {
   return (
@@ -141,6 +151,7 @@ export function ConsoleNavGroups({
           key={group.label}
           group={group}
           pathname={pathname}
+          schoolScopeId={schoolScopeId}
           onNavigate={onNavigate}
         />
       ))}

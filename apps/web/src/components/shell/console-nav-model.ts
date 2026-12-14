@@ -23,3 +23,17 @@ export function isConsoleNavActive(
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
+
+/** Preserve `?school=` on school console links during platform support sessions. */
+export function hrefWithSchoolScope(href: string, schoolId?: string): string {
+  if (!schoolId || !href.startsWith("/school")) {
+    return href;
+  }
+  const hashIdx = href.indexOf("#");
+  const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+  const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+  const [path, search = ""] = withoutHash.split("?");
+  const params = new URLSearchParams(search);
+  params.set("school", schoolId);
+  return `${path}?${params.toString()}${hash}`;
+}

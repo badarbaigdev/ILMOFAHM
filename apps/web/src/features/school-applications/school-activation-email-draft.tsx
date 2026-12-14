@@ -18,6 +18,8 @@ type Props = {
   schoolSlug: string;
   activationUrl: string;
   renderContext: StudioRenderContext;
+  /** Inline preview inside approve dialog (no mailto until link is real). */
+  compact?: boolean;
 };
 
 export function SchoolActivationEmailDraft({
@@ -28,7 +30,9 @@ export function SchoolActivationEmailDraft({
   schoolSlug,
   activationUrl,
   renderContext,
+  compact = false,
 }: Props) {
+  const linkPending = activationUrl.includes("(issued after approval)");
   const subject = schoolOwnerActivationEmailSubject(schoolName);
   const html = useMemo(
     () =>
@@ -67,23 +71,39 @@ export function SchoolActivationEmailDraft({
 
   const mailto = `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainBody)}`;
 
+  const shellClass = compact
+    ? "space-y-3 p-3"
+    : "mt-6 space-y-4 rounded-md border border-line bg-paper-elevated p-4";
+
   return (
-    <section className="mt-6 space-y-4 rounded-md border border-line bg-paper-elevated p-4">
-      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-        Email to applicant (manual send)
-      </h2>
+    <section className={shellClass}>
+      {compact ? null : (
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
+          Email to applicant (manual send)
+        </h2>
+      )}
       <p className="text-sm text-muted">
         Send to <span className="font-medium text-ink">{contactEmail}</span>.
         The school signs in with{" "}
         <span className="font-mono text-ink">{ownerLoginEmail}</span> after
-        activation. Header, footer, and include options match{" "}
-        <Link
-          href="/platform/design-studio"
-          className="font-medium text-ink underline-offset-2 hover:underline"
-        >
-          Design studio → Email
-        </Link>
-        .
+        activation.
+        {compact ? (
+          linkPending ? (
+            <> The activation link is filled in after you approve.</>
+          ) : null
+        ) : (
+          <>
+            {" "}
+            Header, footer, and include options match{" "}
+            <Link
+              href="/platform/design-studio"
+              className="font-medium text-ink underline-offset-2 hover:underline"
+            >
+              Design studio → Email
+            </Link>
+            .
+          </>
+        )}
       </p>
 
       <div className="space-y-1">
@@ -95,17 +115,19 @@ export function SchoolActivationEmailDraft({
         title="Activation email preview"
         html={html}
         className="w-full"
-        maxHeight="min(75vh, 48rem)"
+        maxHeight={compact ? "20rem" : "min(75vh, 48rem)"}
       />
 
-      <div className="flex flex-wrap gap-2">
-        <a
-          href={mailto}
-          className="inline-flex rounded-md bg-teal px-4 py-2 text-sm font-medium text-white no-underline"
-        >
-          Open email draft
-        </a>
-      </div>
+      {compact && linkPending ? null : (
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={mailto}
+            className="inline-flex rounded-md bg-teal px-4 py-2 text-sm font-medium text-white no-underline"
+          >
+            Open email draft
+          </a>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { formatSchoolOwnerLoginEmail } from "@/features/school-applications/provision-slug";
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
 import { listPasswordRecoveryRequests } from "@/features/platform/password-recovery/queries";
 import { PasswordRecoveryPanel } from "@/features/platform/password-recovery/recovery-panel";
 import { PlatformSchoolAdminPanel } from "@/features/platform/schools/school-admin-panel";
 import { getActiveSchoolSupportSession } from "@/features/platform/schools/support";
+import { ReissueActivationLinkPanel } from "@/features/schools/invitations/share-activation-link";
 import {
   listPendingSchoolInvitations,
   listSchoolMembers,
@@ -28,6 +30,24 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
   if (!snapshot) {
     notFound();
   }
+
+  const { data: linkedApplication } = await supabase
+    .from("school_applications")
+    .select("id, status, applicant_email")
+    .eq("provisioned_school_id", schoolId)
+    .maybeSingle();
+
+  const ownerLoginEmail =
+    snapshot.invitationEmail?.trim() ||
+    (snapshot.schoolSlug
+      ? formatSchoolOwnerLoginEmail(
+          snapshot.schoolSlug,
+          snapshot.institutionType,
+        )
+      : "");
+  const contactEmail =
+    (linkedApplication?.applicant_email as string | undefined)?.trim() ||
+    ownerLoginEmail;
 
   let members;
   let invitations;
@@ -117,6 +137,28 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
               </>
             ) : null}
           </p>
+          {linkedApplication?.id ? (
+            <p className="mt-2 text-sm text-muted">
+              <Link
+                href={`/platform/requests/${String(linkedApplication.id)}`}
+                className="font-medium text-ink underline-offset-2 hover:underline"
+              >
+                Open registration request
+              </Link>
+              <span className="mx-2 text-line">·</span>
+              Accept, reject, or put the application under review from that
+              page.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-muted">
+              <Link
+                href="/platform/requests"
+                className="font-medium text-ink underline-offset-2 hover:underline"
+              >
+                Registration requests
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 
@@ -130,19 +172,41 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
         />
       </div>
 
-      {recoveryRequests.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-            Password recovery requests
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            Pending and recent recovery requests for this school.
-          </p>
+      {ownerLoginEmail ? (
+        <ReissueActivationLinkPanel
+          schoolId={schoolId}
+          schoolName={snapshot.schoolName}
+          contactEmail={contactEmail}
+          ownerLoginEmail={ownerLoginEmail}
+          invitationStatus={snapshot.invitationStatus ?? null}
+        />
+      ) : null}
+
+      <section className="mt-10">
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
+          Password recovery
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          School-initiated forgot-password requests appear here and in the{" "}
+          <Link
+            href="/platform/password-recovery"
+            className="text-ink underline-offset-2 hover:underline"
+          >
+            global recovery queue
+          </Link>
+          . You can also generate a reset link for any member in the table
+          above.
+        </p>
+        {recoveryRequests.length > 0 ? (
           <div className="mt-4">
             <PasswordRecoveryPanel requests={recoveryRequests} />
           </div>
-        </section>
-      ) : null}
+        ) : (
+          <p className="mt-3 text-sm text-muted">
+            No recovery requests for this school yet.
+          </p>
+        )}
+      </section>
     </main>
   );
 }

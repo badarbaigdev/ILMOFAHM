@@ -57,7 +57,14 @@ export const PLATFORM_CONSOLE_NAV: ConsoleNavGroup[] = [
     label: "Operations",
     defaultOpen: false,
     items: [
+      { href: "/platform/audit", label: "System audit log" },
       { href: "/platform/backend", label: "Backend & data" },
+    ],
+  },
+  {
+    label: "Access",
+    defaultOpen: false,
+    items: [
       { href: "/platform/password-recovery", label: "Password recovery" },
       { href: "/platform/operators", label: "Operators" },
     ],

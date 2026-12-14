@@ -34,6 +34,35 @@ async function findUserIdByEmail(
   }
 }
 
+type ActivatedInviteRow = {
+  out_school_id?: string;
+  out_role?: string;
+  out_school_status?: string;
+  out_setup_completed_at?: string | null;
+};
+
+function parseActivatedInviteRow(data: unknown): ActivatedInviteRow | null {
+  const row = (Array.isArray(data) ? data[0] : data) as Record<
+    string,
+    unknown
+  > | null;
+  if (!row || typeof row !== "object") return null;
+  const schoolId = row.out_school_id;
+  if (typeof schoolId !== "string" || !schoolId) return null;
+  return {
+    out_school_id: schoolId,
+    out_role: typeof row.out_role === "string" ? row.out_role : undefined,
+    out_school_status:
+      typeof row.out_school_status === "string"
+        ? row.out_school_status
+        : undefined,
+    out_setup_completed_at:
+      row.out_setup_completed_at == null
+        ? null
+        : String(row.out_setup_completed_at),
+  };
+}
+
 /**
  * One-click school entry from the platform approval/activation link.
  * Creates the Auth user if needed (email locked to the invitation), attaches
@@ -60,6 +89,16 @@ export async function activateSchoolInviteAction(
   }
 
   const email = peeked.email.toLowerCase();
+
+  const sessionSupabase = await createServerSupabaseClient();
+  const {
+    data: { user: sessionUser },
+  } = await sessionSupabase.auth.getUser();
+  if (sessionUser?.email && sessionUser.email.toLowerCase() !== email) {
+    return {
+      error: `You are signed in as ${sessionUser.email}, but this invitation is for ${peeked.email}. Sign out, then open the activation link again.`,
+    };
+  }
 
   let admin;
   try {
@@ -133,29 +172,38 @@ export async function activateSchoolInviteAction(
     if (msg.includes("revoked")) {
       return { error: "This invitation has been revoked." };
     }
+    if (msg.includes("does not match")) {
+      return {
+        error:
+          "The account for this invitation does not match the invite email. Ask the platform team to reissue the link.",
+      };
+    }
     return {
       error: msg || "Could not activate the school invitation.",
     };
   }
 
-  const row = (Array.isArray(activated) ? activated[0] : activated) as {
-    out_school_id?: string;
-    out_role?: string;
-    out_school_status?: string;
-  } | null;
+  const row = parseActivatedInviteRow(activated);
   const schoolId = row?.out_school_id;
   if (!schoolId) {
     return { error: "Could not open the school after activation." };
   }
 
-  const { data: schoolRow, error: schoolLoadError } = await admin
-    .from("schools")
-    .select("status, setup_completed_at")
-    .eq("id", schoolId)
-    .maybeSingle();
+  const schoolStatus = String(row.out_school_status ?? "pending_setup");
+  let setupCompletedAt: string | null =
+    row.out_setup_completed_at == null
+      ? null
+      : String(row.out_setup_completed_at);
 
-  if (schoolLoadError || !schoolRow) {
-    return { error: "Could not load the school after activation." };
+  if (!setupCompletedAt) {
+    const { data: schoolRow } = await admin
+      .from("schools")
+      .select("setup_completed_at")
+      .eq("id", schoolId)
+      .maybeSingle();
+    if (schoolRow?.setup_completed_at != null) {
+      setupCompletedAt = String(schoolRow.setup_completed_at);
+    }
   }
 
   const link = await admin.auth.admin.generateLink({
@@ -195,13 +243,8 @@ export async function activateSchoolInviteAction(
     buildPostSchoolInviteRedirect({
       schoolId,
       role: row.out_role ?? "staff",
-      schoolStatus: String(
-        schoolRow.status ?? row.out_school_status ?? "pending_setup",
-      ),
-      setupCompletedAt:
-        schoolRow.setup_completed_at == null
-          ? null
-          : String(schoolRow.setup_completed_at),
+      schoolStatus,
+      setupCompletedAt,
       mustSetPassword,
     }),
   );

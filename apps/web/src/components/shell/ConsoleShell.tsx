@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
+import { hrefWithSchoolScope } from "@/components/shell/console-nav-model";
 import { ToastHost } from "@/components/ui/toast";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
 import { brand } from "@/lib/brand";
@@ -26,6 +27,8 @@ type Props = {
   brandLabel?: string;
   brandLogoUrl?: string | null;
   accountHref?: string;
+  /** When set (platform support session), school nav links keep this tenant in the query. */
+  schoolScopeId?: string;
 };
 
 /**
@@ -41,10 +44,17 @@ export function ConsoleShell({
   brandLabel,
   brandLogoUrl,
   accountHref,
+  schoolScopeId,
 }: Props) {
   const pathname =
     usePathname() ?? (variant === "platform" ? "/platform" : "/school");
-  const homeHref = variant === "platform" ? "/platform" : "/school";
+  const homeHref = hrefWithSchoolScope(
+    variant === "platform" ? "/platform" : "/school",
+    schoolScopeId,
+  );
+  const scopedAccountHref = accountHref
+    ? hrefWithSchoolScope(accountHref, schoolScopeId)
+    : undefined;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
@@ -97,7 +107,11 @@ export function ConsoleShell({
           aria-label={variant === "platform" ? "Platform" : "School"}
           className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
         >
-          <ConsoleNavGroups groups={navGroups} pathname={pathname} />
+          <ConsoleNavGroups
+            groups={navGroups}
+            pathname={pathname}
+            schoolScopeId={schoolScopeId}
+          />
         </nav>
       </aside>
 
@@ -149,7 +163,7 @@ export function ConsoleShell({
             userLabel={userLabel}
             userRole={userRole}
             initials={userInitials}
-            accountHref={accountHref}
+            accountHref={scopedAccountHref}
             signOutAction={signOutAction}
           />
         </header>
@@ -161,6 +175,7 @@ export function ConsoleShell({
             pathname={pathname}
             schoolBrand={schoolBrand}
             brandLogoUrl={brandLogoUrl}
+            schoolScopeId={schoolScopeId}
             onClose={() => setMobileNavOpen(false)}
           />
         ) : null}
@@ -180,6 +195,7 @@ function MobileNavDrawer({
   pathname,
   schoolBrand,
   brandLogoUrl,
+  schoolScopeId,
   onClose,
 }: {
   variant: "school" | "platform";
@@ -187,6 +203,7 @@ function MobileNavDrawer({
   pathname: string;
   schoolBrand: string | null;
   brandLogoUrl?: string | null;
+  schoolScopeId?: string;
   onClose: () => void;
 }) {
   return (
@@ -226,6 +243,7 @@ function MobileNavDrawer({
           <ConsoleNavGroups
             groups={navGroups}
             pathname={pathname}
+            schoolScopeId={schoolScopeId}
             onNavigate={onClose}
           />
         </nav>

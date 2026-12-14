@@ -12,6 +12,14 @@ describe("school provision slug", () => {
       formatSchoolOwnerLoginEmail("allied"),
       "allied.school@ilmofahm.com",
     );
+    assert.equal(
+      formatSchoolOwnerLoginEmail("allied", "academy"),
+      "allied.academy@ilmofahm.com",
+    );
+    assert.equal(
+      formatSchoolOwnerLoginEmail("allied", "campus"),
+      "allied.campus@ilmofahm.com",
+    );
   });
 
   it("rejects reserved slugs", () => {

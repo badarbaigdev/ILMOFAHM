@@ -179,20 +179,27 @@ export async function loadSchoolContext(
     return { memberships, active: null };
   }
 
-  selected =
-    selected ??
-    memberships.find((m) => m.schoolId === requestedSchoolId) ??
-    memberships[0];
+  const requestedId = requestedSchoolId?.trim() ?? "";
+  if (!selected && requestedId) {
+    selected = memberships.find((m) => m.schoolId === requestedId);
+  }
+  if (!selected && !requestedId) {
+    selected = memberships[0];
+  }
+  // Explicit ?school= for a tenant the user is not a member of → platform support only.
+  if (requestedId && selected && selected.schoolId !== requestedId) {
+    selected = undefined;
+  }
 
   let supportSession: SchoolSupportSessionRow | null = null;
   let school: SchoolRecord | null = selected?.school ?? null;
   let role: SchoolRole = selected?.role ?? "admin";
   let schoolId = selected?.schoolId ?? "";
 
-  if (!selected && requestedSchoolId) {
+  if (!selected && requestedId) {
     supportSession = await getActiveSchoolSupportSession(
       supabase,
-      requestedSchoolId,
+      requestedId,
       userId,
     );
     if (supportSession) {
@@ -201,7 +208,7 @@ export async function loadSchoolContext(
         .select(
           "id, name, slug, status, email, phone, address_line1, city, region, country_code, institution_type, default_locale, timezone, website_url, brand_display_name, brand_primary_color, brand_logo_url, working_days, setup_completed_at",
         )
-        .eq("id", requestedSchoolId)
+        .eq("id", requestedId)
         .maybeSingle();
       if (schoolError || !schoolRow) {
         throw new Error("Could not load school for support access.");
