@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 reset role;
 
@@ -197,7 +197,7 @@ select lives_ok(
   'school owner can create subject'
 );
 
--- Teacher denied writes
+-- Teacher: class structure yes, academic years no
 select set_config(
   'request.jwt.claim.sub',
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
@@ -220,16 +220,27 @@ select throws_ok(
   'teacher cannot create school academic year'
 );
 
-select throws_ok(
+select lives_ok(
   $$
     select public.create_school_grade(
       '11111111-1111-1111-1111-111111111111',
-      'Grade 6', null, 6, null
+      'Class 6', '6', 6, null
     )
   $$,
-  '42501',
-  'Not authorized to manage grades',
-  'teacher cannot create school grade'
+  'teacher can create school grade'
+);
+
+select lives_ok(
+  $$
+    select public.create_school_section(
+      (select id from public.school_grades
+       where school_id = '11111111-1111-1111-1111-111111111111'
+         and name = 'Grade 5'
+       limit 1),
+      'B', 25, null
+    )
+  $$,
+  'teacher can create school section'
 );
 
 -- Teacher can read own school rows
@@ -249,7 +260,7 @@ select results_eq(
     from public.school_grades
     where school_id = '11111111-1111-1111-1111-111111111111'
   $$,
-  $$ values (1) $$,
+  $$ values (2) $$,
   'teacher can select school grades'
 );
 

@@ -21,6 +21,7 @@ import {
   listSchoolAttendanceSessionsForDate,
 } from "@/features/schools/attendance/queries";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
+import { listSchoolAttendanceRemindersForTeacher } from "@/features/schools/logs/queries";
 import {
   listSchoolGrades,
   listSchoolSections,
@@ -125,6 +126,12 @@ export default async function SchoolAttendancePage({
   );
   const canCorrect =
     active.membership.role === "owner" || active.membership.role === "admin";
+  const canNotifyTeachers = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "school.log.read",
+  );
 
   let sections;
   let grades;
@@ -197,6 +204,18 @@ export default async function SchoolAttendancePage({
     daySessions,
   });
 
+  let attendanceReminders: Awaited<
+    ReturnType<typeof listSchoolAttendanceRemindersForTeacher>
+  > = [];
+  if (active.membership.role === "teacher") {
+    attendanceReminders = await listSchoolAttendanceRemindersForTeacher(
+      supabase,
+      active.school.id,
+      user.id,
+      selectedDate,
+    ).catch(() => []);
+  }
+
   let activeSession = null;
   let marks: Awaited<ReturnType<typeof listSchoolAttendanceMarks>> = [];
   if (selectedSectionId) {
@@ -257,6 +276,8 @@ export default async function SchoolAttendancePage({
         daySummary={daySummary}
         canManage={canManage}
         canCorrect={canCorrect}
+        canNotifyTeachers={canNotifyTeachers}
+        attendanceReminders={attendanceReminders}
       />
     </main>
   );

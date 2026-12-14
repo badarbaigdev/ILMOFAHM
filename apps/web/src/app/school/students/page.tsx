@@ -99,6 +99,12 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     active.school.id,
     "student.manage",
   );
+  const canBulkSetupClasses = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "academic.manage",
+  );
 
   let students;
   let enrolments;
@@ -204,6 +210,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
             hasAcademicYear={years.length > 0}
             hasGrade={isLahoreStandardStructureComplete(grades, sections)}
             hasSection={isLahoreStandardStructureComplete(grades, sections)}
+            showQuickSetup={canBulkSetupClasses}
           />
         </div>
       ) : null}

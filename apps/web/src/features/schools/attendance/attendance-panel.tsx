@@ -3,15 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
-import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import { AppDialog, DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAttendanceActionState,
   correctSchoolAttendanceMarkAction,
   openSchoolAttendanceSessionAction,
+  requestSchoolAttendanceReminderAction,
   saveSchoolAttendanceMarksAction,
   submitSchoolAttendanceSessionAction,
 } from "@/features/schools/attendance/actions";
+import type { SchoolActivityLogRow } from "@/features/schools/logs/queries";
 import type { AttendanceClassRow } from "@/features/schools/attendance/class-rows";
 import type {
   SchoolAttendanceMarkRow,
@@ -60,6 +62,8 @@ type Props = {
   daySummary: SchoolAttendanceDaySummary;
   canManage: boolean;
   canCorrect: boolean;
+  canNotifyTeachers: boolean;
+  attendanceReminders: SchoolActivityLogRow[];
 };
 
 function statusTone(status: AttendanceStatus): string {
@@ -111,6 +115,8 @@ export function SchoolAttendancePanel({
   daySummary,
   canManage,
   canCorrect,
+  canNotifyTeachers,
+  attendanceReminders,
 }: Props) {
   const router = useRouter();
   const [openState, openAction, openPending] = useActionState(
@@ -129,8 +135,17 @@ export function SchoolAttendancePanel({
     correctSchoolAttendanceMarkAction,
     initial,
   );
+  const [reminderState, reminderAction, reminderPending] = useActionState(
+    requestSchoolAttendanceReminderAction,
+    initial,
+  );
   const submitDialog = useActionDialog(submitState);
   const correctDialog = useActionDialog(correctState);
+  useActionDialog(reminderState);
+  const [submitSuccessOpen, setSubmitSuccessOpen] = useState(false);
+  const [remindingSectionId, setRemindingSectionId] = useState<string | null>(
+    null,
+  );
 
   const [date, setDate] = useState(selectedDate);
   const [search, setSearch] = useState("");
@@ -162,6 +177,19 @@ export function SchoolAttendancePanel({
       setOpeningSectionId(null);
     }
   }, [openPending]);
+
+  useEffect(() => {
+    if (!reminderPending) {
+      setRemindingSectionId(null);
+    }
+  }, [reminderPending]);
+
+  useEffect(() => {
+    if (submitState.confirmation) {
+      setSubmitSuccessOpen(true);
+      router.refresh();
+    }
+  }, [submitState.confirmation, router]);
 
   const gradeName = useMemo(
     () => new Map(grades.map((g) => [g.id, g.name])),
@@ -313,6 +341,21 @@ export function SchoolAttendancePanel({
         </p>
       ) : null}
 
+      {attendanceReminders.length > 0 ? (
+        <p
+          role="status"
+          className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        >
+          {attendanceReminders[0]!.summary}
+        </p>
+      ) : null}
+
+      {reminderState.error ? (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {reminderState.error}
+        </p>
+      ) : null}
+
       {!showingRegister ? (
         <section aria-labelledby="classes-heading" className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -344,6 +387,29 @@ export function SchoolAttendancePanel({
                       id={`open-attendance-${row.sectionId}`}
                       action={openAction}
                       onSubmit={() => setOpeningSectionId(row.sectionId)}
+                      className="hidden"
+                    >
+                      <input type="hidden" name="school_id" value={schoolId} />
+                      <input
+                        type="hidden"
+                        name="section_id"
+                        value={row.sectionId}
+                      />
+                      <input
+                        type="hidden"
+                        name="attendance_date"
+                        value={date}
+                      />
+                    </form>
+                  ))
+                : null}
+              {canNotifyTeachers
+                ? classRows.map((row) => (
+                    <form
+                      key={`remind-${row.sectionId}`}
+                      id={`remind-attendance-${row.sectionId}`}
+                      action={reminderAction}
+                      onSubmit={() => setRemindingSectionId(row.sectionId)}
                       className="hidden"
                     >
                       <input type="hidden" name="school_id" value={schoolId} />
@@ -434,29 +500,45 @@ export function SchoolAttendancePanel({
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            {canManage ? (
-                              <button
-                                type="submit"
-                                form={formId}
-                                disabled={openPending}
-                                className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
-                              >
-                                {isOpening
-                                  ? "Opening…"
-                                  : row.sessionStatus === "not_started"
-                                    ? "Mark"
-                                    : "Open"}
-                              </button>
-                            ) : canView ? (
+                            <div className="flex flex-wrap items-center justify-end gap-2">
+                              {canNotifyTeachers &&
+                              row.sessionStatus !== "submitted" ? (
+                                <button
+                                  type="submit"
+                                  form={`remind-attendance-${row.sectionId}`}
+                                  disabled={reminderPending}
+                                  className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink disabled:opacity-60"
+                                >
+                                  {reminderPending &&
+                                  remindingSectionId === row.sectionId
+                                    ? "Sending…"
+                                    : "Remind"}
+                                </button>
+                              ) : null}
+                              {canManage ? (
+                                <button
+                                  type="submit"
+                                  form={formId}
+                                  disabled={openPending}
+                                  className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+                                >
+                                  {isOpening
+                                    ? "Opening…"
+                                    : row.sessionStatus === "not_started"
+                                      ? "Mark"
+                                      : "Open"}
+                                </button>
+                              ) : canView ? (
                               <a
                                 href={viewHref}
                                 className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
                               >
                                 View
                               </a>
-                            ) : (
-                              <span className="text-xs text-muted">—</span>
-                            )}
+                              ) : (
+                                <span className="text-xs text-muted">—</span>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -631,9 +713,9 @@ export function SchoolAttendancePanel({
                           {saveState.error || submitState.error}
                         </p>
                       ) : null}
-                      {saveState.success || submitState.success ? (
+                      {saveState.success ? (
                         <p role="status" className="text-sm text-teal">
-                          {saveState.success || submitState.success}
+                          {saveState.success}
                         </p>
                       ) : null}
                       <button
@@ -811,6 +893,38 @@ export function SchoolAttendancePanel({
             </ul>
           )}
         </section>
+      ) : null}
+
+      {submitState.confirmation ? (
+        <AppDialog
+          open={submitSuccessOpen}
+          onClose={() => setSubmitSuccessOpen(false)}
+          title={submitState.confirmation.title}
+          size="sm"
+          footer={
+            <button
+              type="button"
+              onClick={() => setSubmitSuccessOpen(false)}
+              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
+            >
+              Done
+            </button>
+          }
+        >
+          <p className="text-sm leading-relaxed text-ink">
+            {submitState.confirmation.detail}
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            School administrators can review this in{" "}
+            <a
+              href={`/school/logs?school=${encodeURIComponent(schoolId)}`}
+              className="font-medium text-teal no-underline hover:underline"
+            >
+              Logs
+            </a>
+            .
+          </p>
+        </AppDialog>
       ) : null}
     </div>
   );

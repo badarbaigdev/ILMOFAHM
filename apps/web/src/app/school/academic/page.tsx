@@ -114,11 +114,17 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  const canManage = await canSchool(
+  const canManageAcademic = await canSchool(
     supabase,
     user.id,
     active.school.id,
     "academic.manage",
+  );
+  const canManageStructure = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "academic.structure.manage",
   );
 
   const supportsSchoolStructure = supportsSchoolWorkflows(
@@ -239,13 +245,14 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
         </div>
       </div>
 
-      {canManage && supportsSchoolStructure ? (
+      {(canManageAcademic || canManageStructure) && supportsSchoolStructure ? (
         <div className="mt-6">
           <SchoolGettingStartedBanner
             schoolId={active.school.id}
             hasAcademicYear={hasAcademicYear}
             hasGrade={hasGrade}
             hasSection={hasSection}
+            showQuickSetup={canManageAcademic}
           />
         </div>
       ) : null}
@@ -277,7 +284,8 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
           sections={sections}
           subjects={subjects}
           enrolments={enrolments}
-          canManage={canManage}
+          canManageAcademic={canManageAcademic}
+          canManageStructure={canManageStructure}
           supportsSchoolStructure={supportsSchoolStructure}
           activeSection={activeSection}
         />

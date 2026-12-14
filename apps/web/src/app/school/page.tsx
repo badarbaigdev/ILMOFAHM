@@ -251,6 +251,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           hasAcademicYear={hasAcademicYear}
           hasGrade={hasGrade}
           hasSection={hasSection}
+          showQuickSetup={schoolRoleHasPermission(
+            active.membership.role,
+            "academic.manage",
+          )}
         />
       ) : null}
       <RoleSchoolDashboard

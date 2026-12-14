@@ -27,6 +27,8 @@ import {
   listSchoolGrades,
   listSchoolSections,
 } from "@/features/schools/academic/queries";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolAcademicActionState = {
@@ -59,6 +61,19 @@ function schoolWorkflowRpcError(message: string | undefined): string | null {
     );
   }
   return null;
+}
+
+async function authorizeSchoolClassStructure(
+  supabase: SupabaseClient,
+  userId: string,
+  schoolId: string,
+) {
+  await authorizeSchool(
+    supabase,
+    userId,
+    schoolId,
+    "academic.structure.manage",
+  );
 }
 
 async function requireUser(schoolId: string) {
@@ -286,7 +301,7 @@ export async function createSchoolGradeAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -339,7 +354,7 @@ export async function createSchoolSectionAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -450,7 +465,7 @@ export async function archiveSchoolGradeAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -497,7 +512,7 @@ export async function updateSchoolGradeAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -546,7 +561,7 @@ export async function updateSchoolSectionAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -595,7 +610,7 @@ export async function archiveSchoolSectionAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+    await authorizeSchoolClassStructure(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };

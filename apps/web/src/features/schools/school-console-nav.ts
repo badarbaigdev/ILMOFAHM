@@ -104,6 +104,11 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         label: "Setup",
         permission: "school.setup.manage",
       },
+      {
+        href: "/school/logs",
+        label: "Logs",
+        permission: "school.log.read",
+      },
     ],
   },
 ];

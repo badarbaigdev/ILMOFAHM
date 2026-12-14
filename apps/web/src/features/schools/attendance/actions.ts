@@ -17,6 +17,10 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export type SchoolAttendanceActionState = {
   error: string | null;
   success: string | null;
+  confirmation?: {
+    title: string;
+    detail: string;
+  } | null;
 };
 
 function isUuid(value: string): boolean {
@@ -28,6 +32,8 @@ function isUuid(value: string): boolean {
 function revalidateAttendance(schoolId: string) {
   revalidatePath("/school/attendance");
   revalidatePath(`/school/attendance?school=${schoolId}`);
+  revalidatePath("/school/logs");
+  revalidatePath(`/school/logs?school=${schoolId}`);
   revalidatePath("/school");
 }
 
@@ -167,18 +173,86 @@ export async function submitSchoolAttendanceSessionAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc("submit_school_attendance_session", {
-    p_session_id: sessionId,
-  });
+  const { data: rows, error } = await supabase.rpc(
+    "submit_school_attendance_session",
+    {
+      p_session_id: sessionId,
+    },
+  );
   if (error) {
     return {
       error: error.message || "Could not submit attendance.",
       success: null,
+      confirmation: null,
     };
   }
 
   revalidateAttendance(schoolId);
-  return { error: null, success: "Attendance submitted." };
+  const summaryRow = Array.isArray(rows) ? rows[0] : null;
+  const detail =
+    (summaryRow as { activity_summary?: string } | null)?.activity_summary ??
+    "Attendance was submitted. School administrators are notified in Logs.";
+  return {
+    error: null,
+    success: null,
+    confirmation: {
+      title: "Attendance submitted",
+      detail,
+    },
+  };
+}
+
+export async function requestSchoolAttendanceReminderAction(
+  _prev: SchoolAttendanceActionState,
+  formData: FormData,
+): Promise<SchoolAttendanceActionState> {
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  const sectionId = String(formData.get("section_id") ?? "").trim();
+  const attendanceDate = String(formData.get("attendance_date") ?? "").trim();
+  if (!isUuid(schoolId) || !isUuid(sectionId) || !/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)) {
+    return {
+      error: "Class and date are required.",
+      success: null,
+      confirmation: null,
+    };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(supabase, user.id, schoolId, "school.log.read");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return {
+        error: "Only school admins can send attendance reminders.",
+        success: null,
+        confirmation: null,
+      };
+    }
+    throw error;
+  }
+
+  const { error } = await supabase.rpc(
+    "request_school_attendance_marking_reminder",
+    {
+      p_school_id: schoolId,
+      p_section_id: sectionId,
+      p_attendance_date: attendanceDate,
+    },
+  );
+  if (error) {
+    return {
+      error: error.message || "Could not send reminder.",
+      success: null,
+      confirmation: null,
+    };
+  }
+
+  revalidateAttendance(schoolId);
+  return {
+    error: null,
+    success: "Teachers were notified to mark attendance.",
+    confirmation: null,
+  };
 }
 
 export async function correctSchoolAttendanceMarkAction(
