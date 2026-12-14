@@ -40,6 +40,13 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("teacher", "membership.read"), false);
   });
 
+  it("restricts school logs to owners and admins", () => {
+    assert.equal(schoolRoleHasPermission("owner", "school.log.read"), true);
+    assert.equal(schoolRoleHasPermission("admin", "school.log.read"), true);
+    assert.equal(schoolRoleHasPermission("teacher", "school.log.read"), false);
+    assert.equal(schoolRoleHasPermission("staff", "school.log.read"), false);
+  });
+
   it("restricts setup and settings to managers", () => {
     assert.equal(schoolRoleHasPermission("owner", "school.setup.manage"), true);
     assert.equal(
@@ -91,6 +98,22 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("teacher", "attendance.manage"), true);
     assert.equal(schoolRoleHasPermission("teacher", "exam.read"), true);
     assert.equal(schoolRoleHasPermission("teacher", "exam.manage"), false);
+  });
+
+  it("allows teachers to manage class structure but not full academic admin", () => {
+    assert.equal(
+      schoolRoleHasPermission("teacher", "academic.structure.manage"),
+      true,
+    );
+    assert.equal(schoolRoleHasPermission("teacher", "academic.manage"), false);
+    assert.equal(
+      schoolRoleHasPermission("admin", "academic.structure.manage"),
+      true,
+    );
+    assert.equal(
+      schoolRoleHasPermission("staff", "academic.structure.manage"),
+      false,
+    );
   });
 
   it("allows staff inventory manage and broad read modules", () => {

@@ -10,7 +10,7 @@ import {
   schoolBrandLogoUrl,
   schoolBrandName,
 } from "@/features/schools/branding";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolFeesPanel } from "@/features/schools/fees/fees-panel";
 import {
   listSchoolFeeCharges,
@@ -19,8 +19,6 @@ import {
   summarizeFeeCharges,
 } from "@/features/schools/fees/queries";
 import { listSchoolStudents } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -29,28 +27,12 @@ type PageProps = {
 export default async function SchoolFeesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/fees?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/fees";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/fees?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/fees";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -64,6 +46,7 @@ export default async function SchoolFeesPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (

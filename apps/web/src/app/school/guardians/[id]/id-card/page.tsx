@@ -9,14 +9,12 @@ import {
   schoolBrandLogoUrl,
   schoolBrandName,
 } from "@/features/schools/branding";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
   getSchoolGuardian,
   listSchoolStudentGuardians,
 } from "@/features/schools/guardians/queries";
 import { SchoolIdCard } from "@/features/schools/id-cards/id-card";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -39,30 +37,16 @@ export default async function SchoolGuardianIdCardPage({
   const { id: guardianId } = await params;
   const query = await searchParams;
   const requestedSchoolId = query.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/guardians/[id]/id-card?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/guardians/[id]/id-card";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/guardians/${guardianId}/id-card?school=${encodeURIComponent(requestedSchoolId)}`
-      : `/school/guardians/${guardianId}/id-card`;
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return <IdCardError message="Could not load guardian ID card." />;
   }
+
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (

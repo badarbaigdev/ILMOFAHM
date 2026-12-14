@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolBillingPanel } from "@/features/schools/billing/billing-panel";
 import {
   getCurrentSchoolSubscription,
@@ -9,8 +9,6 @@ import {
   listSchoolPlanChangeRequests,
 } from "@/features/schools/billing/queries";
 import { schoolBrandName } from "@/features/schools/branding";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -19,28 +17,12 @@ type PageProps = {
 export default async function SchoolBillingPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/billing?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/billing";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/billing?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/billing";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -56,8 +38,8 @@ export default async function SchoolBillingPage({ searchParams }: PageProps) {
       </main>
     );
   }
-
-  const { active } = loaded;
+  const { supabase, loaded } = boot;
+  const active = loaded.active;
   if (!active) {
     return (
       <main

@@ -26,6 +26,7 @@ import type {
   SchoolSubjectRow,
 } from "@/features/schools/academic/queries";
 import type { SchoolEnrolmentRow } from "@/features/schools/students/queries";
+import { SchoolAcademicStarterButton } from "@/features/schools/academic/academic-starter-button";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 
 const initialState: SchoolAcademicActionState = {
@@ -44,7 +45,10 @@ type AcademicPanelProps = {
   sections: SchoolSectionRow[];
   subjects: SchoolSubjectRow[];
   enrolments: SchoolEnrolmentRow[];
-  canManage: boolean;
+  /** Academic years, subjects, and bulk Lahore setup (owners/admins). */
+  canManageAcademic: boolean;
+  /** Grades and sections — owners, admins, and teachers. */
+  canManageStructure: boolean;
   supportsSchoolStructure: boolean;
   activeSection: AcademicPanelSection;
 };
@@ -343,6 +347,8 @@ function OverviewSection({
   subjects,
   enrolments,
   supportsSchoolStructure,
+  canManageAcademic,
+  canManageStructure,
 }: {
   schoolId: string;
   years: SchoolAcademicYearRow[];
@@ -352,6 +358,8 @@ function OverviewSection({
   subjects: SchoolSubjectRow[];
   enrolments: SchoolEnrolmentRow[];
   supportsSchoolStructure: boolean;
+  canManageAcademic: boolean;
+  canManageStructure: boolean;
 }) {
   const currentYear = years.find((y) => y.isCurrent) ?? years[0] ?? null;
   const activeGrades = grades.filter((g) => g.status === "active").length;
@@ -402,6 +410,24 @@ function OverviewSection({
         Structure at a glance — jump into grades, years, or subjects to edit.
       </p>
 
+      {(canManageAcademic || canManageStructure) &&
+      supportsSchoolStructure &&
+      (years.length === 0 ||
+        grades.filter((g) => g.status === "active").length === 0 ||
+        sections.filter((s) => s.status === "active").length === 0) ? (
+        <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
+          <p className="text-sm font-medium text-ink">No classes yet</p>
+          <p className="mt-1 text-sm text-muted">
+            Enrolments need an academic year plus grades and sections. Use the
+            Grades tab to add or remove classes, or ask an admin to run the
+            Lahore standard setup — no students until you enrol them.
+          </p>
+          {canManageAcademic ? (
+            <SchoolAcademicStarterButton schoolId={schoolId} />
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <Link
@@ -429,12 +455,14 @@ function GradesSection({
   sections,
   enrolments,
   canManage,
+  showBulkSetup = false,
 }: {
   schoolId: string;
   grades: SchoolGradeRow[];
   sections: SchoolSectionRow[];
   enrolments: SchoolEnrolmentRow[];
   canManage: boolean;
+  showBulkSetup?: boolean;
 }) {
   const [gradeState, gradeAction, gradePending] = useActionState(
     createSchoolGradeAction,
@@ -555,9 +583,15 @@ function GradesSection({
       </div>
 
       {sortedGrades.length === 0 ? (
-        <p className="mt-6 text-sm text-muted">
-          No grades yet. Add Grade 1–10 (or your scheme) to start enrolments.
-        </p>
+        <div className="mt-6 space-y-3">
+          <p className="text-sm text-muted">
+            No grades yet. Add your own scheme or use quick setup for Playgroup
+            through Class 10 (Section A each).
+          </p>
+          {showBulkSetup ? (
+            <SchoolAcademicStarterButton schoolId={schoolId} compact />
+          ) : null}
+        </div>
       ) : (
         <ul className="mt-5 space-y-3">
           {sortedGrades.map((grade) => {
@@ -1174,7 +1208,8 @@ export function SchoolAcademicPanel({
   sections,
   subjects,
   enrolments,
-  canManage,
+  canManageAcademic,
+  canManageStructure,
   supportsSchoolStructure,
   activeSection,
 }: AcademicPanelProps) {
@@ -1190,6 +1225,8 @@ export function SchoolAcademicPanel({
           subjects={subjects}
           enrolments={enrolments}
           supportsSchoolStructure={supportsSchoolStructure}
+          canManageAcademic={canManageAcademic}
+          canManageStructure={canManageStructure}
         />
       ) : null}
 
@@ -1200,11 +1237,12 @@ export function SchoolAcademicPanel({
             grades={grades}
             sections={sections}
             enrolments={enrolments}
-            canManage={canManage}
+            canManage={canManageStructure}
+            showBulkSetup={canManageAcademic}
           />
         ) : (
           <p className="text-sm text-muted">
-            Grades and sections are available for school or mixed institutions.
+            Grades and sections are not available for this institution type.
           </p>
         )
       ) : null}
@@ -1214,7 +1252,7 @@ export function SchoolAcademicPanel({
           schoolId={schoolId}
           years={years}
           terms={terms}
-          canManage={canManage}
+          canManage={canManageAcademic}
         />
       ) : null}
 
@@ -1224,20 +1262,26 @@ export function SchoolAcademicPanel({
             schoolId={schoolId}
             grades={grades}
             subjects={subjects}
-            canManage={canManage}
+            canManage={canManageAcademic}
           />
         ) : (
           <p className="text-sm text-muted">
-            Subjects are available for school or mixed institutions.
+            Subjects are not available for this institution type.
           </p>
         )
       ) : null}
 
       {activeSection === "links" ? <LinksSection schoolId={schoolId} /> : null}
 
-      {!canManage ? (
+      {!canManageStructure && !canManageAcademic ? (
         <p className="mt-8 text-sm text-muted">
-          You can view academic structure. Only owners and admins can change it.
+          You can view academic structure. Grades and sections can be changed by
+          school admins and teachers; years and subjects by admins.
+        </p>
+      ) : canManageStructure && !canManageAcademic ? (
+        <p className="mt-8 text-sm text-muted">
+          You can add, edit, or archive grades and sections under the Grades
+          tab. Academic years and subjects are managed by school admins.
         </p>
       ) : null}
     </div>

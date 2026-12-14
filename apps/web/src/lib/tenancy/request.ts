@@ -7,6 +7,9 @@ import {
   TENANCY_SURFACE_HEADER,
 } from "@/lib/tenancy/host";
 
+/** Set by middleware from `?school=` on `/school/*` so layout matches the page. */
+export const SCHOOL_SCOPE_ID_HEADER = "x-school-scope-id";
+
 export type TenancySurfaceName =
   "path" | "marketing" | "admin" | "school" | null;
 
@@ -32,4 +35,19 @@ export async function getRequestTenancySurface(): Promise<TenancySurfaceName> {
 export async function getRequestSchoolSlug(): Promise<string | null> {
   const slug = (await headers()).get(TENANCY_SCHOOL_SLUG_HEADER)?.trim() ?? "";
   return slug.length > 0 ? slug : null;
+}
+
+/**
+ * Active school tenant for this request: query `school=`, then middleware header.
+ */
+export async function getRequestSchoolScopeId(
+  searchParamsSchool?: string,
+): Promise<string> {
+  const fromParams = searchParamsSchool?.trim() ?? "";
+  if (fromParams.length > 0) {
+    return fromParams;
+  }
+  const fromHeader =
+    (await headers()).get(SCHOOL_SCOPE_ID_HEADER)?.trim() ?? "";
+  return fromHeader;
 }

@@ -21,17 +21,16 @@ import {
   listSchoolAttendanceSessionsForDate,
 } from "@/features/schools/attendance/queries";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
+import { listSchoolAttendanceRemindersForTeacher } from "@/features/schools/logs/queries";
 import {
   listSchoolGrades,
   listSchoolSections,
 } from "@/features/schools/academic/queries";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{
@@ -46,32 +45,16 @@ export default async function SchoolAttendancePage({
 }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
   const selectedSectionId = params.section?.trim() ?? "";
   const selectedDate =
     params.date?.trim() || new Date().toISOString().slice(0, 10);
 
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/attendance?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/attendance";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/attendance?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/attendance";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -87,6 +70,7 @@ export default async function SchoolAttendancePage({
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -142,6 +126,12 @@ export default async function SchoolAttendancePage({
   );
   const canCorrect =
     active.membership.role === "owner" || active.membership.role === "admin";
+  const canNotifyTeachers = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "school.log.read",
+  );
 
   let sections;
   let grades;
@@ -214,6 +204,18 @@ export default async function SchoolAttendancePage({
     daySessions,
   });
 
+  let attendanceReminders: Awaited<
+    ReturnType<typeof listSchoolAttendanceRemindersForTeacher>
+  > = [];
+  if (active.membership.role === "teacher") {
+    attendanceReminders = await listSchoolAttendanceRemindersForTeacher(
+      supabase,
+      active.school.id,
+      user.id,
+      selectedDate,
+    ).catch(() => []);
+  }
+
   let activeSession = null;
   let marks: Awaited<ReturnType<typeof listSchoolAttendanceMarks>> = [];
   if (selectedSectionId) {
@@ -274,6 +276,8 @@ export default async function SchoolAttendancePage({
         daySummary={daySummary}
         canManage={canManage}
         canCorrect={canCorrect}
+        canNotifyTeachers={canNotifyTeachers}
+        attendanceReminders={attendanceReminders}
       />
     </main>
   );

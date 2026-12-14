@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type SchoolSupportSessionRow = {
@@ -12,7 +13,7 @@ export type SchoolSupportSessionRow = {
   endedAt: string | null;
 };
 
-export async function getActiveSchoolSupportSession(
+async function getActiveSchoolSupportSessionUncached(
   supabase: SupabaseClient,
   schoolId: string,
   operatorUserId: string,
@@ -46,7 +47,11 @@ export async function getActiveSchoolSupportSession(
   };
 }
 
-export async function listOpenSupportSessionsForOperator(
+export const getActiveSchoolSupportSession = cache(
+  getActiveSchoolSupportSessionUncached,
+);
+
+async function listOpenSupportSessionsForOperatorUncached(
   supabase: SupabaseClient,
   operatorUserId: string,
 ): Promise<SchoolSupportSessionRow[]> {
@@ -74,3 +79,7 @@ export async function listOpenSupportSessionsForOperator(
     endedAt: row.ended_at,
   }));
 }
+
+export const listOpenSupportSessionsForOperator = cache(
+  listOpenSupportSessionsForOperatorUncached,
+);

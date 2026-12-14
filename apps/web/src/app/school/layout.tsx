@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import type { SchoolRole } from "@/features/schools/authorization";
+import { loadRequestSchoolContext } from "@/features/schools/cached-context";
 import {
   schoolConsoleNavForProspect,
   schoolConsoleNavForRole,
@@ -14,8 +16,17 @@ import {
   schoolBrandName,
 } from "@/features/schools/branding";
 import { SchoolSupportBanner } from "@/features/platform/schools/support-banner";
-import { loadSchoolContext } from "@/features/schools/context";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { SchoolSetupGuideLoader } from "@/features/schools/setup-guide/setup-guide-loader";
+import { listOpenSupportSessionsForOperator } from "@/features/platform/schools/support";
+import {
+  getRequestProfileLabel,
+  getRequestSupabase,
+  getRequestUser,
+} from "@/lib/supabase/request-session";
+import {
+  getRequestSchoolScopeId,
+  getRequestSchoolSlug,
+} from "@/lib/tenancy/request";
 
 export default async function SchoolLayout({
   children,
@@ -34,73 +45,77 @@ export default async function SchoolLayout({
     expiresAt: string;
     reason: string;
   } | null = null;
+  let activeSchoolForGuide: Awaited<
+    ReturnType<typeof loadRequestSchoolContext>
+  >["active"] = null;
 
   try {
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getRequestUser();
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
       userLabel =
-        (profile?.full_name as string | undefined)?.trim() ||
-        user.email ||
-        "School user";
+        (await getRequestProfileLabel(user.id)) || user.email || "School user";
 
-      const headerStore = await headers();
-      const schoolIdFromQuery =
-        headerStore.get("x-school-query-id")?.trim() || undefined;
+      const supabase = await getRequestSupabase();
+      const scopeId = await getRequestSchoolScopeId();
+      const slug = (await getRequestSchoolSlug()) ?? "";
 
-      const loaded = await loadSchoolContext(
+      let loaded = await loadRequestSchoolContext(scopeId, slug);
+
+      const sessions = await listOpenSupportSessionsForOperator(
         supabase,
         user.id,
-        schoolIdFromQuery,
-        undefined,
-      ).catch(() => ({ memberships: [], active: null }));
+      ).catch(() => []);
+      const open = sessions[0];
+      if (
+        open &&
+        (!loaded.active || loaded.active.school.id !== open.schoolId)
+      ) {
+        loaded = await loadRequestSchoolContext(open.schoolId, slug);
+      }
 
-      const { memberships, active } = loaded;
-
-      if (active) {
+      if (loaded.active?.membership.role) {
+        userRole = String(loaded.active.membership.role);
+        navRole = loaded.active.membership.role;
         isProspect = false;
-        navRole = active.membership.role;
-        if (active.supportSession) {
-          userRole = "Platform support";
-          supportBanner = {
-            schoolId: active.school.id,
-            schoolName: active.school.name,
-            expiresAt: active.supportSession.expiresAt,
-            reason: active.supportSession.reason,
-          };
-        } else {
-          userRole = String(active.membership.role);
-        }
-        brandLabel = schoolBrandName({
-          name: active.school.name,
-          brandDisplayName: active.school.brandDisplayName,
-        });
-        brandLogoUrl = schoolBrandLogoUrl({
-          brandLogoUrl: active.school.brandLogoUrl,
-        });
-      } else if (memberships.length === 0) {
+      } else if (!open) {
         isProspect = true;
         userRole = "Applicant";
         brandLabel = "School onboarding";
-      } else {
-        const first = memberships[0]!;
-        isProspect = false;
-        navRole = first.role;
-        userRole = String(first.role);
+      }
+
+      if (loaded.active && !isProspect) {
+        activeSchoolForGuide = loaded.active;
+      }
+
+      const school = loaded.active?.school;
+      if (school) {
         brandLabel = schoolBrandName({
-          name: first.school.name,
-          brandDisplayName: first.school.brandDisplayName,
+          name: school.name,
+          brandDisplayName: school.brandDisplayName,
         });
         brandLogoUrl = schoolBrandLogoUrl({
-          brandLogoUrl: first.school.brandLogoUrl,
+          brandLogoUrl: school.brandLogoUrl,
         });
+      }
+
+      if (loaded.active?.supportSession) {
+        supportBanner = {
+          schoolId: loaded.active.school.id,
+          schoolName: loaded.active.school.name,
+          expiresAt: loaded.active.supportSession.expiresAt,
+          reason: loaded.active.supportSession.reason,
+        };
+        userRole = "Platform support";
+        navRole = "admin";
+      } else if (open && school) {
+        supportBanner = {
+          schoolId: open.schoolId,
+          schoolName: school.name,
+          expiresAt: open.expiresAt,
+          reason: open.reason,
+        };
+        userRole = "Platform support";
+        navRole = "admin";
       }
     }
   } catch {
@@ -141,6 +156,11 @@ export default async function SchoolLayout({
         />
       ) : null}
       {children}
+      {activeSchoolForGuide ? (
+        <Suspense fallback={null}>
+          <SchoolSetupGuideLoader active={activeSchoolForGuide} />
+        </Suspense>
+      ) : null}
     </ConsoleShell>
   );
 }

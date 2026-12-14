@@ -1,7 +1,10 @@
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import { PLATFORM_CONSOLE_NAV } from "@/components/shell/console-nav";
 import { signOutAction } from "@/features/auth/actions";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  getRequestProfileLabel,
+  getRequestUser,
+} from "@/lib/supabase/request-session";
 
 export default async function PlatformLayout({
   children,
@@ -12,18 +15,10 @@ export default async function PlatformLayout({
   let userRole = "Operator";
 
   try {
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getRequestUser();
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
       userLabel =
-        (profile?.full_name as string | undefined)?.trim() ||
+        (await getRequestProfileLabel(user.id)) ||
         user.email ||
         "Platform operator";
       userRole = "Superadmin";

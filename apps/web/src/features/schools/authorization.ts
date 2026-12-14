@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getActiveSchoolSupportSession } from "@/features/platform/schools/support";
@@ -46,7 +47,7 @@ export function isSchoolManagerRole(role: SchoolRole): boolean {
  * Resolve active membership for a school from trusted DB rows.
  * Never trust a client-supplied role.
  */
-export async function requireSchoolMembership(
+async function requireSchoolMembershipUncached(
   supabase: SupabaseClient,
   userId: string,
   schoolId: string,
@@ -80,6 +81,9 @@ export async function requireSchoolMembership(
     status: data.status as SchoolMembership["status"],
   };
 }
+
+/** One membership lookup per (user, school) per RSC request. */
+export const requireSchoolMembership = cache(requireSchoolMembershipUncached);
 
 /**
  * Authorize a school-scoped permission from trusted membership + matrix.

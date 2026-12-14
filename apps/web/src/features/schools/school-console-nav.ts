@@ -1,4 +1,4 @@
-import type { ConsoleNavGroup } from "@/components/shell/ConsoleShell";
+import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import type { SchoolRole } from "@/features/schools/authorization";
 import {
   schoolRoleHasPermission,
@@ -104,13 +104,24 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         label: "Setup",
         permission: "school.setup.manage",
       },
+      {
+        href: "/school/logs",
+        label: "Logs",
+        permission: "school.log.read",
+      },
     ],
   },
 ];
 
+const SCHOOL_GROUP_DEFAULT_OPEN: Partial<Record<string, boolean>> = {
+  People: true,
+  Operations: true,
+};
+
 export function schoolConsoleNavForRole(role: SchoolRole): ConsoleNavGroup[] {
   return SCHOOL_CONSOLE_NAV_DEF.map((group) => ({
     label: group.label,
+    defaultOpen: SCHOOL_GROUP_DEFAULT_OPEN[group.label],
     items: group.items
       .filter((item) => schoolRoleHasPermission(role, item.permission))
       .map(({ href, label, exact }) => ({ href, label, exact })),

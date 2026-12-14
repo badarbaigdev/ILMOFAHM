@@ -12,7 +12,9 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPage } from "@/features/schools/boot-page";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { SchoolStudentImportPanel } from "@/features/schools/students/import/import-panel";
 import {
   listSchoolStudentImportBatches,
@@ -23,8 +25,6 @@ import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const STUDENT_SECTIONS = [
   { id: "directory", label: "Directory" },
@@ -41,45 +41,16 @@ type PageProps = {
 export default async function SchoolStudentsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
   const importBatchId = params.import?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "";
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/students?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/students";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/students?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/students";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
-    return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Students
-        </h1>
-        <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load students.
-        </p>
-      </main>
-    );
-  }
+  const { supabase, user, loaded } = await bootSchoolPage(
+    requestedSchoolId,
+    signInNext,
+  );
 
   if (!loaded.active) {
     return (
@@ -127,6 +98,12 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     user.id,
     active.school.id,
     "student.manage",
+  );
+  const canBulkSetupClasses = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "academic.manage",
   );
 
   let students;
@@ -225,6 +202,18 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
           Directory, enrolments, and CSV import for {active.school.name}.
         </p>
       </div>
+
+      {canManage ? (
+        <div className="mt-6">
+          <SchoolGettingStartedBanner
+            schoolId={active.school.id}
+            hasAcademicYear={years.length > 0}
+            hasGrade={isLahoreStandardStructureComplete(grades, sections)}
+            hasSection={isLahoreStandardStructureComplete(grades, sections)}
+            showQuickSetup={canBulkSetupClasses}
+          />
+        </div>
+      ) : null}
 
       <SubTabs
         label="Student sections"
