@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import type { SchoolRole } from "@/features/schools/authorization";
@@ -15,6 +16,7 @@ import {
   schoolBrandName,
 } from "@/features/schools/branding";
 import { SchoolSupportBanner } from "@/features/platform/schools/support-banner";
+import { SchoolSetupGuideLoader } from "@/features/schools/setup-guide/setup-guide-loader";
 import { listOpenSupportSessionsForOperator } from "@/features/platform/schools/support";
 import {
   getRequestProfileLabel,
@@ -43,6 +45,9 @@ export default async function SchoolLayout({
     expiresAt: string;
     reason: string;
   } | null = null;
+  let activeSchoolForGuide: Awaited<
+    ReturnType<typeof loadRequestSchoolContext>
+  >["active"] = null;
 
   try {
     const user = await getRequestUser();
@@ -76,6 +81,10 @@ export default async function SchoolLayout({
         isProspect = true;
         userRole = "Applicant";
         brandLabel = "School onboarding";
+      }
+
+      if (loaded.active && !isProspect) {
+        activeSchoolForGuide = loaded.active;
       }
 
       const school = loaded.active?.school;
@@ -146,6 +155,11 @@ export default async function SchoolLayout({
         />
       ) : null}
       {children}
+      {activeSchoolForGuide ? (
+        <Suspense fallback={null}>
+          <SchoolSetupGuideLoader active={activeSchoolForGuide} />
+        </Suspense>
+      ) : null}
     </ConsoleShell>
   );
 }

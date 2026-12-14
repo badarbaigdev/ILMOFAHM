@@ -17,6 +17,9 @@ import {
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
+import { SchoolSetupGuideResumeBanner } from "@/features/schools/setup-guide/resume-banner";
+import { isSetupGuideComplete } from "@/features/schools/setup-guide/steps";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
@@ -200,6 +203,24 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     { weekday: "short", month: "short", day: "numeric" },
   );
 
+  let setupGuideProgress: Awaited<
+    ReturnType<typeof loadSetupGuideProgress>
+  > | null = null;
+  if (
+    active.canManage &&
+    supportsSchoolWorkflows(active.school.institutionType)
+  ) {
+    try {
+      setupGuideProgress = await loadSetupGuideProgress(
+        supabase,
+        schoolId,
+        active.school,
+      );
+    } catch {
+      setupGuideProgress = null;
+    }
+  }
+
   let hasAcademicYear = true;
   let hasGrade = true;
   let hasSection = true;
@@ -244,6 +265,13 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           </Link>{" "}
           so you can sign in again later.
         </p>
+      ) : null}
+      {setupGuideProgress &&
+      !isSetupGuideComplete(setupGuideProgress) ? (
+        <SchoolSetupGuideResumeBanner
+          schoolId={schoolId}
+          progress={setupGuideProgress}
+        />
       ) : null}
       {active.canManage ? (
         <SchoolGettingStartedBanner
