@@ -266,8 +266,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           so you can sign in again later.
         </p>
       ) : null}
-      {setupGuideProgress &&
-      !isSetupGuideComplete(setupGuideProgress) ? (
+      {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
         <SchoolSetupGuideResumeBanner
           schoolId={schoolId}
           progress={setupGuideProgress}

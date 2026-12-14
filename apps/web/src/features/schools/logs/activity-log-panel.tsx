@@ -34,7 +34,9 @@ export function SchoolActivityLogPanel({
       {entries.map((entry) => (
         <li key={entry.id} className="px-4 py-4 sm:px-5">
           <p className="text-sm leading-relaxed text-ink">{entry.summary}</p>
-          <p className="mt-1 text-xs text-muted">{formatLogWhen(entry.createdAt)}</p>
+          <p className="mt-1 text-xs text-muted">
+            {formatLogWhen(entry.createdAt)}
+          </p>
         </li>
       ))}
     </ul>

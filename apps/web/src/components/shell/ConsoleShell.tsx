@@ -51,8 +51,8 @@ export function ConsoleShell({
     setMobileNavOpen(false);
   }, [pathname]);
   const schoolBrand =
-    variant === "school" ? brandLabel?.trim() || "School console" : null;
-  const initials =
+    variant === "school" ? brandLabel?.trim() || "School" : null;
+  const userInitials =
     userLabel
       .split(/\s+/)
       .map((p) => p[0])
@@ -68,46 +68,29 @@ export function ConsoleShell({
 
       <aside className="hidden h-full max-h-dvh min-h-0 w-64 shrink-0 flex flex-col bg-[#1a222b] text-white lg:flex">
         <div className="shrink-0 border-b border-white/10 px-5 py-5">
-          <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal-bright uppercase">
-            {brand.productName}
-          </p>
           <Link
-            href={homeHref}
-            className="mt-2 flex items-center gap-2.5 no-underline"
+            href={variant === "platform" ? homeHref : "/"}
+            className="inline-flex no-underline"
+            aria-label={`${brand.productName} home`}
           >
-            {variant === "school" ? (
+            <span className="text-lg font-semibold tracking-tight text-teal-bright">
+              {brand.productName}
+            </span>
+          </Link>
+          {variant === "school" ? (
+            <Link
+              href={homeHref}
+              className="mt-4 flex items-center gap-2 no-underline"
+              aria-label={schoolBrand ?? "School home"}
+            >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
                 logoUrl={brandLogoUrl}
-                size="sm"
+                size="md"
               />
-            ) : null}
-            <span className="min-w-0 text-lg font-semibold tracking-tight text-white">
-              {variant === "platform" ? "Platform console" : schoolBrand}
-            </span>
-          </Link>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-5 py-4">
-          <div
-            aria-hidden
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-sm font-semibold"
-          >
-            {initials}
-          </div>
-          <div className="min-w-0">
-            {variant === "school" && accountHref ? (
-              <Link
-                href={accountHref}
-                className="block truncate text-sm font-medium text-white no-underline hover:underline"
-              >
-                {userLabel}
-              </Link>
-            ) : (
-              <p className="truncate text-sm font-medium">{userLabel}</p>
-            )}
-            <p className="text-xs text-white/60">{userRole}</p>
-          </div>
+              <span className="sr-only">{schoolBrand}</span>
+            </Link>
+          ) : null}
         </div>
 
         <nav
@@ -116,88 +99,68 @@ export function ConsoleShell({
         >
           <ConsoleNavGroups groups={navGroups} pathname={pathname} />
         </nav>
-
-        <div className="shrink-0 border-t border-white/10 px-5 py-3">
-          {variant === "school" && accountHref ? (
-            <Link
-              href={accountHref}
-              className="mb-2 block text-xs text-white/60 no-underline underline-offset-2 hover:text-white hover:underline"
-            >
-              Account
-            </Link>
-          ) : null}
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="text-xs text-white/60 underline-offset-2 hover:text-white hover:underline"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {variant === "platform" ? (
-          <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
-            <button
-              type="button"
-              className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
-              aria-expanded={mobileNavOpen}
-              onClick={() => setMobileNavOpen((v) => !v)}
-            >
-              Menu
-            </button>
-            <div className="min-w-0 flex-1">
-              <label className="sr-only" htmlFor="console-search">
-                Search
-              </label>
-              <input
-                id="console-search"
-                type="search"
-                placeholder="Search schools, requests…"
-                className="w-full max-w-md rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
-              />
+        <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-2.5 sm:px-4 lg:px-5">
+          <button
+            type="button"
+            className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen((v) => !v)}
+          >
+            Menu
+          </button>
+
+          {variant === "school" ? (
+            <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-semibold tracking-tight text-ink">
+                  {schoolBrand}
+                </p>
+                <p className="hidden text-xs text-muted sm:block">
+                  School console
+                </p>
+              </div>
             </div>
-            <Link
-              href="/"
-              className="text-sm text-muted no-underline hover:text-ink"
-            >
-              Public site
-            </Link>
-            <form action={signOutAction} className="lg:hidden">
-              <button
-                type="submit"
-                className="text-sm text-ink underline-offset-2 hover:underline"
+          ) : (
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <label className="sr-only" htmlFor="console-search">
+                  Search
+                </label>
+                <input
+                  id="console-search"
+                  type="search"
+                  placeholder="Search schools, requests…"
+                  className="w-full max-w-md rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+                />
+              </div>
+              <Link
+                href="/"
+                className="hidden text-sm text-muted no-underline hover:text-ink sm:inline"
               >
-                Sign out
-              </button>
-            </form>
-          </header>
-        ) : (
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
-            <button
-              type="button"
-              className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
-              aria-expanded={mobileNavOpen}
-              onClick={() => setMobileNavOpen((v) => !v)}
-            >
-              Menu
-            </button>
-            <AccountMenu
-              userLabel={userLabel}
-              accountHref={accountHref}
-              signOutAction={signOutAction}
-            />
-          </header>
-        )}
+                Public site
+              </Link>
+            </div>
+          )}
+
+          <AccountMenu
+            userLabel={userLabel}
+            userRole={userRole}
+            initials={userInitials}
+            accountHref={accountHref}
+            signOutAction={signOutAction}
+          />
+        </header>
 
         {mobileNavOpen ? (
           <MobileNavDrawer
             variant={variant}
             navGroups={navGroups}
             pathname={pathname}
-            signOutAction={signOutAction}
+            schoolBrand={schoolBrand}
+            brandLogoUrl={brandLogoUrl}
             onClose={() => setMobileNavOpen(false)}
           />
         ) : null}
@@ -215,13 +178,15 @@ function MobileNavDrawer({
   variant,
   navGroups,
   pathname,
-  signOutAction,
+  schoolBrand,
+  brandLogoUrl,
   onClose,
 }: {
   variant: "school" | "platform";
   navGroups: ConsoleNavGroup[];
   pathname: string;
-  signOutAction: (formData: FormData) => void | Promise<void>;
+  schoolBrand: string | null;
+  brandLogoUrl?: string | null;
   onClose: () => void;
 }) {
   return (
@@ -233,13 +198,22 @@ function MobileNavDrawer({
         onClick={onClose}
       />
       <div className="fixed inset-x-0 top-0 z-50 flex max-h-[min(85dvh,32rem)] flex-col rounded-b-xl border-b border-white/10 bg-[#1a222b] text-white shadow-lg">
-        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
-          <p className="text-sm font-semibold">
-            {variant === "platform" ? "Platform menu" : "School menu"}
-          </p>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="text-sm font-semibold text-teal-bright">
+              {brand.productName}
+            </span>
+            {variant === "school" ? (
+              <SchoolLogo
+                schoolName={schoolBrand ?? "School"}
+                logoUrl={brandLogoUrl}
+                size="sm"
+              />
+            ) : null}
+          </div>
           <button
             type="button"
-            className="rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
+            className="shrink-0 rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
             onClick={onClose}
           >
             Close
@@ -255,16 +229,6 @@ function MobileNavDrawer({
             onNavigate={onClose}
           />
         </nav>
-        <div className="shrink-0 border-t border-white/10 px-4 py-3">
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="text-sm text-white/70 underline-offset-2 hover:text-white hover:underline"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
       </div>
     </div>
   );
@@ -272,10 +236,14 @@ function MobileNavDrawer({
 
 function AccountMenu({
   userLabel,
+  userRole,
+  initials,
   accountHref,
   signOutAction,
 }: {
   userLabel: string;
+  userRole: string;
+  initials: string;
   accountHref?: string;
   signOutAction: (formData: FormData) => void | Promise<void>;
 }) {
@@ -309,10 +277,23 @@ function AccountMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+        className="inline-flex max-w-full items-center gap-2.5 rounded-lg border border-line bg-paper py-1.5 pr-2 pl-1.5 text-left text-sm text-ink hover:border-teal/30"
       >
-        <span className="max-w-[10rem] truncate">{userLabel}</span>
-        <span aria-hidden className="text-muted">
+        <span
+          aria-hidden
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-semibold text-white"
+        >
+          {initials}
+        </span>
+        <span className="hidden min-w-0 sm:block">
+          <span className="block max-w-[11rem] truncate font-medium">
+            {userLabel}
+          </span>
+          <span className="block max-w-[11rem] truncate text-xs text-muted capitalize">
+            {userRole}
+          </span>
+        </span>
+        <span aria-hidden className="shrink-0 text-muted">
           ▾
         </span>
       </button>
@@ -322,6 +303,10 @@ function AccountMenu({
           role="menu"
           className="absolute right-0 z-30 mt-1 min-w-[11rem] rounded-md border border-line bg-paper-elevated py-1 shadow-md"
         >
+          <div className="border-b border-line px-3 py-2 sm:hidden">
+            <p className="truncate text-sm font-medium text-ink">{userLabel}</p>
+            <p className="truncate text-xs text-muted capitalize">{userRole}</p>
+          </div>
           {accountHref ? (
             <Link
               href={accountHref}

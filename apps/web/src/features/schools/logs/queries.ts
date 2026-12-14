@@ -23,7 +23,10 @@ function mapLogRow(raw: {
   created_at: string;
 }): SchoolActivityLogRow {
   const eventType = raw.event_type;
-  if (eventType !== "attendance_submitted" && eventType !== "attendance_reminder") {
+  if (
+    eventType !== "attendance_submitted" &&
+    eventType !== "attendance_reminder"
+  ) {
     throw new Error(`Unexpected school activity event type: ${eventType}`);
   }
   return {

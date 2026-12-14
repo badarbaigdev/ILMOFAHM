@@ -26,8 +26,7 @@ export const SETUP_GUIDE_STEPS: SetupGuideStepDef[] = [
     id: "profile",
     number: 1,
     title: "Set up school profile",
-    description:
-      "Add your school name, logo, address, and contact details.",
+    description: "Add your school name, logo, address, and contact details.",
     actionLabel: "Set up profile",
     href: (schoolId) =>
       `/school/settings?school=${encodeURIComponent(schoolId)}&section=profile`,
@@ -65,8 +64,7 @@ export const SETUP_GUIDE_STEPS: SetupGuideStepDef[] = [
     id: "teachers",
     number: 5,
     title: "Add teachers",
-    description:
-      "Register teachers and assign them to classes and sections.",
+    description: "Register teachers and assign them to classes and sections.",
     actionLabel: "Add teachers",
     href: (schoolId) =>
       `/school/teachers?school=${encodeURIComponent(schoolId)}`,
@@ -111,7 +109,9 @@ export function countCompletedSteps(progress: SetupGuideStepProgress): number {
   return SETUP_GUIDE_STEP_IDS.filter((id) => progress[id]).length;
 }
 
-export function isSetupGuideComplete(progress: SetupGuideStepProgress): boolean {
+export function isSetupGuideComplete(
+  progress: SetupGuideStepProgress,
+): boolean {
   return countCompletedSteps(progress) === SETUP_GUIDE_STEP_IDS.length;
 }
 

@@ -118,8 +118,8 @@ export function SchoolSetupGuideDialog({
             Congratulations! Your school is ready.
           </p>
           <p className="mt-2 text-sm text-emerald-800/90">
-            All seven setup steps are complete. You can still open modules anytime
-            from the sidebar.
+            All seven setup steps are complete. You can still open modules
+            anytime from the sidebar.
           </p>
         </div>
       ) : (

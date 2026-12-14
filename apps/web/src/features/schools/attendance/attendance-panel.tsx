@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
-import { AppDialog, DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import {
+  AppDialog,
+  DialogField,
+  DialogSelect,
+  FormDialog,
+} from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAttendanceActionState,
@@ -529,12 +534,12 @@ export function SchoolAttendancePanel({
                                       : "Open"}
                                 </button>
                               ) : canView ? (
-                              <a
-                                href={viewHref}
-                                className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
-                              >
-                                View
-                              </a>
+                                <a
+                                  href={viewHref}
+                                  className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
+                                >
+                                  View
+                                </a>
                               ) : (
                                 <span className="text-xs text-muted">—</span>
                               )}

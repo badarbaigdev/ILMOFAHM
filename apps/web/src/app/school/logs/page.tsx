@@ -66,7 +66,12 @@ export default async function SchoolLogsPage({ searchParams }: PageProps) {
   const { active } = loaded;
 
   try {
-    await authorizeSchool(supabase, user.id, active.school.id, "school.log.read");
+    await authorizeSchool(
+      supabase,
+      user.id,
+      active.school.id,
+      "school.log.read",
+    );
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (

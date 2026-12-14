@@ -209,7 +209,11 @@ export async function requestSchoolAttendanceReminderAction(
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const sectionId = String(formData.get("section_id") ?? "").trim();
   const attendanceDate = String(formData.get("attendance_date") ?? "").trim();
-  if (!isUuid(schoolId) || !isUuid(sectionId) || !/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)) {
+  if (
+    !isUuid(schoolId) ||
+    !isUuid(sectionId) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)
+  ) {
     return {
       error: "Class and date are required.",
       success: null,

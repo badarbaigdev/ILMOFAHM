@@ -1280,8 +1280,8 @@ export function SchoolAcademicPanel({
         </p>
       ) : canManageStructure && !canManageAcademic ? (
         <p className="mt-8 text-sm text-muted">
-          You can add, edit, or archive grades and sections under the Grades tab.
-          Academic years and subjects are managed by school admins.
+          You can add, edit, or archive grades and sections under the Grades
+          tab. Academic years and subjects are managed by school admins.
         </p>
       ) : null}
     </div>

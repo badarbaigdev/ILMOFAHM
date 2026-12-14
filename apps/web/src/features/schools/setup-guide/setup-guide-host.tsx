@@ -56,8 +56,7 @@ export function SchoolSetupGuideHost({
   useEffect(() => {
     if (!hydrated) return;
 
-    const shouldCelebrate =
-      allDone && prefs.completedAcknowledgedAt == null;
+    const shouldCelebrate = allDone && prefs.completedAcknowledgedAt == null;
     const isFirstVisit = prefs.firstPresentedAt == null && !allDone;
     const resumedByQuery = forceOpen;
 
