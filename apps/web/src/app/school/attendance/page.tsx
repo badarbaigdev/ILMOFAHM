@@ -25,13 +25,11 @@ import {
   listSchoolGrades,
   listSchoolSections,
 } from "@/features/schools/academic/queries";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{
@@ -46,32 +44,16 @@ export default async function SchoolAttendancePage({
 }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
   const selectedSectionId = params.section?.trim() ?? "";
   const selectedDate =
     params.date?.trim() || new Date().toISOString().slice(0, 10);
 
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/attendance?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/attendance";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/attendance?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/attendance";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -87,6 +69,7 @@ export default async function SchoolAttendancePage({
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (

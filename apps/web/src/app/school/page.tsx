@@ -14,7 +14,7 @@ import {
   listSchoolGrades,
   listSchoolSections,
 } from "@/features/schools/academic/queries";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
@@ -26,8 +26,6 @@ import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string; setPassword?: string }>;
@@ -39,32 +37,13 @@ type PageProps = {
 export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
 
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const promptPassword =
-    params.setPassword === "1" ||
-    Boolean(user?.user_metadata?.must_set_password);
+  const signInNext = requestedSchoolId
+    ? `/school?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -80,6 +59,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
+  const promptPassword =
+    params.setPassword === "1" ||
+    Boolean(user.user_metadata?.must_set_password);
 
   if (!loaded.active) {
     const { data: profile } = await supabase

@@ -61,9 +61,7 @@ function CollapsibleGroup({
   onNavigate?: () => void;
 }) {
   const activeInGroup = groupHasActive(pathname, group);
-  const [open, setOpen] = useState(
-    group.defaultOpen ?? activeInGroup ?? false,
-  );
+  const [open, setOpen] = useState(group.defaultOpen ?? activeInGroup ?? false);
 
   useEffect(() => {
     if (activeInGroup) {

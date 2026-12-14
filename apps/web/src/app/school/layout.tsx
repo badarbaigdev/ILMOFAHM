@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import type { SchoolRole } from "@/features/schools/authorization";
+import { loadRequestSchoolContext } from "@/features/schools/cached-context";
 import {
   schoolConsoleNavForProspect,
   schoolConsoleNavForRole,
@@ -15,7 +16,15 @@ import {
 } from "@/features/schools/branding";
 import { SchoolSupportBanner } from "@/features/platform/schools/support-banner";
 import { listOpenSupportSessionsForOperator } from "@/features/platform/schools/support";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  getRequestProfileLabel,
+  getRequestSupabase,
+  getRequestUser,
+} from "@/lib/supabase/request-session";
+import {
+  getRequestSchoolScopeId,
+  getRequestSchoolSlug,
+} from "@/lib/tenancy/request";
 
 export default async function SchoolLayout({
   children,
@@ -36,95 +45,68 @@ export default async function SchoolLayout({
   } | null = null;
 
   try {
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getRequestUser();
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name")
-        .eq("id", user.id)
-        .maybeSingle();
       userLabel =
-        (profile?.full_name as string | undefined)?.trim() ||
-        user.email ||
-        "School user";
+        (await getRequestProfileLabel(user.id)) || user.email || "School user";
 
-      const { data: membership } = await supabase
-        .from("school_memberships")
-        .select("role, schools(name, brand_display_name, brand_logo_url)")
-        .eq("user_id", user.id)
-        .eq("status", "active")
-        .order("created_at", { ascending: true })
-        .limit(1)
-        .maybeSingle();
+      const supabase = await getRequestSupabase();
+      const scopeId = await getRequestSchoolScopeId();
+      const slug = (await getRequestSchoolSlug()) ?? "";
 
-      if (membership?.role) {
-        userRole = String(membership.role);
-        navRole = membership.role as SchoolRole;
-      } else {
-        isProspect = true;
-        userRole = "Applicant";
-        brandLabel = "School onboarding";
-      }
-
-      const schoolJoin = membership?.schools;
-      const schoolRow = Array.isArray(schoolJoin) ? schoolJoin[0] : schoolJoin;
-      if (schoolRow && typeof schoolRow === "object") {
-        const row = schoolRow as {
-          name?: string;
-          brand_display_name?: string | null;
-          brand_logo_url?: string | null;
-        };
-        brandLabel = schoolBrandName({
-          name: String(row.name ?? "School"),
-          brandDisplayName:
-            row.brand_display_name == null
-              ? null
-              : String(row.brand_display_name),
-        });
-        brandLogoUrl = schoolBrandLogoUrl({
-          brandLogoUrl:
-            row.brand_logo_url == null ? null : String(row.brand_logo_url),
-        });
-      }
+      let loaded = await loadRequestSchoolContext(scopeId, slug);
 
       const sessions = await listOpenSupportSessionsForOperator(
         supabase,
         user.id,
       ).catch(() => []);
       const open = sessions[0];
-      if (open) {
+      if (
+        open &&
+        (!loaded.active || loaded.active.school.id !== open.schoolId)
+      ) {
+        loaded = await loadRequestSchoolContext(open.schoolId, slug);
+      }
+
+      if (loaded.active?.membership.role) {
+        userRole = String(loaded.active.membership.role);
+        navRole = loaded.active.membership.role;
         isProspect = false;
-        const { data: school } = await supabase
-          .from("schools")
-          .select("name, brand_display_name, brand_logo_url")
-          .eq("id", open.schoolId)
-          .maybeSingle();
+      } else if (!open) {
+        isProspect = true;
+        userRole = "Applicant";
+        brandLabel = "School onboarding";
+      }
+
+      const school = loaded.active?.school;
+      if (school) {
+        brandLabel = schoolBrandName({
+          name: school.name,
+          brandDisplayName: school.brandDisplayName,
+        });
+        brandLogoUrl = schoolBrandLogoUrl({
+          brandLogoUrl: school.brandLogoUrl,
+        });
+      }
+
+      if (loaded.active?.supportSession) {
+        supportBanner = {
+          schoolId: loaded.active.school.id,
+          schoolName: loaded.active.school.name,
+          expiresAt: loaded.active.supportSession.expiresAt,
+          reason: loaded.active.supportSession.reason,
+        };
+        userRole = "Platform support";
+        navRole = "admin";
+      } else if (open && school) {
         supportBanner = {
           schoolId: open.schoolId,
-          schoolName: school?.name ? String(school.name) : "School",
+          schoolName: school.name,
           expiresAt: open.expiresAt,
           reason: open.reason,
         };
         userRole = "Platform support";
         navRole = "admin";
-        if (school) {
-          brandLabel = schoolBrandName({
-            name: String(school.name),
-            brandDisplayName:
-              school.brand_display_name == null
-                ? null
-                : String(school.brand_display_name),
-          });
-          brandLogoUrl = schoolBrandLogoUrl({
-            brandLogoUrl:
-              school.brand_logo_url == null
-                ? null
-                : String(school.brand_logo_url),
-          });
-        }
       }
     }
   } catch {

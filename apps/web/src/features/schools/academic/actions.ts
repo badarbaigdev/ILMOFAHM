@@ -684,8 +684,7 @@ export async function seedSchoolAcademicStarterAction(
     if (error) {
       const workflow = schoolWorkflowRpcError(error.message);
       return {
-        error:
-          workflow ?? error.message ?? "Could not create academic year.",
+        error: workflow ?? error.message ?? "Could not create academic year.",
         success: null,
       };
     }
@@ -718,7 +717,10 @@ export async function seedSchoolAcademicStarterAction(
   }
 
   if (!gradeId) {
-    return { error: "Grade was created but could not be loaded.", success: null };
+    return {
+      error: "Grade was created but could not be loaded.",
+      success: null,
+    };
   }
 
   const sectionsForGrade = sections.filter(

@@ -6,8 +6,8 @@ import {
   authorizeSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
-  loadSchoolContext,
   listSchoolHolidays,
   type SchoolHolidayRecord,
 } from "@/features/schools/context";
@@ -18,8 +18,6 @@ import {
   SchoolLocalePanel,
   SchoolProfilePanel,
 } from "@/features/schools/setup/setup-panels";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const SETUP_SECTIONS = [
   { id: "school-profile-heading", label: "Profile" },
@@ -36,32 +34,12 @@ type PageProps = {
 export default async function SchoolSetupPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/setup?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/setup";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/setup?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/setup";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  const promptPassword =
-    params.setPassword === "1" ||
-    Boolean(user.user_metadata?.must_set_password);
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -77,6 +55,10 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
+  const promptPassword =
+    params.setPassword === "1" ||
+    Boolean(user.user_metadata?.must_set_password);
 
   if (!loaded.active) {
     return (

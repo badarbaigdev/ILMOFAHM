@@ -6,11 +6,9 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { getSchoolTeacher } from "@/features/schools/teachers/queries";
 import { SchoolTeacherProfilePanel } from "@/features/schools/teachers/teacher-profile-panel";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -24,30 +22,16 @@ export default async function SchoolTeacherProfilePage({
   const { id: teacherId } = await params;
   const query = await searchParams;
   const requestedSchoolId = query.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/teachers/[id]?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/teachers/[id]";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/teachers/${teacherId}?school=${encodeURIComponent(requestedSchoolId)}`
-      : `/school/teachers/${teacherId}`;
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return <ProfileError title="Teacher" message="Could not load teacher." />;
   }
+
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (

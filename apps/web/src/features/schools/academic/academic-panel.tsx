@@ -413,9 +413,9 @@ function OverviewSection({
         <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
           <p className="text-sm font-medium text-ink">No classes yet</p>
           <p className="mt-1 text-sm text-muted">
-            Enrolments need an academic year plus at least one grade and section.
-            Use the Grades tab for manual setup, or create a starter structure in
-            one step.
+            Enrolments need an academic year plus at least one grade and
+            section. Use the Grades tab for manual setup, or create a starter
+            structure in one step.
           </p>
           <SchoolAcademicStarterButton schoolId={schoolId} />
         </div>

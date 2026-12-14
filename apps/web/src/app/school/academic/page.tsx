@@ -20,11 +20,9 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolEnrolments } from "@/features/schools/students/queries";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const ACADEMIC_SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -42,28 +40,12 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "overview";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/academic";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/academic";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -79,6 +61,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -212,11 +195,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
       sections.filter((s) => s.status === "active").length === 0);
   const activeSection =
     sectionFromUrl ??
-    (needsStructure
-      ? years.length === 0
-        ? "years"
-        : "grades"
-      : "overview");
+    (needsStructure ? (years.length === 0 ? "years" : "grades") : "overview");
   const hasAcademicYear = years.length > 0;
   const hasGrade = grades.some((g) => g.status === "active");
   const hasSection = sections.some((s) => s.status === "active");

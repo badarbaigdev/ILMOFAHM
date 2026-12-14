@@ -1,7 +1,9 @@
 /** Defaults for one-click academic starter (Pakistan-style Apr–Mar session). */
-export function defaultAcademicYearBounds(
-  now: Date = new Date(),
-): { name: string; startsOn: string; endsOn: string } {
+export function defaultAcademicYearBounds(now: Date = new Date()): {
+  name: string;
+  startsOn: string;
+  endsOn: string;
+} {
   const month = now.getUTCMonth() + 1;
   const calendarYear = now.getUTCFullYear();
   const startYear = month >= 4 ? calendarYear : calendarYear - 1;

@@ -6,8 +6,8 @@ import {
   authorizeSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
-  loadSchoolContext,
   listSchoolHolidays,
   type SchoolHolidayRecord,
 } from "@/features/schools/context";
@@ -17,10 +17,8 @@ import {
   SchoolLocalePanel,
   SchoolProfilePanel,
 } from "@/features/schools/setup/setup-panels";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
 import { loadSchoolPublicListingDefaults } from "@/features/schools/public-listing/queries";
 import { SchoolPublicListingPanel } from "@/features/schools/public-listing/panel";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const SETTINGS_SECTIONS = [
   { id: "profile", label: "General", headingId: "school-profile-heading" },
@@ -45,28 +43,12 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   const activeSection = SETTINGS_SECTIONS.some((s) => s.id === sectionParam)
     ? sectionParam
     : "profile";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/settings?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/settings";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/settings?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/settings";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -82,6 +64,7 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     redirect("/school");
