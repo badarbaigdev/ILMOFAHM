@@ -26,6 +26,7 @@ import type {
   SchoolSubjectRow,
 } from "@/features/schools/academic/queries";
 import type { SchoolEnrolmentRow } from "@/features/schools/students/queries";
+import { SchoolAcademicStarterButton } from "@/features/schools/academic/academic-starter-button";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 
 const initialState: SchoolAcademicActionState = {
@@ -343,6 +344,7 @@ function OverviewSection({
   subjects,
   enrolments,
   supportsSchoolStructure,
+  canManage,
 }: {
   schoolId: string;
   years: SchoolAcademicYearRow[];
@@ -352,6 +354,7 @@ function OverviewSection({
   subjects: SchoolSubjectRow[];
   enrolments: SchoolEnrolmentRow[];
   supportsSchoolStructure: boolean;
+  canManage: boolean;
 }) {
   const currentYear = years.find((y) => y.isCurrent) ?? years[0] ?? null;
   const activeGrades = grades.filter((g) => g.status === "active").length;
@@ -401,6 +404,22 @@ function OverviewSection({
       <p className="mt-1 text-sm text-muted">
         Structure at a glance — jump into grades, years, or subjects to edit.
       </p>
+
+      {canManage &&
+      supportsSchoolStructure &&
+      (years.length === 0 ||
+        grades.filter((g) => g.status === "active").length === 0 ||
+        sections.filter((s) => s.status === "active").length === 0) ? (
+        <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
+          <p className="text-sm font-medium text-ink">No classes yet</p>
+          <p className="mt-1 text-sm text-muted">
+            Enrolments need an academic year plus at least one grade and section.
+            Use the Grades tab for manual setup, or create a starter structure in
+            one step.
+          </p>
+          <SchoolAcademicStarterButton schoolId={schoolId} />
+        </div>
+      ) : null}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
@@ -555,9 +574,15 @@ function GradesSection({
       </div>
 
       {sortedGrades.length === 0 ? (
-        <p className="mt-6 text-sm text-muted">
-          No grades yet. Add Grade 1–10 (or your scheme) to start enrolments.
-        </p>
+        <div className="mt-6 space-y-3">
+          <p className="text-sm text-muted">
+            No grades yet. Add Grade 1–10 (or your scheme) to start enrolments,
+            or use quick setup.
+          </p>
+          {canManage ? (
+            <SchoolAcademicStarterButton schoolId={schoolId} compact />
+          ) : null}
+        </div>
       ) : (
         <ul className="mt-5 space-y-3">
           {sortedGrades.map((grade) => {
@@ -1190,6 +1215,7 @@ export function SchoolAcademicPanel({
           subjects={subjects}
           enrolments={enrolments}
           supportsSchoolStructure={supportsSchoolStructure}
+          canManage={canManage}
         />
       ) : null}
 

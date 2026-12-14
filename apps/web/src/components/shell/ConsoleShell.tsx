@@ -4,23 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
+import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import { ToastHost } from "@/components/ui/toast";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
 import { brand } from "@/lib/brand";
 
-export type ConsoleNavItem = {
-  href: string;
-  label: string;
-  /** When true, only the exact pathname matches (dashboard roots). */
-  exact?: boolean;
-  /** Shown but not navigable (e.g. school prospect before approval). */
-  disabled?: boolean;
-};
-
-export type ConsoleNavGroup = {
-  label: string;
-  items: ConsoleNavItem[];
-};
+export type {
+  ConsoleNavGroup,
+  ConsoleNavItem,
+} from "@/components/shell/console-nav-model";
+export { isConsoleNavActive } from "@/components/shell/console-nav-model";
 
 type Props = {
   variant: "school" | "platform";
@@ -33,16 +27,6 @@ type Props = {
   brandLogoUrl?: string | null;
   accountHref?: string;
 };
-
-export function isConsoleNavActive(
-  pathname: string,
-  item: ConsoleNavItem,
-): boolean {
-  if (item.exact) {
-    return pathname === item.href;
-  }
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
 
 /**
  * Shared EduDash-style console chrome for school and platform portals.
@@ -61,7 +45,11 @@ export function ConsoleShell({
   const pathname =
     usePathname() ?? (variant === "platform" ? "/platform" : "/school");
   const homeHref = variant === "platform" ? "/platform" : "/school";
-  const flatItems = navGroups.flatMap((g) => g.items);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
   const schoolBrand =
     variant === "school" ? brandLabel?.trim() || "School console" : null;
   const initials =
@@ -78,7 +66,7 @@ export function ConsoleShell({
         Skip to main content
       </a>
 
-      <aside className="hidden h-full max-h-dvh w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
+      <aside className="hidden h-full max-h-dvh min-h-0 w-64 shrink-0 flex flex-col bg-[#1a222b] text-white lg:flex">
         <div className="shrink-0 border-b border-white/10 px-5 py-5">
           <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal-bright uppercase">
             {brand.productName}
@@ -124,46 +112,9 @@ export function ConsoleShell({
 
         <nav
           aria-label={variant === "platform" ? "Platform" : "School"}
-          className="flex-1 overflow-y-auto px-3 py-4"
+          className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
         >
-          {navGroups.map((group) => (
-            <div key={group.label} className="mb-5">
-              <p className="px-2 text-[0.65rem] font-semibold tracking-[0.14em] text-white/40 uppercase">
-                {group.label}
-              </p>
-              <ul className="mt-2 space-y-0.5">
-                {group.items.map((item) => {
-                  const active =
-                    !item.disabled && isConsoleNavActive(pathname, item);
-                  return (
-                    <li key={item.href}>
-                      {item.disabled ? (
-                        <span
-                          className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-white/35"
-                          aria-disabled="true"
-                        >
-                          {item.label}
-                        </span>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          prefetch={false}
-                          aria-current={active ? "page" : undefined}
-                          className={
-                            active
-                              ? "block rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline"
-                              : "block rounded-md px-3 py-2 text-sm text-white/75 no-underline hover:bg-white/5 hover:text-white"
-                          }
-                        >
-                          {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          <ConsoleNavGroups groups={navGroups} pathname={pathname} />
         </nav>
 
         <div className="shrink-0 border-t border-white/10 px-5 py-3">
@@ -189,6 +140,14 @@ export function ConsoleShell({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {variant === "platform" ? (
           <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
+            <button
+              type="button"
+              className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((v) => !v)}
+            >
+              Menu
+            </button>
             <div className="min-w-0 flex-1">
               <label className="sr-only" htmlFor="console-search">
                 Search
@@ -216,7 +175,15 @@ export function ConsoleShell({
             </form>
           </header>
         ) : (
-          <header className="flex shrink-0 items-center justify-end border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
+            <button
+              type="button"
+              className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((v) => !v)}
+            >
+              Menu
+            </button>
             <AccountMenu
               userLabel={userLabel}
               accountHref={accountHref}
@@ -225,44 +192,79 @@ export function ConsoleShell({
           </header>
         )}
 
-        <nav
-          aria-label="Mobile modules"
-          className="flex shrink-0 gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
-        >
-          {flatItems.map((item) => {
-            const active = !item.disabled && isConsoleNavActive(pathname, item);
-            if (item.disabled) {
-              return (
-                <span
-                  key={item.href}
-                  aria-disabled="true"
-                  className="shrink-0 cursor-not-allowed rounded-md border border-line/60 px-3 py-1.5 text-xs text-muted"
-                >
-                  {item.label}
-                </span>
-              );
-            }
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                className={
-                  active
-                    ? "shrink-0 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper-elevated no-underline"
-                    : "shrink-0 rounded-md border border-line px-3 py-1.5 text-xs text-ink no-underline"
-                }
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {mobileNavOpen ? (
+          <MobileNavDrawer
+            variant={variant}
+            navGroups={navGroups}
+            pathname={pathname}
+            signOutAction={signOutAction}
+            onClose={() => setMobileNavOpen(false)}
+          />
+        ) : null}
 
         <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
           {children}
         </div>
         <ToastHost />
+      </div>
+    </div>
+  );
+}
+
+function MobileNavDrawer({
+  variant,
+  navGroups,
+  pathname,
+  signOutAction,
+  onClose,
+}: {
+  variant: "school" | "platform";
+  navGroups: ConsoleNavGroup[];
+  pathname: string;
+  signOutAction: (formData: FormData) => void | Promise<void>;
+  onClose: () => void;
+}) {
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        aria-label="Close menu"
+        className="fixed inset-0 z-40 bg-ink/40"
+        onClick={onClose}
+      />
+      <div className="fixed inset-x-0 top-0 z-50 flex max-h-[min(85dvh,32rem)] flex-col rounded-b-xl border-b border-white/10 bg-[#1a222b] text-white shadow-lg">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
+          <p className="text-sm font-semibold">
+            {variant === "platform" ? "Platform menu" : "School menu"}
+          </p>
+          <button
+            type="button"
+            className="rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+        <nav
+          aria-label={variant === "platform" ? "Platform" : "School"}
+          className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
+        >
+          <ConsoleNavGroups
+            groups={navGroups}
+            pathname={pathname}
+            onNavigate={onClose}
+          />
+        </nav>
+        <div className="shrink-0 border-t border-white/10 px-4 py-3">
+          <form action={signOutAction}>
+            <button
+              type="submit"
+              className="text-sm text-white/70 underline-offset-2 hover:text-white hover:underline"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

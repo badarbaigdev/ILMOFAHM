@@ -13,6 +13,7 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import { loadSchoolContext } from "@/features/schools/context";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { SchoolStudentImportPanel } from "@/features/schools/students/import/import-panel";
 import {
   listSchoolStudentImportBatches,
@@ -225,6 +226,17 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
           Directory, enrolments, and CSV import for {active.school.name}.
         </p>
       </div>
+
+      {canManage ? (
+        <div className="mt-6">
+          <SchoolGettingStartedBanner
+            schoolId={active.school.id}
+            hasAcademicYear={years.length > 0}
+            hasGrade={grades.some((g) => g.status === "active")}
+            hasSection={sections.some((s) => s.status === "active")}
+          />
+        </div>
+      ) : null}
 
       <SubTabs
         label="Student sections"

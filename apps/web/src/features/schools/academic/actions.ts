@@ -16,6 +16,16 @@ import {
   authorizeSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
+import {
+  defaultAcademicYearBounds,
+  STARTER_GRADE_NAME,
+  STARTER_SECTION_NAME,
+} from "@/features/schools/academic/starter-defaults";
+import {
+  listSchoolAcademicYears,
+  listSchoolGrades,
+  listSchoolSections,
+} from "@/features/schools/academic/queries";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolAcademicActionState = {
@@ -33,6 +43,21 @@ function revalidateAcademic(schoolId: string) {
   revalidatePath("/school/academic");
   revalidatePath(`/school/academic?school=${schoolId}`);
   revalidatePath("/school");
+  revalidatePath("/school/students");
+}
+
+function schoolWorkflowRpcError(message: string | undefined): string | null {
+  if (!message) return null;
+  if (
+    message.includes("school or mixed") ||
+    message.includes("Students require")
+  ) {
+    return (
+      "This school type cannot use classes yet. If you registered as an academy, " +
+      "ask your platform team to apply the latest database migration, then try again."
+    );
+  }
+  return null;
 }
 
 async function requireUser(schoolId: string) {
@@ -276,11 +301,9 @@ export async function createSchoolGradeAction(
   });
 
   if (error) {
-    if (error.message?.includes("school or mixed")) {
-      return {
-        error: "Grades are only available for school or mixed institutions.",
-        success: null,
-      };
+    const workflow = schoolWorkflowRpcError(error.message);
+    if (workflow) {
+      return { error: workflow, success: null };
     }
     if (error.message?.includes("Not authorized")) {
       return { error: "You are not allowed to manage grades.", success: null };
@@ -598,4 +621,128 @@ export async function archiveSchoolSectionAction(
 
   revalidateAcademic(schoolId);
   return { error: null, success: "Section archived." };
+}
+
+export async function seedSchoolAcademicStarterAction(
+  _prev: SchoolAcademicActionState,
+  formData: FormData,
+): Promise<SchoolAcademicActionState> {
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  if (!isUuid(schoolId)) {
+    return { error: "School is required.", success: null };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(supabase, user.id, schoolId, "academic.manage");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return { error: error.message, success: null };
+    }
+    throw error;
+  }
+
+  let years;
+  let grades;
+  let sections;
+  try {
+    [years, grades, sections] = await Promise.all([
+      listSchoolAcademicYears(supabase, schoolId),
+      listSchoolGrades(supabase, schoolId),
+      listSchoolSections(supabase, schoolId),
+    ]);
+  } catch {
+    return {
+      error: "Could not read academic structure.",
+      success: null,
+    };
+  }
+
+  const activeGrades = grades.filter((g) => g.status === "active");
+  const activeSections = sections.filter((s) => s.status === "active");
+  if (
+    years.length > 0 &&
+    activeGrades.length > 0 &&
+    activeSections.length > 0
+  ) {
+    return {
+      error: null,
+      success: "Academic year, grade, and section already exist.",
+    };
+  }
+
+  if (years.length === 0) {
+    const { name, startsOn, endsOn } = defaultAcademicYearBounds();
+    const { error } = await supabase.rpc("create_school_academic_year", {
+      p_school_id: schoolId,
+      p_name: name,
+      p_starts_on: startsOn,
+      p_ends_on: endsOn,
+      p_status: "active",
+      p_make_current: true,
+    });
+    if (error) {
+      const workflow = schoolWorkflowRpcError(error.message);
+      return {
+        error:
+          workflow ?? error.message ?? "Could not create academic year.",
+        success: null,
+      };
+    }
+    years = await listSchoolAcademicYears(supabase, schoolId);
+  }
+
+  let gradeId: string | undefined = activeGrades[0]?.id;
+  if (!gradeId) {
+    const { data, error } = await supabase.rpc("create_school_grade", {
+      p_school_id: schoolId,
+      p_name: STARTER_GRADE_NAME,
+      p_code: null,
+      p_sort_order: 1,
+    });
+    if (error) {
+      const workflow = schoolWorkflowRpcError(error.message);
+      return {
+        error: workflow ?? error.message ?? "Could not create grade.",
+        success: null,
+      };
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    const fromRpc = (row as { grade_id?: string } | undefined)?.grade_id;
+    if (fromRpc) {
+      gradeId = fromRpc;
+    } else {
+      const refreshed = await listSchoolGrades(supabase, schoolId);
+      gradeId = refreshed.find((g) => g.name === STARTER_GRADE_NAME)?.id;
+    }
+  }
+
+  if (!gradeId) {
+    return { error: "Grade was created but could not be loaded.", success: null };
+  }
+
+  const sectionsForGrade = sections.filter(
+    (s) => s.gradeId === gradeId && s.status === "active",
+  );
+  if (sectionsForGrade.length === 0) {
+    const { error } = await supabase.rpc("create_school_section", {
+      p_grade_id: gradeId,
+      p_name: STARTER_SECTION_NAME,
+      p_capacity: null,
+    });
+    if (error) {
+      const workflow = schoolWorkflowRpcError(error.message);
+      return {
+        error: workflow ?? error.message ?? "Could not create section.",
+        success: null,
+      };
+    }
+  }
+
+  revalidateAcademic(schoolId);
+  return {
+    error: null,
+    success:
+      "Starter classes ready. Open Students → Enrol student to place learners in Grade 1 (Section A).",
+  };
 }

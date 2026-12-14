@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SubTabs } from "@/components/ui/sub-tabs";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import {
   SchoolAcademicPanel,
   type AcademicPanelSection,
@@ -201,9 +202,24 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     ? ACADEMIC_SECTIONS
     : ACADEMIC_SECTIONS.filter((s) => s.id !== "grades" && s.id !== "subjects");
 
-  const activeSection = sectionLinks.some((s) => s.id === sectionParam)
+  const sectionFromUrl = sectionLinks.some((s) => s.id === sectionParam)
     ? (sectionParam as AcademicPanelSection)
-    : "overview";
+    : null;
+  const needsStructure =
+    supportsSchoolStructure &&
+    (years.length === 0 ||
+      grades.filter((g) => g.status === "active").length === 0 ||
+      sections.filter((s) => s.status === "active").length === 0);
+  const activeSection =
+    sectionFromUrl ??
+    (needsStructure
+      ? years.length === 0
+        ? "years"
+        : "grades"
+      : "overview");
+  const hasAcademicYear = years.length > 0;
+  const hasGrade = grades.some((g) => g.status === "active");
+  const hasSection = sections.some((s) => s.status === "active");
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
   const currentYear = years.find((y) => y.isCurrent);
@@ -241,6 +257,17 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
           </p>
         </div>
       </div>
+
+      {canManage && supportsSchoolStructure ? (
+        <div className="mt-6">
+          <SchoolGettingStartedBanner
+            schoolId={active.school.id}
+            hasAcademicYear={hasAcademicYear}
+            hasGrade={hasGrade}
+            hasSection={hasSection}
+          />
+        </div>
+      ) : null}
 
       <SubTabs
         label="Classes sections"

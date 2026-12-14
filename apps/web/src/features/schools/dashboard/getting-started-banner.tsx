@@ -1,15 +1,21 @@
 import Link from "next/link";
 
+import { SchoolAcademicStarterButton } from "@/features/schools/academic/academic-starter-button";
+
 export function SchoolGettingStartedBanner({
   schoolId,
   hasAcademicYear,
   hasGrade,
+  hasSection = true,
+  showQuickSetup = true,
 }: {
   schoolId: string;
   hasAcademicYear: boolean;
   hasGrade: boolean;
+  hasSection?: boolean;
+  showQuickSetup?: boolean;
 }) {
-  if (hasAcademicYear && hasGrade) {
+  if (hasAcademicYear && hasGrade && hasSection) {
     return null;
   }
 
@@ -48,7 +54,7 @@ export function SchoolGettingStartedBanner({
           )}
         </li>
         <li>
-          {hasGrade ? (
+          {hasGrade && hasSection ? (
             <span className="text-teal">Grades / sections — done</span>
           ) : (
             <>
@@ -58,8 +64,8 @@ export function SchoolGettingStartedBanner({
                 className="font-medium underline-offset-2 hover:underline"
               >
                 Classes → Grades
-              </Link>
-              .
+              </Link>{" "}
+              (use + Add grade / + Add section, or the quick setup below).
             </>
           )}
         </li>
@@ -88,6 +94,9 @@ export function SchoolGettingStartedBanner({
           .
         </li>
       </ol>
+      {showQuickSetup && (!hasAcademicYear || !hasGrade || !hasSection) ? (
+        <SchoolAcademicStarterButton schoolId={schoolId} />
+      ) : null}
     </section>
   );
 }

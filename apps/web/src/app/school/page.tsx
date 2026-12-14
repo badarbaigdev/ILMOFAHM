@@ -12,6 +12,7 @@ import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summ
 import {
   listSchoolAcademicYears,
   listSchoolGrades,
+  listSchoolSections,
 } from "@/features/schools/academic/queries";
 import { loadSchoolContext } from "@/features/schools/context";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
@@ -217,20 +218,24 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
 
   let hasAcademicYear = true;
   let hasGrade = true;
+  let hasSection = true;
   if (
     active.canManage &&
     supportsSchoolWorkflows(active.school.institutionType)
   ) {
     try {
-      const [years, grades] = await Promise.all([
+      const [years, grades, sections] = await Promise.all([
         listSchoolAcademicYears(supabase, schoolId),
         listSchoolGrades(supabase, schoolId),
+        listSchoolSections(supabase, schoolId),
       ]);
       hasAcademicYear = years.length > 0;
-      hasGrade = grades.length > 0;
+      hasGrade = grades.some((g) => g.status === "active");
+      hasSection = sections.some((s) => s.status === "active");
     } catch {
       hasAcademicYear = false;
       hasGrade = false;
+      hasSection = false;
     }
   }
 
@@ -260,6 +265,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           schoolId={schoolId}
           hasAcademicYear={hasAcademicYear}
           hasGrade={hasGrade}
+          hasSection={hasSection}
         />
       ) : null}
       <RoleSchoolDashboard
