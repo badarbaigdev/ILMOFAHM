@@ -36,7 +36,7 @@ export function SchoolAcademicStarterButton({
         >
           {pending
             ? "Creating…"
-            : "Create starter classes (year, Grade 1, Section A)"}
+            : "Add Lahore standard classes (PG–Class 10, Section A)"}
         </button>
       </form>
       {state.error ? (

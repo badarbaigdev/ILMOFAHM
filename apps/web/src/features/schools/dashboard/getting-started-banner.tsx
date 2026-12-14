@@ -65,7 +65,7 @@ export function SchoolGettingStartedBanner({
               >
                 Classes → Grades
               </Link>{" "}
-              (use + Add grade / + Add section, or the quick setup below).
+              (or use the quick setup below for Playgroup through Class 10).
             </>
           )}
         </li>

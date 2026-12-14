@@ -18,8 +18,9 @@ import {
 } from "@/features/schools/authorization";
 import {
   defaultAcademicYearBounds,
-  STARTER_GRADE_NAME,
-  STARTER_SECTION_NAME,
+  isLahoreStandardStructureComplete,
+  LAHORE_STANDARD_DEFAULT_SECTION,
+  LAHORE_STANDARD_GRADES,
 } from "@/features/schools/academic/starter-defaults";
 import {
   listSchoolAcademicYears,
@@ -658,16 +659,11 @@ export async function seedSchoolAcademicStarterAction(
     };
   }
 
-  const activeGrades = grades.filter((g) => g.status === "active");
-  const activeSections = sections.filter((s) => s.status === "active");
-  if (
-    years.length > 0 &&
-    activeGrades.length > 0 &&
-    activeSections.length > 0
-  ) {
+  if (years.length > 0 && isLahoreStandardStructureComplete(grades, sections)) {
     return {
       error: null,
-      success: "Academic year, grade, and section already exist.",
+      success:
+        "Standard Lahore classes are already set up (Playgroup–Class 10, Section A). Enrol students when ready.",
     };
   }
 
@@ -691,60 +687,83 @@ export async function seedSchoolAcademicStarterAction(
     years = await listSchoolAcademicYears(supabase, schoolId);
   }
 
-  let gradeId: string | undefined = activeGrades[0]?.id;
-  if (!gradeId) {
-    const { data, error } = await supabase.rpc("create_school_grade", {
-      p_school_id: schoolId,
-      p_name: STARTER_GRADE_NAME,
-      p_code: null,
-      p_sort_order: 1,
-    });
-    if (error) {
-      const workflow = schoolWorkflowRpcError(error.message);
+  let gradesCreated = 0;
+  let sectionsCreated = 0;
+
+  for (const def of LAHORE_STANDARD_GRADES) {
+    let grade = grades.find(
+      (g) => g.status === "active" && g.name === def.name,
+    );
+    if (!grade) {
+      const { data, error } = await supabase.rpc("create_school_grade", {
+        p_school_id: schoolId,
+        p_name: def.name,
+        p_code: def.code,
+        p_sort_order: def.sortOrder,
+      });
+      if (error) {
+        if (error.code === "23505" || error.message?.includes("unique")) {
+          grades = await listSchoolGrades(supabase, schoolId);
+          grade = grades.find((g) => g.name === def.name);
+        } else {
+          const workflow = schoolWorkflowRpcError(error.message);
+          return {
+            error: workflow ?? error.message ?? `Could not create ${def.name}.`,
+            success: null,
+          };
+        }
+      } else {
+        gradesCreated += 1;
+        const row = Array.isArray(data) ? data[0] : data;
+        const gradeId = (row as { grade_id?: string } | undefined)?.grade_id;
+        grades = await listSchoolGrades(supabase, schoolId);
+        grade =
+          grades.find((g) => g.id === gradeId) ??
+          grades.find((g) => g.name === def.name);
+      }
+    }
+
+    if (!grade) {
       return {
-        error: workflow ?? error.message ?? "Could not create grade.",
+        error: `${def.name} could not be created or loaded.`,
         success: null,
       };
     }
-    const row = Array.isArray(data) ? data[0] : data;
-    const fromRpc = (row as { grade_id?: string } | undefined)?.grade_id;
-    if (fromRpc) {
-      gradeId = fromRpc;
-    } else {
-      const refreshed = await listSchoolGrades(supabase, schoolId);
-      gradeId = refreshed.find((g) => g.name === STARTER_GRADE_NAME)?.id;
-    }
-  }
 
-  if (!gradeId) {
-    return {
-      error: "Grade was created but could not be loaded.",
-      success: null,
-    };
-  }
-
-  const sectionsForGrade = sections.filter(
-    (s) => s.gradeId === gradeId && s.status === "active",
-  );
-  if (sectionsForGrade.length === 0) {
-    const { error } = await supabase.rpc("create_school_section", {
-      p_grade_id: gradeId,
-      p_name: STARTER_SECTION_NAME,
-      p_capacity: null,
-    });
-    if (error) {
-      const workflow = schoolWorkflowRpcError(error.message);
-      return {
-        error: workflow ?? error.message ?? "Could not create section.",
-        success: null,
-      };
+    const hasSectionA = sections.some(
+      (s) =>
+        s.gradeId === grade!.id &&
+        s.status === "active" &&
+        s.name === LAHORE_STANDARD_DEFAULT_SECTION,
+    );
+    if (!hasSectionA) {
+      const { error } = await supabase.rpc("create_school_section", {
+        p_grade_id: grade.id,
+        p_name: LAHORE_STANDARD_DEFAULT_SECTION,
+        p_capacity: null,
+      });
+      if (error) {
+        const workflow = schoolWorkflowRpcError(error.message);
+        return {
+          error:
+            workflow ??
+            error.message ??
+            `Could not create Section ${LAHORE_STANDARD_DEFAULT_SECTION} for ${def.name}.`,
+          success: null,
+        };
+      }
+      sectionsCreated += 1;
+      sections = await listSchoolSections(supabase, schoolId);
     }
   }
 
   revalidateAcademic(schoolId);
+  const createdNote =
+    gradesCreated > 0 || sectionsCreated > 0
+      ? ` Added ${gradesCreated} class${gradesCreated === 1 ? "" : "es"} and ${sectionsCreated} section${sectionsCreated === 1 ? "" : "s"}.`
+      : "";
   return {
     error: null,
-    success:
-      "Starter classes ready. Open Students → Enrol student to place learners in Grade 1 (Section A).",
+    success: `Standard Lahore classes are ready (Playgroup–Class 10, Section A each). No students or attendance yet — enrol students next.${createdNote}`,
   };
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { SubTabs } from "@/components/ui/sub-tabs";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import {
   SchoolAcademicPanel,
   type AcademicPanelSection,
@@ -197,8 +198,9 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     sectionFromUrl ??
     (needsStructure ? (years.length === 0 ? "years" : "grades") : "overview");
   const hasAcademicYear = years.length > 0;
-  const hasGrade = grades.some((g) => g.status === "active");
-  const hasSection = sections.some((s) => s.status === "active");
+  const standardReady = isLahoreStandardStructureComplete(grades, sections);
+  const hasGrade = standardReady;
+  const hasSection = standardReady;
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
   const currentYear = years.find((y) => y.isCurrent);

@@ -14,6 +14,7 @@ import {
   listSchoolGrades,
   listSchoolSections,
 } from "@/features/schools/academic/queries";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
@@ -213,8 +214,9 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         listSchoolSections(supabase, schoolId),
       ]);
       hasAcademicYear = years.length > 0;
-      hasGrade = grades.some((g) => g.status === "active");
-      hasSection = sections.some((s) => s.status === "active");
+      const standardReady = isLahoreStandardStructureComplete(grades, sections);
+      hasGrade = standardReady;
+      hasSection = standardReady;
     } catch {
       hasAcademicYear = false;
       hasGrade = false;

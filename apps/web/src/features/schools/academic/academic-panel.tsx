@@ -413,9 +413,9 @@ function OverviewSection({
         <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
           <p className="text-sm font-medium text-ink">No classes yet</p>
           <p className="mt-1 text-sm text-muted">
-            Enrolments need an academic year plus at least one grade and
-            section. Use the Grades tab for manual setup, or create a starter
-            structure in one step.
+            Enrolments need an academic year plus grades and sections. Use the
+            Grades tab for manual setup, or add Lahore standard classes
+            (Playgroup–Class 10, Section A) in one step — no students yet.
           </p>
           <SchoolAcademicStarterButton schoolId={schoolId} />
         </div>
@@ -576,8 +576,8 @@ function GradesSection({
       {sortedGrades.length === 0 ? (
         <div className="mt-6 space-y-3">
           <p className="text-sm text-muted">
-            No grades yet. Add Grade 1–10 (or your scheme) to start enrolments,
-            or use quick setup.
+            No grades yet. Add your own scheme or use quick setup for Playgroup
+            through Class 10 (Section A each).
           </p>
           {canManage ? (
             <SchoolAcademicStarterButton schoolId={schoolId} compact />

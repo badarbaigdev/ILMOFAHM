@@ -14,6 +14,7 @@ import {
 } from "@/features/schools/authorization";
 import { bootSchoolPage } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { SchoolStudentImportPanel } from "@/features/schools/students/import/import-panel";
 import {
   listSchoolStudentImportBatches,
@@ -201,8 +202,8 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
           <SchoolGettingStartedBanner
             schoolId={active.school.id}
             hasAcademicYear={years.length > 0}
-            hasGrade={grades.some((g) => g.status === "active")}
-            hasSection={sections.some((s) => s.status === "active")}
+            hasGrade={isLahoreStandardStructureComplete(grades, sections)}
+            hasSection={isLahoreStandardStructureComplete(grades, sections)}
           />
         </div>
       ) : null}
