@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+
+import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import {
   authorizeSchool,
@@ -90,14 +91,17 @@ export default async function SchoolGuardianProfilePage({
         tabIndex={-1}
         className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
       >
-        <p className="text-sm text-muted">
-          <Link
-            href={`/school/guardians?school=${active.school.id}`}
-            className="text-ink underline-offset-2 hover:underline"
-          >
-            Guardians
-          </Link>
-        </p>
+        <SchoolConsoleBreadcrumbs
+          schoolId={active.school.id}
+          schoolName={active.school.name}
+          segments={[
+            {
+              label: "Guardians",
+              href: `/school/guardians?school=${active.school.id}`,
+            },
+            { label: "Not found" },
+          ]}
+        />
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
           Guardian not found
         </h1>
@@ -129,23 +133,17 @@ export default async function SchoolGuardianProfilePage({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          {active.school.name}
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        <Link
-          href={`/school/guardians?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          Guardians
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        Profile
-      </p>
+      <SchoolConsoleBreadcrumbs
+        schoolId={active.school.id}
+        schoolName={active.school.name}
+        segments={[
+          {
+            label: "Guardians",
+            href: `/school/guardians?school=${active.school.id}`,
+          },
+          { label: "Profile" },
+        ]}
+      />
       <div className="mt-4">
         <SchoolGuardianProfilePanel
           schoolId={active.school.id}

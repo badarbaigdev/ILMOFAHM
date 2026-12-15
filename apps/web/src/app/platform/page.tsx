@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
+import { getRequestProfileLabel } from "@/lib/supabase/request-session";
 import { listSchoolApplications } from "@/features/school-applications/queries";
 import { countPendingSchoolApplications } from "@/features/school-applications/queries";
 import {
@@ -42,9 +44,13 @@ const SUB_ORDER = [
 ] as const;
 
 export default async function PlatformDashboardPage() {
-  const { supabase } = await requirePlatformOperatorPage(
+  const { supabase, user } = await requirePlatformOperatorPage(
     "platform.applications.read",
   );
+  const displayName =
+    (await getRequestProfileLabel(user.id)) ||
+    user.email?.split("@")[0] ||
+    "there";
 
   let openRequests = 0;
   let schoolCount = 0;
@@ -131,6 +137,10 @@ export default async function PlatformDashboardPage() {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
+      <DashboardWelcomeBanner
+        displayName={displayName}
+        roleLabel="Platform operator"
+      />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">

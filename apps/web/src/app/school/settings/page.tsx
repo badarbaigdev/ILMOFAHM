@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { PageSectionNav } from "@/components/shell/PageSectionNav";
+import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 import {
   authorizeSchool,
   isSchoolAuthorizationError,
@@ -129,16 +129,11 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          {active.school.name}
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        Settings
-      </p>
+      <SchoolConsoleBreadcrumbs
+        schoolId={active.school.id}
+        schoolName={active.school.name}
+        segments={[{ label: "Settings" }]}
+      />
       <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
         Settings
       </h1>

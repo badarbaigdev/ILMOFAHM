@@ -100,6 +100,11 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         permission: "school.read",
       },
       {
+        href: "/school/leave",
+        label: "Leave",
+        permission: "leave.read",
+      },
+      {
         href: "/school/setup",
         label: "Setup",
         permission: "school.setup.manage",

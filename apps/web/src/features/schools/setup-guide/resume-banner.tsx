@@ -1,11 +1,19 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   countCompletedSteps,
   isSetupGuideComplete,
   SETUP_GUIDE_STEPS,
   type SetupGuideStepProgress,
 } from "@/features/schools/setup-guide/steps";
+
+function resumeSetupGuideHref(schoolId: string): string {
+  const params = new URLSearchParams({ setupGuide: "1" });
+  params.set("school", schoolId);
+  return `/school?${params.toString()}`;
+}
 
 export function SchoolSetupGuideResumeBanner({
   schoolId,
@@ -38,19 +46,12 @@ export function SchoolSetupGuideResumeBanner({
             {completed} of {total} steps complete — pick up where you left off.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            window.dispatchEvent(
-              new CustomEvent("school-setup-guide-open", {
-                detail: { schoolId },
-              }),
-            );
-          }}
-          className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
+        <Link
+          href={resumeSetupGuideHref(schoolId)}
+          className="inline-flex rounded-md bg-teal px-4 py-2 text-sm font-medium text-white no-underline hover:bg-teal/90"
         >
           Continue setup
-        </button>
+        </Link>
       </div>
     </section>
   );

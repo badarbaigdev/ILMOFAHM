@@ -104,6 +104,42 @@ function sessionStatusLabel(status: string): string {
   return status.replace(/_/g, " ");
 }
 
+function AttendanceStatusSummaryGrid({
+  counts,
+}: {
+  counts: ReturnType<typeof countAttendanceStatuses>;
+}) {
+  const entries = primaryStatusEntries(counts).filter((e) => e.value > 0);
+  if (entries.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        No attendance marks in this register.
+      </p>
+    );
+  }
+  return (
+    <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {entries.map(({ status, value }) => (
+        <li
+          key={status}
+          className="rounded-lg border border-line bg-paper px-3 py-2 text-sm"
+        >
+          <span className="text-muted">{ATTENDANCE_STATUS_LABELS[status]}</span>
+          <span className="mt-0.5 block text-lg font-semibold text-ink">
+            {value}
+          </span>
+        </li>
+      ))}
+      <li className="rounded-lg border border-line bg-paper px-3 py-2 text-sm">
+        <span className="text-muted">Total</span>
+        <span className="mt-0.5 block text-lg font-semibold text-ink">
+          {counts.total}
+        </span>
+      </li>
+    </ul>
+  );
+}
+
 export function SchoolAttendancePanel({
   schoolId,
   schoolName,
@@ -192,9 +228,8 @@ export function SchoolAttendancePanel({
   useEffect(() => {
     if (submitState.confirmation) {
       setSubmitSuccessOpen(true);
-      router.refresh();
     }
-  }, [submitState.confirmation, router]);
+  }, [submitState.confirmation]);
 
   const gradeName = useMemo(
     () => new Map(grades.map((g) => [g.id, g.name])),
@@ -761,8 +796,20 @@ export function SchoolAttendancePanel({
               busy={submitPending}
               error={submitState.error}
             >
+              <AttendanceStatusSummaryGrid counts={rosterCounts} />
               <input type="hidden" name="school_id" value={schoolId} />
               <input type="hidden" name="session_id" value={activeSession.id} />
+              {drafts.map((draft) => (
+                <span key={draft.studentId} className="hidden">
+                  <input
+                    type="hidden"
+                    name="student_id"
+                    value={draft.studentId}
+                  />
+                  <input type="hidden" name="status" value={draft.status} />
+                  <input type="hidden" name="note" value={draft.note} />
+                </span>
+              ))}
             </FormDialog>
           ) : null}
 
@@ -903,13 +950,19 @@ export function SchoolAttendancePanel({
       {submitState.confirmation ? (
         <AppDialog
           open={submitSuccessOpen}
-          onClose={() => setSubmitSuccessOpen(false)}
+          onClose={() => {
+            setSubmitSuccessOpen(false);
+            router.refresh();
+          }}
           title={submitState.confirmation.title}
           size="sm"
           footer={
             <button
               type="button"
-              onClick={() => setSubmitSuccessOpen(false)}
+              onClick={() => {
+                setSubmitSuccessOpen(false);
+                router.refresh();
+              }}
               className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
             >
               Done
@@ -919,16 +972,11 @@ export function SchoolAttendancePanel({
           <p className="text-sm leading-relaxed text-ink">
             {submitState.confirmation.detail}
           </p>
-          <p className="mt-3 text-sm text-muted">
-            School administrators can review this in{" "}
-            <a
-              href={`/school/logs?school=${encodeURIComponent(schoolId)}`}
-              className="font-medium text-teal no-underline hover:underline"
-            >
-              Logs
-            </a>
-            .
-          </p>
+          {submitState.confirmation.byStatus ? (
+            <AttendanceStatusSummaryGrid
+              counts={submitState.confirmation.byStatus}
+            />
+          ) : null}
         </AppDialog>
       ) : null}
     </div>

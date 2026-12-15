@@ -14,6 +14,14 @@ import {
   ATTENDANCE_STATUS_LABELS,
   type AttendanceStatus,
 } from "@/features/schools/attendance/validate";
+import { DashboardInsightPanels } from "@/features/schools/dashboard/dashboard-insight-panels";
+import { DashboardAbsentContactsPanel } from "@/features/schools/dashboard/dashboard-absent-contacts-panel";
+import type {
+  AbsentStudentParentContactRow,
+  DashboardEventRow,
+  DashboardNoticeRow,
+  FacultyOnLeaveRow,
+} from "@/features/schools/dashboard/dashboard-insights";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 
@@ -35,6 +43,10 @@ type DashboardProps = {
   studentStatus: Record<string, number>;
   teacherAssignments: TeacherSectionAssignmentRow[];
   formatMoney: (amount: string) => string;
+  facultyOnLeave: FacultyOnLeaveRow[];
+  upcomingEvents: DashboardEventRow[];
+  notices: DashboardNoticeRow[];
+  absentParentContacts: AbsentStudentParentContactRow[];
 };
 
 export function RoleSchoolDashboard(props: DashboardProps) {
@@ -90,22 +102,27 @@ function DashboardHeader({
   );
 }
 
-function ManagerSchoolDashboard({
-  schoolId,
-  schoolName,
-  schoolStatus,
-  role,
-  todayLabel,
-  today,
-  studentCount,
-  enrolmentCount,
-  teacherCount,
-  feeDue,
-  attendanceOpen,
-  attendanceDay,
-  studentStatus,
-  formatMoney,
-}: DashboardProps) {
+function ManagerSchoolDashboard(props: DashboardProps) {
+  const {
+    schoolId,
+    schoolName,
+    schoolStatus,
+    role,
+    todayLabel,
+    today,
+    studentCount,
+    enrolmentCount,
+    teacherCount,
+    feeDue,
+    attendanceOpen,
+    attendanceDay,
+    studentStatus,
+    formatMoney,
+    facultyOnLeave,
+    upcomingEvents,
+    notices,
+    absentParentContacts,
+  } = props;
   const q = `school=${schoolId}`;
   const attendanceSlices = buildSlices(
     primaryStatusEntries(attendanceDay.byStatus)
@@ -190,6 +207,16 @@ function ManagerSchoolDashboard({
           footer={`Fees due ${formatMoney(feeDue)} · Teachers ${teacherCount}`}
         />
       </section>
+      <DashboardInsightPanels
+        facultyOnLeave={props.facultyOnLeave}
+        upcomingEvents={props.upcomingEvents}
+        notices={props.notices}
+      />
+      <DashboardAbsentContactsPanel
+        schoolId={schoolId}
+        dateLabel={todayLabel}
+        rows={absentParentContacts}
+      />
     </>
   );
 }
@@ -206,6 +233,9 @@ function TeacherSchoolDashboard({
   attendanceDay,
   attendanceOpen,
   teacherAssignments,
+  facultyOnLeave,
+  upcomingEvents,
+  notices,
 }: DashboardProps) {
   const q = `school=${schoolId}`;
   const assigned = teacherAssignments.length;
@@ -284,6 +314,11 @@ function TeacherSchoolDashboard({
           footer={`${enrolmentCount} enrolled in your classes`}
         />
       </section>
+      <DashboardInsightPanels
+        facultyOnLeave={facultyOnLeave}
+        upcomingEvents={upcomingEvents}
+        notices={notices}
+      />
     </>
   );
 }
@@ -298,6 +333,9 @@ function AccountantSchoolDashboard({
   feeCollected,
   feeOverdue,
   formatMoney,
+  facultyOnLeave,
+  upcomingEvents,
+  notices,
 }: DashboardProps) {
   const q = `school=${schoolId}`;
   const shortcuts = [
@@ -364,6 +402,11 @@ function AccountantSchoolDashboard({
           footer="Financial reports live under Fees."
         />
       </section>
+      <DashboardInsightPanels
+        facultyOnLeave={facultyOnLeave}
+        upcomingEvents={upcomingEvents}
+        notices={notices}
+      />
     </>
   );
 }

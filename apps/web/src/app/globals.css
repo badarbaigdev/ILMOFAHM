@@ -72,6 +72,13 @@ body {
     linear-gradient(180deg, #eef3f8 0%, var(--paper) 42%, #e8eef5 100%);
 }
 
+/* School/platform console: single scroll region inside the shell, not on <body>. */
+html:has(.console-app-shell),
+body:has(.console-app-shell) {
+  height: 100%;
+  overflow: hidden;
+}
+
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible,

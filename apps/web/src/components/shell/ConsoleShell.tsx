@@ -7,9 +7,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import { hrefWithSchoolScope } from "@/components/shell/console-nav-model";
+import {
+  ConsoleHeaderSearch,
+  ConsoleNotificationsBell,
+} from "@/components/shell/console-header-actions";
+import { ConsolePoweredByFooter } from "@/components/shell/console-powered-by-footer";
 import { ToastHost } from "@/components/ui/toast";
+import {
+  ConsolePlatformBrand,
+  ConsolePlatformBrandSidebarFooter,
+} from "@/components/shell/platform-brand";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
-import { brand } from "@/lib/brand";
 
 export type {
   ConsoleNavGroup,
@@ -71,36 +79,36 @@ export function ConsoleShell({
       .toUpperCase() || "U";
 
   return (
-    <div className="flex h-dvh max-h-dvh overflow-hidden bg-[#eef1f4] text-ink">
+    <div className="console-app-shell fixed inset-0 z-0 flex overflow-hidden bg-[#eef1f4] text-ink">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       <aside className="hidden h-full max-h-dvh min-h-0 w-64 shrink-0 flex flex-col bg-[#1a222b] text-white lg:flex">
         <div className="shrink-0 border-b border-white/10 px-5 py-5">
-          <Link
-            href={variant === "platform" ? homeHref : "/"}
-            className="inline-flex no-underline"
-            aria-label={`${brand.productName} home`}
-          >
-            <span className="text-lg font-semibold tracking-tight text-teal-bright">
-              {brand.productName}
-            </span>
-          </Link>
           {variant === "school" ? (
             <Link
               href={homeHref}
-              className="mt-4 flex items-center gap-2 no-underline"
+              className="flex items-center gap-3 no-underline"
               aria-label={schoolBrand ?? "School home"}
             >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
                 logoUrl={brandLogoUrl}
-                size="md"
+                size="lg"
               />
-              <span className="sr-only">{schoolBrand}</span>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold leading-tight text-white">
+                  {schoolBrand}
+                </p>
+                <p className="mt-1 text-[0.65rem] text-white/55">
+                  School console
+                </p>
+              </div>
             </Link>
-          ) : null}
+          ) : (
+            <ConsolePlatformBrand href={homeHref} subtitle="Platform console" />
+          )}
         </div>
 
         <nav
@@ -113,59 +121,45 @@ export function ConsoleShell({
             schoolScopeId={schoolScopeId}
           />
         </nav>
+
+        <ConsolePlatformBrandSidebarFooter />
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-2.5 sm:px-4 lg:px-5">
+        <header className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-[#1a222b] px-3 py-2.5 text-white sm:px-4 lg:px-5">
           <button
             type="button"
-            className="rounded-md border border-line bg-paper px-3 py-2 text-sm font-medium text-ink lg:hidden"
+            className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-white hover:bg-white/10 lg:hidden"
             aria-expanded={mobileNavOpen}
             onClick={() => setMobileNavOpen((v) => !v)}
           >
             Menu
           </button>
 
-          {variant === "school" ? (
-            <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-4">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-base font-semibold tracking-tight text-ink">
-                  {schoolBrand}
-                </p>
-                <p className="hidden text-xs text-muted sm:block">
-                  School console
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <label className="sr-only" htmlFor="console-search">
-                  Search
-                </label>
-                <input
-                  id="console-search"
-                  type="search"
-                  placeholder="Search schools, requests…"
-                  className="w-full max-w-md rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
-                />
-              </div>
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <ConsoleHeaderSearch
+              variant={variant}
+              schoolScopeId={schoolScopeId}
+            />
+            <ConsoleNotificationsBell />
+            {variant === "platform" ? (
               <Link
                 href="/"
-                className="hidden text-sm text-muted no-underline hover:text-ink sm:inline"
+                className="hidden text-sm text-white/65 no-underline hover:text-white xl:inline"
               >
                 Public site
               </Link>
-            </div>
-          )}
-
-          <AccountMenu
-            userLabel={userLabel}
-            userRole={userRole}
-            initials={userInitials}
-            accountHref={scopedAccountHref}
-            signOutAction={signOutAction}
-          />
+            ) : null}
+            <AccountMenu
+              userLabel={userLabel}
+              userRole={userRole}
+              initials={userInitials}
+              accountHref={scopedAccountHref}
+              signOutAction={signOutAction}
+              tone="dark"
+              compact
+            />
+          </div>
         </header>
 
         {mobileNavOpen ? (
@@ -180,9 +174,10 @@ export function ConsoleShell({
           />
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
           {children}
         </div>
+        <ConsolePoweredByFooter />
         <ToastHost />
       </div>
     </div>
@@ -215,19 +210,31 @@ function MobileNavDrawer({
         onClick={onClose}
       />
       <div className="fixed inset-x-0 top-0 z-50 flex max-h-[min(85dvh,32rem)] flex-col rounded-b-xl border-b border-white/10 bg-[#1a222b] text-white shadow-lg">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="text-sm font-semibold text-teal-bright">
-              {brand.productName}
-            </span>
-            {variant === "school" ? (
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
+          {variant === "school" ? (
+            <Link
+              href={hrefWithSchoolScope("/school", schoolScopeId)}
+              className="flex min-w-0 flex-1 items-center gap-2.5 no-underline"
+              onClick={onClose}
+            >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
                 logoUrl={brandLogoUrl}
                 size="sm"
               />
-            ) : null}
-          </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-white">
+                  {schoolBrand}
+                </p>
+                <p className="text-[0.65rem] text-white/55">School console</p>
+              </div>
+            </Link>
+          ) : (
+            <ConsolePlatformBrand
+              href="/platform"
+              subtitle="Platform console"
+            />
+          )}
           <button
             type="button"
             className="shrink-0 rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
@@ -247,6 +254,7 @@ function MobileNavDrawer({
             onNavigate={onClose}
           />
         </nav>
+        <ConsolePlatformBrandSidebarFooter />
       </div>
     </div>
   );
@@ -258,13 +266,28 @@ function AccountMenu({
   initials,
   accountHref,
   signOutAction,
+  tone = "light",
+  compact = false,
 }: {
   userLabel: string;
   userRole: string;
   initials: string;
   accountHref?: string;
   signOutAction: (formData: FormData) => void | Promise<void>;
+  tone?: "light" | "dark";
+  compact?: boolean;
 }) {
+  const triggerClass = compact
+    ? tone === "dark"
+      ? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition hover:border-teal-bright/40 hover:bg-white/10"
+      : "inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/80 bg-paper text-ink shadow-sm transition hover:border-teal/35"
+    : tone === "dark"
+      ? "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-2.5 text-left text-sm text-white shadow-sm transition hover:border-teal-bright/40 hover:bg-white/10 sm:max-w-[18rem] sm:gap-2.5 sm:pr-3"
+      : "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-line/80 bg-paper py-1 pl-1 pr-2.5 text-left text-sm text-ink shadow-sm transition hover:border-teal/35 hover:shadow-md sm:max-w-[18rem] sm:gap-2.5 sm:pr-3";
+  const ringClass =
+    tone === "dark" ? "ring-2 ring-[#1a222b]" : "ring-2 ring-paper-elevated";
+  const roleTextClass = tone === "dark" ? "text-white/55" : "text-muted";
+  const chevronClass = tone === "dark" ? "text-white/50" : "text-muted";
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -295,55 +318,81 @@ function AccountMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex max-w-full items-center gap-2.5 rounded-lg border border-line bg-paper py-1.5 pr-2 pl-1.5 text-left text-sm text-ink hover:border-teal/30"
+        className={triggerClass}
+        aria-label={compact ? `Account menu for ${userLabel}` : undefined}
       >
         <span
-          aria-hidden
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-semibold text-white"
+          aria-hidden={!compact}
+          className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal to-[#0f5c56] font-semibold text-white ${compact ? "h-7 w-7 text-[0.65rem]" : `h-9 w-9 text-xs ${ringClass}`}`}
         >
           {initials}
         </span>
-        <span className="hidden min-w-0 sm:block">
-          <span className="block max-w-[11rem] truncate font-medium">
-            {userLabel}
-          </span>
-          <span className="block max-w-[11rem] truncate text-xs text-muted capitalize">
-            {userRole}
-          </span>
-        </span>
-        <span aria-hidden className="shrink-0 text-muted">
-          ▾
-        </span>
+        {compact ? null : (
+          <>
+            <span className="hidden min-w-0 flex-1 sm:block">
+              <span className="block truncate text-sm font-medium leading-tight">
+                {userLabel}
+              </span>
+              <span
+                className={`block truncate text-[0.65rem] leading-tight capitalize ${roleTextClass}`}
+              >
+                {userRole}
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={`hidden shrink-0 text-[0.6rem] transition sm:inline ${chevronClass} ${open ? "rotate-180" : ""}`}
+            >
+              ▾
+            </span>
+          </>
+        )}
       </button>
       {open ? (
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-30 mt-1 min-w-[11rem] rounded-md border border-line bg-paper-elevated py-1 shadow-md"
+          className="absolute right-0 z-30 mt-2 w-[min(100vw-1.5rem,16rem)] overflow-hidden rounded-xl border border-line bg-paper-elevated shadow-lg"
         >
-          <div className="border-b border-line px-3 py-2 sm:hidden">
-            <p className="truncate text-sm font-medium text-ink">{userLabel}</p>
-            <p className="truncate text-xs text-muted capitalize">{userRole}</p>
+          <div className="border-b border-line bg-paper px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal to-[#0f5c56] text-sm font-semibold text-white"
+              >
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-ink">
+                  {userLabel}
+                </p>
+                <p className="truncate text-xs text-muted capitalize">
+                  {userRole}
+                </p>
+              </div>
+            </div>
           </div>
-          {accountHref ? (
-            <Link
-              href={accountHref}
-              role="menuitem"
-              className="block px-3 py-2 text-sm text-ink no-underline hover:bg-paper"
-              onClick={() => setOpen(false)}
-            >
-              View profile
-            </Link>
-          ) : null}
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              role="menuitem"
-              className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
-            >
-              Sign out
-            </button>
-          </form>
+          <div className="p-1.5">
+            {accountHref ? (
+              <Link
+                href={accountHref}
+                role="menuitem"
+                className="block rounded-lg px-3 py-2.5 text-sm text-ink no-underline hover:bg-paper"
+                onClick={() => setOpen(false)}
+              >
+                Account settings
+              </Link>
+            ) : null}
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                role="menuitem"
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-paper"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
       ) : null}
     </div>

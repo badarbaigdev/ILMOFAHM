@@ -29,6 +29,7 @@ function AuthFormShell({
   fields,
   submitLabel,
   hiddenFields,
+  variant = "default",
 }: {
   title: string;
   description: string;
@@ -39,13 +40,18 @@ function AuthFormShell({
   fields: Field[];
   submitLabel: string;
   hiddenFields?: Record<string, string>;
+  variant?: "default" | "minimal";
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
     <section
       aria-labelledby="auth-form-title"
-      className="mx-auto w-full max-w-md px-6 py-16 sm:px-10"
+      className={
+        variant === "minimal"
+          ? "w-full"
+          : "mx-auto w-full max-w-md px-6 py-16 sm:px-10"
+      }
     >
       <h1
         id="auth-form-title"
@@ -106,13 +112,20 @@ function AuthFormShell({
   );
 }
 
-export function SignInForm({ nextPath }: { nextPath: string }) {
+export function SignInForm({
+  nextPath,
+  variant = "default",
+}: {
+  nextPath: string;
+  variant?: "default" | "minimal";
+}) {
   return (
     <AuthFormShell
       title="Sign in"
       description="Use your ILMOFAHM account email and password."
       action={signInAction}
       submitLabel="Sign in"
+      variant={variant}
       hiddenFields={{ next: nextPath }}
       fields={[
         {

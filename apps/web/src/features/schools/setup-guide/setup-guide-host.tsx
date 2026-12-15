@@ -58,30 +58,33 @@ export function SchoolSetupGuideHost({
 
     const shouldCelebrate = allDone && prefs.completedAcknowledgedAt == null;
     const isFirstVisit = prefs.firstPresentedAt == null && !allDone;
-    const resumedByQuery = forceOpen;
 
-    if (shouldCelebrate || isFirstVisit || resumedByQuery) {
+    if (shouldCelebrate || isFirstVisit) {
       setOpen(true);
-      if (isFirstVisit || shouldCelebrate) {
-        void syncPresent();
-      }
+      void syncPresent();
     }
   }, [
     hydrated,
     allDone,
     prefs.firstPresentedAt,
     prefs.completedAcknowledgedAt,
-    forceOpen,
     syncPresent,
   ]);
 
   useEffect(() => {
+    if (!hydrated || !forceOpen) return;
+    setOpen(true);
+    void syncPresent();
+  }, [hydrated, forceOpen, syncPresent]);
+
+  useEffect(() => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<{ schoolId?: string }>).detail;
-      if (detail?.schoolId === schoolId) {
-        setOpen(true);
-        void syncPresent();
+      if (detail?.schoolId && detail.schoolId !== schoolId) {
+        return;
       }
+      setOpen(true);
+      void syncPresent();
     };
     window.addEventListener("school-setup-guide-open", handler);
     return () => window.removeEventListener("school-setup-guide-open", handler);

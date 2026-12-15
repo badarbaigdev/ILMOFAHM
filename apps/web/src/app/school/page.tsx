@@ -20,7 +20,16 @@ import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting
 import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
 import { SchoolSetupGuideResumeBanner } from "@/features/schools/setup-guide/resume-banner";
 import { isSetupGuideComplete } from "@/features/schools/setup-guide/steps";
+import {
+  loadAbsentStudentsParentContacts,
+  loadDashboardNotices,
+  loadDashboardUpcomingEvents,
+  loadFacultyOnLeave,
+} from "@/features/schools/dashboard/dashboard-insights";
+import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights";
+import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
+import { getRequestProfileLabel } from "@/lib/supabase/request-session";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { listSchoolFeeCharges } from "@/features/schools/fees/queries";
@@ -203,6 +212,36 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     { weekday: "short", month: "short", day: "numeric" },
   );
 
+  const displayName =
+    (await getRequestProfileLabel(user.id)) ||
+    user.email?.split("@")[0] ||
+    "there";
+
+  let facultyOnLeave: Awaited<ReturnType<typeof loadFacultyOnLeave>> = [];
+  let upcomingEvents: Awaited<ReturnType<typeof loadDashboardUpcomingEvents>> =
+    [];
+  let dashboardNotices: Awaited<ReturnType<typeof loadDashboardNotices>> = [];
+  let absentParentContacts: AbsentStudentParentContactRow[] = [];
+  try {
+    [facultyOnLeave, upcomingEvents, dashboardNotices] = await Promise.all([
+      loadFacultyOnLeave(supabase, schoolId),
+      loadDashboardUpcomingEvents(supabase, schoolId, today),
+      loadDashboardNotices(supabase, schoolId),
+    ]);
+  } catch {}
+
+  if (
+    active.canManage &&
+    loadAttendance &&
+    schoolRoleHasPermission(role, "guardian.read")
+  ) {
+    absentParentContacts = await loadAbsentStudentsParentContacts(
+      supabase,
+      schoolId,
+      today,
+    );
+  }
+
   let setupGuideProgress: Awaited<
     ReturnType<typeof loadSetupGuideProgress>
   > | null = null;
@@ -266,6 +305,11 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           so you can sign in again later.
         </p>
       ) : null}
+      <DashboardWelcomeBanner
+        displayName={displayName}
+        roleLabel={role}
+        schoolName={active.school.name}
+      />
       {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
         <SchoolSetupGuideResumeBanner
           schoolId={schoolId}
@@ -302,6 +346,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         studentStatus={studentStatus}
         teacherAssignments={teacherAssignments}
         formatMoney={formatMoney}
+        facultyOnLeave={facultyOnLeave}
+        upcomingEvents={upcomingEvents}
+        notices={dashboardNotices}
+        absentParentContacts={absentParentContacts}
       />
 
       {memberships.length > 1 ? (

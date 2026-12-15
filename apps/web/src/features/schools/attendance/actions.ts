@@ -8,11 +8,17 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import {
+  countAttendanceStatuses,
+  type AttendanceStatusCounts,
+} from "@/features/schools/attendance/summary";
+import {
+  type AttendanceMarkInput,
   validateAttendanceMarksInput,
   validateCorrectAttendanceInput,
   validateOpenAttendanceInput,
 } from "@/features/schools/attendance/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type SchoolAttendanceActionState = {
   error: string | null;
@@ -20,8 +26,61 @@ export type SchoolAttendanceActionState = {
   confirmation?: {
     title: string;
     detail: string;
+    byStatus?: AttendanceStatusCounts;
   } | null;
 };
+
+type ParsedAttendanceMarks =
+  | { ok: true; marks: AttendanceMarkInput[] }
+  | { ok: false; error: string }
+  | { ok: true; marks: null };
+
+function parseAttendanceMarksFormData(
+  formData: FormData,
+): ParsedAttendanceMarks {
+  const studentIds = formData.getAll("student_id").map(String);
+  const statuses = formData.getAll("status").map(String);
+  const notes = formData.getAll("note").map(String);
+  if (studentIds.length === 0) {
+    return { ok: true, marks: null };
+  }
+  if (
+    studentIds.length !== statuses.length ||
+    studentIds.length !== notes.length
+  ) {
+    return { error: "Attendance roster is incomplete.", ok: false };
+  }
+  const validated = validateAttendanceMarksInput(
+    studentIds.map((studentId, index) => ({
+      studentId,
+      status: statuses[index] ?? "",
+      note: notes[index] ?? "",
+    })),
+  );
+  if (!validated.ok) {
+    return { ok: false, error: validated.error };
+  }
+  return { ok: true, marks: validated.value };
+}
+
+async function persistSchoolAttendanceMarks(
+  supabase: SupabaseClient,
+  sessionId: string,
+  marks: AttendanceMarkInput[],
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc("save_school_attendance_marks", {
+    p_session_id: sessionId,
+    p_marks: marks.map((mark) => ({
+      student_id: mark.studentId,
+      status: mark.status,
+      note: mark.note,
+    })),
+  });
+  if (error) {
+    return { error: error.message || "Could not save attendance." };
+  }
+  return { error: null };
+}
 
 function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
@@ -102,26 +161,12 @@ export async function saveSchoolAttendanceMarksAction(
     return { error: "Session is required.", success: null };
   }
 
-  const studentIds = formData.getAll("student_id").map(String);
-  const statuses = formData.getAll("status").map(String);
-  const notes = formData.getAll("note").map(String);
-  if (
-    studentIds.length === 0 ||
-    studentIds.length !== statuses.length ||
-    studentIds.length !== notes.length
-  ) {
-    return { error: "Attendance roster is incomplete.", success: null };
+  const parsed = parseAttendanceMarksFormData(formData);
+  if (!parsed.ok) {
+    return { error: parsed.error, success: null };
   }
-
-  const validated = validateAttendanceMarksInput(
-    studentIds.map((studentId, index) => ({
-      studentId,
-      status: statuses[index] ?? "",
-      note: notes[index] ?? "",
-    })),
-  );
-  if (!validated.ok) {
-    return { error: validated.error, success: null };
+  if (!parsed.marks || parsed.marks.length === 0) {
+    return { error: "Attendance roster is incomplete.", success: null };
   }
 
   const { supabase, user } = await requireUser(schoolId);
@@ -134,19 +179,13 @@ export async function saveSchoolAttendanceMarksAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc("save_school_attendance_marks", {
-    p_session_id: sessionId,
-    p_marks: validated.value.map((mark) => ({
-      student_id: mark.studentId,
-      status: mark.status,
-      note: mark.note,
-    })),
-  });
-  if (error) {
-    return {
-      error: error.message || "Could not save attendance.",
-      success: null,
-    };
+  const saveResult = await persistSchoolAttendanceMarks(
+    supabase,
+    sessionId,
+    parsed.marks,
+  );
+  if (saveResult.error) {
+    return { error: saveResult.error, success: null };
   }
 
   revalidateAttendance(schoolId);
@@ -163,6 +202,8 @@ export async function submitSchoolAttendanceSessionAction(
     return { error: "Session is required.", success: null };
   }
 
+  const parsed = parseAttendanceMarksFormData(formData);
+
   const { supabase, user } = await requireUser(schoolId);
   try {
     await authorizeSchool(supabase, user.id, schoolId, "attendance.manage");
@@ -171,6 +212,27 @@ export async function submitSchoolAttendanceSessionAction(
       return { error: error.message, success: null };
     }
     throw error;
+  }
+
+  if (!parsed.ok) {
+    return { error: parsed.error, success: null, confirmation: null };
+  }
+  if (!parsed.marks || parsed.marks.length === 0) {
+    return {
+      error: "Mark attendance for at least one student before submitting.",
+      success: null,
+      confirmation: null,
+    };
+  }
+
+  const byStatus = countAttendanceStatuses(parsed.marks);
+  const saveResult = await persistSchoolAttendanceMarks(
+    supabase,
+    sessionId,
+    parsed.marks,
+  );
+  if (saveResult.error) {
+    return { error: saveResult.error, success: null, confirmation: null };
   }
 
   const { data: rows, error } = await supabase.rpc(
@@ -198,6 +260,7 @@ export async function submitSchoolAttendanceSessionAction(
     confirmation: {
       title: "Attendance submitted",
       detail,
+      byStatus,
     },
   };
 }

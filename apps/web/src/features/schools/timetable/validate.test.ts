@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   TIMETABLE_HOUR_SLOTS,
+  isTimetableBreakSlot,
   entryOverlapsHourSlot,
   findTimetableConflict,
   formatTimetableSlotLabel,
@@ -27,6 +28,10 @@ describe("hourly timetable slots", () => {
       formatTimetableSlotLabel(TIMETABLE_HOUR_SLOTS[0]),
       "08:00–09:00",
     );
+    const lunch = TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === "12:00");
+    assert.ok(lunch);
+    assert.equal(isTimetableBreakSlot(lunch!), true);
+    assert.equal(isTimetableBreakSlot(TIMETABLE_HOUR_SLOTS[0]), false);
   });
 
   it("maps lessons into overlapping hour cells", () => {

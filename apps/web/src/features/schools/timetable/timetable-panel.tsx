@@ -25,6 +25,7 @@ import type {
 import {
   TIMETABLE_DAYS,
   TIMETABLE_HOUR_SLOTS,
+  isTimetableBreakSlot,
   entryOverlapsHourSlot,
   findTimetableConflict,
   formatTimetableSlotLabel,
@@ -399,114 +400,139 @@ export function SchoolTimetablePanel({
               </tr>
             </thead>
             <tbody>
-              {TIMETABLE_HOUR_SLOTS.map((slot) => (
-                <tr
-                  key={slot.startsAt}
-                  className="align-top border-b border-line/70"
-                >
-                  <th
-                    scope="row"
-                    className="sticky left-0 z-[1] whitespace-nowrap border-r border-line/70 bg-paper-elevated px-3 py-3 text-xs font-medium text-muted"
+              {TIMETABLE_HOUR_SLOTS.map((slot) => {
+                const isBreak = isTimetableBreakSlot(slot);
+                return (
+                  <tr
+                    key={slot.startsAt}
+                    className="align-top border-b border-line/70"
                   >
-                    {formatTimetableSlotLabel(slot)}
-                  </th>
-                  {TIMETABLE_DAYS.map((day) => {
-                    const slotEntries = visibleEntries
-                      .filter(
-                        (entry) =>
-                          entry.dayOfWeek === day.value &&
-                          entryOverlapsHourSlot(entry, slot),
-                      )
-                      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-                    const canAssign =
-                      canManage &&
-                      ((viewMode === "class" && Boolean(sectionId)) ||
-                        (viewMode === "teacher" && Boolean(teacherId)));
+                    <th
+                      scope="row"
+                      className={`sticky left-0 z-[1] whitespace-nowrap border-r border-line/70 px-3 py-3 text-xs font-medium ${
+                        isBreak
+                          ? "bg-amber-50/80 text-amber-900/80"
+                          : "bg-paper-elevated text-muted"
+                      }`}
+                    >
+                      {isBreak ? "Break" : formatTimetableSlotLabel(slot)}
+                    </th>
+                    {TIMETABLE_DAYS.map((day) => {
+                      if (isBreak) {
+                        return (
+                          <td
+                            key={`${day.value}-${slot.startsAt}`}
+                            className="min-w-[9.5rem] border-r border-line/70 bg-amber-50/50 p-2 text-center last:border-r-0"
+                          >
+                            <p className="py-6 text-xs font-semibold tracking-wide text-amber-900/70 uppercase">
+                              Break
+                            </p>
+                          </td>
+                        );
+                      }
+                      const slotEntries = visibleEntries
+                        .filter(
+                          (entry) =>
+                            entry.dayOfWeek === day.value &&
+                            entryOverlapsHourSlot(entry, slot),
+                        )
+                        .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+                      const canAssign =
+                        canManage &&
+                        ((viewMode === "class" && Boolean(sectionId)) ||
+                          (viewMode === "teacher" && Boolean(teacherId)));
 
-                    return (
-                      <td
-                        key={`${day.value}-${slot.startsAt}`}
-                        className="min-w-[9.5rem] border-r border-line/70 p-2 last:border-r-0"
-                      >
-                        {slotEntries.length === 0 ? (
-                          <div className="flex min-h-[5.5rem] flex-col justify-between rounded-xl border border-dashed border-line/80 bg-paper/60 px-2.5 py-2">
-                            <p className="text-xs text-muted">Empty</p>
-                            {canAssign ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  openCreate(
-                                    day.value,
-                                    slot.startsAt,
-                                    slot.endsAt,
-                                  )
-                                }
-                                className="school-print-screen-only mt-2 self-start text-xs font-medium text-teal hover:underline"
-                              >
-                                Assign
-                              </button>
-                            ) : (
-                              <span className="sr-only">Unassigned hour</span>
-                            )}
-                          </div>
-                        ) : (
-                          <ul className="space-y-2">
-                            {slotEntries.map((entry) => {
-                              const subject = subjectById.get(entry.subjectId);
-                              const teacher = teacherById.get(entry.teacherId);
-                              const room = entry.roomId
-                                ? roomById.get(entry.roomId)
-                                : null;
-                              const section = sectionById.get(entry.sectionId);
-                              return (
-                                <li
-                                  key={entry.id}
-                                  className="rounded-xl border border-line bg-paper px-2.5 py-2"
+                      return (
+                        <td
+                          key={`${day.value}-${slot.startsAt}`}
+                          className="min-w-[9.5rem] border-r border-line/70 p-2 last:border-r-0"
+                        >
+                          {slotEntries.length === 0 ? (
+                            <div className="flex min-h-[5.5rem] flex-col justify-between rounded-xl border border-dashed border-line/80 bg-paper/60 px-2.5 py-2">
+                              <p className="text-xs text-muted">Empty</p>
+                              {canAssign ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openCreate(
+                                      day.value,
+                                      slot.startsAt,
+                                      slot.endsAt,
+                                    )
+                                  }
+                                  className="school-print-screen-only mt-2 self-start text-xs font-medium text-teal hover:underline"
                                 >
-                                  <p className="text-xs font-medium text-teal">
-                                    {entry.startsAt}–{entry.endsAt}
-                                  </p>
-                                  <p className="mt-0.5 text-sm font-semibold text-ink">
-                                    {subject?.name ?? "Subject"}
-                                  </p>
-                                  <p className="text-xs text-muted">
-                                    {viewMode === "class"
-                                      ? teacher
-                                        ? teacherLabel(teacher)
-                                        : "Teacher"
-                                      : section
-                                        ? sectionLabel(section, gradeName)
-                                        : "Class"}
-                                    {room ? ` · ${room.name}` : ""}
-                                  </p>
-                                  {canManage ? (
-                                    <div className="school-print-screen-only mt-2 flex gap-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => openEdit(entry)}
-                                        className="text-xs font-medium text-teal hover:underline"
-                                      >
-                                        Edit
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => openDelete(entry)}
-                                        className="text-xs text-muted hover:underline"
-                                      >
-                                        Remove
-                                      </button>
-                                    </div>
-                                  ) : null}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
+                                  Assign
+                                </button>
+                              ) : (
+                                <span className="sr-only">Unassigned hour</span>
+                              )}
+                            </div>
+                          ) : (
+                            <ul className="space-y-2">
+                              {slotEntries.map((entry) => {
+                                const subject = subjectById.get(
+                                  entry.subjectId,
+                                );
+                                const teacher = teacherById.get(
+                                  entry.teacherId,
+                                );
+                                const room = entry.roomId
+                                  ? roomById.get(entry.roomId)
+                                  : null;
+                                const section = sectionById.get(
+                                  entry.sectionId,
+                                );
+                                return (
+                                  <li
+                                    key={entry.id}
+                                    className="rounded-xl border border-line bg-paper px-2.5 py-2"
+                                  >
+                                    <p className="text-xs font-medium text-teal">
+                                      {entry.startsAt}–{entry.endsAt}
+                                    </p>
+                                    <p className="mt-0.5 text-sm font-semibold text-ink">
+                                      {subject?.name ?? "Subject"}
+                                    </p>
+                                    <p className="text-xs text-muted">
+                                      {viewMode === "class"
+                                        ? teacher
+                                          ? teacherLabel(teacher)
+                                          : "Teacher"
+                                        : section
+                                          ? sectionLabel(section, gradeName)
+                                          : "Class"}
+                                      {room ? ` · ${room.name}` : ""}
+                                    </p>
+                                    {canManage ? (
+                                      <div className="school-print-screen-only mt-2 flex gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => openEdit(entry)}
+                                          className="text-xs font-medium text-teal hover:underline"
+                                        >
+                                          Edit
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => openDelete(entry)}
+                                          className="text-xs text-muted hover:underline"
+                                        >
+                                          Remove
+                                        </button>
+                                      </div>
+                                    ) : null}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}

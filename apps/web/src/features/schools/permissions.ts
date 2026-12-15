@@ -38,6 +38,9 @@ export const SCHOOL_PERMISSIONS = [
   "inventory.manage",
   /** School activity log (attendance marked, reminders) — owners and admins. */
   "school.log.read",
+  "leave.read",
+  "leave.apply",
+  "leave.review",
 ] as const;
 
 export type SchoolPermission = (typeof SCHOOL_PERMISSIONS)[number];
@@ -63,6 +66,8 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
     "exam.read",
     "inventory.read",
     "inventory.manage",
+    "leave.read",
+    "leave.apply",
   ],
   teacher: [
     "school.read",
@@ -78,6 +83,8 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
     "attendance.read",
     "attendance.manage",
     "exam.read",
+    "leave.read",
+    "leave.apply",
   ],
   accountant: ["school.read", "student.read", "fee.read", "fee.manage"],
 };
