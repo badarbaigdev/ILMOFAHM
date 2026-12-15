@@ -1,4 +1,9 @@
 import { classifyPlanChange, isPlanId } from "../../billing/plan-catalog";
+import {
+  PLAN_MODULE_ORDER,
+  defaultCustomModuleSelection,
+} from "@/features/schools/billing/entitlements";
+import type { PlanModuleKey } from "@/features/billing/plan-catalog";
 
 export type PlanChangeRequestInput = {
   schoolId: string;
@@ -6,6 +11,7 @@ export type PlanChangeRequestInput = {
   targetPlanId: string;
   message: string;
   currentPlanId: string;
+  customModules?: string[];
 };
 
 export type PlanChangeValidationResult =
@@ -16,6 +22,7 @@ export type PlanChangeValidationResult =
         requestType: "upgrade" | "downgrade" | "cancel";
         targetPlanId: string | null;
         message: string | null;
+        requestedEntitlements: Record<string, unknown> | null;
       };
     }
   | { ok: false; error: string };
@@ -52,6 +59,7 @@ export function validatePlanChangeRequestInput(
         requestType: "cancel",
         targetPlanId: null,
         message: message || null,
+        requestedEntitlements: null,
       },
     };
   }
@@ -83,6 +91,27 @@ export function validatePlanChangeRequestInput(
     };
   }
 
+  let requestedEntitlements: Record<string, unknown> | null = null;
+  if (targetPlanId === "custom") {
+    const selected = new Set(raw.customModules ?? []);
+    const modules = defaultCustomModuleSelection();
+    for (const key of PLAN_MODULE_ORDER) {
+      modules[key] = selected.has(key);
+    }
+    const selectedCount = Object.values(modules).filter(Boolean).length;
+    if (selectedCount === 0) {
+      return {
+        ok: false,
+        error: "Select at least one module for a Custom plan request.",
+      };
+    }
+    const narrowed = {} as Record<PlanModuleKey, boolean>;
+    for (const key of PLAN_MODULE_ORDER) {
+      narrowed[key] = modules[key];
+    }
+    requestedEntitlements = { modules: narrowed };
+  }
+
   return {
     ok: true,
     value: {
@@ -90,6 +119,7 @@ export function validatePlanChangeRequestInput(
       requestType: requestType as "upgrade" | "downgrade",
       targetPlanId,
       message: message || null,
+      requestedEntitlements,
     },
   };
 }

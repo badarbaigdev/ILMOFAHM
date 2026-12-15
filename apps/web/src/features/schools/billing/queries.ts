@@ -2,6 +2,14 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  DEFAULT_INSTITUTION_PLAN_ID,
+  PLAN_CATALOG,
+  entitlementsToJson,
+  getCatalogPlan,
+} from "@/features/billing/plan-catalog";
+import { mergePlanEntitlements } from "@/features/schools/billing/entitlements";
+
 export type SchoolPlanSnapshot = {
   subscriptionId: string;
   planId: string;
@@ -14,6 +22,7 @@ export type SchoolPlanSnapshot = {
   cancelledAt: string | null;
   entitlements: Record<string, unknown>;
   highlights: string[];
+  isDefaultAssigned?: boolean;
 };
 
 export type SchoolPlanChangeRequestRow = {
@@ -45,7 +54,7 @@ export async function getCurrentSchoolSubscription(
   const { data, error } = await supabase
     .from("school_subscriptions")
     .select(
-      "id, plan_id, status, billing_interval, starts_at, trial_ends_at, renewal_at, cancelled_at, subscription_plans(name, highlights, entitlements)",
+      "id, plan_id, status, billing_interval, starts_at, trial_ends_at, renewal_at, cancelled_at, entitlement_overrides, subscription_plans(name, highlights, entitlements)",
     )
     .eq("school_id", schoolId)
     .eq("is_current", true)
@@ -70,6 +79,16 @@ export async function getCurrentSchoolSubscription(
     | null;
 
   const plan = Array.isArray(planJoin) ? planJoin[0] : planJoin;
+  const baseEntitlements =
+    plan?.entitlements && typeof plan.entitlements === "object"
+      ? (plan.entitlements as Record<string, unknown>)
+      : {};
+  const overrides =
+    data.entitlement_overrides &&
+    typeof data.entitlement_overrides === "object" &&
+    !Array.isArray(data.entitlement_overrides)
+      ? (data.entitlement_overrides as Record<string, unknown>)
+      : {};
 
   return {
     subscriptionId: String(data.id),
@@ -81,14 +100,112 @@ export async function getCurrentSchoolSubscription(
     trialEndsAt: data.trial_ends_at ? String(data.trial_ends_at) : null,
     renewalAt: data.renewal_at ? String(data.renewal_at) : null,
     cancelledAt: data.cancelled_at ? String(data.cancelled_at) : null,
-    entitlements:
-      plan?.entitlements && typeof plan.entitlements === "object"
-        ? (plan.entitlements as Record<string, unknown>)
-        : {},
+    entitlements: mergePlanEntitlements(baseEntitlements, overrides),
     highlights: Array.isArray(plan?.highlights)
       ? plan!.highlights!.map((h) => String(h))
       : [],
   };
+}
+
+export function catalogPublicPlanOptions(): PublicPlanOption[] {
+  return PLAN_CATALOG.filter((plan) => plan.public).map((plan, index) => ({
+    id: plan.id,
+    name: plan.name,
+    summary: plan.summary,
+    highlights: [...plan.highlights],
+    entitlements: entitlementsToJson(plan.entitlements),
+    sortOrder: (index + 1) * 10,
+  }));
+}
+
+function defaultPlanSnapshot(): SchoolPlanSnapshot {
+  const plan = getCatalogPlan(DEFAULT_INSTITUTION_PLAN_ID);
+  return {
+    subscriptionId: "",
+    planId: DEFAULT_INSTITUTION_PLAN_ID,
+    planName: plan?.name ?? "Basic",
+    status: "active",
+    billingInterval: "monthly",
+    startsAt: new Date().toISOString(),
+    trialEndsAt: null,
+    renewalAt: null,
+    cancelledAt: null,
+    entitlements: plan ? entitlementsToJson(plan.entitlements) : {},
+    highlights: plan ? [...plan.highlights] : [],
+    isDefaultAssigned: true,
+  };
+}
+
+export async function ensureSchoolBillingSubscription(
+  supabase: SupabaseClient,
+  schoolId: string,
+): Promise<void> {
+  const { error } = await supabase.rpc("ensure_school_billing_subscription", {
+    p_school_id: schoolId,
+  });
+  if (error && !error.message.includes("Could not find the function")) {
+    throw error;
+  }
+}
+
+export type SchoolBillingPageData = {
+  current: SchoolPlanSnapshot | null;
+  plans: PublicPlanOption[];
+  requests: SchoolPlanChangeRequestRow[];
+  warnings: string[];
+};
+
+export async function loadSchoolBillingPageData(
+  supabase: SupabaseClient,
+  schoolId: string,
+  options: { ensureSubscription: boolean },
+): Promise<SchoolBillingPageData> {
+  const warnings: string[] = [];
+
+  if (options.ensureSubscription) {
+    try {
+      await ensureSchoolBillingSubscription(supabase, schoolId);
+    } catch {
+      warnings.push(
+        "Could not verify the default plan on the server. Showing catalog defaults.",
+      );
+    }
+  }
+
+  let current: SchoolPlanSnapshot | null = null;
+  try {
+    current = await getCurrentSchoolSubscription(supabase, schoolId);
+  } catch {
+    warnings.push("Live subscription details could not be loaded.");
+  }
+
+  let plans: PublicPlanOption[] = [];
+  try {
+    plans = await listActivePublicPlans(supabase);
+  } catch {
+    warnings.push("Plan catalog could not be loaded from the database.");
+  }
+  if (plans.length === 0) {
+    plans = catalogPublicPlanOptions();
+  }
+
+  if (!current) {
+    current = defaultPlanSnapshot();
+    warnings.push(
+      `Showing the default ${current.planName} plan. Apply database migrations if this persists.`,
+    );
+  }
+
+  let requests: SchoolPlanChangeRequestRow[] = [];
+  try {
+    requests = await listSchoolPlanChangeRequests(supabase, schoolId);
+  } catch {
+    warnings.push(
+      "Plan change history is unavailable until migrations are applied.",
+    );
+  }
+
+  return { current, plans, requests, warnings };
 }
 
 export async function listActivePublicPlans(

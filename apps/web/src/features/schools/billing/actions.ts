@@ -30,6 +30,7 @@ export async function requestSchoolPlanChangeAction(
     targetPlanId: String(formData.get("target_plan_id") ?? ""),
     message: String(formData.get("message") ?? ""),
     currentPlanId: String(formData.get("current_plan_id") ?? ""),
+    customModules: formData.getAll("custom_module").map(String),
   });
   if (!validated.ok) {
     return { error: validated.error, success: null };
@@ -62,6 +63,7 @@ export async function requestSchoolPlanChangeAction(
     p_request_type: validated.value.requestType,
     p_target_plan_id: validated.value.targetPlanId,
     p_message: validated.value.message,
+    p_requested_entitlements: validated.value.requestedEntitlements,
   });
 
   if (error) {

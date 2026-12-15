@@ -30,6 +30,14 @@ import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard
 import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { getRequestProfileLabel } from "@/lib/supabase/request-session";
+import {
+  resolveSchoolPlanVariant,
+  type SchoolPlanVariant,
+} from "@/features/billing/plan-catalog";
+import {
+  ensureSchoolBillingSubscription,
+  getCurrentSchoolSubscription,
+} from "@/features/schools/billing/queries";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { listSchoolFeeCharges } from "@/features/schools/fees/queries";
@@ -217,6 +225,25 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     user.email?.split("@")[0] ||
     "there";
 
+  let ownerPlanVariant: SchoolPlanVariant | null = null;
+  if (role === "owner") {
+    try {
+      await ensureSchoolBillingSubscription(supabase, schoolId).catch(() => {});
+      const subscription = await getCurrentSchoolSubscription(
+        supabase,
+        schoolId,
+      );
+      if (subscription) {
+        ownerPlanVariant = resolveSchoolPlanVariant({
+          planId: subscription.planId,
+          planName: subscription.planName,
+        });
+      }
+    } catch {
+      ownerPlanVariant = null;
+    }
+  }
+
   let facultyOnLeave: Awaited<ReturnType<typeof loadFacultyOnLeave>> = [];
   let upcomingEvents: Awaited<ReturnType<typeof loadDashboardUpcomingEvents>> =
     [];
@@ -309,6 +336,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         displayName={displayName}
         roleLabel={role}
         schoolName={active.school.name}
+        ownerPlanVariant={ownerPlanVariant}
       />
       {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
         <SchoolSetupGuideResumeBanner
