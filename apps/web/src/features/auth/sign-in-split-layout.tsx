@@ -11,12 +11,12 @@ export function SignInSplitLayout({
   error?: string;
 }) {
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
-      <div className="order-2 flex w-full flex-col justify-center bg-paper px-6 py-10 sm:px-10 lg:order-2 lg:w-1/4 lg:max-w-md lg:px-8 xl:px-10">
+    <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
+      <div className="order-1 flex w-full flex-col justify-center bg-paper px-6 py-10 sm:px-8 lg:min-h-screen lg:w-[35%] lg:shrink-0 lg:px-10 xl:px-12">
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full outline-none"
+          className="mx-auto w-full max-w-md outline-none"
         >
           {error ? (
             <p role="alert" className="mb-4 text-sm text-red-700">
@@ -47,7 +47,7 @@ export function SignInSplitLayout({
         </main>
       </div>
 
-      <div className="order-1 min-h-[40vh] w-full lg:order-1 lg:min-h-screen lg:w-3/4 lg:flex-1">
+      <div className="order-2 h-[50vh] w-full shrink-0 overflow-hidden max-lg:min-h-[22rem] lg:h-full lg:min-h-0 lg:w-[65%] lg:flex-1">
         <SignInDashboardPreview />
       </div>
     </div>

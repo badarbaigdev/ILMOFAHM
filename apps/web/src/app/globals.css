@@ -212,3 +212,37 @@ summary:focus-visible,
     display: none !important;
   }
 }
+
+/* Sign-in hero: decorative tilted dashboard mock */
+.sign-in-preview-perspective {
+  perspective: 1800px;
+  perspective-origin: 28% 50%;
+}
+
+.sign-in-preview-tilt {
+  transform-origin: center center;
+  transform: rotateX(5deg) rotateY(-7deg) scale(0.76) translateX(-6%);
+  backface-visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .sign-in-preview-perspective {
+    perspective-origin: 24% 50%;
+  }
+
+  .sign-in-preview-tilt {
+    transform: rotateX(8deg) rotateY(-12deg) scale(0.56) translateX(-10%);
+  }
+}
+
+@media (min-width: 1280px) {
+  .sign-in-preview-tilt {
+    transform: rotateX(7deg) rotateY(-11deg) scale(0.6) translateX(-10%);
+  }
+}
+
+@media (min-width: 1536px) {
+  .sign-in-preview-tilt {
+    transform: rotateX(6deg) rotateY(-10deg) scale(0.64) translateX(-10%);
+  }
+}
