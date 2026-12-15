@@ -76,7 +76,7 @@ export default async function SchoolBillingPage({ searchParams }: PageProps) {
         fee collection inside the school is separate.
       </p>
       {billing.warnings.length > 0 ? (
-        <ul className="mt-4 space-y-1 text-sm text-amber-900">
+        <ul className="mt-4 space-y-2 rounded-xl border border-amber-200/80 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           {billing.warnings.map((warning) => (
             <li key={warning} role="status">
               {warning}

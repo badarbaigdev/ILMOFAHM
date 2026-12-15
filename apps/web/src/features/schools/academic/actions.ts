@@ -57,7 +57,7 @@ function schoolWorkflowRpcError(message: string | undefined): string | null {
   ) {
     return (
       "This school type cannot use classes yet. If you registered as an academy, " +
-      "ask your platform team to apply the latest database migration, then try again."
+      "contact ILMOFAHM support to enable classes for your school, then try again."
     );
   }
   return null;

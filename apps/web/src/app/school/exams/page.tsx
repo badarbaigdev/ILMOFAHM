@@ -177,8 +177,8 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
       >
         <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load examination data. Apply the latest database migrations
-          and try again.
+          We couldn&apos;t load examinations right now. Please try again in a
+          moment.
         </p>
       </main>
     );

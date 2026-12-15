@@ -9,6 +9,7 @@ import {
   getCatalogPlan,
 } from "@/features/billing/plan-catalog";
 import { mergePlanEntitlements } from "@/features/schools/billing/entitlements";
+import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 
 export type SchoolPlanSnapshot = {
   subscriptionId: string;
@@ -160,15 +161,16 @@ export async function loadSchoolBillingPageData(
   schoolId: string,
   options: { ensureSubscription: boolean },
 ): Promise<SchoolBillingPageData> {
-  const warnings: string[] = [];
+  let ensureFailed = false;
+  let subscriptionFailed = false;
+  let requestsFailed = false;
+  let usedDefaultPlan = false;
 
   if (options.ensureSubscription) {
     try {
       await ensureSchoolBillingSubscription(supabase, schoolId);
     } catch {
-      warnings.push(
-        "Could not verify the default plan on the server. Showing catalog defaults.",
-      );
+      ensureFailed = true;
     }
   }
 
@@ -176,14 +178,14 @@ export async function loadSchoolBillingPageData(
   try {
     current = await getCurrentSchoolSubscription(supabase, schoolId);
   } catch {
-    warnings.push("Live subscription details could not be loaded.");
+    subscriptionFailed = true;
   }
 
   let plans: PublicPlanOption[] = [];
   try {
     plans = await listActivePublicPlans(supabase);
   } catch {
-    warnings.push("Plan catalog could not be loaded from the database.");
+    plans = catalogPublicPlanOptions();
   }
   if (plans.length === 0) {
     plans = catalogPublicPlanOptions();
@@ -191,18 +193,24 @@ export async function loadSchoolBillingPageData(
 
   if (!current) {
     current = defaultPlanSnapshot();
-    warnings.push(
-      `Showing the default ${current.planName} plan. Apply database migrations if this persists.`,
-    );
+    usedDefaultPlan = true;
   }
 
   let requests: SchoolPlanChangeRequestRow[] = [];
   try {
     requests = await listSchoolPlanChangeRequests(supabase, schoolId);
   } catch {
-    warnings.push(
-      "Plan change history is unavailable until migrations are applied.",
-    );
+    requestsFailed = true;
+  }
+
+  const warnings: string[] = [];
+  if (usedDefaultPlan) {
+    warnings.push(schoolUserMessages.planBillingDefaultPlan(current.planName));
+  } else if (subscriptionFailed || ensureFailed) {
+    warnings.push(schoolUserMessages.planBillingRefreshHint);
+  }
+  if (requestsFailed) {
+    warnings.push(schoolUserMessages.planBillingRequestHistoryUnavailable);
   }
 
   return { current, plans, requests, warnings };

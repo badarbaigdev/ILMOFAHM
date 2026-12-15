@@ -29,8 +29,8 @@ export function CustomPlanModulesField({ visible }: Props) {
         Custom plan modules
       </legend>
       <p className="mb-3 text-xs text-muted">
-        Choose what your school needs on a Custom plan. Platform operators apply
-        these after approval.
+        Choose the modules your school needs on a Custom plan. We&apos;ll apply
+        your selection after approval.
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {PLAN_MODULE_ORDER.map((key) => (

@@ -7,6 +7,7 @@ import {
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolLeavePanel } from "@/features/schools/leave/leave-panel";
 import { listSchoolStaffLeaveRequests } from "@/features/schools/leave/queries";
+import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -106,7 +107,7 @@ export default async function SchoolLeavePage({ searchParams }: PageProps) {
           Leave
         </h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load leave requests. Ensure database migrations are applied.
+          {schoolUserMessages.leaveLoadFailed}
         </p>
       </main>
     );

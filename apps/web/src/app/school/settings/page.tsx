@@ -7,6 +7,7 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
+import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 import {
   listSchoolHolidays,
   type SchoolHolidayRecord,
@@ -186,8 +187,7 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
               <SchoolPublicListingPanel defaults={publicListingDefaults} />
             ) : (
               <p className="mt-4 text-sm text-muted">
-                Public listing is not available until database migrations are
-                applied.
+                {schoolUserMessages.publicListingUnavailable}
               </p>
             )
           ) : (

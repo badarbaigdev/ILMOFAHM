@@ -102,8 +102,8 @@ export default async function SchoolInventoryPage({ searchParams }: PageProps) {
       >
         <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load inventory data. Apply the latest database migrations
-          and try again.
+          We couldn&apos;t load inventory right now. Please try again in a
+          moment.
         </p>
       </main>
     );

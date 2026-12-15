@@ -15,6 +15,7 @@ import type {
 import { StatusBadge } from "@/features/schools/ui/data-table";
 import { classifyPlanChange, isPlanId } from "@/features/billing/plan-catalog";
 import { formatModuleEntitlementLines } from "@/features/schools/billing/entitlements";
+import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 import { PlanUpgradeRequestForm } from "@/features/schools/billing/plan-upgrade-request-form";
 
 const initial: SchoolBillingActionState = { error: null, success: null };
@@ -123,8 +124,8 @@ export function SchoolBillingPanel({
             ) : null}
             {current.isDefaultAssigned ? (
               <p className="mt-2 text-xs text-muted">
-                Default institution plan — every registered school starts on{" "}
-                {current.planName} until you upgrade.
+                New schools start on {current.planName}. You can request an
+                upgrade when you are ready.
               </p>
             ) : null}
             {current.highlights.length > 0 ? (
@@ -146,8 +147,8 @@ export function SchoolBillingPanel({
           </div>
         ) : (
           <p className="mt-4 text-sm text-muted">
-            No current SaaS subscription is attached yet. Owners and admins can
-            refresh this page to attach the default Basic plan automatically.
+            We could not find an active plan for your school yet. Refresh this
+            page, or contact ILMOFAHM support if it continues.
           </p>
         )}
       </section>
@@ -199,8 +200,8 @@ export function SchoolBillingPanel({
               Request upgrade
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Platform operators approve changes manually. Your plan stays the
-              same until approved.
+              Our team reviews plan changes manually. Your plan stays the same
+              until approved.
             </p>
             {upgradePlans.length === 0 ? (
               <p className="mt-4 text-sm text-muted">
@@ -281,8 +282,8 @@ export function SchoolBillingPanel({
               Request cancellation
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Asks platform operators to cancel the current SaaS subscription.
-              Student fee records inside the school are separate.
+              Requests cancellation of your ILMOFAHM school plan. Student fee
+              records inside the school are separate.
             </p>
             <form action={requestAction} className="mt-4 space-y-3">
               <input type="hidden" name="school_id" value={schoolId} />
@@ -318,8 +319,7 @@ export function SchoolBillingPanel({
 
       {canManage && current && !current.subscriptionId ? (
         <p className="text-sm text-amber-900" role="status">
-          Plan change requests unlock once the default subscription is saved on
-          the server. Run pending database migrations, then refresh this page.
+          {schoolUserMessages.planBillingChangesLater}
         </p>
       ) : null}
 
