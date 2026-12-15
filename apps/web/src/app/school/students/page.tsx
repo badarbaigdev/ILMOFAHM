@@ -194,7 +194,8 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
           Students
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Directory, enrolments, and CSV import for {active.school.name}.
+          Student directory, class enrolments, and bulk CSV import (including
+          parent contacts) for {active.school.name}.
         </p>
       </div>
 
@@ -230,7 +231,9 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
             id: "import",
             label: "Bulk import",
             href: `/school/students?${schoolQuery}&section=import`,
-            count: importBatches.length,
+            ...(importBatches.length > 0
+              ? { count: importBatches.length }
+              : {}),
           },
         ]}
       />

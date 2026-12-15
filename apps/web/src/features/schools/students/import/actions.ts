@@ -8,6 +8,7 @@ import {
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
 import { parseStudentImportCsv } from "@/features/schools/students/import/parse-csv";
+import { getFormDataUploadedFile } from "@/lib/form-data-file";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolStudentImportActionState = {
@@ -50,8 +51,8 @@ export async function dryRunSchoolStudentImportAction(
     return { error: "School is required.", success: null, batchId: null };
   }
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
+  const file = getFormDataUploadedFile(formData, "file");
+  if (!file || file.size === 0) {
     return {
       error: "Choose a CSV file to import.",
       success: null,
@@ -106,6 +107,12 @@ export async function dryRunSchoolStudentImportAction(
         academic_year_name: row.academicYearName || null,
         grade_name: row.gradeName || null,
         section_name: row.sectionName || null,
+        guardian_first_name: row.guardianFirstName || null,
+        guardian_last_name: row.guardianLastName || null,
+        guardian_relationship: row.guardianRelationship || null,
+        guardian_phone: row.guardianPhone || null,
+        guardian_email: row.guardianEmail || null,
+        guardian_is_primary: row.guardianIsPrimary || null,
       })),
     },
   );
@@ -127,7 +134,7 @@ export async function dryRunSchoolStudentImportAction(
   revalidateStudents(schoolId);
   if (batchId) {
     redirect(
-      `/school/students?school=${encodeURIComponent(schoolId)}&import=${encodeURIComponent(batchId)}`,
+      `/school/students?school=${encodeURIComponent(schoolId)}&section=import&import=${encodeURIComponent(batchId)}`,
     );
   }
 

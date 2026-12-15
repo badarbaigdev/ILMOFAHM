@@ -1,3 +1,11 @@
+import {
+  normalizeCsvHeader,
+  splitCsvLine,
+} from "@/features/schools/bulk-import/csv";
+import { getBulkImportTemplate } from "@/features/schools/bulk-import/templates";
+
+export { splitCsvLine };
+
 export type StudentImportCsvRow = {
   rowNumber: number;
   studentNumber: string;
@@ -8,6 +16,12 @@ export type StudentImportCsvRow = {
   academicYearName: string;
   gradeName: string;
   sectionName: string;
+  guardianFirstName: string;
+  guardianLastName: string;
+  guardianRelationship: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  guardianIsPrimary: string;
 };
 
 export type ParseCsvResult =
@@ -34,47 +48,22 @@ const HEADER_ALIASES: Record<
   grade: "gradeName",
   section_name: "sectionName",
   section: "sectionName",
+  guardian_first_name: "guardianFirstName",
+  guardian_firstname: "guardianFirstName",
+  guardian_last_name: "guardianLastName",
+  guardian_lastname: "guardianLastName",
+  guardian_relationship: "guardianRelationship",
+  guardian_relation: "guardianRelationship",
+  guardian_phone: "guardianPhone",
+  guardian_mobile: "guardianPhone",
+  parent_phone: "guardianPhone",
+  guardian_email: "guardianEmail",
+  parent_email: "guardianEmail",
+  guardian_is_primary: "guardianIsPrimary",
+  primary_guardian: "guardianIsPrimary",
 };
 
 const REQUIRED_HEADERS = ["studentNumber", "firstName", "lastName"] as const;
-
-/** RFC4180-ish CSV split that supports quoted commas and "" escapes. */
-export function splitCsvLine(line: string): string[] {
-  const cells: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (line[i + 1] === '"') {
-          current += '"';
-          i += 1;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ",") {
-      cells.push(current);
-      current = "";
-    } else {
-      current += ch;
-    }
-  }
-  cells.push(current);
-  return cells.map((c) => c.trim());
-}
-
-function normalizeHeader(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-}
 
 export function parseStudentImportCsv(text: string): ParseCsvResult {
   const normalized = text
@@ -96,7 +85,7 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
   const headerCells = splitCsvLine(lines[0] ?? "");
   const columnMap: Array<keyof Omit<StudentImportCsvRow, "rowNumber"> | null> =
     headerCells.map((cell) => {
-      const alias = HEADER_ALIASES[normalizeHeader(cell)];
+      const alias = HEADER_ALIASES[normalizeCsvHeader(cell)];
       return alias ?? null;
     });
 
@@ -127,6 +116,12 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
       academicYearName: "",
       gradeName: "",
       sectionName: "",
+      guardianFirstName: "",
+      guardianLastName: "",
+      guardianRelationship: "",
+      guardianPhone: "",
+      guardianEmail: "",
+      guardianIsPrimary: "",
     };
     columnMap.forEach((field, index) => {
       if (!field) return;
@@ -138,8 +133,5 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
   return { ok: true, rows };
 }
 
-export const STUDENT_IMPORT_TEMPLATE_CSV = [
-  "student_number,first_name,last_name,date_of_birth,gender,academic_year_name,grade_name,section_name",
-  "STU-001,Sara,Ali,2015-05-01,female,2026-27,Grade 1,A",
-  "STU-002,Omar,Khan,2014-11-20,male,2026-27,Grade 1,A",
-].join("\n");
+export const STUDENT_IMPORT_TEMPLATE_CSV =
+  getBulkImportTemplate("students").csv;

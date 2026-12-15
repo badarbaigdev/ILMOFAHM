@@ -10,6 +10,8 @@ import {
   createSchoolTeacherAction,
 } from "@/features/schools/teachers/actions";
 import type { SchoolTeacherRow } from "@/features/schools/teachers/queries";
+import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-import-panel";
+import { importSchoolTeachersCsvAction } from "@/features/schools/teachers/import/actions";
 import {
   PersonCell,
   RowActionsMenu,
@@ -222,6 +224,16 @@ export function SchoolTeachersPanel({ schoolId, teachers, canManage }: Props) {
           staff IDs for reporting.
         </p>
       </FormDialog>
+
+      <SimpleCsvImportPanel
+        schoolId={schoolId}
+        canManage={canManage}
+        templateId="teachers"
+        heading="Bulk import"
+        description="Upload a CSV to add many teachers at once. Use Staff invites on Members for login access."
+        showPhotoNote
+        action={importSchoolTeachersCsvAction}
+      />
     </div>
   );
 }

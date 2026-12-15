@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { pushToast } from "@/components/ui/toast";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
+import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-import-panel";
+import { importSchoolStaffInvitesCsvAction } from "@/features/schools/members/import/actions";
 import {
   createSchoolInvitationAction,
   revokeSchoolInvitationAction,
@@ -174,6 +176,15 @@ export function SchoolMembersPanel({
           ]}
         />
       </section>
+
+      <SimpleCsvImportPanel
+        schoolId={schoolId}
+        canManage={canInvite}
+        templateId="staff"
+        heading="Bulk staff invites"
+        description="Upload a CSV to create multiple pending invitations. Share each invite link from the list below."
+        action={importSchoolStaffInvitesCsvAction}
+      />
 
       <section aria-labelledby="invites-heading" className="mt-12">
         <h2

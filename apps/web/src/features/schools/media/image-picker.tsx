@@ -6,7 +6,11 @@ import {
   uploadSchoolMediaClient,
   type SchoolMediaKind,
 } from "@/features/schools/media/client-upload";
-import { SCHOOL_MEDIA_MAX_BYTES } from "@/features/schools/media/file";
+import {
+  SCHOOL_MEDIA_ACCEPT,
+  SCHOOL_MEDIA_HELP_TEXT,
+  validateSchoolImageFile,
+} from "@/features/schools/media/file";
 
 type Props = {
   schoolId: string;
@@ -31,7 +35,7 @@ export function SchoolImagePicker({
   clearFieldName = "clear_photo",
   currentUrl = null,
   label = "Photo",
-  helpText = "JPEG, PNG, WebP, or GIF · up to 5 MB",
+  helpText = SCHOOL_MEDIA_HELP_TEXT,
   placeholderName = "",
   shape = "circle",
   size = "lg",
@@ -83,15 +87,13 @@ export function SchoolImagePicker({
     if (!file) {
       return;
     }
-    if (file.size > SCHOOL_MEDIA_MAX_BYTES) {
-      setLocalError("Image must be 5 MB or smaller.");
-      if (inputRef.current) {
-        inputRef.current.value = "";
-      }
-      return;
-    }
-    if (file.type && !file.type.startsWith("image/")) {
-      setLocalError("Choose an image file.");
+    const validationError = validateSchoolImageFile({
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    });
+    if (validationError) {
+      setLocalError(validationError);
       if (inputRef.current) {
         inputRef.current.value = "";
       }
@@ -243,7 +245,7 @@ export function SchoolImagePicker({
         ref={inputRef}
         id={inputId}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+        accept={SCHOOL_MEDIA_ACCEPT}
         className="sr-only"
         onChange={(event) => {
           void onFileChange(event.target.files);

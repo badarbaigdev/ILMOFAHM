@@ -2,12 +2,12 @@
 
 import { useActionState } from "react";
 
+import { BulkImportFormatGuide } from "@/features/schools/bulk-import/format-guide";
 import {
   type SchoolStudentImportActionState,
   commitSchoolStudentImportAction,
   dryRunSchoolStudentImportAction,
 } from "@/features/schools/students/import/actions";
-import { STUDENT_IMPORT_TEMPLATE_CSV } from "@/features/schools/students/import/parse-csv";
 import type {
   SchoolStudentImportBatchRow,
   SchoolStudentImportRow,
@@ -43,18 +43,6 @@ export function SchoolStudentImportPanel({
     initial,
   );
 
-  function downloadTemplate() {
-    const blob = new Blob([STUDENT_IMPORT_TEMPLATE_CSV + "\n"], {
-      type: "text/csv;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "ilmofahm-student-import-template.csv";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   function downloadErrorReport() {
     if (!activeBatch || activeRows.length === 0) return;
     const problemRows = activeRows.filter(
@@ -86,95 +74,120 @@ export function SchoolStudentImportPanel({
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <section aria-labelledby="student-import-heading">
-      <h2
-        id="student-import-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
-        Bulk import
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-muted">
-        Upload a CSV (Excel: File → Save As → CSV UTF-8). Dry-run validates rows
-        and flags duplicates; commit creates students and optional enrolments
-        when year/grade/section names match this school.
-      </p>
+  const step = activeBatch ? (activeBatch.status === "committed" ? 3 : 2) : 1;
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={downloadTemplate}
-          className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
-        >
-          Download CSV template
-        </button>
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+        {[
+          { n: 1, label: "Prepare file" },
+          { n: 2, label: "Validate upload" },
+          { n: 3, label: "Import students" },
+        ].map((item) => (
+          <span
+            key={item.n}
+            className={
+              step >= item.n
+                ? "inline-flex items-center gap-1.5 rounded-full bg-teal/10 px-2.5 py-1 text-teal"
+                : "inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1"
+            }
+          >
+            <span className="font-semibold">{item.n}</span>
+            {item.label}
+          </span>
+        ))}
       </div>
 
+      <p className="max-w-3xl text-sm text-muted">
+        Import students with optional class placement and parent/guardian phone
+        and contact details. We validate your file first; nothing is saved until
+        you confirm the import.
+      </p>
+
+      <BulkImportFormatGuide
+        templateId="students"
+        showPhotoNote
+        defaultOpen={!activeBatch}
+      />
+
       {canManage ? (
-        <form action={dryRunAction} className="mt-6 grid gap-4 sm:grid-cols-2">
-          <input type="hidden" name="school_id" value={schoolId} />
-          <label className="block text-sm sm:col-span-2">
-            <span className="text-muted">CSV file</span>
-            <input
-              type="file"
-              name="file"
-              accept=".csv,text/csv"
-              required
-              className="mt-1 block w-full text-sm text-ink file:mr-3 file:rounded-md file:border file:border-line file:bg-paper-elevated file:px-3 file:py-1.5"
-            />
-          </label>
-          <div>
+        <section
+          aria-labelledby="student-import-upload-heading"
+          className="rounded-lg border border-line bg-paper px-4 py-4"
+        >
+          <h2
+            id="student-import-upload-heading"
+            className="text-sm font-medium text-ink"
+          >
+            Step 2 · Upload for validation
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            We check student IDs, classes, and guardian columns before you
+            commit.
+          </p>
+          <form action={dryRunAction} className="mt-4 space-y-4">
+            <input type="hidden" name="school_id" value={schoolId} />
+            <label className="block text-sm">
+              <span className="text-muted">Your CSV file</span>
+              <input
+                type="file"
+                name="file"
+                accept=".csv,text/csv"
+                required
+                className="mt-2 block w-full max-w-lg text-sm text-ink file:mr-3 file:rounded-md file:border file:border-line file:bg-paper-elevated file:px-3 file:py-2 file:font-medium"
+              />
+            </label>
             <button
               type="submit"
               disabled={dryRunPending}
-              className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated disabled:opacity-60"
+              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
             >
-              {dryRunPending ? "Validating…" : "Upload & dry-run"}
+              {dryRunPending ? "Checking file…" : "Validate CSV"}
             </button>
-          </div>
-          {dryRunState.error ? (
-            <p role="alert" className="sm:col-span-2 text-sm text-red-700">
-              {dryRunState.error}
-            </p>
-          ) : null}
-        </form>
+            {dryRunState.error ? (
+              <p role="alert" className="text-sm text-red-700">
+                {dryRunState.error}
+              </p>
+            ) : null}
+          </form>
+        </section>
       ) : (
-        <p className="mt-4 text-sm text-muted">
+        <p className="text-sm text-muted">
           Only school owners and admins can import students.
         </p>
       )}
 
       {activeBatch ? (
-        <div className="mt-8 border-t border-line/70 pt-8">
-          <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-            Dry-run · {activeBatch.filename}
-          </h3>
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-muted uppercase">Rows</dt>
-              <dd className="mt-1 text-ink">{activeBatch.rowCount}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted uppercase">Valid</dt>
-              <dd className="mt-1 text-ink">{activeBatch.validCount}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted uppercase">Errors</dt>
-              <dd className="mt-1 text-ink">{activeBatch.errorCount}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted uppercase">Duplicates</dt>
-              <dd className="mt-1 text-ink">{activeBatch.duplicateCount}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted uppercase">Status</dt>
-              <dd className="mt-1 text-ink">{activeBatch.status}</dd>
-            </div>
+        <section
+          aria-labelledby="student-import-review-heading"
+          className="rounded-lg border border-line bg-paper px-4 py-4"
+        >
+          <h2
+            id="student-import-review-heading"
+            className="text-sm font-medium text-ink"
+          >
+            Step{" "}
+            {activeBatch.status === "committed"
+              ? "3 · Imported"
+              : "2 · Validation results"}
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            File:{" "}
+            <span className="font-medium text-ink">{activeBatch.filename}</span>
+          </p>
+
+          <dl className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <Stat label="Rows" value={activeBatch.rowCount} />
+            <Stat label="Ready" value={activeBatch.validCount} accent />
+            <Stat
+              label="Errors"
+              value={activeBatch.errorCount}
+              warn={activeBatch.errorCount > 0}
+            />
+            <Stat label="Duplicates" value={activeBatch.duplicateCount} />
+            <Stat label="Status" value={activeBatch.status} />
             {activeBatch.status === "committed" ? (
-              <div>
-                <dt className="text-xs text-muted uppercase">Imported</dt>
-                <dd className="mt-1 text-ink">{activeBatch.importedCount}</dd>
-              </div>
+              <Stat label="Imported" value={activeBatch.importedCount} accent />
             ) : null}
           </dl>
 
@@ -186,98 +199,155 @@ export function SchoolStudentImportPanel({
             <button
               type="button"
               onClick={downloadErrorReport}
-              className="mt-4 rounded-md border border-line px-3 py-1.5 text-sm text-ink"
+              className="mt-4 rounded-md border border-line px-3 py-1.5 text-sm text-ink hover:border-teal"
             >
-              Download error report
+              Download rows with issues
             </button>
           ) : null}
 
           {activeRows.length > 0 ? (
-            <ul className="mt-4 max-h-64 overflow-auto divide-y divide-line/70 border-y border-line/70 text-sm">
+            <ul className="mt-4 max-h-72 divide-y divide-line/70 overflow-auto rounded-md border border-line text-sm">
               {activeRows.slice(0, 50).map((row) => (
-                <li key={row.id} className="py-2">
-                  <span className="font-medium text-ink">
-                    Row {row.rowNumber}
-                  </span>
-                  <span className="ml-2 text-muted">
-                    {row.studentNumber ?? "—"} · {row.firstName ?? ""}{" "}
-                    {row.lastName ?? ""}
-                  </span>
-                  <span className="ml-2 text-muted">
-                    {row.validationStatus}
-                  </span>
+                <li key={row.id} className="px-3 py-2">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-medium text-ink">
+                      Row {row.rowNumber}
+                    </span>
+                    <span className="text-muted">
+                      {row.studentNumber ?? "—"} · {row.firstName ?? ""}{" "}
+                      {row.lastName ?? ""}
+                    </span>
+                    <StatusPill status={row.validationStatus} />
+                  </div>
+                  {row.guardianLabel ? (
+                    <p className="mt-0.5 text-xs text-muted">
+                      {row.guardianLabel}
+                    </p>
+                  ) : null}
                   {row.errorMessage ? (
-                    <p className="mt-0.5 text-red-700">{row.errorMessage}</p>
+                    <p className="mt-1 text-red-700">{row.errorMessage}</p>
                   ) : null}
                 </li>
               ))}
             </ul>
           ) : null}
           {activeRows.length > 50 ? (
-            <p className="mt-2 text-sm text-muted">
-              Showing first 50 rows. Download the error report for full detail.
-            </p>
+            <p className="mt-2 text-sm text-muted">Showing first 50 rows.</p>
           ) : null}
 
           {canManage &&
           activeBatch.status === "dry_run" &&
           activeBatch.validCount > 0 ? (
-            <form action={commitAction} className="mt-6">
-              <input type="hidden" name="school_id" value={schoolId} />
-              <input type="hidden" name="batch_id" value={activeBatch.id} />
-              <button
-                type="submit"
-                disabled={commitPending}
-                className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated disabled:opacity-60"
-              >
-                {commitPending
-                  ? "Importing…"
-                  : `Commit ${activeBatch.validCount} valid row${activeBatch.validCount === 1 ? "" : "s"}`}
-              </button>
-              {commitState.error ? (
-                <p role="alert" className="mt-3 text-sm text-red-700">
-                  {commitState.error}
-                </p>
-              ) : null}
-              {commitState.success ? (
-                <p role="status" className="mt-3 text-sm text-teal">
-                  {commitState.success}
-                </p>
-              ) : null}
-            </form>
+            <section className="mt-6 border-t border-line pt-4">
+              <h3 className="text-sm font-medium text-ink">
+                Step 3 · Confirm import
+              </h3>
+              <p className="mt-1 text-sm text-muted">
+                This creates {activeBatch.validCount} student
+                {activeBatch.validCount === 1 ? "" : "s"} and links guardians
+                where you provided them.
+              </p>
+              <form action={commitAction} className="mt-3">
+                <input type="hidden" name="school_id" value={schoolId} />
+                <input type="hidden" name="batch_id" value={activeBatch.id} />
+                <button
+                  type="submit"
+                  disabled={commitPending}
+                  className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated disabled:opacity-60"
+                >
+                  {commitPending
+                    ? "Importing…"
+                    : `Import ${activeBatch.validCount} student${activeBatch.validCount === 1 ? "" : "s"}`}
+                </button>
+                {commitState.error ? (
+                  <p role="alert" className="mt-3 text-sm text-red-700">
+                    {commitState.error}
+                  </p>
+                ) : null}
+                {commitState.success ? (
+                  <p role="status" className="mt-3 text-sm text-teal">
+                    {commitState.success}
+                  </p>
+                ) : null}
+              </form>
+            </section>
           ) : null}
-
-          {commitState.success && activeBatch.status === "committed" ? (
-            <p role="status" className="mt-3 text-sm text-teal">
-              {commitState.success}
-            </p>
-          ) : null}
-        </div>
+        </section>
       ) : null}
 
       {batches.length > 0 ? (
-        <div className="mt-8">
-          <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-            Recent imports
-          </h3>
-          <ul className="mt-3 divide-y divide-line/70 border-y border-line/70 text-sm">
+        <section aria-labelledby="student-import-history-heading">
+          <h2
+            id="student-import-history-heading"
+            className="text-xs font-semibold tracking-wide text-muted uppercase"
+          >
+            Previous uploads
+          </h2>
+          <ul className="mt-2 divide-y divide-line/70 rounded-md border border-line text-sm">
             {batches.map((batch) => (
-              <li key={batch.id} className="py-2">
+              <li key={batch.id} className="px-3 py-2">
                 <a
                   href={`/school/students?school=${schoolId}&section=import&import=${batch.id}`}
-                  className="font-medium text-ink no-underline hover:underline"
+                  className="font-medium text-teal no-underline hover:underline"
                 >
                   {batch.filename}
                 </a>
                 <span className="ml-2 text-muted">
-                  {batch.status} · {batch.validCount}/{batch.rowCount} valid
+                  {batch.status} · {batch.validCount}/{batch.rowCount} ready
                 </span>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
-    </section>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  accent,
+  warn,
+}: {
+  label: string;
+  value: string | number;
+  accent?: boolean;
+  warn?: boolean;
+}) {
+  return (
+    <div className="rounded-md bg-paper-elevated px-3 py-2">
+      <dt className="text-[0.65rem] font-medium tracking-wide text-muted uppercase">
+        {label}
+      </dt>
+      <dd
+        className={
+          warn
+            ? "mt-0.5 text-lg font-semibold text-red-700"
+            : accent
+              ? "mt-0.5 text-lg font-semibold text-teal"
+              : "mt-0.5 text-lg font-semibold text-ink"
+        }
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function StatusPill({ status }: { status: string }) {
+  const tone =
+    status === "valid" || status === "imported"
+      ? "bg-teal/10 text-teal"
+      : status === "duplicate"
+        ? "bg-amber-100 text-amber-900"
+        : "bg-red-50 text-red-800";
+  return (
+    <span
+      className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase ${tone}`}
+    >
+      {status}
+    </span>
   );
 }
 
