@@ -24,6 +24,7 @@ export type SchoolStudentImportRow = {
   studentNumber: string | null;
   firstName: string | null;
   lastName: string | null;
+  guardianLabel: string | null;
   validationStatus: string;
   errorMessage: string | null;
 };
@@ -62,30 +63,90 @@ export async function listSchoolStudentImportBatches(
   }));
 }
 
+const IMPORT_ROW_SELECT_BASE =
+  "id, batch_id, row_number, student_number, first_name, last_name, validation_status, error_message";
+
+const IMPORT_ROW_SELECT_WITH_GUARDIAN = `${IMPORT_ROW_SELECT_BASE}, guardian_first_name, guardian_last_name, guardian_phone, guardian_email`;
+
+type ImportRowDb = {
+  id: string;
+  batch_id: string;
+  row_number: number;
+  student_number: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  guardian_first_name?: string | null;
+  guardian_last_name?: string | null;
+  guardian_phone?: string | null;
+  guardian_email?: string | null;
+  validation_status: string;
+  error_message: string | null;
+};
+
+function isMissingGuardianColumnError(error: {
+  code?: string;
+  message?: string;
+}): boolean {
+  return (
+    error.code === "42703" ||
+    (error.message?.includes("guardian_") ?? false) ||
+    (error.message?.includes("schema cache") ?? false)
+  );
+}
+
 export async function listSchoolStudentImportRows(
   supabase: SupabaseClient,
   batchId: string,
 ): Promise<SchoolStudentImportRow[]> {
-  const { data, error } = await supabase
+  let data: ImportRowDb[] | null = null;
+  let error: { code?: string; message?: string } | null = null;
+
+  const withGuardian = await supabase
     .from("school_student_import_rows")
-    .select(
-      "id, batch_id, row_number, student_number, first_name, last_name, validation_status, error_message",
-    )
+    .select(IMPORT_ROW_SELECT_WITH_GUARDIAN)
     .eq("batch_id", batchId)
     .order("row_number", { ascending: true });
+
+  data = withGuardian.data as ImportRowDb[] | null;
+  error = withGuardian.error;
+
+  if (error && isMissingGuardianColumnError(error)) {
+    const fallback = await supabase
+      .from("school_student_import_rows")
+      .select(IMPORT_ROW_SELECT_BASE)
+      .eq("batch_id", batchId)
+      .order("row_number", { ascending: true });
+    data = fallback.data as ImportRowDb[] | null;
+    error = fallback.error;
+  }
 
   if (error) {
     throw new Error("Could not load import rows.");
   }
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    batchId: row.batch_id,
-    rowNumber: row.row_number,
-    studentNumber: row.student_number,
-    firstName: row.first_name,
-    lastName: row.last_name,
-    validationStatus: row.validation_status,
-    errorMessage: row.error_message,
-  }));
+  return (data ?? []).map((row) => {
+    const guardianName = [row.guardian_first_name, row.guardian_last_name]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+    const guardianContact = row.guardian_phone ?? row.guardian_email ?? null;
+    const guardianLabel =
+      guardianName || guardianContact
+        ? [guardianName ? `Guardian: ${guardianName}` : null, guardianContact]
+            .filter(Boolean)
+            .join(" · ")
+        : null;
+
+    return {
+      id: row.id,
+      batchId: row.batch_id,
+      rowNumber: row.row_number,
+      studentNumber: row.student_number,
+      firstName: row.first_name,
+      lastName: row.last_name,
+      guardianLabel,
+      validationStatus: row.validation_status,
+      errorMessage: row.error_message,
+    };
+  });
 }

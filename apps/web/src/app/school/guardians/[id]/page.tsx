@@ -1,20 +1,19 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+
+import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import {
   authorizeSchool,
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import {
   getSchoolGuardian,
   listSchoolStudentGuardians,
 } from "@/features/schools/guardians/queries";
 import { SchoolGuardianProfilePanel } from "@/features/schools/guardians/guardian-profile-panel";
 import { listSchoolStudents } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -28,30 +27,16 @@ export default async function SchoolGuardianProfilePage({
   const { id: guardianId } = await params;
   const query = await searchParams;
   const requestedSchoolId = query.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/guardians/[id]?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/guardians/[id]";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/guardians/${guardianId}?school=${encodeURIComponent(requestedSchoolId)}`
-      : `/school/guardians/${guardianId}`;
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return <ProfileError title="Guardian" message="Could not load guardian." />;
   }
+
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -106,14 +91,17 @@ export default async function SchoolGuardianProfilePage({
         tabIndex={-1}
         className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
       >
-        <p className="text-sm text-muted">
-          <Link
-            href={`/school/guardians?school=${active.school.id}`}
-            className="text-ink underline-offset-2 hover:underline"
-          >
-            Guardians
-          </Link>
-        </p>
+        <SchoolConsoleBreadcrumbs
+          schoolId={active.school.id}
+          schoolName={active.school.name}
+          segments={[
+            {
+              label: "Guardians",
+              href: `/school/guardians?school=${active.school.id}`,
+            },
+            { label: "Not found" },
+          ]}
+        />
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
           Guardian not found
         </h1>
@@ -145,23 +133,17 @@ export default async function SchoolGuardianProfilePage({
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          {active.school.name}
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        <Link
-          href={`/school/guardians?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          Guardians
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        Profile
-      </p>
+      <SchoolConsoleBreadcrumbs
+        schoolId={active.school.id}
+        schoolName={active.school.name}
+        segments={[
+          {
+            label: "Guardians",
+            href: `/school/guardians?school=${active.school.id}`,
+          },
+          { label: "Profile" },
+        ]}
+      />
       <div className="mt-4">
         <SchoolGuardianProfilePanel
           schoolId={active.school.id}

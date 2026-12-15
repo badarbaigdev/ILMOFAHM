@@ -12,6 +12,14 @@ export const SCHOOL_MEDIA_ALLOWED_TYPES = new Set([
   "image/gif",
 ]);
 
+export const SCHOOL_MEDIA_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif";
+
+export const SCHOOL_MEDIA_HELP_TEXT = "JPEG, PNG, WebP, or GIF · up to 5 MB";
+
+export const SCHOOL_MEDIA_PHOTO_BULK_NOTE =
+  "Profile photos are not included in bulk CSV files.";
+
 const EXT_TO_MIME: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -30,6 +38,24 @@ export function inferImageMimeType(
   }
   const ext = fileName.split(".").pop()?.trim().toLowerCase() ?? "";
   return EXT_TO_MIME[ext] ?? null;
+}
+
+export function validateSchoolImageFile(input: {
+  name: string;
+  size: number;
+  type: string;
+}): string | null {
+  if (!input.size) {
+    return "Choose an image file.";
+  }
+  if (input.size > SCHOOL_MEDIA_MAX_BYTES) {
+    return "Image must be 5 MB or smaller.";
+  }
+  const contentType = inferImageMimeType(input.name, input.type);
+  if (!contentType || !SCHOOL_MEDIA_ALLOWED_TYPES.has(contentType)) {
+    return "Use a JPEG, PNG, WebP, or GIF image.";
+  }
+  return null;
 }
 
 export type FormImageFile = {

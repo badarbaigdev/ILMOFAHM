@@ -17,6 +17,8 @@ export const SCHOOL_PERMISSIONS = [
   "campus.read",
   "campus.manage",
   "academic.read",
+  /** Grades and sections (classes) — owners, admins, and teachers. */
+  "academic.structure.manage",
   "academic.manage",
   "student.read",
   "student.manage",
@@ -34,6 +36,11 @@ export const SCHOOL_PERMISSIONS = [
   "exam.manage",
   "inventory.read",
   "inventory.manage",
+  /** School activity log (attendance marked, reminders) — owners and admins. */
+  "school.log.read",
+  "leave.read",
+  "leave.apply",
+  "leave.review",
 ] as const;
 
 export type SchoolPermission = (typeof SCHOOL_PERMISSIONS)[number];
@@ -59,11 +66,14 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
     "exam.read",
     "inventory.read",
     "inventory.manage",
+    "leave.read",
+    "leave.apply",
   ],
   teacher: [
     "school.read",
     "campus.read",
     "academic.read",
+    "academic.structure.manage",
     "student.read",
     "student.manage",
     "guardian.read",
@@ -73,6 +83,8 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
     "attendance.read",
     "attendance.manage",
     "exam.read",
+    "leave.read",
+    "leave.apply",
   ],
   accountant: ["school.read", "student.read", "fee.read", "fee.manage"],
 };

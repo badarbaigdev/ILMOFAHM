@@ -14,15 +14,13 @@ import {
   schoolBrandLogoUrl,
   schoolBrandName,
 } from "@/features/schools/branding";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
 import {
   listSchoolRooms,
   listSchoolTimetableEntries,
 } from "@/features/schools/timetable/queries";
 import { SchoolTimetablePanel } from "@/features/schools/timetable/timetable-panel";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{
@@ -37,28 +35,12 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
   const requestedSchoolId = params.school?.trim() ?? "";
   const initialSectionId = params.section?.trim() ?? "";
   const initialTeacherId = params.teacher?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/timetable?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/timetable";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/timetable?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/timetable";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -72,6 +54,7 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (

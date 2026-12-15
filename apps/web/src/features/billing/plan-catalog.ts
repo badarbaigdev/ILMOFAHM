@@ -6,6 +6,9 @@
 
 export type PlanId = "demo" | "basic" | "premium" | "custom";
 
+/** SaaS plan assigned to newly registered schools when none is specified. */
+export const DEFAULT_INSTITUTION_PLAN_ID: PlanId = "basic";
+
 export type PlanModuleKey =
   | "students"
   | "teachers"
@@ -198,6 +201,23 @@ export function isPlanId(value: string): value is PlanId {
 
 export function getCatalogPlan(id: string): CatalogPlan | null {
   return PLAN_CATALOG.find((p) => p.id === id) ?? null;
+}
+
+export type SchoolPlanVariant = {
+  planId: PlanId;
+  planName: string;
+};
+
+export function resolveSchoolPlanVariant(input: {
+  planId: string;
+  planName: string;
+}): SchoolPlanVariant | null {
+  if (!isPlanId(input.planId)) return null;
+  const catalog = getCatalogPlan(input.planId);
+  return {
+    planId: input.planId,
+    planName: catalog?.name ?? input.planName,
+  };
 }
 
 export function classifyPlanChange(

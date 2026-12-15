@@ -13,15 +13,15 @@ describe("splitCsvLine", () => {
 describe("parseStudentImportCsv", () => {
   it("parses a valid template-shaped file", () => {
     const csv = [
-      "student_number,first_name,last_name,date_of_birth,gender,academic_year_name,grade_name,section_name",
-      "STU-001,Sara,Ali,2015-05-01,female,2026-27,Grade 1,A",
+      "student_number,first_name,last_name,guardian_first_name,guardian_last_name,guardian_phone",
+      "STU-001,Sara,Ali,Fatima,Ali,+92 300 1112233",
     ].join("\n");
     const result = parseStudentImportCsv(csv);
     assert.equal(result.ok, true);
     if (result.ok) {
       assert.equal(result.rows.length, 1);
       assert.equal(result.rows[0]?.studentNumber, "STU-001");
-      assert.equal(result.rows[0]?.academicYearName, "2026-27");
+      assert.equal(result.rows[0]?.guardianPhone, "+92 300 1112233");
     }
   });
 

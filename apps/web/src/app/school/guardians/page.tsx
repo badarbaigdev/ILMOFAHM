@@ -1,20 +1,19 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+
+import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import {
   authorizeSchool,
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGuardiansPanel } from "@/features/schools/guardians/guardians-panel";
 import {
   listSchoolGuardians,
   listSchoolStudentGuardians,
 } from "@/features/schools/guardians/queries";
 import { listSchoolStudents } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -23,28 +22,12 @@ type PageProps = {
 export default async function SchoolGuardiansPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/guardians?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/guardians";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/guardians?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/guardians";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -60,6 +43,7 @@ export default async function SchoolGuardiansPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -141,16 +125,11 @@ export default async function SchoolGuardiansPage({ searchParams }: PageProps) {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          {active.school.name}
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        Guardians
-      </p>
+      <SchoolConsoleBreadcrumbs
+        schoolId={active.school.id}
+        schoolName={active.school.name}
+        segments={[{ label: "Guardians" }]}
+      />
       <div className="mt-3">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">
           Guardians

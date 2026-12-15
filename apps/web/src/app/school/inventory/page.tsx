@@ -9,14 +9,12 @@ import {
   schoolBrandLogoUrl,
   schoolBrandName,
 } from "@/features/schools/branding";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolInventoryPanel } from "@/features/schools/inventory/inventory-panel";
 import {
   listSchoolInventoryItems,
   listSchoolInventoryMovements,
 } from "@/features/schools/inventory/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -25,28 +23,12 @@ type PageProps = {
 export default async function SchoolInventoryPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/inventory?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/inventory";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/inventory?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/inventory";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -60,6 +42,7 @@ export default async function SchoolInventoryPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -119,8 +102,8 @@ export default async function SchoolInventoryPage({ searchParams }: PageProps) {
       >
         <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load inventory data. Apply the latest database migrations
-          and try again.
+          We couldn&apos;t load inventory right now. Please try again in a
+          moment.
         </p>
       </main>
     );

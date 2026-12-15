@@ -4,23 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
+import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
+import { hrefWithSchoolScope } from "@/components/shell/console-nav-model";
+import {
+  ConsoleHeaderSearch,
+  ConsoleNotificationsBell,
+} from "@/components/shell/console-header-actions";
+import { ConsolePoweredByFooter } from "@/components/shell/console-powered-by-footer";
 import { ToastHost } from "@/components/ui/toast";
+import {
+  ConsolePlatformBrand,
+  ConsolePlatformBrandSidebarFooter,
+} from "@/components/shell/platform-brand";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
-import { brand } from "@/lib/brand";
 
-export type ConsoleNavItem = {
-  href: string;
-  label: string;
-  /** When true, only the exact pathname matches (dashboard roots). */
-  exact?: boolean;
-  /** Shown but not navigable (e.g. school prospect before approval). */
-  disabled?: boolean;
-};
-
-export type ConsoleNavGroup = {
-  label: string;
-  items: ConsoleNavItem[];
-};
+export type {
+  ConsoleNavGroup,
+  ConsoleNavItem,
+} from "@/components/shell/console-nav-model";
+export { isConsoleNavActive } from "@/components/shell/console-nav-model";
 
 type Props = {
   variant: "school" | "platform";
@@ -35,29 +38,6 @@ type Props = {
   /** When set (platform support session), school nav links keep this tenant in the query. */
   schoolScopeId?: string;
 };
-
-function hrefWithSchoolScope(href: string, schoolId?: string): string {
-  if (!schoolId || !href.startsWith("/school")) {
-    return href;
-  }
-  const hashIdx = href.indexOf("#");
-  const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
-  const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
-  const [path, search = ""] = withoutHash.split("?");
-  const params = new URLSearchParams(search);
-  params.set("school", schoolId);
-  return `${path}?${params.toString()}${hash}`;
-}
-
-export function isConsoleNavActive(
-  pathname: string,
-  item: ConsoleNavItem,
-): boolean {
-  if (item.exact) {
-    return pathname === item.href;
-  }
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
 
 /**
  * Shared EduDash-style console chrome for school and platform portals.
@@ -83,10 +63,14 @@ export function ConsoleShell({
   const scopedAccountHref = accountHref
     ? hrefWithSchoolScope(accountHref, schoolScopeId)
     : undefined;
-  const flatItems = navGroups.flatMap((g) => g.items);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
   const schoolBrand =
-    variant === "school" ? brandLabel?.trim() || "School console" : null;
-  const initials =
+    variant === "school" ? brandLabel?.trim() || "School" : null;
+  const userInitials =
     userLabel
       .split(/\s+/)
       .map((p) => p[0])
@@ -95,196 +79,182 @@ export function ConsoleShell({
       .toUpperCase() || "U";
 
   return (
-    <div className="flex h-dvh max-h-dvh overflow-hidden bg-[#eef1f4] text-ink">
+    <div className="console-app-shell fixed inset-0 z-0 flex overflow-hidden bg-[#eef1f4] text-ink">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <aside className="hidden h-full max-h-dvh w-64 shrink-0 flex-col bg-[#1a222b] text-white lg:flex">
+      <aside className="hidden h-full max-h-dvh min-h-0 w-64 shrink-0 flex flex-col bg-[#1a222b] text-white lg:flex">
         <div className="shrink-0 border-b border-white/10 px-5 py-5">
-          <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal-bright uppercase">
-            {brand.productName}
-          </p>
-          <Link
-            href={homeHref}
-            className="mt-2 flex items-center gap-2.5 no-underline"
+          {variant === "school" ? (
+            <Link
+              href={homeHref}
+              className="flex items-center gap-3 no-underline"
+              aria-label={schoolBrand ?? "School home"}
+            >
+              <SchoolLogo
+                schoolName={schoolBrand ?? "School"}
+                logoUrl={brandLogoUrl}
+                size="lg"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold leading-tight text-white">
+                  {schoolBrand}
+                </p>
+                <p className="mt-1 text-[0.65rem] text-white/55">
+                  School console
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <ConsolePlatformBrand href={homeHref} subtitle="Platform console" />
+          )}
+        </div>
+
+        <nav
+          aria-label={variant === "platform" ? "Platform" : "School"}
+          className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
+        >
+          <ConsoleNavGroups
+            groups={navGroups}
+            pathname={pathname}
+            schoolScopeId={schoolScopeId}
+          />
+        </nav>
+
+        <ConsolePlatformBrandSidebarFooter />
+      </aside>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex shrink-0 items-center gap-3 border-b border-white/10 bg-[#1a222b] px-3 py-2.5 text-white sm:px-4 lg:px-5">
+          <button
+            type="button"
+            className="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-medium text-white hover:bg-white/10 lg:hidden"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen((v) => !v)}
           >
-            {variant === "school" ? (
+            Menu
+          </button>
+
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <ConsoleHeaderSearch
+              variant={variant}
+              schoolScopeId={schoolScopeId}
+            />
+            <ConsoleNotificationsBell />
+            {variant === "platform" ? (
+              <Link
+                href="/"
+                className="hidden text-sm text-white/65 no-underline hover:text-white xl:inline"
+              >
+                Public site
+              </Link>
+            ) : null}
+            <AccountMenu
+              userLabel={userLabel}
+              userRole={userRole}
+              initials={userInitials}
+              accountHref={scopedAccountHref}
+              signOutAction={signOutAction}
+              tone="dark"
+              compact
+            />
+          </div>
+        </header>
+
+        {mobileNavOpen ? (
+          <MobileNavDrawer
+            variant={variant}
+            navGroups={navGroups}
+            pathname={pathname}
+            schoolBrand={schoolBrand}
+            brandLogoUrl={brandLogoUrl}
+            schoolScopeId={schoolScopeId}
+            onClose={() => setMobileNavOpen(false)}
+          />
+        ) : null}
+
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
+          {children}
+        </div>
+        <ConsolePoweredByFooter />
+        <ToastHost />
+      </div>
+    </div>
+  );
+}
+
+function MobileNavDrawer({
+  variant,
+  navGroups,
+  pathname,
+  schoolBrand,
+  brandLogoUrl,
+  schoolScopeId,
+  onClose,
+}: {
+  variant: "school" | "platform";
+  navGroups: ConsoleNavGroup[];
+  pathname: string;
+  schoolBrand: string | null;
+  brandLogoUrl?: string | null;
+  schoolScopeId?: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        aria-label="Close menu"
+        className="fixed inset-0 z-40 bg-ink/40"
+        onClick={onClose}
+      />
+      <div className="fixed inset-x-0 top-0 z-50 flex max-h-[min(85dvh,32rem)] flex-col rounded-b-xl border-b border-white/10 bg-[#1a222b] text-white shadow-lg">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
+          {variant === "school" ? (
+            <Link
+              href={hrefWithSchoolScope("/school", schoolScopeId)}
+              className="flex min-w-0 flex-1 items-center gap-2.5 no-underline"
+              onClick={onClose}
+            >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
                 logoUrl={brandLogoUrl}
                 size="sm"
               />
-            ) : null}
-            <span className="min-w-0 text-lg font-semibold tracking-tight text-white">
-              {variant === "platform" ? "Platform console" : schoolBrand}
-            </span>
-          </Link>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-5 py-4">
-          <div
-            aria-hidden
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-sm font-semibold"
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-white">
+                  {schoolBrand}
+                </p>
+                <p className="text-[0.65rem] text-white/55">School console</p>
+              </div>
+            </Link>
+          ) : (
+            <ConsolePlatformBrand
+              href="/platform"
+              subtitle="Platform console"
+            />
+          )}
+          <button
+            type="button"
+            className="shrink-0 rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
+            onClick={onClose}
           >
-            {initials}
-          </div>
-          <div className="min-w-0">
-            {variant === "school" && scopedAccountHref ? (
-              <Link
-                href={scopedAccountHref}
-                className="block truncate text-sm font-medium text-white no-underline hover:underline"
-              >
-                {userLabel}
-              </Link>
-            ) : (
-              <p className="truncate text-sm font-medium">{userLabel}</p>
-            )}
-            <p className="text-xs text-white/60">{userRole}</p>
-          </div>
+            Close
+          </button>
         </div>
-
         <nav
           aria-label={variant === "platform" ? "Platform" : "School"}
-          className="flex-1 overflow-y-auto px-3 py-4"
+          className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
         >
-          {navGroups.map((group) => (
-            <div key={group.label} className="mb-5">
-              <p className="px-2 text-[0.65rem] font-semibold tracking-[0.14em] text-white/40 uppercase">
-                {group.label}
-              </p>
-              <ul className="mt-2 space-y-0.5">
-                {group.items.map((item) => {
-                  const active =
-                    !item.disabled && isConsoleNavActive(pathname, item);
-                  return (
-                    <li key={item.href}>
-                      {item.disabled ? (
-                        <span
-                          className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-white/35"
-                          aria-disabled="true"
-                        >
-                          {item.label}
-                        </span>
-                      ) : (
-                        <Link
-                          href={hrefWithSchoolScope(item.href, schoolScopeId)}
-                          prefetch={false}
-                          aria-current={active ? "page" : undefined}
-                          className={
-                            active
-                              ? "block rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline"
-                              : "block rounded-md px-3 py-2 text-sm text-white/75 no-underline hover:bg-white/5 hover:text-white"
-                          }
-                        >
-                          {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          <ConsoleNavGroups
+            groups={navGroups}
+            pathname={pathname}
+            schoolScopeId={schoolScopeId}
+            onNavigate={onClose}
+          />
         </nav>
-
-        <div className="shrink-0 border-t border-white/10 px-5 py-3">
-          {variant === "school" && scopedAccountHref ? (
-            <Link
-              href={scopedAccountHref}
-              className="mb-2 block text-xs text-white/60 no-underline underline-offset-2 hover:text-white hover:underline"
-            >
-              Account
-            </Link>
-          ) : null}
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="text-xs text-white/60 underline-offset-2 hover:text-white hover:underline"
-            >
-              Sign out
-            </button>
-          </form>
-        </div>
-      </aside>
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {variant === "platform" ? (
-          <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
-            <div className="min-w-0 flex-1">
-              <label className="sr-only" htmlFor="console-search">
-                Search
-              </label>
-              <input
-                id="console-search"
-                type="search"
-                placeholder="Search schools, requests…"
-                className="w-full max-w-md rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
-              />
-            </div>
-            <Link
-              href="/"
-              className="text-sm text-muted no-underline hover:text-ink"
-            >
-              Public site
-            </Link>
-            <form action={signOutAction} className="lg:hidden">
-              <button
-                type="submit"
-                className="text-sm text-ink underline-offset-2 hover:underline"
-              >
-                Sign out
-              </button>
-            </form>
-          </header>
-        ) : (
-          <header className="flex shrink-0 items-center justify-end border-b border-line bg-paper-elevated px-3 py-3 sm:px-4 lg:px-5">
-            <AccountMenu
-              userLabel={userLabel}
-              accountHref={scopedAccountHref}
-              signOutAction={signOutAction}
-            />
-          </header>
-        )}
-
-        <nav
-          aria-label="Mobile modules"
-          className="flex shrink-0 gap-2 overflow-x-auto border-b border-line bg-paper-elevated px-3 py-2 sm:px-4 lg:hidden"
-        >
-          {flatItems.map((item) => {
-            const active = !item.disabled && isConsoleNavActive(pathname, item);
-            if (item.disabled) {
-              return (
-                <span
-                  key={item.href}
-                  aria-disabled="true"
-                  className="shrink-0 cursor-not-allowed rounded-md border border-line/60 px-3 py-1.5 text-xs text-muted"
-                >
-                  {item.label}
-                </span>
-              );
-            }
-            return (
-              <Link
-                key={item.href}
-                href={hrefWithSchoolScope(item.href, schoolScopeId)}
-                prefetch={false}
-                className={
-                  active
-                    ? "shrink-0 rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-paper-elevated no-underline"
-                    : "shrink-0 rounded-md border border-line px-3 py-1.5 text-xs text-ink no-underline"
-                }
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-          {children}
-        </div>
-        <ToastHost />
+        <ConsolePlatformBrandSidebarFooter />
       </div>
     </div>
   );
@@ -292,13 +262,32 @@ export function ConsoleShell({
 
 function AccountMenu({
   userLabel,
+  userRole,
+  initials,
   accountHref,
   signOutAction,
+  tone = "light",
+  compact = false,
 }: {
   userLabel: string;
+  userRole: string;
+  initials: string;
   accountHref?: string;
   signOutAction: (formData: FormData) => void | Promise<void>;
+  tone?: "light" | "dark";
+  compact?: boolean;
 }) {
+  const triggerClass = compact
+    ? tone === "dark"
+      ? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition hover:border-teal-bright/40 hover:bg-white/10"
+      : "inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/80 bg-paper text-ink shadow-sm transition hover:border-teal/35"
+    : tone === "dark"
+      ? "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-2.5 text-left text-sm text-white shadow-sm transition hover:border-teal-bright/40 hover:bg-white/10 sm:max-w-[18rem] sm:gap-2.5 sm:pr-3"
+      : "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-line/80 bg-paper py-1 pl-1 pr-2.5 text-left text-sm text-ink shadow-sm transition hover:border-teal/35 hover:shadow-md sm:max-w-[18rem] sm:gap-2.5 sm:pr-3";
+  const ringClass =
+    tone === "dark" ? "ring-2 ring-[#1a222b]" : "ring-2 ring-paper-elevated";
+  const roleTextClass = tone === "dark" ? "text-white/55" : "text-muted";
+  const chevronClass = tone === "dark" ? "text-white/50" : "text-muted";
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -329,38 +318,81 @@ function AccountMenu({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+        className={triggerClass}
+        aria-label={compact ? `Account menu for ${userLabel}` : undefined}
       >
-        <span className="max-w-[10rem] truncate">{userLabel}</span>
-        <span aria-hidden className="text-muted">
-          ▾
+        <span
+          aria-hidden={!compact}
+          className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal to-[#0f5c56] font-semibold text-white ${compact ? "h-7 w-7 text-[0.65rem]" : `h-9 w-9 text-xs ${ringClass}`}`}
+        >
+          {initials}
         </span>
+        {compact ? null : (
+          <>
+            <span className="hidden min-w-0 flex-1 sm:block">
+              <span className="block truncate text-sm font-medium leading-tight">
+                {userLabel}
+              </span>
+              <span
+                className={`block truncate text-[0.65rem] leading-tight capitalize ${roleTextClass}`}
+              >
+                {userRole}
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={`hidden shrink-0 text-[0.6rem] transition sm:inline ${chevronClass} ${open ? "rotate-180" : ""}`}
+            >
+              ▾
+            </span>
+          </>
+        )}
       </button>
       {open ? (
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-30 mt-1 min-w-[11rem] rounded-md border border-line bg-paper-elevated py-1 shadow-md"
+          className="absolute right-0 z-30 mt-2 w-[min(100vw-1.5rem,16rem)] overflow-hidden rounded-xl border border-line bg-paper-elevated shadow-lg"
         >
-          {accountHref ? (
-            <Link
-              href={accountHref}
-              role="menuitem"
-              className="block px-3 py-2 text-sm text-ink no-underline hover:bg-paper"
-              onClick={() => setOpen(false)}
-            >
-              View profile
-            </Link>
-          ) : null}
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              role="menuitem"
-              className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
-            >
-              Sign out
-            </button>
-          </form>
+          <div className="border-b border-line bg-paper px-4 py-3">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal to-[#0f5c56] text-sm font-semibold text-white"
+              >
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-ink">
+                  {userLabel}
+                </p>
+                <p className="truncate text-xs text-muted capitalize">
+                  {userRole}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-1.5">
+            {accountHref ? (
+              <Link
+                href={accountHref}
+                role="menuitem"
+                className="block rounded-lg px-3 py-2.5 text-sm text-ink no-underline hover:bg-paper"
+                onClick={() => setOpen(false)}
+              >
+                Account settings
+              </Link>
+            ) : null}
+            <form action={signOutAction}>
+              <button
+                type="submit"
+                role="menuitem"
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-paper"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
         </div>
       ) : null}
     </div>

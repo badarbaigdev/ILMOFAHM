@@ -6,6 +6,7 @@ import {
   isInstitutionType,
   supportsAcademy,
   supportsSchool,
+  supportsSchoolWorkflows,
 } from "./mode";
 
 describe("institution mode", () => {
@@ -20,6 +21,12 @@ describe("institution mode", () => {
     assert.equal(supportsSchool("school"), true);
     assert.equal(supportsSchool("both"), true);
     assert.equal(supportsSchool("academy"), false);
+  });
+
+  it("enables school console ERP for academy tenants", () => {
+    assert.equal(supportsSchoolWorkflows("school"), true);
+    assert.equal(supportsSchoolWorkflows("both"), true);
+    assert.equal(supportsSchoolWorkflows("academy"), true);
   });
 
   it("gates academy workflows by operating mode", () => {

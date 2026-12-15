@@ -14,6 +14,9 @@ import type {
 } from "@/features/schools/billing/queries";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 import { classifyPlanChange, isPlanId } from "@/features/billing/plan-catalog";
+import { formatModuleEntitlementLines } from "@/features/schools/billing/entitlements";
+import { schoolUserMessages } from "@/features/schools/ui/user-messages";
+import { PlanUpgradeRequestForm } from "@/features/schools/billing/plan-upgrade-request-form";
 
 const initial: SchoolBillingActionState = { error: null, success: null };
 
@@ -62,6 +65,9 @@ export function SchoolBillingPanel({
 
   const pending = requests.find((r) => r.status === "pending") ?? null;
   const currentPlanId = current?.planId ?? "";
+  const canRequestChanges = Boolean(
+    canManage && current?.subscriptionId && !pending,
+  );
 
   const upgradePlans = plans.filter((p) => {
     if (!currentPlanId) return p.id !== "demo";
@@ -97,6 +103,31 @@ export function SchoolBillingPanel({
                 <li key={line}>{line}</li>
               ))}
             </ul>
+            {formatModuleEntitlementLines(current.entitlements).length > 0 ? (
+              <div className="mt-3">
+                <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                  Enabled modules
+                </p>
+                <ul className="mt-1 flex flex-wrap gap-1.5">
+                  {formatModuleEntitlementLines(current.entitlements).map(
+                    (label) => (
+                      <li
+                        key={label}
+                        className="rounded-full border border-line bg-paper px-2 py-0.5 text-xs text-ink"
+                      >
+                        {label}
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </div>
+            ) : null}
+            {current.isDefaultAssigned ? (
+              <p className="mt-2 text-xs text-muted">
+                New schools start on {current.planName}. You can request an
+                upgrade when you are ready.
+              </p>
+            ) : null}
             {current.highlights.length > 0 ? (
               <ul className="mt-3 space-y-1 text-sm text-muted">
                 {current.highlights.map((h) => (
@@ -116,8 +147,8 @@ export function SchoolBillingPanel({
           </div>
         ) : (
           <p className="mt-4 text-sm text-muted">
-            No current SaaS subscription is attached yet. Contact platform
-            support after provisioning.
+            We could not find an active plan for your school yet. Refresh this
+            page, or contact ILMOFAHM support if it continues.
           </p>
         )}
       </section>
@@ -162,15 +193,15 @@ export function SchoolBillingPanel({
         </section>
       ) : null}
 
-      {canManage && current && !pending ? (
+      {canRequestChanges ? (
         <section className="space-y-6">
           <div className="rounded-2xl border border-line bg-paper-elevated p-5">
             <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
               Request upgrade
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Platform operators approve changes manually. Your plan stays the
-              same until approved.
+              Our team reviews plan changes manually. Your plan stays the same
+              until approved.
             </p>
             {upgradePlans.length === 0 ? (
               <p className="mt-4 text-sm text-muted">
@@ -178,51 +209,14 @@ export function SchoolBillingPanel({
                 sales for further options.
               </p>
             ) : (
-              <form action={requestAction} className="mt-4 space-y-3">
-                <input type="hidden" name="school_id" value={schoolId} />
-                <input
-                  type="hidden"
-                  name="current_plan_id"
-                  value={currentPlanId}
-                />
-                <input type="hidden" name="request_type" value="upgrade" />
-                <label className="block text-sm">
-                  <span className="font-medium text-ink">Target plan</span>
-                  <select
-                    name="target_plan_id"
-                    required
-                    className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink"
-                    defaultValue=""
-                  >
-                    <option value="" disabled>
-                      Select plan
-                    </option>
-                    {upgradePlans.map((plan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block text-sm">
-                  <span className="font-medium text-ink">
-                    Note{" "}
-                    <span className="font-normal text-muted">(optional)</span>
-                  </span>
-                  <textarea
-                    name="message"
-                    rows={3}
-                    className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  disabled={requestPending}
-                  className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                >
-                  {requestPending ? "Submitting…" : "Request upgrade"}
-                </button>
-              </form>
+              <PlanUpgradeRequestForm
+                schoolId={schoolId}
+                currentPlanId={currentPlanId}
+                plans={upgradePlans}
+                formAction={requestAction}
+                pending={requestPending}
+                submitLabel="Request upgrade"
+              />
             )}
           </div>
 
@@ -288,8 +282,8 @@ export function SchoolBillingPanel({
               Request cancellation
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Asks platform operators to cancel the current SaaS subscription.
-              Student fee records inside the school are separate.
+              Requests cancellation of your ILMOFAHM school plan. Student fee
+              records inside the school are separate.
             </p>
             <form action={requestAction} className="mt-4 space-y-3">
               <input type="hidden" name="school_id" value={schoolId} />
@@ -321,6 +315,12 @@ export function SchoolBillingPanel({
             </form>
           </div>
         </section>
+      ) : null}
+
+      {canManage && current && !current.subscriptionId ? (
+        <p className="text-sm text-amber-900" role="status">
+          {schoolUserMessages.planBillingChangesLater}
+        </p>
       ) : null}
 
       {!canManage ? (

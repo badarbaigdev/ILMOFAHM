@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
   listSchoolAcademicTerms,
@@ -18,7 +19,7 @@ import {
   schoolBrandLogoUrl,
   schoolBrandName,
 } from "@/features/schools/branding";
-import { loadSchoolContext } from "@/features/schools/context";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolExamsPanel } from "@/features/schools/exams/exams-panel";
 import type { AttendanceSummary } from "@/features/schools/exams/report-card";
 import {
@@ -31,15 +32,13 @@ import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
 };
 
 async function loadAttendanceSummaries(
-  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  supabase: SupabaseClient,
   schoolId: string,
 ): Promise<Record<string, AttendanceSummary>> {
   const { data, error } = await supabase
@@ -70,28 +69,12 @@ async function loadAttendanceSummaries(
 export default async function SchoolExamsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/exams?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/exams";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/exams?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/exams";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -105,6 +88,7 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -193,8 +177,8 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
       >
         <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load examination data. Apply the latest database migrations
-          and try again.
+          We couldn&apos;t load examinations right now. Please try again in a
+          moment.
         </p>
       </main>
     );

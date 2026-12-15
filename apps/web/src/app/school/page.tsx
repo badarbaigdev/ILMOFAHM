@@ -7,9 +7,37 @@ import {
   listSchoolAttendanceSessions,
   listSchoolAttendanceSessionsForDate,
 } from "@/features/schools/attendance/queries";
+import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
-import { loadSchoolContext } from "@/features/schools/context";
+import {
+  listSchoolAcademicYears,
+  listSchoolGrades,
+  listSchoolSections,
+} from "@/features/schools/academic/queries";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
+import { SchoolSetupGuideResumeBanner } from "@/features/schools/setup-guide/resume-banner";
+import { isSetupGuideComplete } from "@/features/schools/setup-guide/steps";
+import {
+  loadAbsentStudentsParentContacts,
+  loadDashboardNotices,
+  loadDashboardUpcomingEvents,
+  loadFacultyOnLeave,
+} from "@/features/schools/dashboard/dashboard-insights";
+import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights";
+import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
+import { getRequestProfileLabel } from "@/lib/supabase/request-session";
+import {
+  resolveSchoolPlanVariant,
+  type SchoolPlanVariant,
+} from "@/features/billing/plan-catalog";
+import {
+  ensureSchoolBillingSubscription,
+  getCurrentSchoolSubscription,
+} from "@/features/schools/billing/queries";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { listSchoolFeeCharges } from "@/features/schools/fees/queries";
@@ -19,8 +47,6 @@ import {
   listSchoolEnrolments,
   listSchoolStudents,
 } from "@/features/schools/students/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PageProps = {
   searchParams: Promise<{ school?: string; setPassword?: string }>;
@@ -32,32 +58,13 @@ type PageProps = {
 export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const hostSchoolSlug = await getRequestSchoolSlug();
 
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const promptPassword =
-    params.setPassword === "1" ||
-    Boolean(user?.user_metadata?.must_set_password);
+  const signInNext = requestedSchoolId
+    ? `/school?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -73,6 +80,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
+  const promptPassword =
+    params.setPassword === "1" ||
+    Boolean(user.user_metadata?.must_set_password);
 
   if (!loaded.active) {
     const { data: profile } = await supabase
@@ -209,6 +220,97 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     { weekday: "short", month: "short", day: "numeric" },
   );
 
+  const displayName =
+    (await getRequestProfileLabel(user.id)) ||
+    user.email?.split("@")[0] ||
+    "there";
+
+  let ownerPlanVariant: SchoolPlanVariant | null = null;
+  if (role === "owner") {
+    try {
+      await ensureSchoolBillingSubscription(supabase, schoolId).catch(() => {});
+      const subscription = await getCurrentSchoolSubscription(
+        supabase,
+        schoolId,
+      );
+      if (subscription) {
+        ownerPlanVariant = resolveSchoolPlanVariant({
+          planId: subscription.planId,
+          planName: subscription.planName,
+        });
+      }
+    } catch {
+      ownerPlanVariant = null;
+    }
+  }
+
+  let facultyOnLeave: Awaited<ReturnType<typeof loadFacultyOnLeave>> = [];
+  let upcomingEvents: Awaited<ReturnType<typeof loadDashboardUpcomingEvents>> =
+    [];
+  let dashboardNotices: Awaited<ReturnType<typeof loadDashboardNotices>> = [];
+  let absentParentContacts: AbsentStudentParentContactRow[] = [];
+  try {
+    [facultyOnLeave, upcomingEvents, dashboardNotices] = await Promise.all([
+      loadFacultyOnLeave(supabase, schoolId),
+      loadDashboardUpcomingEvents(supabase, schoolId, today),
+      loadDashboardNotices(supabase, schoolId),
+    ]);
+  } catch {}
+
+  if (
+    active.canManage &&
+    loadAttendance &&
+    schoolRoleHasPermission(role, "guardian.read")
+  ) {
+    absentParentContacts = await loadAbsentStudentsParentContacts(
+      supabase,
+      schoolId,
+      today,
+    );
+  }
+
+  let setupGuideProgress: Awaited<
+    ReturnType<typeof loadSetupGuideProgress>
+  > | null = null;
+  if (
+    active.canManage &&
+    supportsSchoolWorkflows(active.school.institutionType)
+  ) {
+    try {
+      setupGuideProgress = await loadSetupGuideProgress(
+        supabase,
+        schoolId,
+        active.school,
+      );
+    } catch {
+      setupGuideProgress = null;
+    }
+  }
+
+  let hasAcademicYear = true;
+  let hasGrade = true;
+  let hasSection = true;
+  if (
+    active.canManage &&
+    supportsSchoolWorkflows(active.school.institutionType)
+  ) {
+    try {
+      const [years, grades, sections] = await Promise.all([
+        listSchoolAcademicYears(supabase, schoolId),
+        listSchoolGrades(supabase, schoolId),
+        listSchoolSections(supabase, schoolId),
+      ]);
+      hasAcademicYear = years.length > 0;
+      const standardReady = isLahoreStandardStructureComplete(grades, sections);
+      hasGrade = standardReady;
+      hasSection = standardReady;
+    } catch {
+      hasAcademicYear = false;
+      hasGrade = false;
+      hasSection = false;
+    }
+  }
+
   return (
     <main
       id="main-content"
@@ -230,6 +332,30 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           so you can sign in again later.
         </p>
       ) : null}
+      <DashboardWelcomeBanner
+        displayName={displayName}
+        roleLabel={role}
+        schoolName={active.school.name}
+        ownerPlanVariant={ownerPlanVariant}
+      />
+      {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
+        <SchoolSetupGuideResumeBanner
+          schoolId={schoolId}
+          progress={setupGuideProgress}
+        />
+      ) : null}
+      {active.canManage ? (
+        <SchoolGettingStartedBanner
+          schoolId={schoolId}
+          hasAcademicYear={hasAcademicYear}
+          hasGrade={hasGrade}
+          hasSection={hasSection}
+          showQuickSetup={schoolRoleHasPermission(
+            active.membership.role,
+            "academic.manage",
+          )}
+        />
+      ) : null}
       <RoleSchoolDashboard
         role={role}
         schoolId={schoolId}
@@ -248,6 +374,10 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         studentStatus={studentStatus}
         teacherAssignments={teacherAssignments}
         formatMoney={formatMoney}
+        facultyOnLeave={facultyOnLeave}
+        upcomingEvents={upcomingEvents}
+        notices={dashboardNotices}
+        absentParentContacts={absentParentContacts}
       />
 
       {memberships.length > 1 ? (

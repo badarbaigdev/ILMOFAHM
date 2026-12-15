@@ -52,7 +52,8 @@ export default function SchoolAcademicUiPreviewPage() {
           sections={previewSections}
           subjects={previewSubjects}
           enrolments={[]}
-          canManage
+          canManageAcademic
+          canManageStructure
           supportsSchoolStructure
           activeSection="grades"
         />

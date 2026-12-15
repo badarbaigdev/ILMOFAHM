@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 import { SubTabs } from "@/components/ui/sub-tabs";
+import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
+import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import {
   SchoolAcademicPanel,
   type AcademicPanelSection,
@@ -18,11 +21,10 @@ import {
   canSchool,
   isSchoolAuthorizationError,
 } from "@/features/schools/authorization";
-import { loadSchoolContext } from "@/features/schools/context";
+import { supportsSchoolWorkflows } from "@/features/institution/mode";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolEnrolments } from "@/features/schools/students/queries";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
-import { getRequestSchoolSlug } from "@/lib/tenancy/request";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const ACADEMIC_SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -40,28 +42,12 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "overview";
-  const hostSchoolSlug = await getRequestSchoolSlug();
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const signInNext = requestedSchoolId
+    ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}`
+    : "/school/academic";
 
-  if (!user) {
-    const next = requestedSchoolId
-      ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}`
-      : "/school/academic";
-    redirect(`/auth/sign-in?next=${encodeURIComponent(next)}`);
-  }
-
-  let loaded;
-  try {
-    loaded = await loadSchoolContext(
-      supabase,
-      user.id,
-      requestedSchoolId,
-      hostSchoolSlug ?? undefined,
-    );
-  } catch {
+  const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
+  if (!boot) {
     return (
       <main
         id="main-content"
@@ -77,6 +63,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
       </main>
     );
   }
+  const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
     return (
@@ -128,16 +115,22 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  const canManage = await canSchool(
+  const canManageAcademic = await canSchool(
     supabase,
     user.id,
     active.school.id,
     "academic.manage",
   );
+  const canManageStructure = await canSchool(
+    supabase,
+    user.id,
+    active.school.id,
+    "academic.structure.manage",
+  );
 
-  const supportsSchoolStructure =
-    active.school.institutionType === "school" ||
-    active.school.institutionType === "both";
+  const supportsSchoolStructure = supportsSchoolWorkflows(
+    active.school.institutionType,
+  );
 
   let years;
   let terms;
@@ -200,9 +193,21 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     ? ACADEMIC_SECTIONS
     : ACADEMIC_SECTIONS.filter((s) => s.id !== "grades" && s.id !== "subjects");
 
-  const activeSection = sectionLinks.some((s) => s.id === sectionParam)
+  const sectionFromUrl = sectionLinks.some((s) => s.id === sectionParam)
     ? (sectionParam as AcademicPanelSection)
-    : "overview";
+    : null;
+  const needsStructure =
+    supportsSchoolStructure &&
+    (years.length === 0 ||
+      grades.filter((g) => g.status === "active").length === 0 ||
+      sections.filter((s) => s.status === "active").length === 0);
+  const activeSection =
+    sectionFromUrl ??
+    (needsStructure ? (years.length === 0 ? "years" : "grades") : "overview");
+  const hasAcademicYear = years.length > 0;
+  const standardReady = isLahoreStandardStructureComplete(grades, sections);
+  const hasGrade = standardReady;
+  const hasSection = standardReady;
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
   const currentYear = years.find((y) => y.isCurrent);
@@ -213,16 +218,11 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
       tabIndex={-1}
       className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
     >
-      <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
-          {active.school.name}
-        </Link>
-        <span className="mx-1.5 text-line">/</span>
-        Classes
-      </p>
+      <SchoolConsoleBreadcrumbs
+        schoolId={active.school.id}
+        schoolName={active.school.name}
+        segments={[{ label: "Classes" }]}
+      />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
@@ -240,6 +240,18 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
           </p>
         </div>
       </div>
+
+      {(canManageAcademic || canManageStructure) && supportsSchoolStructure ? (
+        <div className="mt-6">
+          <SchoolGettingStartedBanner
+            schoolId={active.school.id}
+            hasAcademicYear={hasAcademicYear}
+            hasGrade={hasGrade}
+            hasSection={hasSection}
+            showQuickSetup={canManageAcademic}
+          />
+        </div>
+      ) : null}
 
       <SubTabs
         label="Classes sections"
@@ -268,7 +280,8 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
           sections={sections}
           subjects={subjects}
           enrolments={enrolments}
-          canManage={canManage}
+          canManageAcademic={canManageAcademic}
+          canManageStructure={canManageStructure}
           supportsSchoolStructure={supportsSchoolStructure}
           activeSection={activeSection}
         />

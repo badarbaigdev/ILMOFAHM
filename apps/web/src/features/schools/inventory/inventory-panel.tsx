@@ -19,6 +19,8 @@ import {
   INVENTORY_CATEGORIES,
   INVENTORY_CONDITIONS,
 } from "@/features/schools/inventory/validate";
+import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-import-panel";
+import { importSchoolInventoryCsvAction } from "@/features/schools/inventory/import/actions";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
 
 const initial: SchoolInventoryActionState = { error: null, success: null };
@@ -607,6 +609,15 @@ export function SchoolInventoryPanel({
           }
         />
       </FormDialog>
+
+      <SimpleCsvImportPanel
+        schoolId={schoolId}
+        canManage={canManage}
+        templateId="inventory"
+        heading="Bulk import"
+        description="Upload a CSV to add inventory items in one go. Stock movements are still recorded individually after import."
+        action={importSchoolInventoryCsvAction}
+      />
     </div>
   );
 }

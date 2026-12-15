@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 
 import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
@@ -501,7 +502,18 @@ export function SchoolStudentsPanel({
         />
         {years.length === 0 || activeGrades.length === 0 ? (
           <p className="text-xs text-muted">
-            Create an academic year and grade under Classes before enrolling.
+            Create an academic year and grade under{" "}
+            <Link
+              href={`/school/academic?school=${encodeURIComponent(schoolId)}&section=grades`}
+              className="font-medium text-ink underline-offset-2 hover:underline"
+            >
+              Classes → Grades
+            </Link>{" "}
+            before enrolling, or use{" "}
+            <strong className="font-medium text-ink">
+              Create starter classes
+            </strong>{" "}
+            on the dashboard banner.
           </p>
         ) : null}
       </FormDialog>

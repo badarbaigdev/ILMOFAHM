@@ -6,6 +6,7 @@ import { pushToast } from "@/components/ui/toast";
 
 type ActionFeedback = {
   success?: string | null;
+  confirmation?: { title: string; detail: string } | null;
 };
 
 /**
@@ -17,12 +18,17 @@ export function useActionDialog(state: ActionFeedback) {
   const lastSuccess = useRef<string | null>(null);
 
   useEffect(() => {
+    if (state.confirmation) {
+      setOpen(false);
+      setDirty(false);
+      return;
+    }
     if (!state.success || state.success === lastSuccess.current) return;
     lastSuccess.current = state.success;
     setOpen(false);
     setDirty(false);
     pushToast(state.success, "success");
-  }, [state.success]);
+  }, [state.success, state.confirmation]);
 
   function openDialog() {
     setDirty(false);

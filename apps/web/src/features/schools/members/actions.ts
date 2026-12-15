@@ -336,6 +336,6 @@ export async function requestSchoolStaffPasswordRecoveryAction(
   return {
     error: null,
     success:
-      "Password recovery request submitted. Platform operators will review it.",
+      "Password recovery request submitted. Our team will review it shortly.",
   };
 }

@@ -56,7 +56,7 @@ export async function updateSession(
     ) &&
     (pathname === "/school" || pathname.startsWith("/school/"))
   ) {
-    requestHeaders.set("x-school-query-id", schoolQuery);
+    requestHeaders.set("x-school-scope-id", schoolQuery);
   }
 
   const recreateWithPath =

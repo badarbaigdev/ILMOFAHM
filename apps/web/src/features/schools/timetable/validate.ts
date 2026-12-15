@@ -26,6 +26,14 @@ export const TIMETABLE_HOUR_SLOTS = [
 
 export type TimetableHourSlot = (typeof TIMETABLE_HOUR_SLOTS)[number];
 
+/** Fixed lunch break — not assignable in the weekly grid. */
+export function isTimetableBreakSlot(slot: {
+  startsAt: string;
+  endsAt: string;
+}): boolean {
+  return slot.startsAt === "12:00" && slot.endsAt === "13:00";
+}
+
 export function formatTimetableSlotLabel(slot: {
   startsAt: string;
   endsAt: string;

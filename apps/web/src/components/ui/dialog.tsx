@@ -9,12 +9,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-type DialogSize = "sm" | "md" | "lg";
+type DialogSize = "sm" | "md" | "lg" | "xl";
 
 const SIZE_CLASS: Record<DialogSize, string> = {
   sm: "max-w-md",
   md: "max-w-lg",
   lg: "max-w-2xl",
+  xl: "max-w-6xl",
 };
 
 export type AppDialogProps = {
