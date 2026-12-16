@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  buildAuthConfirmUrl,
-  buildSchoolInviteAcceptUrl,
-} from "@/features/auth/paths";
+import { buildAuthConfirmUrl, buildSchoolInviteAcceptUrl } from "@/features/auth/paths";
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
 import { AuthorizationError } from "@/features/platform/authorization/errors";
 import { authorizePlatform } from "@/features/platform/operator/authorize-platform";
@@ -27,9 +24,7 @@ export type PlatformSchoolAdminActionState = {
 const MEMBERSHIP_STATUSES = new Set(["active", "suspended", "revoked"]);
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateSchoolAdmin(schoolId: string) {
@@ -284,9 +279,7 @@ export async function platformResetMemberProfileAction(
   }
 
   const admin = createServiceSupabaseClient();
-  const { error: profileError } = await admin
-    .from("profiles")
-    .upsert({ id: userId, full_name: fullName }, { onConflict: "id" });
+  const { error: profileError } = await admin.from("profiles").upsert({ id: userId, full_name: fullName }, { onConflict: "id" });
   if (profileError) {
     return {
       error: profileError.message || "Could not update profile.",
@@ -325,12 +318,7 @@ export async function platformResetMemberPasswordAction(
     throw error;
   }
 
-  const { data: membership } = await supabase
-    .from("school_memberships")
-    .select("id")
-    .eq("school_id", schoolId)
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { data: membership } = await supabase.from("school_memberships").select("id").eq("school_id", schoolId).eq("user_id", userId).maybeSingle();
   if (!membership) {
     return {
       error: "That user is not a member of this school.",
@@ -339,8 +327,7 @@ export async function platformResetMemberPasswordAction(
   }
 
   const admin = createServiceSupabaseClient();
-  const { data: authUser, error: getError } =
-    await admin.auth.admin.getUserById(userId);
+  const { data: authUser, error: getError } = await admin.auth.admin.getUserById(userId);
   if (getError || !authUser.user?.email) {
     return {
       error: "Could not resolve the member Auth account.",
@@ -365,12 +352,7 @@ export async function platformResetMemberPasswordAction(
   return {
     error: null,
     success: `Password reset link created for ${authUser.user.email}. Share it securely — it is shown once.`,
-    recoveryUrl: buildAuthConfirmUrl(
-      appUrl,
-      tokenHash,
-      "recovery",
-      "/auth/update-password",
-    ),
+    recoveryUrl: buildAuthConfirmUrl(appUrl, tokenHash, "recovery", "/auth/update-password"),
   };
 }
 
@@ -421,8 +403,7 @@ export async function startSchoolSupportSessionAction(
   revalidatePath("/school");
   return {
     error: null,
-    success:
-      "Support session started. The school console will open in a new browser tab.",
+    success: "Support session started. The school console will open in a new browser tab.",
     schoolConsoleUrl: `/school?school=${encodeURIComponent(schoolId)}`,
   };
 }

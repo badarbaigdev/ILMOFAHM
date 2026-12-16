@@ -17,13 +17,7 @@ type PageSectionNavProps = {
 /**
  * In-page section subtabs for settings/setup surfaces.
  */
-export function PageSectionNav({
-  sections,
-  label = "On this page",
-  activeId,
-  hrefFor,
-  variant = "pill",
-}: PageSectionNavProps) {
+export function PageSectionNav({ sections, label = "On this page", activeId, hrefFor, variant = "pill" }: PageSectionNavProps) {
   if (sections.length === 0) return null;
 
   const active = activeId ?? sections[0]?.id ?? "";

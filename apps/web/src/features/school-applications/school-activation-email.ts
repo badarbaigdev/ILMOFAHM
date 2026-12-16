@@ -1,9 +1,6 @@
 import { brand } from "@/lib/brand";
 
-import {
-  escapeHtml,
-  renderBrandedEmailDocument,
-} from "@/features/platform/marketing-studio/branded-layout";
+import { escapeHtml, renderBrandedEmailDocument } from "@/features/platform/marketing-studio/branded-layout";
 import { normalizeStudioRenderContext } from "@/features/platform/marketing-studio/studio-render-context";
 import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
 
@@ -15,15 +12,10 @@ export type SchoolActivationEmailVars = {
   portalHost?: string;
 };
 
-export function renderSchoolOwnerActivationEmail(
-  vars: SchoolActivationEmailVars,
-  context?: StudioRenderContext,
-): string {
+export function renderSchoolOwnerActivationEmail(vars: SchoolActivationEmailVars, context?: StudioRenderContext): string {
   const { email } = normalizeStudioRenderContext(context);
   const schoolPhrase =
-    email.includes.school_name_in_body && vars.schoolName.trim()
-      ? ` for <strong>${escapeHtml(vars.schoolName.trim())}</strong>`
-      : "";
+    email.includes.school_name_in_body && vars.schoolName.trim() ? ` for <strong>${escapeHtml(vars.schoolName.trim())}</strong>` : "";
 
   const portalLine = vars.portalHost?.trim()
     ? `<p>Your school portal host will be <strong>${escapeHtml(vars.portalHost.trim())}</strong> once DNS is active.</p>`

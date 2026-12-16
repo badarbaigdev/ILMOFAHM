@@ -22,10 +22,7 @@ type Props = {
   heading: string;
   description: string;
   showPhotoNote?: boolean;
-  action: (
-    prev: SimpleCsvImportActionState,
-    formData: FormData,
-  ) => Promise<SimpleCsvImportActionState>;
+  action: (prev: SimpleCsvImportActionState, formData: FormData) => Promise<SimpleCsvImportActionState>;
 };
 
 const initial: SimpleCsvImportActionState = {
@@ -35,67 +32,34 @@ const initial: SimpleCsvImportActionState = {
   failedRows: [],
 };
 
-export function SimpleCsvImportPanel({
-  schoolId,
-  canManage,
-  templateId,
-  heading,
-  description,
-  showPhotoNote = false,
-  action,
-}: Props) {
+export function SimpleCsvImportPanel({ schoolId, canManage, templateId, heading, description, showPhotoNote = false, action }: Props) {
   const [state, formAction, pending] = useActionState(action, initial);
   const { startNavigation } = useNavigationLoading();
 
   return (
-    <section
-      aria-labelledby={`bulk-import-${templateId}-heading`}
-      className="mt-12"
-    >
-      <h2
-        id={`bulk-import-${templateId}-heading`}
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+    <section aria-labelledby={`bulk-import-${templateId}-heading`} className="mt-12">
+      <h2 id={`bulk-import-${templateId}-heading`} className="text-sm font-semibold tracking-wide text-ink uppercase">
         {heading}
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>
 
-      <BulkImportFormatGuide
-        templateId={templateId}
-        showPhotoNote={showPhotoNote}
-      />
+      <BulkImportFormatGuide templateId={templateId} showPhotoNote={showPhotoNote} />
 
       {canManage ? (
-        <form
-          action={formAction}
-          className="mt-6 grid gap-4 sm:grid-cols-2"
-          onSubmit={() => startNavigation("Importing…")}
-        >
+        <form action={formAction} className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={() => startNavigation("Importing…")}>
           <input type="hidden" name="school_id" value={schoolId} />
           <label className="block text-sm sm:col-span-2">
             <span className="text-muted">CSV file</span>
-            <input
-              type="file"
-              name="file"
-              accept=".csv,text/csv"
-              required
-              className="mt-1 block w-full max-w-md text-sm"
-            />
+            <input type="file" name="file" accept=".csv,text/csv" required className="mt-1 block w-full max-w-md text-sm" />
           </label>
           <div className="sm:col-span-2">
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
               {pending ? "Importing…" : "Upload and import"}
             </button>
           </div>
         </form>
       ) : (
-        <p className="mt-4 text-sm text-muted">
-          You can view the format; importing requires manage access.
-        </p>
+        <p className="mt-4 text-sm text-muted">You can view the format; importing requires manage access.</p>
       )}
 
       {state.error ? (

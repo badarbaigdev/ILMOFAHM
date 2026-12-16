@@ -12,9 +12,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
  * Loads session + platform authorization for /platform pages.
  * Unauthenticated → sign-in; authenticated non-operators → unauthorized.
  */
-export async function requirePlatformOperatorPage(
-  permission: PlatformPermission = "platform.organizations.read",
-) {
+export async function requirePlatformOperatorPage(permission: PlatformPermission = "platform.organizations.read") {
   let supabase;
   let user;
   try {

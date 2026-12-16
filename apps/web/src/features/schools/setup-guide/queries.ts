@@ -9,16 +9,10 @@ export type SchoolSetupGuidePrefs = {
   stepsSnapshot: Record<string, boolean>;
 };
 
-export async function loadSchoolSetupGuidePrefs(
-  supabase: SupabaseClient,
-  schoolId: string,
-  userId: string,
-): Promise<SchoolSetupGuidePrefs> {
+export async function loadSchoolSetupGuidePrefs(supabase: SupabaseClient, schoolId: string, userId: string): Promise<SchoolSetupGuidePrefs> {
   const { data, error } = await supabase
     .from("school_admin_setup_guide")
-    .select(
-      "first_presented_at, last_dismissed_at, completed_acknowledged_at, steps_snapshot",
-    )
+    .select("first_presented_at, last_dismissed_at, completed_acknowledged_at, steps_snapshot")
     .eq("school_id", schoolId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -41,9 +35,6 @@ export async function loadSchoolSetupGuidePrefs(
     firstPresentedAt: data.first_presented_at,
     lastDismissedAt: data.last_dismissed_at,
     completedAcknowledgedAt: data.completed_acknowledged_at,
-    stepsSnapshot:
-      snap && typeof snap === "object" && !Array.isArray(snap)
-        ? (snap as Record<string, boolean>)
-        : {},
+    stepsSnapshot: snap && typeof snap === "object" && !Array.isArray(snap) ? (snap as Record<string, boolean>) : {},
   };
 }

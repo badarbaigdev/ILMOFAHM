@@ -17,9 +17,7 @@ export type PasswordRecoveryActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateRecovery(schoolId?: string | null) {
@@ -64,14 +62,11 @@ export async function denyPasswordRecoveryRequestAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc(
-    "review_school_password_recovery_request",
-    {
-      p_request_id: requestId,
-      p_decision: "deny",
-      p_review_note: note || null,
-    },
-  );
+  const { error } = await supabase.rpc("review_school_password_recovery_request", {
+    p_request_id: requestId,
+    p_decision: "deny",
+    p_review_note: note || null,
+  });
   if (error) {
     return {
       error: error.message || "Could not deny the request.",
@@ -118,35 +113,25 @@ export async function approveAndIssuePasswordRecoveryAction(
   }
 
   // Load current status — approve pending first.
-  const { data: requestRow } = await supabase
-    .from("school_password_recovery_requests")
-    .select("status")
-    .eq("id", requestId)
-    .maybeSingle();
+  const { data: requestRow } = await supabase.from("school_password_recovery_requests").select("status").eq("id", requestId).maybeSingle();
 
   if (!requestRow) {
     return { error: "Recovery request not found.", success: null };
   }
 
   if (requestRow.status === "pending") {
-    const { error: reviewError } = await supabase.rpc(
-      "review_school_password_recovery_request",
-      {
-        p_request_id: requestId,
-        p_decision: "approve",
-        p_review_note: note || "Identity verified; recovery link issued.",
-      },
-    );
+    const { error: reviewError } = await supabase.rpc("review_school_password_recovery_request", {
+      p_request_id: requestId,
+      p_decision: "approve",
+      p_review_note: note || "Identity verified; recovery link issued.",
+    });
     if (reviewError) {
       return {
         error: reviewError.message || "Could not approve the request.",
         success: null,
       };
     }
-  } else if (
-    requestRow.status !== "approved" &&
-    requestRow.status !== "fulfilled"
-  ) {
+  } else if (requestRow.status !== "approved" && requestRow.status !== "fulfilled") {
     return {
       error: "Only pending or approved requests can receive a recovery link.",
       success: null,
@@ -167,22 +152,12 @@ export async function approveAndIssuePasswordRecoveryAction(
     };
   }
 
-  const recoveryUrl = buildAuthConfirmUrl(
-    appUrl,
-    tokenHash,
-    "recovery",
-    "/auth/update-password",
-  );
+  const recoveryUrl = buildAuthConfirmUrl(appUrl, tokenHash, "recovery", "/auth/update-password");
 
-  const { error: fulfillError } = await supabase.rpc(
-    "mark_school_password_recovery_fulfilled",
-    { p_request_id: requestId },
-  );
+  const { error: fulfillError } = await supabase.rpc("mark_school_password_recovery_fulfilled", { p_request_id: requestId });
   if (fulfillError) {
     return {
-      error:
-        fulfillError.message ||
-        "Link was created but the request could not be marked fulfilled.",
+      error: fulfillError.message || "Link was created but the request could not be marked fulfilled.",
       success: null,
       recoveryUrl,
     };

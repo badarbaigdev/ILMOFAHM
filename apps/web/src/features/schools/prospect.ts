@@ -9,10 +9,7 @@ export function isProspectSchoolPath(pathname: string): boolean {
   return PROSPECT_SCHOOL_PATHS.has(pathname);
 }
 
-export async function userHasActiveSchoolMembership(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<boolean> {
+export async function userHasActiveSchoolMembership(supabase: SupabaseClient, userId: string): Promise<boolean> {
   const { data, error } = await supabase
     .from("school_memberships")
     .select("school_id")

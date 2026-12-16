@@ -71,8 +71,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
     id: "demo",
     name: "Demo",
-    summary:
-      "Time-boxed evaluation workspace with full module access at small scale.",
+    summary: "Time-boxed evaluation workspace with full module access at small scale.",
     public: true,
     entitlements: {
       maxStudents: 50,
@@ -97,8 +96,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
     id: "basic",
     name: "Basic",
-    summary:
-      "Single-campus schools running day-to-day administration on ILMOFAHM.",
+    summary: "Single-campus schools running day-to-day administration on ILMOFAHM.",
     public: true,
     entitlements: {
       maxStudents: 500,
@@ -124,8 +122,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
     id: "premium",
     name: "Premium",
-    summary:
-      "Larger schools needing higher capacity, multi-campus, and priority help.",
+    summary: "Larger schools needing higher capacity, multi-campus, and priority help.",
     public: true,
     emphasized: true,
     entitlements: {
@@ -154,8 +151,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
     id: "custom",
     name: "Custom",
-    summary:
-      "Networks and large institutions with negotiated limits and named support.",
+    summary: "Networks and large institutions with negotiated limits and named support.",
     public: true,
     entitlements: {
       maxStudents: null,
@@ -191,12 +187,7 @@ export const PLAN_RANK: Record<PlanId, number> = {
 };
 
 export function isPlanId(value: string): value is PlanId {
-  return (
-    value === "demo" ||
-    value === "basic" ||
-    value === "premium" ||
-    value === "custom"
-  );
+  return value === "demo" || value === "basic" || value === "premium" || value === "custom";
 }
 
 export function getCatalogPlan(id: string): CatalogPlan | null {
@@ -208,10 +199,7 @@ export type SchoolPlanVariant = {
   planName: string;
 };
 
-export function resolveSchoolPlanVariant(input: {
-  planId: string;
-  planName: string;
-}): SchoolPlanVariant | null {
+export function resolveSchoolPlanVariant(input: { planId: string; planName: string }): SchoolPlanVariant | null {
   if (!isPlanId(input.planId)) return null;
   const catalog = getCatalogPlan(input.planId);
   return {
@@ -220,10 +208,7 @@ export function resolveSchoolPlanVariant(input: {
   };
 }
 
-export function classifyPlanChange(
-  fromPlanId: string,
-  toPlanId: string,
-): "upgrade" | "downgrade" | "lateral" {
+export function classifyPlanChange(fromPlanId: string, toPlanId: string): "upgrade" | "downgrade" | "lateral" {
   const from = isPlanId(fromPlanId) ? PLAN_RANK[fromPlanId] : 0;
   const to = isPlanId(toPlanId) ? PLAN_RANK[toPlanId] : 0;
   if (to > from) return "upgrade";
@@ -236,9 +221,7 @@ export function formatStudentCap(max: number | null): string {
   return `Up to ${max.toLocaleString("en-US")} students`;
 }
 
-export function entitlementsToJson(
-  ent: PlanEntitlements,
-): Record<string, unknown> {
+export function entitlementsToJson(ent: PlanEntitlements): Record<string, unknown> {
   return {
     max_students: ent.maxStudents,
     max_staff: ent.maxStaff,

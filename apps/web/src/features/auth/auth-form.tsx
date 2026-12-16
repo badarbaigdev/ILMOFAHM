@@ -4,13 +4,7 @@ import { useActionState } from "react";
 
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 
-import {
-  type AuthActionState,
-  requestPasswordResetAction,
-  signInAction,
-  signUpAction,
-  updatePasswordAction,
-} from "@/features/auth/actions";
+import { type AuthActionState, requestPasswordResetAction, signInAction, signUpAction, updatePasswordAction } from "@/features/auth/actions";
 
 const initialState: AuthActionState = { error: null, success: null };
 
@@ -35,10 +29,7 @@ function AuthFormShell({
 }: {
   title: string;
   description: string;
-  action: (
-    state: AuthActionState,
-    formData: FormData,
-  ) => Promise<AuthActionState>;
+  action: (state: AuthActionState, formData: FormData) => Promise<AuthActionState>;
   fields: Field[];
   submitLabel: string;
   hiddenFields?: Record<string, string>;
@@ -47,35 +38,18 @@ function AuthFormShell({
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <section
-      aria-labelledby="auth-form-title"
-      className={
-        variant === "minimal"
-          ? "w-full"
-          : "mx-auto w-full max-w-md px-6 py-16 sm:px-10"
-      }
-    >
-      <h1
-        id="auth-form-title"
-        className="font-display text-3xl tracking-tight text-ink"
-      >
+    <section aria-labelledby="auth-form-title" className={variant === "minimal" ? "w-full" : "mx-auto w-full max-w-md px-6 py-16 sm:px-10"}>
+      <h1 id="auth-form-title" className="font-display text-3xl tracking-tight text-ink">
         {title}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">{description}</p>
 
       <form action={formAction} className="mt-8 space-y-4" noValidate>
-        {hiddenFields
-          ? Object.entries(hiddenFields).map(([name, value]) => (
-              <input key={name} type="hidden" name={name} value={value} />
-            ))
-          : null}
+        {hiddenFields ? Object.entries(hiddenFields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />) : null}
 
         {fields.map((field) => (
           <div key={field.name} className="space-y-1.5">
-            <label
-              htmlFor={field.name}
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor={field.name} className="block text-sm font-medium text-ink">
               {field.label}
             </label>
             <input
@@ -115,13 +89,7 @@ function AuthFormShell({
   );
 }
 
-export function SignInForm({
-  nextPath,
-  variant = "default",
-}: {
-  nextPath: string;
-  variant?: "default" | "minimal";
-}) {
+export function SignInForm({ nextPath, variant = "default" }: { nextPath: string; variant?: "default" | "minimal" }) {
   return (
     <AuthFormShell
       title="Sign in"
@@ -148,13 +116,7 @@ export function SignInForm({
   );
 }
 
-export function SignUpForm({
-  nextPath = "/school",
-  invitedEmail,
-}: {
-  nextPath?: string;
-  invitedEmail?: string | null;
-}) {
+export function SignUpForm({ nextPath = "/school", invitedEmail }: { nextPath?: string; invitedEmail?: string | null }) {
   const lockedEmail = invitedEmail?.trim().toLowerCase() || null;
   return (
     <AuthFormShell

@@ -17,15 +17,9 @@ export const getRequestUser = cache(async (): Promise<User | null> => {
   return user;
 });
 
-export const getRequestProfileLabel = cache(
-  async (userId: string): Promise<string | null> => {
-    const supabase = await getRequestSupabase();
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", userId)
-      .maybeSingle();
-    const name = (profile?.full_name as string | undefined)?.trim();
-    return name && name.length > 0 ? name : null;
-  },
-);
+export const getRequestProfileLabel = cache(async (userId: string): Promise<string | null> => {
+  const supabase = await getRequestSupabase();
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle();
+  const name = (profile?.full_name as string | undefined)?.trim();
+  return name && name.length > 0 ? name : null;
+});

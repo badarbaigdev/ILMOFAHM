@@ -40,11 +40,7 @@ export type SchoolStudentImportRow = {
   errorMessage: string | null;
 };
 
-export async function listSchoolStudentImportBatches(
-  supabase: SupabaseClient,
-  schoolId: string,
-  limit = 10,
-): Promise<SchoolStudentImportBatchRow[]> {
+export async function listSchoolStudentImportBatches(supabase: SupabaseClient, schoolId: string, limit = 10): Promise<SchoolStudentImportBatchRow[]> {
   const { data, error } = await supabase
     .from("school_student_import_batches")
     .select(
@@ -101,21 +97,11 @@ type ImportRowDb = {
   error_message: string | null;
 };
 
-function isMissingGuardianColumnError(error: {
-  code?: string;
-  message?: string;
-}): boolean {
-  return (
-    error.code === "42703" ||
-    (error.message?.includes("guardian_") ?? false) ||
-    (error.message?.includes("schema cache") ?? false)
-  );
+function isMissingGuardianColumnError(error: { code?: string; message?: string }): boolean {
+  return error.code === "42703" || (error.message?.includes("guardian_") ?? false) || (error.message?.includes("schema cache") ?? false);
 }
 
-export async function listSchoolStudentImportRows(
-  supabase: SupabaseClient,
-  batchId: string,
-): Promise<SchoolStudentImportRow[]> {
+export async function listSchoolStudentImportRows(supabase: SupabaseClient, batchId: string): Promise<SchoolStudentImportRow[]> {
   let data: ImportRowDb[] | null = null;
   let error: { code?: string; message?: string } | null = null;
 
@@ -143,17 +129,10 @@ export async function listSchoolStudentImportRows(
   }
 
   return (data ?? []).map((row) => {
-    const guardianName = [row.guardian_first_name, row.guardian_last_name]
-      .filter(Boolean)
-      .join(" ")
-      .trim();
+    const guardianName = [row.guardian_first_name, row.guardian_last_name].filter(Boolean).join(" ").trim();
     const guardianContact = row.guardian_phone ?? row.guardian_email ?? null;
     const guardianLabel =
-      guardianName || guardianContact
-        ? [guardianName ? `Guardian: ${guardianName}` : null, guardianContact]
-            .filter(Boolean)
-            .join(" · ")
-        : null;
+      guardianName || guardianContact ? [guardianName ? `Guardian: ${guardianName}` : null, guardianContact].filter(Boolean).join(" · ") : null;
 
     return {
       id: row.id,

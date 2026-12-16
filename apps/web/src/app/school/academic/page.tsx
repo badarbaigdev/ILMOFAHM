@@ -5,10 +5,7 @@ import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-brea
 import { SubTabs } from "@/components/ui/sub-tabs";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
-import {
-  SchoolAcademicPanel,
-  type AcademicPanelSection,
-} from "@/features/schools/academic/academic-panel";
+import { SchoolAcademicPanel, type AcademicPanelSection } from "@/features/schools/academic/academic-panel";
 import {
   listSchoolAcademicTerms,
   listSchoolAcademicYears,
@@ -16,11 +13,7 @@ import {
   listSchoolSections,
   listSchoolSubjects,
 } from "@/features/schools/academic/queries";
-import {
-  authorizeSchool,
-  canSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolEnrolments } from "@/features/schools/students/queries";
@@ -42,21 +35,13 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "overview";
-  const signInNext = requestedSchoolId
-    ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/academic";
+  const signInNext = requestedSchoolId ? `/school/academic?school=${encodeURIComponent(requestedSchoolId)}` : "/school/academic";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Classes
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Classes</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load academic structure.
         </p>
@@ -67,22 +52,11 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
 
   if (!loaded.active) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Classes
-        </h1>
-        <p className="mt-4 text-sm text-muted">
-          You need an active school membership to view academic structure.
-        </p>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Classes</h1>
+        <p className="mt-4 text-sm text-muted">You need an active school membership to view academic structure.</p>
         <p className="mt-6 text-sm">
-          <Link
-            href="/auth/accept-school-invite"
-            className="text-ink underline-offset-2 hover:underline"
-          >
+          <Link href="/auth/accept-school-invite" className="text-ink underline-offset-2 hover:underline">
             Accept a school invite
           </Link>
         </p>
@@ -97,17 +71,10 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Classes
-          </h1>
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Classes</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view academic structure for this
-            school.
+            You do not have permission to view academic structure for this school.
           </p>
         </main>
       );
@@ -115,22 +82,10 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  const canManageAcademic = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "academic.manage",
-  );
-  const canManageStructure = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "academic.structure.manage",
-  );
+  const canManageAcademic = await canSchool(supabase, user.id, active.school.id, "academic.manage");
+  const canManageStructure = await canSchool(supabase, user.id, active.school.id, "academic.structure.manage");
 
-  const supportsSchoolStructure = supportsSchoolWorkflows(
-    active.school.institutionType,
-  );
+  const supportsSchoolStructure = supportsSchoolWorkflows(active.school.institutionType);
 
   let years;
   let terms;
@@ -142,27 +97,15 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
     [years, terms, grades, sections, subjects, enrolments] = await Promise.all([
       listSchoolAcademicYears(supabase, active.school.id),
       listSchoolAcademicTerms(supabase, active.school.id),
-      supportsSchoolStructure
-        ? listSchoolGrades(supabase, active.school.id)
-        : Promise.resolve([]),
-      supportsSchoolStructure
-        ? listSchoolSections(supabase, active.school.id)
-        : Promise.resolve([]),
-      supportsSchoolStructure
-        ? listSchoolSubjects(supabase, active.school.id)
-        : Promise.resolve([]),
+      supportsSchoolStructure ? listSchoolGrades(supabase, active.school.id) : Promise.resolve([]),
+      supportsSchoolStructure ? listSchoolSections(supabase, active.school.id) : Promise.resolve([]),
+      supportsSchoolStructure ? listSchoolSubjects(supabase, active.school.id) : Promise.resolve([]),
       listSchoolEnrolments(supabase, active.school.id).catch(() => []),
     ]);
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Classes
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Classes</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load academic structure.
         </p>
@@ -171,39 +114,21 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   }
 
   if (active.membership.role === "teacher" && supportsSchoolStructure) {
-    const assignments = await listTeacherSectionAssignments(
-      supabase,
-      active.school.id,
-      user.id,
-    ).catch(() => []);
+    const assignments = await listTeacherSectionAssignments(supabase, active.school.id, user.id).catch(() => []);
     const allowedSectionIds = new Set(assignments.map((a) => a.sectionId));
     sections = sections.filter((section) => allowedSectionIds.has(section.id));
-    const allowedGradeIds = new Set(
-      sections.map((section) => section.gradeId).filter(Boolean),
-    );
+    const allowedGradeIds = new Set(sections.map((section) => section.gradeId).filter(Boolean));
     grades = grades.filter((grade) => allowedGradeIds.has(grade.id));
-    enrolments = enrolments.filter(
-      (enrolment) =>
-        enrolment.sectionId != null &&
-        allowedSectionIds.has(enrolment.sectionId),
-    );
+    enrolments = enrolments.filter((enrolment) => enrolment.sectionId != null && allowedSectionIds.has(enrolment.sectionId));
   }
 
-  const sectionLinks = supportsSchoolStructure
-    ? ACADEMIC_SECTIONS
-    : ACADEMIC_SECTIONS.filter((s) => s.id !== "grades" && s.id !== "subjects");
+  const sectionLinks = supportsSchoolStructure ? ACADEMIC_SECTIONS : ACADEMIC_SECTIONS.filter((s) => s.id !== "grades" && s.id !== "subjects");
 
-  const sectionFromUrl = sectionLinks.some((s) => s.id === sectionParam)
-    ? (sectionParam as AcademicPanelSection)
-    : null;
+  const sectionFromUrl = sectionLinks.some((s) => s.id === sectionParam) ? (sectionParam as AcademicPanelSection) : null;
   const needsStructure =
     supportsSchoolStructure &&
-    (years.length === 0 ||
-      grades.filter((g) => g.status === "active").length === 0 ||
-      sections.filter((s) => s.status === "active").length === 0);
-  const activeSection =
-    sectionFromUrl ??
-    (needsStructure ? (years.length === 0 ? "years" : "grades") : "overview");
+    (years.length === 0 || grades.filter((g) => g.status === "active").length === 0 || sections.filter((s) => s.status === "active").length === 0);
+  const activeSection = sectionFromUrl ?? (needsStructure ? (years.length === 0 ? "years" : "grades") : "overview");
   const hasAcademicYear = years.length > 0;
   const standardReady = isLahoreStandardStructureComplete(grades, sections);
   const hasGrade = standardReady;
@@ -213,28 +138,17 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
   const currentYear = years.find((y) => y.isCurrent);
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <SchoolConsoleBreadcrumbs
-        schoolId={active.school.id}
-        schoolName={active.school.name}
-        segments={[{ label: "Classes" }]}
-      />
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Classes" }]} />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Classes
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Classes</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Years, grades, sections, and subjects for {active.school.name}.
             {currentYear ? (
               <>
                 {" "}
-                Current year:{" "}
-                <span className="text-ink">{currentYear.name}</span>
+                Current year: <span className="text-ink">{currentYear.name}</span>
               </>
             ) : null}
           </p>

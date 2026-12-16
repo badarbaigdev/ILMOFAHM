@@ -47,10 +47,7 @@ async function resolveOrCreateOwnerUser(input: {
   email: string;
   fullName: string;
   password: string | null;
-}): Promise<
-  | { ok: true; userId: string; created: boolean; password: string | null }
-  | { ok: false; error: string }
-> {
+}): Promise<{ ok: true; userId: string; created: boolean; password: string | null } | { ok: false; error: string }> {
   const admin = createServiceSupabaseClient();
 
   async function findUserIdByEmail(email: string): Promise<string | null> {
@@ -108,12 +105,7 @@ async function resolveOrCreateOwnerUser(input: {
   if (created.error || !created.data.user) {
     const raced = await findUserIdByEmail(input.email);
     if (raced) {
-      await admin
-        .from("profiles")
-        .upsert(
-          { id: raced, full_name: input.fullName || null },
-          { onConflict: "id" },
-        );
+      await admin.from("profiles").upsert({ id: raced, full_name: input.fullName || null }, { onConflict: "id" });
       return { ok: true, userId: raced, created: false, password: null };
     }
     return {
@@ -214,8 +206,7 @@ export async function platformCreateOrganizationAction(
 
   const row = Array.isArray(data) ? data[0] : data;
   const organizationId = row?.organization_id as string | undefined;
-  const organizationName =
-    (row?.name as string | undefined) ?? validated.value.name;
+  const organizationName = (row?.name as string | undefined) ?? validated.value.name;
 
   revalidatePath("/platform");
   revalidatePath("/platform/organizations");
@@ -255,13 +246,11 @@ export async function bootstrapFirstPlatformOperatorAction(
 ): Promise<PlatformBootstrapActionState> {
   void _prev;
 
-  const { bootstrapSecretsMatch, isWebBootstrapConfigured } =
-    await import("@/features/platform/operator/bootstrap-secret");
+  const { bootstrapSecretsMatch, isWebBootstrapConfigured } = await import("@/features/platform/operator/bootstrap-secret");
 
   if (!isWebBootstrapConfigured()) {
     return {
-      error:
-        "Web bootstrap is disabled. Set PLATFORM_BOOTSTRAP_SECRET in server env, or use the local bootstrap script.",
+      error: "Web bootstrap is disabled. Set PLATFORM_BOOTSTRAP_SECRET in server env, or use the local bootstrap script.",
       success: null,
     };
   }
@@ -289,13 +278,9 @@ export async function bootstrapFirstPlatformOperatorAction(
 
   const { error } = await supabase.rpc("bootstrap_first_platform_operator");
   if (error) {
-    if (
-      error.message?.includes("disabled") ||
-      error.message?.includes("already exists")
-    ) {
+    if (error.message?.includes("disabled") || error.message?.includes("already exists")) {
       return {
-        error:
-          "Platform bootstrap is disabled because an active operator already exists.",
+        error: "Platform bootstrap is disabled because an active operator already exists.",
         success: null,
       };
     }

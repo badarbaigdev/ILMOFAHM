@@ -1,7 +1,4 @@
-import {
-  normalizeCsvHeader,
-  splitCsvLine,
-} from "@/features/schools/bulk-import/csv";
+import { normalizeCsvHeader, splitCsvLine } from "@/features/schools/bulk-import/csv";
 
 export type InventoryImportCsvRow = {
   rowNumber: number;
@@ -16,13 +13,9 @@ export type InventoryImportCsvRow = {
   notes: string;
 };
 
-export type ParseInventoryCsvResult =
-  { ok: true; rows: InventoryImportCsvRow[] } | { ok: false; error: string };
+export type ParseInventoryCsvResult = { ok: true; rows: InventoryImportCsvRow[] } | { ok: false; error: string };
 
-const HEADER_ALIASES: Record<
-  string,
-  keyof Omit<InventoryImportCsvRow, "rowNumber">
-> = {
+const HEADER_ALIASES: Record<string, keyof Omit<InventoryImportCsvRow, "rowNumber">> = {
   name: "name",
   item_name: "name",
   category: "category",
@@ -37,14 +30,7 @@ const HEADER_ALIASES: Record<
   notes: "notes",
 };
 
-const REQUIRED_HEADERS = [
-  "name",
-  "category",
-  "quantity",
-  "reorderLevel",
-  "condition",
-  "unit",
-] as const;
+const REQUIRED_HEADERS = ["name", "category", "quantity", "reorderLevel", "condition", "unit"] as const;
 
 export function parseInventoryImportCsv(text: string): ParseInventoryCsvResult {
   const normalized = text
@@ -64,9 +50,7 @@ export function parseInventoryImportCsv(text: string): ParseInventoryCsvResult {
   }
 
   const headerCells = splitCsvLine(lines[0] ?? "");
-  const columnMap: Array<
-    keyof Omit<InventoryImportCsvRow, "rowNumber"> | null
-  > = headerCells.map(
+  const columnMap: Array<keyof Omit<InventoryImportCsvRow, "rowNumber"> | null> = headerCells.map(
     (cell) => HEADER_ALIASES[normalizeCsvHeader(cell)] ?? null,
   );
 
@@ -74,8 +58,7 @@ export function parseInventoryImportCsv(text: string): ParseInventoryCsvResult {
     if (!columnMap.includes(required)) {
       return {
         ok: false,
-        error:
-          "CSV header must include name, category, quantity, reorder_level, condition, and unit.",
+        error: "CSV header must include name, category, quantity, reorder_level, condition, and unit.",
       };
     }
   }

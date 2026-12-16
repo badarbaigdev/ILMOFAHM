@@ -1,21 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  hostnameFromHostHeader,
-  isValidSchoolSlug,
-  mapAdminPathname,
-  mapSchoolPathname,
-  resolveHostSurface,
-  surfaceOrigin,
-} from "./host";
+import { hostnameFromHostHeader, isValidSchoolSlug, mapAdminPathname, mapSchoolPathname, resolveHostSurface, surfaceOrigin } from "./host";
 
 describe("hostnameFromHostHeader", () => {
   it("strips port", () => {
-    assert.equal(
-      hostnameFromHostHeader("Admin.Example.com:3000"),
-      "admin.example.com",
-    );
+    assert.equal(hostnameFromHostHeader("Admin.Example.com:3000"), "admin.example.com");
   });
 });
 
@@ -47,21 +37,15 @@ describe("resolveHostSurface", () => {
       kind: "admin",
       hostname: "admin.ilmofahm.com",
     });
-    assert.deepEqual(
-      resolveHostSurface("greenfield.ilmofahm.com", "ilmofahm.com"),
-      {
-        kind: "school",
-        hostname: "greenfield.ilmofahm.com",
-        slug: "greenfield",
-      },
-    );
+    assert.deepEqual(resolveHostSurface("greenfield.ilmofahm.com", "ilmofahm.com"), {
+      kind: "school",
+      hostname: "greenfield.ilmofahm.com",
+      slug: "greenfield",
+    });
   });
 
   it("falls back to path mode for unrelated hosts (e.g. vercel previews)", () => {
-    assert.deepEqual(
-      resolveHostSurface("ilmofahm-git-develop.vercel.app", "ilmofahm.com"),
-      { kind: "path" },
-    );
+    assert.deepEqual(resolveHostSurface("ilmofahm-git-develop.vercel.app", "ilmofahm.com"), { kind: "path" });
   });
 
   it("rejects reserved subdomains as school portals", () => {
@@ -88,17 +72,8 @@ describe("path mappers", () => {
 
 describe("surfaceOrigin", () => {
   it("builds origins", () => {
-    assert.equal(
-      surfaceOrigin("https", "ilmofahm.com", "marketing"),
-      "https://ilmofahm.com",
-    );
-    assert.equal(
-      surfaceOrigin("https", "ilmofahm.com", "admin"),
-      "https://admin.ilmofahm.com",
-    );
-    assert.equal(
-      surfaceOrigin("https", "ilmofahm.com", "school", "greenfield"),
-      "https://greenfield.ilmofahm.com",
-    );
+    assert.equal(surfaceOrigin("https", "ilmofahm.com", "marketing"), "https://ilmofahm.com");
+    assert.equal(surfaceOrigin("https", "ilmofahm.com", "admin"), "https://admin.ilmofahm.com");
+    assert.equal(surfaceOrigin("https", "ilmofahm.com", "school", "greenfield"), "https://greenfield.ilmofahm.com");
   });
 });

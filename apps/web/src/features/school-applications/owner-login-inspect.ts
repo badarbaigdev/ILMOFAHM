@@ -13,10 +13,7 @@ export type SchoolOwnerLoginEmailInspect = {
 
 export async function inspectSchoolOwnerLoginEmail(
   email: string,
-): Promise<
-  | { ok: true; inspect: SchoolOwnerLoginEmailInspect }
-  | { ok: false; error: string }
-> {
+): Promise<{ ok: true; inspect: SchoolOwnerLoginEmailInspect } | { ok: false; error: string }> {
   const trimmed = email.trim().toLowerCase();
   if (!trimmed.includes("@")) {
     return { ok: false, error: "Enter a valid owner login email." };
@@ -41,12 +38,9 @@ export async function inspectSchoolOwnerLoginEmail(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "inspect_school_owner_login_email",
-    {
-      p_email: trimmed,
-    },
-  );
+  const { data, error } = await supabase.rpc("inspect_school_owner_login_email", {
+    p_email: trimmed,
+  });
 
   if (error) {
     return {
@@ -66,9 +60,7 @@ export async function inspectSchoolOwnerLoginEmail(
       email: String(row.email ?? trimmed),
       authUserExists: Boolean(row.auth_user_exists),
       pendingInvitationExists: Boolean(row.pending_invitation_exists),
-      activePlatformOperatorExists: Boolean(
-        row.active_platform_operator_exists,
-      ),
+      activePlatformOperatorExists: Boolean(row.active_platform_operator_exists),
     },
   };
 }

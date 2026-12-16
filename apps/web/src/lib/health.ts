@@ -11,9 +11,7 @@ export type HealthPayload = {
   timestamp: string;
 };
 
-export function getHealthPayload(
-  now: () => Date = () => new Date(),
-): HealthPayload {
+export function getHealthPayload(now: () => Date = () => new Date()): HealthPayload {
   return {
     status: "ok",
     service: "ilmofahm-web",

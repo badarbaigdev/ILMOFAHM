@@ -1,16 +1,9 @@
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function validateApplyLeaveInput(raw: {
-  schoolId: string;
-  startDate: string;
-  endDate: string;
-  reason: string;
-}): ValidateResult<{
+export function validateApplyLeaveInput(raw: { schoolId: string; startDate: string; endDate: string; reason: string }): ValidateResult<{
   schoolId: string;
   startDate: string;
   endDate: string;
@@ -38,12 +31,7 @@ export function validateApplyLeaveInput(raw: {
   return { ok: true, value: { schoolId, startDate, endDate, reason } };
 }
 
-export function validateDecideLeaveInput(raw: {
-  schoolId: string;
-  requestId: string;
-  decision: string;
-  reviewNote: string;
-}): ValidateResult<{
+export function validateDecideLeaveInput(raw: { schoolId: string; requestId: string; decision: string; reviewNote: string }): ValidateResult<{
   schoolId: string;
   requestId: string;
   decision: "approved" | "rejected";

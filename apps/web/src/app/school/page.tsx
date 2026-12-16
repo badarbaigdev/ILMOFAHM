@@ -9,11 +9,7 @@ import {
 } from "@/features/schools/attendance/queries";
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
-import {
-  listSchoolAcademicYears,
-  listSchoolGrades,
-  listSchoolSections,
-} from "@/features/schools/academic/queries";
+import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
@@ -30,23 +26,14 @@ import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard
 import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { getRequestProfileLabel } from "@/lib/supabase/request-session";
-import {
-  resolveSchoolPlanVariant,
-  type SchoolPlanVariant,
-} from "@/features/billing/plan-catalog";
-import {
-  ensureSchoolBillingSubscription,
-  getCurrentSchoolSubscription,
-} from "@/features/schools/billing/queries";
+import { resolveSchoolPlanVariant, type SchoolPlanVariant } from "@/features/billing/plan-catalog";
+import { ensureSchoolBillingSubscription, getCurrentSchoolSubscription } from "@/features/schools/billing/queries";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { listSchoolFeeCharges } from "@/features/schools/fees/queries";
 import { summarizeFeeCharges } from "@/features/schools/fees/summary";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
-import {
-  listSchoolEnrolments,
-  listSchoolStudents,
-} from "@/features/schools/students/queries";
+import { listSchoolEnrolments, listSchoolStudents } from "@/features/schools/students/queries";
 
 type PageProps = {
   searchParams: Promise<{ school?: string; setPassword?: string }>;
@@ -59,21 +46,13 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
 
-  const signInNext = requestedSchoolId
-    ? `/school?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school";
+  const signInNext = requestedSchoolId ? `/school?school=${encodeURIComponent(requestedSchoolId)}` : "/school";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          School portal
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">School portal</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load your school memberships.
         </p>
@@ -81,43 +60,25 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     );
   }
   const { supabase, user, loaded } = boot;
-  const promptPassword =
-    params.setPassword === "1" ||
-    Boolean(user.user_metadata?.must_set_password);
+  const promptPassword = params.setPassword === "1" || Boolean(user.user_metadata?.must_set_password);
 
   if (!loaded.active) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
     const applicantName =
       (profile?.full_name as string | undefined)?.trim() ||
-      (typeof user.user_metadata?.full_name === "string"
-        ? user.user_metadata.full_name.trim()
-        : "") ||
+      (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "") ||
       null;
     const applicantEmail = (user.email ?? "").trim().toLowerCase();
     if (!applicantEmail) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <p role="alert" className="text-sm text-red-700">
-            Your account has no email address. Sign out and sign in with an
-            email-based account to register a school.
+            Your account has no email address. Sign out and sign in with an email-based account to register a school.
           </p>
         </main>
       );
     }
-    return (
-      <SchoolProspectHome
-        applicantEmail={applicantEmail}
-        applicantName={applicantName}
-      />
-    );
+    return <SchoolProspectHome applicantEmail={applicantEmail} applicantName={applicantName} />;
   }
 
   const { active, memberships } = loaded;
@@ -136,9 +97,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   let feeSummary = { collected: "0", due: "0", overdue: "0" };
   let attendanceOpen = 0;
   let studentStatus: Record<string, number> = {};
-  let teacherAssignments: Awaited<
-    ReturnType<typeof listTeacherSectionAssignments>
-  > = [];
+  let teacherAssignments: Awaited<ReturnType<typeof listTeacherSectionAssignments>> = [];
   let attendanceDay = summarizeSchoolAttendanceDay({
     date: today,
     sessions: [],
@@ -151,44 +110,15 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const loadTeachers = schoolRoleHasPermission(role, "teacher.read");
 
   try {
-    const [
-      students,
-      teachers,
-      enrolments,
-      charges,
-      sessions,
-      daySessions,
-      dayMarks,
-      assignments,
-    ] = await Promise.all([
-      loadStudents
-        ? listSchoolStudents(supabase, schoolId)
-        : Promise.resolve([]),
-      loadTeachers
-        ? listSchoolTeachers(supabase, schoolId)
-        : Promise.resolve([]),
-      loadStudents
-        ? listSchoolEnrolments(supabase, schoolId)
-        : Promise.resolve([]),
-      loadFees
-        ? listSchoolFeeCharges(supabase, schoolId).catch(() => [])
-        : Promise.resolve([]),
-      loadAttendance
-        ? listSchoolAttendanceSessions(supabase, schoolId).catch(() => [])
-        : Promise.resolve([]),
-      loadAttendance
-        ? listSchoolAttendanceSessionsForDate(supabase, schoolId, today).catch(
-            () => [],
-          )
-        : Promise.resolve([]),
-      loadAttendance
-        ? listSchoolAttendanceMarksForDate(supabase, schoolId, today).catch(
-            () => [],
-          )
-        : Promise.resolve([]),
-      role === "teacher"
-        ? listTeacherSectionAssignments(supabase, schoolId, user.id)
-        : Promise.resolve([]),
+    const [students, teachers, enrolments, charges, sessions, daySessions, dayMarks, assignments] = await Promise.all([
+      loadStudents ? listSchoolStudents(supabase, schoolId) : Promise.resolve([]),
+      loadTeachers ? listSchoolTeachers(supabase, schoolId) : Promise.resolve([]),
+      loadStudents ? listSchoolEnrolments(supabase, schoolId) : Promise.resolve([]),
+      loadFees ? listSchoolFeeCharges(supabase, schoolId).catch(() => []) : Promise.resolve([]),
+      loadAttendance ? listSchoolAttendanceSessions(supabase, schoolId).catch(() => []) : Promise.resolve([]),
+      loadAttendance ? listSchoolAttendanceSessionsForDate(supabase, schoolId, today).catch(() => []) : Promise.resolve([]),
+      loadAttendance ? listSchoolAttendanceMarksForDate(supabase, schoolId, today).catch(() => []) : Promise.resolve([]),
+      role === "teacher" ? listTeacherSectionAssignments(supabase, schoolId, user.id) : Promise.resolve([]),
     ]);
     studentCount = students.length;
     teacherCount = teachers.filter((t) => t.status === "active").length;
@@ -215,24 +145,15 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     return `₨ ${n.toLocaleString("en-PK", { maximumFractionDigits: 0 })}`;
   };
 
-  const todayLabel = new Date(`${today}T12:00:00`).toLocaleDateString(
-    undefined,
-    { weekday: "short", month: "short", day: "numeric" },
-  );
+  const todayLabel = new Date(`${today}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-  const displayName =
-    (await getRequestProfileLabel(user.id)) ||
-    user.email?.split("@")[0] ||
-    "there";
+  const displayName = (await getRequestProfileLabel(user.id)) || user.email?.split("@")[0] || "there";
 
   let ownerPlanVariant: SchoolPlanVariant | null = null;
   if (role === "owner") {
     try {
       await ensureSchoolBillingSubscription(supabase, schoolId).catch(() => {});
-      const subscription = await getCurrentSchoolSubscription(
-        supabase,
-        schoolId,
-      );
+      const subscription = await getCurrentSchoolSubscription(supabase, schoolId);
       if (subscription) {
         ownerPlanVariant = resolveSchoolPlanVariant({
           planId: subscription.planId,
@@ -245,8 +166,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   }
 
   let facultyOnLeave: Awaited<ReturnType<typeof loadFacultyOnLeave>> = [];
-  let upcomingEvents: Awaited<ReturnType<typeof loadDashboardUpcomingEvents>> =
-    [];
+  let upcomingEvents: Awaited<ReturnType<typeof loadDashboardUpcomingEvents>> = [];
   let dashboardNotices: Awaited<ReturnType<typeof loadDashboardNotices>> = [];
   let absentParentContacts: AbsentStudentParentContactRow[] = [];
   try {
@@ -257,31 +177,14 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     ]);
   } catch {}
 
-  if (
-    active.canManage &&
-    loadAttendance &&
-    schoolRoleHasPermission(role, "guardian.read")
-  ) {
-    absentParentContacts = await loadAbsentStudentsParentContacts(
-      supabase,
-      schoolId,
-      today,
-    );
+  if (active.canManage && loadAttendance && schoolRoleHasPermission(role, "guardian.read")) {
+    absentParentContacts = await loadAbsentStudentsParentContacts(supabase, schoolId, today);
   }
 
-  let setupGuideProgress: Awaited<
-    ReturnType<typeof loadSetupGuideProgress>
-  > | null = null;
-  if (
-    active.canManage &&
-    supportsSchoolWorkflows(active.school.institutionType)
-  ) {
+  let setupGuideProgress: Awaited<ReturnType<typeof loadSetupGuideProgress>> | null = null;
+  if (active.canManage && supportsSchoolWorkflows(active.school.institutionType)) {
     try {
-      setupGuideProgress = await loadSetupGuideProgress(
-        supabase,
-        schoolId,
-        active.school,
-      );
+      setupGuideProgress = await loadSetupGuideProgress(supabase, schoolId, active.school);
     } catch {
       setupGuideProgress = null;
     }
@@ -290,10 +193,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   let hasAcademicYear = true;
   let hasGrade = true;
   let hasSection = true;
-  if (
-    active.canManage &&
-    supportsSchoolWorkflows(active.school.institutionType)
-  ) {
+  if (active.canManage && supportsSchoolWorkflows(active.school.institutionType)) {
     try {
       const [years, grades, sections] = await Promise.all([
         listSchoolAcademicYears(supabase, schoolId),
@@ -312,37 +212,19 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   }
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       {promptPassword ? (
-        <p
-          role="status"
-          className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
-        >
+        <p role="status" className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           You entered via an invitation link.{" "}
-          <Link
-            href="/auth/update-password"
-            className="font-medium underline-offset-2 hover:underline"
-          >
+          <Link href="/auth/update-password" className="font-medium underline-offset-2 hover:underline">
             Set a password
           </Link>{" "}
           so you can sign in again later.
         </p>
       ) : null}
-      <DashboardWelcomeBanner
-        displayName={displayName}
-        roleLabel={role}
-        schoolName={active.school.name}
-        ownerPlanVariant={ownerPlanVariant}
-      />
+      <DashboardWelcomeBanner displayName={displayName} roleLabel={role} schoolName={active.school.name} ownerPlanVariant={ownerPlanVariant} />
       {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
-        <SchoolSetupGuideResumeBanner
-          schoolId={schoolId}
-          progress={setupGuideProgress}
-        />
+        <SchoolSetupGuideResumeBanner schoolId={schoolId} progress={setupGuideProgress} />
       ) : null}
       {active.canManage ? (
         <SchoolGettingStartedBanner
@@ -350,10 +232,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           hasAcademicYear={hasAcademicYear}
           hasGrade={hasGrade}
           hasSection={hasSection}
-          showQuickSetup={schoolRoleHasPermission(
-            active.membership.role,
-            "academic.manage",
-          )}
+          showQuickSetup={schoolRoleHasPermission(active.membership.role, "academic.manage")}
         />
       ) : null}
       <RoleSchoolDashboard

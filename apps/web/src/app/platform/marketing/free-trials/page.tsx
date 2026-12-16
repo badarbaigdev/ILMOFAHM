@@ -1,10 +1,6 @@
 import { MarketingInboundListPage } from "@/features/platform/marketing-inbound/list-page";
 
-export default function PlatformFreeTrialsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default function PlatformFreeTrialsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   return (
     <MarketingInboundListPage
       title="Free trial requests"

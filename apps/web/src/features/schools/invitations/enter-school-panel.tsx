@@ -2,37 +2,19 @@
 
 import { useActionState } from "react";
 
-import {
-  activateSchoolInviteAction,
-  type ActivateSchoolInviteState,
-} from "@/features/schools/invitations/activate-actions";
+import { activateSchoolInviteAction, type ActivateSchoolInviteState } from "@/features/schools/invitations/activate-actions";
 
 const initial: ActivateSchoolInviteState = { error: null };
 
-export function EnterSchoolPanel({
-  token,
-  email,
-  schoolName,
-}: {
-  token: string;
-  email: string;
-  schoolName: string;
-}) {
-  const [state, action, pending] = useActionState(
-    activateSchoolInviteAction,
-    initial,
-  );
+export function EnterSchoolPanel({ token, email, schoolName }: { token: string; email: string; schoolName: string }) {
+  const [state, action, pending] = useActionState(activateSchoolInviteAction, initial);
 
   return (
     <section className="mx-auto w-full max-w-md px-6 py-16 sm:px-10">
-      <h1 className="font-display text-3xl tracking-tight text-ink">
-        Enter your school
-      </h1>
+      <h1 className="font-display text-3xl tracking-tight text-ink">Enter your school</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        <span className="font-medium text-ink">{schoolName}</span> is ready.
-        Continue as <span className="font-medium text-ink">{email}</span> — this
-        email is fixed for this invitation. You can set a password after you
-        enter the portal.
+        <span className="font-medium text-ink">{schoolName}</span> is ready. Continue as <span className="font-medium text-ink">{email}</span> — this
+        email is fixed for this invitation. You can set a password after you enter the portal.
       </p>
       <dl className="mt-6 space-y-2 rounded-md border border-line bg-paper-elevated px-4 py-3 text-sm">
         <div className="flex justify-between gap-3">
@@ -60,8 +42,7 @@ export function EnterSchoolPanel({
         </button>
       </form>
       <p className="mt-4 text-xs text-muted">
-        No separate signup step. If you already use this email elsewhere, you
-        will be signed into that account for this school.
+        No separate signup step. If you already use this email elsewhere, you will be signed into that account for this school.
       </p>
     </section>
   );

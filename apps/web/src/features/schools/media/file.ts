@@ -5,20 +5,13 @@
 
 export const SCHOOL_MEDIA_MAX_BYTES = 5 * 1024 * 1024;
 
-export const SCHOOL_MEDIA_ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-]);
+export const SCHOOL_MEDIA_ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
-export const SCHOOL_MEDIA_ACCEPT =
-  "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif";
+export const SCHOOL_MEDIA_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif";
 
 export const SCHOOL_MEDIA_HELP_TEXT = "JPEG, PNG, WebP, or GIF · up to 5 MB";
 
-export const SCHOOL_MEDIA_PHOTO_BULK_NOTE =
-  "Profile photos are not included in bulk CSV files.";
+export const SCHOOL_MEDIA_PHOTO_BULK_NOTE = "Profile photos are not included in bulk CSV files.";
 
 const EXT_TO_MIME: Record<string, string> = {
   jpg: "image/jpeg",
@@ -28,10 +21,7 @@ const EXT_TO_MIME: Record<string, string> = {
   gif: "image/gif",
 };
 
-export function inferImageMimeType(
-  fileName: string,
-  declaredType: string,
-): string | null {
+export function inferImageMimeType(fileName: string, declaredType: string): string | null {
   const declared = declaredType.trim().toLowerCase();
   if (SCHOOL_MEDIA_ALLOWED_TYPES.has(declared)) {
     return declared;
@@ -40,11 +30,7 @@ export function inferImageMimeType(
   return EXT_TO_MIME[ext] ?? null;
 }
 
-export function validateSchoolImageFile(input: {
-  name: string;
-  size: number;
-  type: string;
-}): string | null {
+export function validateSchoolImageFile(input: { name: string; size: number; type: string }): string | null {
   if (!input.size) {
     return "Choose an image file.";
   }
@@ -65,14 +51,9 @@ export type FormImageFile = {
   arrayBuffer: () => Promise<ArrayBuffer>;
 };
 
-export type FormImageFileResult =
-  | { kind: "none" }
-  | { kind: "empty"; error: string }
-  | { kind: "file"; file: FormImageFile; contentType: string };
+export type FormImageFileResult = { kind: "none" } | { kind: "empty"; error: string } | { kind: "file"; file: FormImageFile; contentType: string };
 
-function asUploadedFile(
-  value: FormDataEntryValue | null,
-): FormImageFile | null {
+function asUploadedFile(value: FormDataEntryValue | null): FormImageFile | null {
   if (typeof value !== "object" || value === null) {
     return null;
   }
@@ -86,11 +67,7 @@ function asUploadedFile(
     type?: unknown;
     arrayBuffer?: unknown;
   };
-  if (
-    typeof candidate.name === "string" &&
-    typeof candidate.size === "number" &&
-    typeof candidate.arrayBuffer === "function"
-  ) {
+  if (typeof candidate.name === "string" && typeof candidate.size === "number" && typeof candidate.arrayBuffer === "function") {
     return {
       name: candidate.name,
       size: candidate.size,
@@ -106,10 +83,7 @@ function asUploadedFile(
  * truncated/empty upload (name present, 0 bytes) which Next can produce when
  * the action body size limit is too low.
  */
-export function readFormImageFile(
-  formData: FormData,
-  fieldName: string,
-): FormImageFileResult {
+export function readFormImageFile(formData: FormData, fieldName: string): FormImageFileResult {
   const value = asUploadedFile(formData.get(fieldName));
   if (!value || (!value.name && value.size === 0)) {
     return { kind: "none" };
@@ -118,8 +92,7 @@ export function readFormImageFile(
   if (value.size === 0) {
     return {
       kind: "empty",
-      error:
-        "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
+      error: "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
     };
   }
 
@@ -160,9 +133,7 @@ export function resolvePhotoUrlFromForm(
   const urlField = options.urlField ?? "photo_url";
   const clearField = options.clearField ?? "clear_photo";
 
-  const clear =
-    String(formData.get(clearField) ?? "").trim() === "1" ||
-    String(formData.get(clearField) ?? "").trim() === "true";
+  const clear = String(formData.get(clearField) ?? "").trim() === "1" || String(formData.get(clearField) ?? "").trim() === "true";
 
   const image = readFormImageFile(formData, fileField);
   if (image.kind === "empty") {

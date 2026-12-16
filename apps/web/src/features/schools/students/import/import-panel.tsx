@@ -13,10 +13,7 @@ import {
   dryRunSchoolStudentImportAction,
 } from "@/features/schools/students/import/actions";
 import { ImportRowEditDialog } from "@/features/schools/students/import/import-row-edit-dialog";
-import type {
-  SchoolStudentImportBatchRow,
-  SchoolStudentImportRow,
-} from "@/features/schools/students/import/queries";
+import type { SchoolStudentImportBatchRow, SchoolStudentImportRow } from "@/features/schools/students/import/queries";
 
 const initial: SchoolStudentImportActionState = {
   error: null,
@@ -32,29 +29,11 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolStudentImportPanel({
-  schoolId,
-  batches,
-  activeBatch,
-  activeRows,
-  canManage,
-}: Props) {
-  const [dryRunState, dryRunAction, dryRunPending] = useActionState(
-    dryRunSchoolStudentImportAction,
-    initial,
-  );
-  const [commitState, commitAction, commitPending] = useActionState(
-    commitSchoolStudentImportAction,
-    initial,
-  );
-  const [, deleteRowAction, deleteRowPending] = useActionState(
-    deleteSchoolStudentImportRowAction,
-    initial,
-  );
-  const [, deleteBatchAction, deleteBatchPending] = useActionState(
-    deleteSchoolStudentImportBatchAction,
-    initial,
-  );
+export function SchoolStudentImportPanel({ schoolId, batches, activeBatch, activeRows, canManage }: Props) {
+  const [dryRunState, dryRunAction, dryRunPending] = useActionState(dryRunSchoolStudentImportAction, initial);
+  const [commitState, commitAction, commitPending] = useActionState(commitSchoolStudentImportAction, initial);
+  const [, deleteRowAction, deleteRowPending] = useActionState(deleteSchoolStudentImportRowAction, initial);
+  const [, deleteBatchAction, deleteBatchPending] = useActionState(deleteSchoolStudentImportBatchAction, initial);
 
   const { startNavigation } = useNavigationLoading();
   const [editRow, setEditRow] = useState<SchoolStudentImportRow | null>(null);
@@ -64,23 +43,13 @@ export function SchoolStudentImportPanel({
   const sectionBusy = deleteRowPending;
 
   const displayedRows = useMemo(() => {
-    const filtered = issuesOnly
-      ? activeRows.filter(
-          (row) =>
-            row.validationStatus === "error" ||
-            row.validationStatus === "duplicate",
-        )
-      : activeRows;
+    const filtered = issuesOnly ? activeRows.filter((row) => row.validationStatus === "error" || row.validationStatus === "duplicate") : activeRows;
     return filtered.slice(0, 80);
   }, [activeRows, issuesOnly]);
 
   function downloadErrorReport() {
     if (!activeBatch || activeRows.length === 0) return;
-    const problemRows = activeRows.filter(
-      (row) =>
-        row.validationStatus === "error" ||
-        row.validationStatus === "duplicate",
-    );
+    const problemRows = activeRows.filter((row) => row.validationStatus === "error" || row.validationStatus === "duplicate");
     const lines = [
       "row_number,student_number,first_name,last_name,validation_status,error_message",
       ...problemRows.map((row) =>
@@ -131,36 +100,18 @@ export function SchoolStudentImportPanel({
       </div>
 
       <p className="max-w-3xl text-sm text-muted">
-        Download the template, fill in your students, upload for a check, then
-        import when the rows are ready.
+        Download the template, fill in your students, upload for a check, then import when the rows are ready.
       </p>
 
-      <BulkImportFormatGuide
-        templateId="students"
-        showPhotoNote
-        defaultOpen={!activeBatch}
-        compact
-      />
+      <BulkImportFormatGuide templateId="students" showPhotoNote defaultOpen={!activeBatch} compact />
 
       {canManage ? (
-        <section
-          aria-labelledby="student-import-upload-heading"
-          className="rounded-lg border border-line bg-paper px-4 py-4"
-        >
-          <h2
-            id="student-import-upload-heading"
-            className="text-sm font-medium text-ink"
-          >
+        <section aria-labelledby="student-import-upload-heading" className="rounded-lg border border-line bg-paper px-4 py-4">
+          <h2 id="student-import-upload-heading" className="text-sm font-medium text-ink">
             Step 2 · Upload for validation
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Upload your saved CSV file. We will check each row before import.
-          </p>
-          <form
-            action={dryRunAction}
-            className="mt-4 space-y-4"
-            onSubmit={() => startNavigation("Checking your file…")}
-          >
+          <p className="mt-1 text-sm text-muted">Upload your saved CSV file. We will check each row before import.</p>
+          <form action={dryRunAction} className="mt-4 space-y-4" onSubmit={() => startNavigation("Checking your file…")}>
             <input type="hidden" name="school_id" value={schoolId} />
             <label className="block text-sm">
               <span className="text-muted">CSV file</span>
@@ -187,43 +138,23 @@ export function SchoolStudentImportPanel({
           </form>
         </section>
       ) : (
-        <p className="text-sm text-muted">
-          Only school owners and admins can import students.
-        </p>
+        <p className="text-sm text-muted">Only school owners and admins can import students.</p>
       )}
 
       {activeBatch ? (
-        <section
-          aria-labelledby="student-import-review-heading"
-          className="relative rounded-lg border border-line bg-paper px-4 py-4"
-        >
-          <LoadingOverlay
-            active={sectionBusy}
-            scope="section"
-            message="Updating rows…"
-          />
+        <section aria-labelledby="student-import-review-heading" className="relative rounded-lg border border-line bg-paper px-4 py-4">
+          <LoadingOverlay active={sectionBusy} scope="section" message="Updating rows…" />
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2
-                id="student-import-review-heading"
-                className="text-sm font-medium text-ink"
-              >
-                {activeBatch.status === "committed"
-                  ? "Step 3 · Imported"
-                  : "Validation results"}
+              <h2 id="student-import-review-heading" className="text-sm font-medium text-ink">
+                {activeBatch.status === "committed" ? "Step 3 · Imported" : "Validation results"}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                File:{" "}
-                <span className="font-medium text-ink">
-                  {activeBatch.filename}
-                </span>
+                File: <span className="font-medium text-ink">{activeBatch.filename}</span>
               </p>
             </div>
             {batchReviewable ? (
-              <form
-                action={deleteBatchAction}
-                onSubmit={() => startNavigation("Removing upload…")}
-              >
+              <form action={deleteBatchAction} onSubmit={() => startNavigation("Removing upload…")}>
                 <input type="hidden" name="school_id" value={schoolId} />
                 <input type="hidden" name="batch_id" value={activeBatch.id} />
                 <button
@@ -239,27 +170,17 @@ export function SchoolStudentImportPanel({
 
           <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Total rows" value={activeBatch.rowCount} />
-            <Stat
-              label="Ready to import"
-              value={activeBatch.validCount}
-              accent
-            />
+            <Stat label="Ready to import" value={activeBatch.validCount} accent />
             <Stat
               label="Need attention"
               value={activeBatch.errorCount + activeBatch.duplicateCount}
               warn={activeBatch.errorCount + activeBatch.duplicateCount > 0}
             />
-            {activeBatch.status === "committed" ? (
-              <Stat label="Imported" value={activeBatch.importedCount} accent />
-            ) : null}
+            {activeBatch.status === "committed" ? <Stat label="Imported" value={activeBatch.importedCount} accent /> : null}
           </dl>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            {activeRows.some(
-              (r) =>
-                r.validationStatus === "error" ||
-                r.validationStatus === "duplicate",
-            ) ? (
+            {activeRows.some((r) => r.validationStatus === "error" || r.validationStatus === "duplicate") ? (
               <button
                 type="button"
                 onClick={downloadErrorReport}
@@ -288,23 +209,14 @@ export function SchoolStudentImportPanel({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="font-medium text-ink">
-                          Row {row.rowNumber}
-                        </span>
+                        <span className="font-medium text-ink">Row {row.rowNumber}</span>
                         <span className="text-muted">
-                          {row.studentNumber ?? "—"} · {row.firstName ?? ""}{" "}
-                          {row.lastName ?? ""}
+                          {row.studentNumber ?? "—"} · {row.firstName ?? ""} {row.lastName ?? ""}
                         </span>
                         <StatusPill status={row.validationStatus} />
                       </div>
-                      {row.guardianLabel ? (
-                        <p className="mt-0.5 text-xs text-muted">
-                          {row.guardianLabel}
-                        </p>
-                      ) : null}
-                      {row.errorMessage ? (
-                        <p className="mt-1 text-red-700">{row.errorMessage}</p>
-                      ) : null}
+                      {row.guardianLabel ? <p className="mt-0.5 text-xs text-muted">{row.guardianLabel}</p> : null}
+                      {row.errorMessage ? <p className="mt-1 text-red-700">{row.errorMessage}</p> : null}
                     </div>
                     {batchReviewable ? (
                       <div className="flex shrink-0 gap-2">
@@ -316,16 +228,8 @@ export function SchoolStudentImportPanel({
                           Edit
                         </button>
                         <form action={deleteRowAction}>
-                          <input
-                            type="hidden"
-                            name="school_id"
-                            value={schoolId}
-                          />
-                          <input
-                            type="hidden"
-                            name="batch_id"
-                            value={activeBatch.id}
-                          />
+                          <input type="hidden" name="school_id" value={schoolId} />
+                          <input type="hidden" name="batch_id" value={activeBatch.id} />
                           <input type="hidden" name="row_id" value={row.id} />
                           <button
                             type="submit"
@@ -342,39 +246,25 @@ export function SchoolStudentImportPanel({
               ))}
             </ul>
           ) : issuesOnly && activeRows.length > 0 ? (
-            <p className="mt-4 text-sm text-teal">
-              All rows are ready to import.
-            </p>
+            <p className="mt-4 text-sm text-teal">All rows are ready to import.</p>
           ) : null}
 
           {activeRows.length > displayedRows.length ? (
             <p className="mt-2 text-sm text-muted">
               Showing {displayedRows.length} of{" "}
-              {issuesOnly
-                ? activeRows.filter(
-                    (r) =>
-                      r.validationStatus === "error" ||
-                      r.validationStatus === "duplicate",
-                  ).length
-                : activeRows.length}{" "}
+              {issuesOnly ? activeRows.filter((r) => r.validationStatus === "error" || r.validationStatus === "duplicate").length : activeRows.length}{" "}
               rows.
             </p>
           ) : null}
 
-          {canManage &&
-          activeBatch.status === "dry_run" &&
-          activeBatch.validCount > 0 ? (
+          {canManage && activeBatch.status === "dry_run" && activeBatch.validCount > 0 ? (
             <section className="mt-6 border-t border-line pt-4">
               <h3 className="text-sm font-medium text-ink">Confirm import</h3>
               <p className="mt-1 text-sm text-muted">
                 This will add {activeBatch.validCount} student
                 {activeBatch.validCount === 1 ? "" : "s"} to your school.
               </p>
-              <form
-                action={commitAction}
-                className="mt-3"
-                onSubmit={() => startNavigation("Importing students…")}
-              >
+              <form action={commitAction} className="mt-3" onSubmit={() => startNavigation("Importing students…")}>
                 <input type="hidden" name="school_id" value={schoolId} />
                 <input type="hidden" name="batch_id" value={activeBatch.id} />
                 <button
@@ -382,9 +272,7 @@ export function SchoolStudentImportPanel({
                   disabled={commitPending}
                   className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated disabled:opacity-60"
                 >
-                  {commitPending
-                    ? "Importing…"
-                    : `Import ${activeBatch.validCount} student${activeBatch.validCount === 1 ? "" : "s"}`}
+                  {commitPending ? "Importing…" : `Import ${activeBatch.validCount} student${activeBatch.validCount === 1 ? "" : "s"}`}
                 </button>
                 {commitState.error ? (
                   <p role="alert" className="mt-3 text-sm text-red-700">
@@ -402,21 +290,11 @@ export function SchoolStudentImportPanel({
         </section>
       ) : null}
 
-      {editRow ? (
-        <ImportRowEditDialog
-          schoolId={schoolId}
-          row={editRow}
-          open
-          onClose={() => setEditRow(null)}
-        />
-      ) : null}
+      {editRow ? <ImportRowEditDialog schoolId={schoolId} row={editRow} open onClose={() => setEditRow(null)} /> : null}
 
       {batches.length > 0 ? (
         <section aria-labelledby="student-import-history-heading">
-          <h2
-            id="student-import-history-heading"
-            className="text-xs font-semibold tracking-wide text-muted uppercase"
-          >
+          <h2 id="student-import-history-heading" className="text-xs font-semibold tracking-wide text-muted uppercase">
             Previous uploads
           </h2>
           <ul className="mt-2 divide-y divide-line/70 rounded-md border border-line text-sm">
@@ -429,8 +307,7 @@ export function SchoolStudentImportPanel({
                   {batch.filename}
                 </a>
                 <span className="ml-2 text-muted">
-                  {batch.status === "committed" ? "Imported" : "In review"} ·{" "}
-                  {batch.validCount}/{batch.rowCount} ready
+                  {batch.status === "committed" ? "Imported" : "In review"} · {batch.validCount}/{batch.rowCount} ready
                 </span>
               </li>
             ))}
@@ -441,34 +318,16 @@ export function SchoolStudentImportPanel({
       <LoadingOverlay
         active={pageBusy}
         scope="fullscreen"
-        message={
-          dryRunPending
-            ? "Checking your file…"
-            : commitPending
-              ? "Importing students…"
-              : "Please wait…"
-        }
+        message={dryRunPending ? "Checking your file…" : commitPending ? "Importing students…" : "Please wait…"}
       />
     </div>
   );
 }
 
-function Stat({
-  label,
-  value,
-  accent,
-  warn,
-}: {
-  label: string;
-  value: string | number;
-  accent?: boolean;
-  warn?: boolean;
-}) {
+function Stat({ label, value, accent, warn }: { label: string; value: string | number; accent?: boolean; warn?: boolean }) {
   return (
     <div className="rounded-md bg-paper-elevated px-3 py-2">
-      <dt className="text-[0.65rem] font-medium tracking-wide text-muted uppercase">
-        {label}
-      </dt>
+      <dt className="text-[0.65rem] font-medium tracking-wide text-muted uppercase">{label}</dt>
       <dd
         className={
           warn
@@ -501,13 +360,7 @@ function StatusPill({ status }: { status: string }) {
       : status === "duplicate"
         ? "bg-amber-100 text-amber-900"
         : "bg-red-50 text-red-800";
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${tone}`}
-    >
-      {label}
-    </span>
-  );
+  return <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${tone}`}>{label}</span>;
 }
 
 function csvEscape(value: string): string {

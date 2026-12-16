@@ -2,16 +2,8 @@
 
 import { useActionState } from "react";
 
-import {
-  institutionTypeLabel,
-  supportsAcademy,
-  supportsSchool,
-  type InstitutionType,
-} from "@/features/institution/mode";
-import {
-  type OrganizationProfileActionState,
-  updateOrganizationProfileAction,
-} from "@/features/institution/profile/actions";
+import { institutionTypeLabel, supportsAcademy, supportsSchool, type InstitutionType } from "@/features/institution/mode";
+import { type OrganizationProfileActionState, updateOrganizationProfileAction } from "@/features/institution/profile/actions";
 
 const initialState: OrganizationProfileActionState = {
   error: null,
@@ -27,33 +19,19 @@ type OrganizationProfileFormProps = {
   canUpdate: boolean;
 };
 
-export function OrganizationProfileForm({
-  organizationId,
-  name,
-  slug,
-  institutionType,
-  status,
-  canUpdate,
-}: OrganizationProfileFormProps) {
-  const [state, formAction, pending] = useActionState(
-    updateOrganizationProfileAction,
-    initialState,
-  );
+export function OrganizationProfileForm({ organizationId, name, slug, institutionType, status, canUpdate }: OrganizationProfileFormProps) {
+  const [state, formAction, pending] = useActionState(updateOrganizationProfileAction, initialState);
 
   const schoolEnabled = supportsSchool(institutionType);
   const academyEnabled = supportsAcademy(institutionType);
 
   return (
     <section aria-labelledby="org-profile-heading" className="mt-10">
-      <h2
-        id="org-profile-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+      <h2 id="org-profile-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
         Organization profile
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Operating mode controls which academic workflows are available. School
-        and academy fields stay separate so one mode never blocks the other.
+        Operating mode controls which academic workflows are available. School and academy fields stay separate so one mode never blocks the other.
       </p>
 
       <dl className="mt-4 grid gap-2 text-sm text-ink-soft sm:grid-cols-2">
@@ -69,28 +47,16 @@ export function OrganizationProfileForm({
 
       <p className="mt-4 text-sm text-ink-soft" role="status">
         Enabled workflows:{" "}
-        {[
-          schoolEnabled ? "school structure" : null,
-          academyEnabled ? "academy courses" : null,
-        ]
-          .filter(Boolean)
-          .join(" · ") || "none"}{" "}
-        (current mode: {institutionTypeLabel(institutionType)})
+        {[schoolEnabled ? "school structure" : null, academyEnabled ? "academy courses" : null].filter(Boolean).join(" · ") || "none"} (current mode:{" "}
+        {institutionTypeLabel(institutionType)})
       </p>
 
       {canUpdate ? (
-        <form
-          action={formAction}
-          className="mt-6 max-w-md space-y-4"
-          noValidate
-        >
+        <form action={formAction} className="mt-6 max-w-md space-y-4" noValidate>
           <input type="hidden" name="organization_id" value={organizationId} />
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="org-name"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="org-name" className="block text-sm font-medium text-ink">
               Organization name
             </label>
             <input
@@ -105,10 +71,7 @@ export function OrganizationProfileForm({
           </div>
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="org-institution-type"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="org-institution-type" className="block text-sm font-medium text-ink">
               Institution type
             </label>
             <select
@@ -145,8 +108,7 @@ export function OrganizationProfileForm({
         </form>
       ) : (
         <p role="status" className="mt-6 text-sm text-muted">
-          You can view this profile. Only owners and admins can change the
-          organization name or operating mode.
+          You can view this profile. Only owners and admins can change the organization name or operating mode.
         </p>
       )}
     </section>

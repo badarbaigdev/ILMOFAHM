@@ -1,25 +1,11 @@
 import { redirect } from "next/navigation";
 
-import {
-  listSchoolGrades,
-  listSchoolSections,
-  listSchoolSubjects,
-} from "@/features/schools/academic/queries";
-import {
-  authorizeSchool,
-  canSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  schoolBrandLogoUrl,
-  schoolBrandName,
-} from "@/features/schools/branding";
+import { listSchoolGrades, listSchoolSections, listSchoolSubjects } from "@/features/schools/academic/queries";
+import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
-import {
-  listSchoolRooms,
-  listSchoolTimetableEntries,
-} from "@/features/schools/timetable/queries";
+import { listSchoolRooms, listSchoolTimetableEntries } from "@/features/schools/timetable/queries";
 import { SchoolTimetablePanel } from "@/features/schools/timetable/timetable-panel";
 
 type PageProps = {
@@ -35,18 +21,12 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
   const requestedSchoolId = params.school?.trim() ?? "";
   const initialSectionId = params.section?.trim() ?? "";
   const initialTeacherId = params.teacher?.trim() ?? "";
-  const signInNext = requestedSchoolId
-    ? `/school/timetable?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/timetable";
+  const signInNext = requestedSchoolId ? `/school/timetable?school=${encodeURIComponent(requestedSchoolId)}` : "/school/timetable";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load timetable.
@@ -58,15 +38,9 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
 
   if (!loaded.active) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
-        <p className="mt-4 text-sm text-muted">
-          You need an active school membership to view timetables.
-        </p>
+        <p className="mt-4 text-sm text-muted">You need an active school membership to view timetables.</p>
       </main>
     );
   }
@@ -78,11 +52,7 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             You do not have permission to view timetables for this school.
@@ -110,11 +80,7 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
     ]);
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load timetable data.
@@ -123,19 +89,10 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
     );
   }
 
-  const canManage = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "academic.manage",
-  );
+  const canManage = await canSchool(supabase, user.id, active.school.id, "academic.manage");
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <SchoolTimetablePanel
         schoolId={active.school.id}
         schoolName={schoolBrandName(active.school)}

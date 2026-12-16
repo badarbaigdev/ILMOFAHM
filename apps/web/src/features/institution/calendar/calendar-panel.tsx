@@ -8,12 +8,7 @@ import {
   deleteHolidayAction,
   updateLocaleSettingsAction,
 } from "@/features/institution/calendar/actions";
-import {
-  ORGANIZATION_LOCALES,
-  ORGANIZATION_TIMEZONES,
-  WEEKDAY_OPTIONS,
-  localeLabel,
-} from "@/features/institution/calendar/options";
+import { ORGANIZATION_LOCALES, ORGANIZATION_TIMEZONES, WEEKDAY_OPTIONS, localeLabel } from "@/features/institution/calendar/options";
 import type { OrganizationHolidayRow } from "@/features/institution/calendar/queries";
 
 const initialState: CalendarActionState = { error: null, success: null };
@@ -38,10 +33,7 @@ function LocaleSettingsForm({
   locale: string;
   workingDays: number[];
 }) {
-  const [state, formAction, pending] = useActionState(
-    updateLocaleSettingsAction,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(updateLocaleSettingsAction, initialState);
   const selected = new Set(workingDays);
 
   return (
@@ -49,10 +41,7 @@ function LocaleSettingsForm({
       <input type="hidden" name="organization_id" value={organizationId} />
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="org-timezone"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="org-timezone" className="block text-sm font-medium text-ink">
           Timezone
         </label>
         <select
@@ -71,10 +60,7 @@ function LocaleSettingsForm({
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="org-locale"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="org-locale" className="block text-sm font-medium text-ink">
           Default language
         </label>
         <select
@@ -96,17 +82,8 @@ function LocaleSettingsForm({
         <legend className="text-sm font-medium text-ink">Working days</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {WEEKDAY_OPTIONS.map((day) => (
-            <label
-              key={day.value}
-              className="flex items-center gap-2 text-sm text-ink-soft"
-            >
-              <input
-                type="checkbox"
-                name="working_days"
-                value={day.value}
-                defaultChecked={selected.has(day.value)}
-                className="rounded border-line"
-              />
+            <label key={day.value} className="flex items-center gap-2 text-sm text-ink-soft">
+              <input type="checkbox" name="working_days" value={day.value} defaultChecked={selected.has(day.value)} className="rounded border-line" />
               {day.label}
             </label>
           ))}
@@ -144,23 +121,14 @@ function HolidaysSection({
   holidays: OrganizationHolidayRow[];
   canUpdate: boolean;
 }) {
-  const [createState, createAction, createPending] = useActionState(
-    createHolidayAction,
-    initialState,
-  );
-  const [deleteState, deleteAction, deletePending] = useActionState(
-    deleteHolidayAction,
-    initialState,
-  );
+  const [createState, createAction, createPending] = useActionState(createHolidayAction, initialState);
+  const [deleteState, deleteAction, deletePending] = useActionState(deleteHolidayAction, initialState);
 
   return (
     <div className="mt-10">
-      <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-        Holidays
-      </h3>
+      <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Holidays</h3>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Named calendar dates for this organization. Academic years and terms
-        arrive in a later milestone.
+        Named calendar dates for this organization. Academic years and terms arrive in a later milestone.
       </p>
 
       {holidays.length === 0 ? (
@@ -170,25 +138,14 @@ function HolidaysSection({
       ) : (
         <ul className="mt-4 space-y-2">
           {holidays.map((holiday) => (
-            <li
-              key={holiday.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft"
-            >
+            <li key={holiday.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
               <span className="font-medium text-ink">{holiday.name}</span>
               <span className="font-mono text-xs">{holiday.holidayDate}</span>
               {canUpdate ? (
                 <form action={deleteAction}>
-                  <input
-                    type="hidden"
-                    name="organization_id"
-                    value={organizationId}
-                  />
+                  <input type="hidden" name="organization_id" value={organizationId} />
                   <input type="hidden" name="holiday_id" value={holiday.id} />
-                  <button
-                    type="submit"
-                    disabled={deletePending}
-                    className="text-sm text-red-700 underline disabled:opacity-60"
-                  >
+                  <button type="submit" disabled={deletePending} className="text-sm text-red-700 underline disabled:opacity-60">
                     Remove
                   </button>
                 </form>
@@ -210,17 +167,10 @@ function HolidaysSection({
       ) : null}
 
       {canUpdate ? (
-        <form
-          action={createAction}
-          className="mt-6 max-w-md space-y-3"
-          noValidate
-        >
+        <form action={createAction} className="mt-6 max-w-md space-y-3" noValidate>
           <input type="hidden" name="organization_id" value={organizationId} />
           <div className="space-y-1.5">
-            <label
-              htmlFor="holiday-name"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="holiday-name" className="block text-sm font-medium text-ink">
               Holiday name
             </label>
             <input
@@ -232,10 +182,7 @@ function HolidaysSection({
             />
           </div>
           <div className="space-y-1.5">
-            <label
-              htmlFor="holiday-date"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="holiday-date" className="block text-sm font-medium text-ink">
               Date
             </label>
             <input
@@ -269,65 +216,37 @@ function HolidaysSection({
   );
 }
 
-export function CalendarPanel({
-  organizationId,
-  timezone,
-  locale,
-  workingDays,
-  holidays,
-  canUpdate,
-}: CalendarPanelProps) {
-  const dayLabels = WEEKDAY_OPTIONS.filter((day) =>
-    workingDays.includes(day.value),
-  )
+export function CalendarPanel({ organizationId, timezone, locale, workingDays, holidays, canUpdate }: CalendarPanelProps) {
+  const dayLabels = WEEKDAY_OPTIONS.filter((day) => workingDays.includes(day.value))
     .map((day) => day.label)
     .join(", ");
 
   return (
     <section aria-labelledby="calendar-heading" className="mt-14">
-      <h2
-        id="calendar-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+      <h2 id="calendar-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
         Locale and calendar
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Timezone and language defaults for this institution, plus working days
-        and holiday placeholders.
+        Timezone and language defaults for this institution, plus working days and holiday placeholders.
       </p>
 
       {!canUpdate ? (
         <dl className="mt-4 grid gap-2 text-sm text-ink-soft sm:grid-cols-2">
           <div>
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Timezone
-            </dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">Timezone</dt>
             <dd className="text-ink">{timezone}</dd>
           </div>
           <div>
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Language
-            </dt>
-            <dd className="text-ink">
-              {locale === "ur" || locale === "en"
-                ? localeLabel(locale)
-                : locale}
-            </dd>
+            <dt className="text-xs tracking-wide text-muted uppercase">Language</dt>
+            <dd className="text-ink">{locale === "ur" || locale === "en" ? localeLabel(locale) : locale}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Working days
-            </dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">Working days</dt>
             <dd className="text-ink">{dayLabels || "—"}</dd>
           </div>
         </dl>
       ) : (
-        <LocaleSettingsForm
-          organizationId={organizationId}
-          timezone={timezone}
-          locale={locale}
-          workingDays={workingDays}
-        />
+        <LocaleSettingsForm organizationId={organizationId} timezone={timezone} locale={locale} workingDays={workingDays} />
       )}
 
       {!canUpdate ? (
@@ -336,11 +255,7 @@ export function CalendarPanel({
         </p>
       ) : null}
 
-      <HolidaysSection
-        organizationId={organizationId}
-        holidays={holidays}
-        canUpdate={canUpdate}
-      />
+      <HolidaysSection organizationId={organizationId} holidays={holidays} canUpdate={canUpdate} />
     </section>
   );
 }

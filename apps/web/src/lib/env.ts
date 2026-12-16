@@ -67,9 +67,7 @@ function isLoopbackAppUrl(url: string): boolean {
  * Prefers `NEXT_PUBLIC_APP_URL`. On Vercel Preview, falls back to `VERCEL_URL`
  * so per-PR hosts still mint working callback links.
  */
-export function resolveAppUrl(
-  configuredAppUrl: string | undefined = readRaw("NEXT_PUBLIC_APP_URL"),
-): string | undefined {
+export function resolveAppUrl(configuredAppUrl: string | undefined = readRaw("NEXT_PUBLIC_APP_URL")): string | undefined {
   const vercelEnv = readRaw("VERCEL_ENV");
   const vercelUrl = readRaw("VERCEL_URL");
 
@@ -82,8 +80,7 @@ export function resolveAppUrl(
     }
     if (vercelEnv === "production" && isLoopbackAppUrl(configuredAppUrl)) {
       throw new EnvValidationError(
-        "NEXT_PUBLIC_APP_URL must be your live https origin in production " +
-          "(not localhost). Update the Vercel Production env and rebuild.",
+        "NEXT_PUBLIC_APP_URL must be your live https origin in production " + "(not localhost). Update the Vercel Production env and rebuild.",
         ["NEXT_PUBLIC_APP_URL"],
       );
     }
@@ -101,15 +98,10 @@ export function resolveAppUrl(
  * True when a thrown value is our env validation failure.
  * Prefer this over bare `instanceof` in Edge middleware (bundle copies can break instanceof).
  */
-export function isEnvValidationError(
-  error: unknown,
-): error is EnvValidationError {
+export function isEnvValidationError(error: unknown): error is EnvValidationError {
   return (
     error instanceof EnvValidationError ||
-    (typeof error === "object" &&
-      error !== null &&
-      "name" in error &&
-      (error as { name?: string }).name === "EnvValidationError")
+    (typeof error === "object" && error !== null && "name" in error && (error as { name?: string }).name === "EnvValidationError")
   );
 }
 
@@ -123,10 +115,9 @@ function assertNoLeakedServerSecrets(): void {
   }
 
   if (readRaw("NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET")) {
-    throw new EnvValidationError(
-      "Invalid configuration: PLATFORM_BOOTSTRAP_SECRET must not use the NEXT_PUBLIC_ prefix.",
-      ["NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET"],
-    );
+    throw new EnvValidationError("Invalid configuration: PLATFORM_BOOTSTRAP_SECRET must not use the NEXT_PUBLIC_ prefix.", [
+      "NEXT_PUBLIC_PLATFORM_BOOTSTRAP_SECRET",
+    ]);
   }
 }
 
@@ -136,9 +127,7 @@ export function getPublicEnv(): PublicEnv {
   assertNoLeakedServerSecrets();
 
   const supabaseUrl = readRaw("NEXT_PUBLIC_SUPABASE_URL");
-  const supabasePublishableKey = readRaw(
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-  );
+  const supabasePublishableKey = readRaw("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
   const appUrl = resolveAppUrl(readRaw("NEXT_PUBLIC_APP_URL"));
   const rootDomain = readRaw("NEXT_PUBLIC_ROOT_DOMAIN");
 
@@ -183,9 +172,7 @@ export function getServerEnv(): ServerEnv {
 export function requireSupabaseSecretKey(): string {
   const { supabaseSecretKey } = getServerEnv();
   if (!supabaseSecretKey) {
-    throw new EnvValidationError(missingMessage(["SUPABASE_SECRET_KEY"]), [
-      "SUPABASE_SECRET_KEY",
-    ]);
+    throw new EnvValidationError(missingMessage(["SUPABASE_SECRET_KEY"]), ["SUPABASE_SECRET_KEY"]);
   }
   return supabaseSecretKey;
 }

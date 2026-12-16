@@ -16,19 +16,12 @@ export type EnrolmentInput = {
   enrolledOn: string;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const GENDERS: readonly StudentGender[] = [
-  "female",
-  "male",
-  "other",
-  "unspecified",
-];
+const GENDERS: readonly StudentGender[] = ["female", "male", "other", "unspecified"];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseDate(value: string): boolean {
   if (!DATE_RE.test(value)) return false;
@@ -97,11 +90,7 @@ export function validateEnrolmentInput(raw: {
   const studentId = raw.studentId.trim();
   const academicYearId = raw.academicYearId.trim();
   const gradeId = raw.gradeId.trim();
-  if (
-    !UUID_RE.test(studentId) ||
-    !UUID_RE.test(academicYearId) ||
-    !UUID_RE.test(gradeId)
-  ) {
+  if (!UUID_RE.test(studentId) || !UUID_RE.test(academicYearId) || !UUID_RE.test(gradeId)) {
     return {
       ok: false,
       error: "Student, academic year, and grade are required.",
@@ -109,17 +98,12 @@ export function validateEnrolmentInput(raw: {
   }
 
   const sectionRaw = raw.sectionId.trim();
-  const sectionId = sectionRaw
-    ? UUID_RE.test(sectionRaw)
-      ? sectionRaw
-      : null
-    : null;
+  const sectionId = sectionRaw ? (UUID_RE.test(sectionRaw) ? sectionRaw : null) : null;
   if (sectionRaw && !sectionId) {
     return { ok: false, error: "Select a valid section." };
   }
 
-  const enrolledOn =
-    raw.enrolledOn.trim() || new Date().toISOString().slice(0, 10);
+  const enrolledOn = raw.enrolledOn.trim() || new Date().toISOString().slice(0, 10);
   if (!parseDate(enrolledOn)) {
     return { ok: false, error: "Enter a valid enrolment date (YYYY-MM-DD)." };
   }

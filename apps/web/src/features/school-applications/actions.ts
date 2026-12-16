@@ -2,24 +2,13 @@
 
 import { headers } from "next/headers";
 
-import {
-  buildRegistrationRateLimitKey,
-  checkRateLimit,
-} from "@/features/school-applications/rate-limit";
+import { buildRegistrationRateLimitKey, checkRateLimit } from "@/features/school-applications/rate-limit";
 import type { SubmitSchoolApplicationState } from "@/features/school-applications/types";
 import { initialSubmitSchoolApplicationState } from "@/features/school-applications/types";
-import {
-  schoolApplicationFromFormData,
-  validateSchoolApplicationInput,
-} from "@/features/school-applications/validate";
+import { schoolApplicationFromFormData, validateSchoolApplicationInput } from "@/features/school-applications/validate";
 import { isEnvValidationError } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import {
-  applySubmitDiagnostics,
-  mapEnvSubmitError,
-  mapSupabaseSubmitError,
-  mapUnknownSubmitError,
-} from "@/lib/supabase/submit-error";
+import { applySubmitDiagnostics, mapEnvSubmitError, mapSupabaseSubmitError, mapUnknownSubmitError } from "@/lib/supabase/submit-error";
 
 export type { SubmitSchoolApplicationState };
 
@@ -37,10 +26,7 @@ function clientIpFromHeaders(headerStore: Headers): string | null {
  * Does not create a school tenant. Privileged columns are forced pending/null
  * by database triggers for non-operators.
  */
-export async function submitSchoolApplicationAction(
-  _prev: SubmitSchoolApplicationState,
-  formData: FormData,
-): Promise<SubmitSchoolApplicationState> {
+export async function submitSchoolApplicationAction(_prev: SubmitSchoolApplicationState, formData: FormData): Promise<SubmitSchoolApplicationState> {
   const raw = schoolApplicationFromFormData(formData);
   const validated = validateSchoolApplicationInput(raw);
 

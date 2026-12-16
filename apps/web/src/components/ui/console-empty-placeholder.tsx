@@ -18,10 +18,7 @@ export function ConsoleEmptyPlaceholder({
       style={{ minHeight }}
       role="status"
     >
-      <span
-        aria-hidden
-        className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line/80 bg-paper text-2xl text-muted/70"
-      >
+      <span aria-hidden className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line/80 bg-paper text-2xl text-muted/70">
         ▢
       </span>
       <p className="text-sm font-medium text-ink">{title}</p>

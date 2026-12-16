@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  marketingStudioSettingsFromRow,
-  toStudioRenderContext,
-} from "./studio-settings-store";
+import { marketingStudioSettingsFromRow, toStudioRenderContext } from "./studio-settings-store";
 
 describe("marketingStudioSettingsFromRow", () => {
   it("merges saved email include flags into render context", () => {

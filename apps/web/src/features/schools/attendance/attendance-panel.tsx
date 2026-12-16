@@ -3,12 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
-import {
-  AppDialog,
-  DialogField,
-  DialogSelect,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { AppDialog, DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAttendanceActionState,
@@ -20,25 +15,15 @@ import {
 } from "@/features/schools/attendance/actions";
 import type { SchoolActivityLogRow } from "@/features/schools/logs/queries";
 import type { AttendanceClassRow } from "@/features/schools/attendance/class-rows";
-import type {
-  SchoolAttendanceMarkRow,
-  SchoolAttendanceSessionRow,
-} from "@/features/schools/attendance/queries";
-import {
-  countAttendanceStatuses,
-  primaryStatusEntries,
-  type SchoolAttendanceDaySummary,
-} from "@/features/schools/attendance/summary";
+import type { SchoolAttendanceMarkRow, SchoolAttendanceSessionRow } from "@/features/schools/attendance/queries";
+import { countAttendanceStatuses, primaryStatusEntries, type SchoolAttendanceDaySummary } from "@/features/schools/attendance/summary";
 import {
   ATTENDANCE_STATUS_LABELS,
   PRIMARY_ATTENDANCE_STATUSES,
   attendanceStatusLabel,
   type AttendanceStatus,
 } from "@/features/schools/attendance/validate";
-import type {
-  SchoolGradeRow,
-  SchoolSectionRow,
-} from "@/features/schools/academic/queries";
+import type { SchoolGradeRow, SchoolSectionRow } from "@/features/schools/academic/queries";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
@@ -104,37 +89,22 @@ function sessionStatusLabel(status: string): string {
   return status.replace(/_/g, " ");
 }
 
-function AttendanceStatusSummaryGrid({
-  counts,
-}: {
-  counts: ReturnType<typeof countAttendanceStatuses>;
-}) {
+function AttendanceStatusSummaryGrid({ counts }: { counts: ReturnType<typeof countAttendanceStatuses> }) {
   const entries = primaryStatusEntries(counts).filter((e) => e.value > 0);
   if (entries.length === 0) {
-    return (
-      <p className="text-sm text-muted">
-        No attendance marks in this register.
-      </p>
-    );
+    return <p className="text-sm text-muted">No attendance marks in this register.</p>;
   }
   return (
     <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
       {entries.map(({ status, value }) => (
-        <li
-          key={status}
-          className="rounded-lg border border-line bg-paper px-3 py-2 text-sm"
-        >
+        <li key={status} className="rounded-lg border border-line bg-paper px-3 py-2 text-sm">
           <span className="text-muted">{ATTENDANCE_STATUS_LABELS[status]}</span>
-          <span className="mt-0.5 block text-lg font-semibold text-ink">
-            {value}
-          </span>
+          <span className="mt-0.5 block text-lg font-semibold text-ink">{value}</span>
         </li>
       ))}
       <li className="rounded-lg border border-line bg-paper px-3 py-2 text-sm">
         <span className="text-muted">Total</span>
-        <span className="mt-0.5 block text-lg font-semibold text-ink">
-          {counts.total}
-        </span>
+        <span className="mt-0.5 block text-lg font-semibold text-ink">{counts.total}</span>
       </li>
     </ul>
   );
@@ -160,33 +130,16 @@ export function SchoolAttendancePanel({
   attendanceReminders,
 }: Props) {
   const router = useRouter();
-  const [openState, openAction, openPending] = useActionState(
-    openSchoolAttendanceSessionAction,
-    initial,
-  );
-  const [saveState, saveAction, savePending] = useActionState(
-    saveSchoolAttendanceMarksAction,
-    initial,
-  );
-  const [submitState, submitAction, submitPending] = useActionState(
-    submitSchoolAttendanceSessionAction,
-    initial,
-  );
-  const [correctState, correctAction, correctPending] = useActionState(
-    correctSchoolAttendanceMarkAction,
-    initial,
-  );
-  const [reminderState, reminderAction, reminderPending] = useActionState(
-    requestSchoolAttendanceReminderAction,
-    initial,
-  );
+  const [openState, openAction, openPending] = useActionState(openSchoolAttendanceSessionAction, initial);
+  const [saveState, saveAction, savePending] = useActionState(saveSchoolAttendanceMarksAction, initial);
+  const [submitState, submitAction, submitPending] = useActionState(submitSchoolAttendanceSessionAction, initial);
+  const [correctState, correctAction, correctPending] = useActionState(correctSchoolAttendanceMarkAction, initial);
+  const [reminderState, reminderAction, reminderPending] = useActionState(requestSchoolAttendanceReminderAction, initial);
   const submitDialog = useActionDialog(submitState);
   const correctDialog = useActionDialog(correctState);
   useActionDialog(reminderState);
   const [submitSuccessOpen, setSubmitSuccessOpen] = useState(false);
-  const [remindingSectionId, setRemindingSectionId] = useState<string | null>(
-    null,
-  );
+  const [remindingSectionId, setRemindingSectionId] = useState<string | null>(null);
 
   const [date, setDate] = useState(selectedDate);
   const [search, setSearch] = useState("");
@@ -231,18 +184,9 @@ export function SchoolAttendancePanel({
     }
   }, [submitState.confirmation]);
 
-  const gradeName = useMemo(
-    () => new Map(grades.map((g) => [g.id, g.name])),
-    [grades],
-  );
-  const sectionById = useMemo(
-    () => new Map(sections.map((s) => [s.id, s])),
-    [sections],
-  );
-  const studentById = useMemo(
-    () => new Map(students.map((s) => [s.id, s])),
-    [students],
-  );
+  const gradeName = useMemo(() => new Map(grades.map((g) => [g.id, g.name])), [grades]);
+  const sectionById = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
+  const studentById = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
 
   const isDraft = activeSession?.status === "draft";
   const isSubmitted = activeSession?.status === "submitted";
@@ -256,8 +200,7 @@ export function SchoolAttendancePanel({
     if (!search.trim()) return true;
     const student = studentById.get(draft.studentId);
     if (!student) return false;
-    const hay =
-      `${student.studentNumber} ${student.firstName} ${student.lastName}`.toLowerCase();
+    const hay = `${student.studentNumber} ${student.firstName} ${student.lastName}`.toLowerCase();
     return hay.includes(search.trim().toLowerCase());
   });
 
@@ -265,13 +208,8 @@ export function SchoolAttendancePanel({
     setDrafts((prev) => prev.map((d) => ({ ...d, status })));
   }
 
-  function updateDraft(
-    studentId: string,
-    patch: Partial<Pick<DraftMark, "status" | "note">>,
-  ) {
-    setDrafts((prev) =>
-      prev.map((d) => (d.studentId === studentId ? { ...d, ...patch } : d)),
-    );
+  function updateDraft(studentId: string, patch: Partial<Pick<DraftMark, "status" | "note">>) {
+    setDrafts((prev) => prev.map((d) => (d.studentId === studentId ? { ...d, ...patch } : d)));
   }
 
   function sectionLabel(id: string): string {
@@ -293,31 +231,25 @@ export function SchoolAttendancePanel({
   }
 
   const listHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&date=${encodeURIComponent(date)}`;
+  const showRegisterToolbar =
+    showingRegister &&
+    isDraft &&
+    canManage &&
+    drafts.length > 0;
 
   return (
-    <div className="pb-24">
+    <div className={showRegisterToolbar ? "pb-[4.75rem] sm:pb-20" : undefined}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <SchoolLogo
-              schoolName={schoolName}
-              logoUrl={schoolLogoUrl}
-              size="sm"
-            />
-            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-              {schoolName}
-            </p>
+            <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
+            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{schoolName}</p>
           </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-            Attendance
-          </h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Attendance</h1>
           <p className="mt-1 text-sm text-muted">
             {showingRegister ? (
               <>
-                <a
-                  href={listHref}
-                  className="font-medium text-teal no-underline hover:underline"
-                >
+                <a href={listHref} className="font-medium text-teal no-underline hover:underline">
                   All classes
                 </a>
                 <span className="mx-2 text-line">·</span>
@@ -345,21 +277,11 @@ export function SchoolAttendancePanel({
         </label>
       </header>
 
-      <section
-        aria-label="Attendance summary"
-        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
-      >
+      <section aria-label="Attendance summary" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {summaryCards.map(({ status, value }) => (
-          <article
-            key={status}
-            className={`rounded-2xl border p-4 ${statusTone(status)}`}
-          >
-            <p className="text-xs font-medium tracking-wide uppercase opacity-80">
-              {ATTENDANCE_STATUS_LABELS[status]}
-            </p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">
-              {value}
-            </p>
+          <article key={status} className={`rounded-2xl border p-4 ${statusTone(status)}`}>
+            <p className="text-xs font-medium tracking-wide uppercase opacity-80">{ATTENDANCE_STATUS_LABELS[status]}</p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
           </article>
         ))}
       </section>
@@ -368,9 +290,7 @@ export function SchoolAttendancePanel({
           ? `${rosterCounts.total} students on this register`
           : daySummary.markedStudents > 0
             ? `${daySummary.markedStudents} marked · ${daySummary.draftSessions} draft · ${daySummary.submittedSessions} submitted${
-                daySummary.presentRate != null
-                  ? ` · ${daySummary.presentRate}% in school`
-                  : ""
+                daySummary.presentRate != null ? ` · ${daySummary.presentRate}% in school` : ""
               }`
             : "Choose a class below to mark attendance."}
       </p>
@@ -382,10 +302,7 @@ export function SchoolAttendancePanel({
       ) : null}
 
       {attendanceReminders.length > 0 ? (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
-        >
+        <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           {attendanceReminders[0]!.summary}
         </p>
       ) : null}
@@ -400,23 +317,16 @@ export function SchoolAttendancePanel({
         <section aria-labelledby="classes-heading" className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2
-                id="classes-heading"
-                className="text-sm font-semibold tracking-wide text-ink uppercase"
-              >
+              <h2 id="classes-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
                 Classes
               </h2>
-              <p className="mt-1 text-sm text-muted">
-                Select a class to open its register. Enrolment counts show
-                current placement.
-              </p>
+              <p className="mt-1 text-sm text-muted">Select a class to open its register. Enrolment counts show current placement.</p>
             </div>
           </div>
 
           {classRows.length === 0 ? (
             <p className="mt-6 rounded-2xl border border-dashed border-line bg-paper-elevated px-5 py-10 text-center text-sm text-muted">
-              No active classes yet. Create grades and sections under Classes,
-              then return here to mark attendance.
+              No active classes yet. Create grades and sections under Classes, then return here to mark attendance.
             </p>
           ) : (
             <>
@@ -430,16 +340,8 @@ export function SchoolAttendancePanel({
                       className="hidden"
                     >
                       <input type="hidden" name="school_id" value={schoolId} />
-                      <input
-                        type="hidden"
-                        name="section_id"
-                        value={row.sectionId}
-                      />
-                      <input
-                        type="hidden"
-                        name="attendance_date"
-                        value={date}
-                      />
+                      <input type="hidden" name="section_id" value={row.sectionId} />
+                      <input type="hidden" name="attendance_date" value={date} />
                     </form>
                   ))
                 : null}
@@ -453,16 +355,8 @@ export function SchoolAttendancePanel({
                       className="hidden"
                     >
                       <input type="hidden" name="school_id" value={schoolId} />
-                      <input
-                        type="hidden"
-                        name="section_id"
-                        value={row.sectionId}
-                      />
-                      <input
-                        type="hidden"
-                        name="attendance_date"
-                        value={date}
-                      />
+                      <input type="hidden" name="section_id" value={row.sectionId} />
+                      <input type="hidden" name="attendance_date" value={date} />
                     </form>
                   ))
                 : null}
@@ -483,15 +377,11 @@ export function SchoolAttendancePanel({
                     {classRows.map((row) => {
                       const viewHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&section=${encodeURIComponent(row.sectionId)}&date=${encodeURIComponent(date)}`;
                       const formId = `open-attendance-${row.sectionId}`;
-                      const isOpening =
-                        openPending && openingSectionId === row.sectionId;
+                      const isOpening = openPending && openingSectionId === row.sectionId;
                       const canView = row.sessionStatus !== "not_started";
 
                       return (
-                        <tr
-                          key={row.sectionId}
-                          className="transition hover:bg-paper/80"
-                        >
+                        <tr key={row.sectionId} className="transition hover:bg-paper/80">
                           <td className="px-4 py-3 font-medium text-ink">
                             {canManage ? (
                               <button
@@ -503,10 +393,7 @@ export function SchoolAttendancePanel({
                                 {row.gradeName}
                               </button>
                             ) : canView ? (
-                              <a
-                                href={viewHref}
-                                className="font-medium text-ink no-underline hover:text-teal"
-                              >
+                              <a href={viewHref} className="font-medium text-ink no-underline hover:text-teal">
                                 {row.gradeName}
                               </a>
                             ) : (
@@ -527,32 +414,24 @@ export function SchoolAttendancePanel({
                               row.sectionName
                             )}
                           </td>
-                          <td className="px-4 py-3 text-muted">
-                            {row.studentCount}
-                          </td>
+                          <td className="px-4 py-3 text-muted">{row.studentCount}</td>
                           <td className="px-4 py-3">
                             {row.sessionStatus === "not_started" ? (
-                              <span className="text-xs text-muted">
-                                {sessionStatusLabel(row.sessionStatus)}
-                              </span>
+                              <span className="text-xs text-muted">{sessionStatusLabel(row.sessionStatus)}</span>
                             ) : (
                               <StatusBadge status={row.sessionStatus} />
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
                             <div className="flex flex-wrap items-center justify-end gap-2">
-                              {canNotifyTeachers &&
-                              row.sessionStatus !== "submitted" ? (
+                              {canNotifyTeachers && row.sessionStatus !== "submitted" ? (
                                 <button
                                   type="submit"
                                   form={`remind-attendance-${row.sectionId}`}
                                   disabled={reminderPending}
                                   className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink disabled:opacity-60"
                                 >
-                                  {reminderPending &&
-                                  remindingSectionId === row.sectionId
-                                    ? "Sending…"
-                                    : "Remind"}
+                                  {reminderPending && remindingSectionId === row.sectionId ? "Sending…" : "Remind"}
                                 </button>
                               ) : null}
                               {canManage ? (
@@ -562,17 +441,10 @@ export function SchoolAttendancePanel({
                                   disabled={openPending}
                                   className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
                                 >
-                                  {isOpening
-                                    ? "Opening…"
-                                    : row.sessionStatus === "not_started"
-                                      ? "Mark"
-                                      : "Open"}
+                                  {isOpening ? "Opening…" : row.sessionStatus === "not_started" ? "Mark" : "Open"}
                                 </button>
                               ) : canView ? (
-                                <a
-                                  href={viewHref}
-                                  className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline"
-                                >
+                                <a href={viewHref} className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline">
                                   View
                                 </a>
                               ) : (
@@ -595,18 +467,12 @@ export function SchoolAttendancePanel({
         <section aria-labelledby="roster-heading" className="mt-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2
-                id="roster-heading"
-                className="text-sm font-semibold tracking-wide text-ink uppercase"
-              >
+              <h2 id="roster-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
                 Class register
               </h2>
               <p className="mt-1 text-sm text-muted">
-                {sectionLabel(activeSession.sectionId)} ·{" "}
-                {activeSession.attendanceDate}
-                {activeSession.submittedAt
-                  ? ` · submitted ${new Date(activeSession.submittedAt).toLocaleString()}`
-                  : ""}
+                {sectionLabel(activeSession.sectionId)} · {activeSession.attendanceDate}
+                {activeSession.submittedAt ? ` · submitted ${new Date(activeSession.submittedAt).toLocaleString()}` : ""}
               </p>
             </div>
             <label className="block text-sm">
@@ -622,9 +488,7 @@ export function SchoolAttendancePanel({
           </div>
 
           {drafts.length === 0 ? (
-            <p className="mt-6 text-sm text-muted">
-              No enrolled students in this section roster.
-            </p>
+            <p className="mt-6 text-sm text-muted">No enrolled students in this section roster.</p>
           ) : (
             <form action={saveAction} className="mt-4">
               <input type="hidden" name="school_id" value={schoolId} />
@@ -632,11 +496,7 @@ export function SchoolAttendancePanel({
 
               {drafts.map((draft) => (
                 <div key={`payload-${draft.studentId}`} className="hidden">
-                  <input
-                    type="hidden"
-                    name="student_id"
-                    value={draft.studentId}
-                  />
+                  <input type="hidden" name="student_id" value={draft.studentId} />
                   <input type="hidden" name="status" value={draft.status} />
                   <input type="hidden" name="note" value={draft.note} />
                 </div>
@@ -657,35 +517,21 @@ export function SchoolAttendancePanel({
                       return (
                         <tr key={draft.studentId} className="align-top">
                           <td className="px-4 py-3">
-                            <p className="font-medium text-ink">
-                              {student
-                                ? `${student.firstName} ${student.lastName}`
-                                : draft.studentId}
-                            </p>
-                            <p className="text-xs text-muted">
-                              {student?.studentNumber ?? ""}
-                            </p>
+                            <p className="font-medium text-ink">{student ? `${student.firstName} ${student.lastName}` : draft.studentId}</p>
+                            <p className="text-xs text-muted">{student?.studentNumber ?? ""}</p>
                           </td>
                           <td className="px-4 py-3">
                             {isDraft && canManage ? (
-                              <div
-                                role="group"
-                                aria-label={`Status for ${student?.firstName ?? "student"}`}
-                                className="flex flex-wrap gap-1.5"
-                              >
+                              <div role="group" aria-label={`Status for ${student?.firstName ?? "student"}`} className="flex flex-wrap gap-1.5">
                                 {PRIMARY_ATTENDANCE_STATUSES.map((status) => {
                                   const active = draft.status === status;
                                   return (
                                     <button
                                       key={status}
                                       type="button"
-                                      onClick={() =>
-                                        updateDraft(draft.studentId, { status })
-                                      }
+                                      onClick={() => updateDraft(draft.studentId, { status })}
                                       className={`rounded-md border px-2 py-1 text-xs font-medium transition ${
-                                        active
-                                          ? statusTone(status)
-                                          : "border-line bg-paper text-muted hover:text-ink"
+                                        active ? statusTone(status) : "border-line bg-paper text-muted hover:text-ink"
                                       }`}
                                     >
                                       {ATTENDANCE_STATUS_LABELS[status]}
@@ -694,9 +540,7 @@ export function SchoolAttendancePanel({
                                 })}
                               </div>
                             ) : (
-                              <span
-                                className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${statusTone(draft.status)}`}
-                              >
+                              <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${statusTone(draft.status)}`}>
                                 {attendanceStatusLabel(draft.status)}
                               </span>
                             )}
@@ -716,9 +560,7 @@ export function SchoolAttendancePanel({
                                 className="w-full min-w-[10rem] rounded-md border border-line bg-paper px-2 py-1.5 text-ink"
                               />
                             ) : (
-                              <span className="text-muted">
-                                {draft.note || "—"}
-                              </span>
+                              <span className="text-muted">{draft.note || "—"}</span>
                             )}
                           </td>
                         </tr>
@@ -728,60 +570,66 @@ export function SchoolAttendancePanel({
                 </table>
               </div>
 
-              {isDraft && canManage ? (
-                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur">
-                  <div className="mx-auto flex w-full max-w-none flex-wrap items-center justify-between gap-3 px-3 sm:px-4 lg:px-5">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setAllStatus("present")}
-                        className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                      >
-                        Mark all present
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAllStatus("absent")}
-                        className="rounded-md border border-line px-3 py-2 text-sm font-medium text-ink"
-                      >
-                        Mark all absent
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {saveState.error || submitState.error ? (
-                        <p role="alert" className="text-sm text-red-700">
-                          {saveState.error || submitState.error}
-                        </p>
-                      ) : null}
-                      {saveState.success ? (
-                        <p role="status" className="text-sm text-teal">
-                          {saveState.success}
-                        </p>
-                      ) : null}
-                      <button
-                        type="submit"
-                        disabled={savePending}
-                        className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink disabled:opacity-60"
-                      >
-                        {savePending ? "Saving…" : "Save draft"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={submitDialog.openDialog}
-                        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-                      >
-                        Submit
-                      </button>
+              {showRegisterToolbar ? (
+                <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pb-3 pt-1 sm:px-4 sm:pb-4">
+                  <div
+                    role="toolbar"
+                    aria-label="Register actions"
+                    className="pointer-events-auto w-full max-w-md rounded-2xl border border-line bg-paper-elevated/95 p-2 shadow-lg backdrop-blur-sm sm:max-w-lg"
+                  >
+                    {saveState.error || submitState.error || saveState.success ? (
+                      <div className="mb-2 border-b border-line/60 px-1 pb-2 text-center text-xs sm:text-sm">
+                        {saveState.error || submitState.error ? (
+                          <p role="alert" className="text-red-700">
+                            {saveState.error || submitState.error}
+                          </p>
+                        ) : null}
+                        {saveState.success ? (
+                          <p role="status" className="text-teal">
+                            {saveState.success}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setAllStatus("present")}
+                          className="rounded-lg border border-emerald-300/80 bg-emerald-50 px-2.5 py-2 text-xs font-medium text-emerald-900 sm:text-sm"
+                        >
+                          All present
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAllStatus("absent")}
+                          className="rounded-lg border border-line bg-paper px-2.5 py-2 text-xs font-medium text-ink sm:text-sm"
+                        >
+                          All absent
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:shrink-0">
+                        <button
+                          type="submit"
+                          disabled={savePending}
+                          className="rounded-lg border border-line bg-paper px-3 py-2 text-xs font-medium text-ink disabled:opacity-60 sm:text-sm"
+                        >
+                          {savePending ? "Saving…" : "Save draft"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={submitDialog.openDialog}
+                          className="rounded-lg bg-teal px-3 py-2 text-xs font-medium text-white sm:text-sm"
+                        >
+                          Submit
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
               ) : null}
 
-              {isDraft && canManage && filteredDrafts.length === 0 ? (
-                <p className="mt-4 text-sm text-muted">
-                  No students match this search.
-                </p>
-              ) : null}
+              {isDraft && canManage && filteredDrafts.length === 0 ? <p className="mt-4 text-sm text-muted">No students match this search.</p> : null}
             </form>
           )}
 
@@ -801,11 +649,7 @@ export function SchoolAttendancePanel({
               <input type="hidden" name="session_id" value={activeSession.id} />
               {drafts.map((draft) => (
                 <span key={draft.studentId} className="hidden">
-                  <input
-                    type="hidden"
-                    name="student_id"
-                    value={draft.studentId}
-                  />
+                  <input type="hidden" name="student_id" value={draft.studentId} />
                   <input type="hidden" name="status" value={draft.status} />
                   <input type="hidden" name="note" value={draft.note} />
                 </span>
@@ -842,9 +686,7 @@ export function SchoolAttendancePanel({
                   required
                   options={marks.map((mark) => {
                     const student = studentById.get(mark.studentId);
-                    const name = student
-                      ? `${student.firstName} ${student.lastName}`
-                      : mark.studentId;
+                    const name = student ? `${student.firstName} ${student.lastName}` : mark.studentId;
                     return {
                       value: mark.id,
                       label: `${name} · ${attendanceStatusLabel(mark.status)}`,
@@ -861,12 +703,7 @@ export function SchoolAttendancePanel({
                     label: ATTENDANCE_STATUS_LABELS[status],
                   }))}
                 />
-                <DialogField
-                  id="correct-reason"
-                  name="reason"
-                  label="Reason"
-                  required
-                />
+                <DialogField id="correct-reason" name="reason" label="Reason" required />
               </FormDialog>
             </div>
           ) : null}
@@ -876,17 +713,12 @@ export function SchoolAttendancePanel({
       {showingRegister && !activeSession ? (
         <section className="mt-6 rounded-2xl border border-dashed border-line bg-paper-elevated px-5 py-10 text-center">
           <p className="text-sm font-medium text-ink">
-            No register for {sectionLabel(selectedSectionId)} on{" "}
-            {formatDisplayDate(selectedDate)}.
+            No register for {sectionLabel(selectedSectionId)} on {formatDisplayDate(selectedDate)}.
           </p>
           {canManage ? (
             <form action={openAction} className="mt-4 inline-block">
               <input type="hidden" name="school_id" value={schoolId} />
-              <input
-                type="hidden"
-                name="section_id"
-                value={selectedSectionId}
-              />
+              <input type="hidden" name="section_id" value={selectedSectionId} />
               <input type="hidden" name="attendance_date" value={date} />
               <button
                 type="submit"
@@ -897,42 +729,27 @@ export function SchoolAttendancePanel({
               </button>
             </form>
           ) : (
-            <p className="mt-2 text-sm text-muted">
-              Attendance has not been started for this class yet.
-            </p>
+            <p className="mt-2 text-sm text-muted">Attendance has not been started for this class yet.</p>
           )}
         </section>
       ) : null}
 
       {!showingRegister ? (
-        <section
-          aria-labelledby="recent-sessions-heading"
-          className="mt-10 border-t border-line/70 pt-8"
-        >
+        <section aria-labelledby="recent-sessions-heading" className="mt-10 border-t border-line/70 pt-8">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2
-                id="recent-sessions-heading"
-                className="text-sm font-semibold tracking-wide text-ink uppercase"
-              >
+              <h2 id="recent-sessions-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
                 Recent sessions
               </h2>
-              <p className="mt-1 text-sm text-muted">
-                Jump back to a register you already opened.
-              </p>
+              <p className="mt-1 text-sm text-muted">Jump back to a register you already opened.</p>
             </div>
           </div>
           {sessions.length === 0 ? (
-            <p className="mt-4 text-sm text-muted">
-              No attendance sessions yet.
-            </p>
+            <p className="mt-4 text-sm text-muted">No attendance sessions yet.</p>
           ) : (
             <ul className="mt-4 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
               {sessions.slice(0, 8).map((session) => (
-                <li
-                  key={session.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                >
+                <li key={session.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <a
                     href={`/school/attendance?school=${schoolId}&section=${session.sectionId}&date=${session.attendanceDate}`}
                     className="min-w-0 font-medium text-ink no-underline hover:underline"
@@ -969,14 +786,8 @@ export function SchoolAttendancePanel({
             </button>
           }
         >
-          <p className="text-sm leading-relaxed text-ink">
-            {submitState.confirmation.detail}
-          </p>
-          {submitState.confirmation.byStatus ? (
-            <AttendanceStatusSummaryGrid
-              counts={submitState.confirmation.byStatus}
-            />
-          ) : null}
+          <p className="text-sm leading-relaxed text-ink">{submitState.confirmation.detail}</p>
+          {submitState.confirmation.byStatus ? <AttendanceStatusSummaryGrid counts={submitState.confirmation.byStatus} /> : null}
         </AppDialog>
       ) : null}
     </div>

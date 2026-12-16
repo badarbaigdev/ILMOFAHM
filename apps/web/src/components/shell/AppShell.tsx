@@ -30,10 +30,7 @@ export async function AppShell({ children }: AppShellProps) {
     } = await supabase.auth.getUser();
     user = sessionUser;
     if (sessionUser) {
-      isPlatformOperator = await isActivePlatformOperator(
-        supabase,
-        sessionUser.id,
-      );
+      isPlatformOperator = await isActivePlatformOperator(supabase, sessionUser.id);
     }
   } catch {
     user = null;
@@ -51,13 +48,8 @@ export async function AppShell({ children }: AppShellProps) {
       <header className="sticky top-0 z-40 border-b border-line/80 bg-paper-elevated/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-4 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-              {brand.institutionalLabel}
-            </p>
-            <Link
-              href={homeHref}
-              className="font-display text-2xl tracking-tight text-ink no-underline hover:text-ink-soft"
-            >
+            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{brand.institutionalLabel}</p>
+            <Link href={homeHref} className="font-display text-2xl tracking-tight text-ink no-underline hover:text-ink-soft">
               {brand.productName}
             </Link>
           </div>
@@ -70,10 +62,7 @@ export async function AppShell({ children }: AppShellProps) {
                 <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
                   {publicLinks.map((item) => (
                     <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className="underline-offset-2 hover:text-ink hover:underline"
-                      >
+                      <Link href={item.href} className="underline-offset-2 hover:text-ink hover:underline">
                         {item.label}
                       </Link>
                     </li>
@@ -85,18 +74,12 @@ export async function AppShell({ children }: AppShellProps) {
             <nav aria-label="Account" className="text-sm">
               {user ? (
                 <form action={signOutAction}>
-                  <button
-                    type="submit"
-                    className="text-ink underline-offset-2 hover:underline"
-                  >
+                  <button type="submit" className="text-ink underline-offset-2 hover:underline">
                     Sign out
                   </button>
                 </form>
               ) : (
-                <Link
-                  href="/auth/sign-in"
-                  className="font-medium text-ink underline-offset-2 hover:underline"
-                >
+                <Link href="/auth/sign-in" className="font-medium text-ink underline-offset-2 hover:underline">
                   Sign in
                 </Link>
               )}
@@ -113,10 +96,7 @@ export async function AppShell({ children }: AppShellProps) {
             {brand.productName} — {brand.tagline}
           </p>
           <p>
-            <a
-              href="/api/health"
-              className="text-ink-soft underline-offset-2 hover:underline"
-            >
+            <a href="/api/health" className="text-ink-soft underline-offset-2 hover:underline">
               Service health
             </a>
           </p>

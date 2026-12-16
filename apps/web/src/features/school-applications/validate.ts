@@ -27,8 +27,7 @@ export type NormalizedSchoolApplication = {
 };
 
 export type SchoolApplicationValidationResult =
-  | { ok: true; value: NormalizedSchoolApplication }
-  | { ok: false; error: string; fieldErrors: Record<string, string> };
+  { ok: true; value: NormalizedSchoolApplication } | { ok: false; error: string; fieldErrors: Record<string, string> };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INSTITUTION_TYPES = new Set(["school", "academy", "both"]);
@@ -37,9 +36,7 @@ function trim(value: unknown): string {
   return String(value ?? "").trim();
 }
 
-export function validateSchoolApplicationInput(
-  raw: SchoolApplicationInput,
-): SchoolApplicationValidationResult {
+export function validateSchoolApplicationInput(raw: SchoolApplicationInput): SchoolApplicationValidationResult {
   const fieldErrors: Record<string, string> = {};
 
   // Bots that fill hidden fields are rejected without revealing the trap.
@@ -120,9 +117,7 @@ export function validateSchoolApplicationInput(
   };
 }
 
-export function schoolApplicationFromFormData(
-  formData: FormData,
-): SchoolApplicationInput {
+export function schoolApplicationFromFormData(formData: FormData): SchoolApplicationInput {
   return {
     schoolName: String(formData.get("schoolName") ?? ""),
     applicantName: String(formData.get("applicantName") ?? ""),

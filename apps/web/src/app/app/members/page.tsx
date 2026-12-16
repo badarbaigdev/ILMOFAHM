@@ -1,19 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import {
-  authorize,
-  can,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { authorize, can, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { ContextSelector } from "@/features/platform/context";
 import { loadWorkspaceContext } from "@/features/platform/context/load";
 import { MembersPanel } from "@/features/platform/memberships/members-panel";
-import {
-  listOrganizationMembers,
-  listPendingInvitations,
-} from "@/features/platform/memberships/queries";
+import { listOrganizationMembers, listPendingInvitations } from "@/features/platform/memberships/queries";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type MembersPageProps = {
@@ -40,14 +32,8 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
     });
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Members
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Members</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load membership data.
         </p>
@@ -72,14 +58,8 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   } catch (authError) {
     if (isAuthorizationError(authError)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-        >
-          <h1 className="font-display text-4xl tracking-tight text-ink">
-            Members
-          </h1>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+          <h1 className="font-display text-4xl tracking-tight text-ink">Members</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             {authError.message}
           </p>
@@ -110,19 +90,11 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   let invitations;
   try {
     members = await listOrganizationMembers(supabase, context.organization.id);
-    invitations = canInvite
-      ? await listPendingInvitations(supabase, context.organization.id)
-      : [];
+    invitations = canInvite ? await listPendingInvitations(supabase, context.organization.id) : [];
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Members
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Members</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load members for this organization.
         </p>
@@ -138,18 +110,10 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <div className="mx-auto w-full max-w-5xl px-6 pt-12 sm:px-10 sm:pt-16">
-        <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-          Access
-        </p>
-        <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">
-          Members
-        </h1>
+        <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Access</p>
+        <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">Members</h1>
         <p className="mt-3 max-w-2xl text-muted">
-          Invitations and membership for{" "}
-          <span className="font-medium text-ink">
-            {context.organization.name}
-          </span>
-          .
+          Invitations and membership for <span className="font-medium text-ink">{context.organization.name}</span>.
         </p>
         <div className="mt-8">
           <ContextSelector

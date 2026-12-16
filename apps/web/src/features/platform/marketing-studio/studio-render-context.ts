@@ -1,16 +1,10 @@
-import type {
-  EmailStudioConfig,
-  StudioDocumentOptions,
-  StudioRenderContext,
-} from "./studio-types";
-import {
-  defaultEmailStudioConfig,
-  defaultStudioDocumentOptions,
-} from "./studio-defaults";
+import type { EmailStudioConfig, StudioDocumentOptions, StudioRenderContext } from "./studio-types";
+import { defaultEmailStudioConfig, defaultStudioDocumentOptions } from "./studio-defaults";
 
-export function normalizeStudioRenderContext(
-  input?: StudioRenderContext | Partial<StudioDocumentOptions>,
-): { document: StudioDocumentOptions; email: EmailStudioConfig } {
+export function normalizeStudioRenderContext(input?: StudioRenderContext | Partial<StudioDocumentOptions>): {
+  document: StudioDocumentOptions;
+  email: EmailStudioConfig;
+} {
   if (!input) {
     return {
       document: defaultStudioDocumentOptions(),

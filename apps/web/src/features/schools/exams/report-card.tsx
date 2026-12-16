@@ -69,15 +69,9 @@ export function ExamReportCard({
       <header className="flex items-start gap-4 border-b border-line pb-4">
         <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="md" />
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold tracking-tight text-ink">
-            {schoolName}
-          </p>
+          <p className="text-lg font-semibold tracking-tight text-ink">{schoolName}</p>
           <p className="mt-0.5 text-sm text-muted">Student report card</p>
-          <p className="mt-2 text-xs text-muted">
-            {[schoolAddress, schoolPhone, schoolEmail]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+          <p className="mt-2 text-xs text-muted">{[schoolAddress, schoolPhone, schoolEmail].filter(Boolean).join(" · ")}</p>
         </div>
         <PersonAvatar name={fullName} photoUrl={student.photoUrl} size="lg" />
       </header>
@@ -150,8 +144,7 @@ export function ExamReportCard({
             <td className="py-2 pr-2">{result.totalMax}</td>
             <td className="py-2 pr-2">{result.totalObtained}</td>
             <td className="py-2 pr-2" colSpan={2}>
-              {result.percent != null ? `${result.percent}%` : "—"} ·{" "}
-              {result.gradeLabel ?? "—"} · {statusLabel}
+              {result.percent != null ? `${result.percent}%` : "—"} · {result.gradeLabel ?? "—"} · {statusLabel}
             </td>
           </tr>
         </tfoot>
@@ -159,17 +152,14 @@ export function ExamReportCard({
 
       {attendance && attendance.total > 0 ? (
         <p className="mt-4 text-sm text-muted">
-          Attendance (period registers): present {attendance.present}, absent{" "}
-          {attendance.absent}, late {attendance.late} of {attendance.total}{" "}
-          marked days.
+          Attendance (period registers): present {attendance.present}, absent {attendance.absent}, late {attendance.late} of {attendance.total} marked
+          days.
         </p>
       ) : null}
 
       <div className="mt-4 text-sm">
         <p className="text-muted">Teacher remarks</p>
-        <p className="mt-1 min-h-[3rem] border-b border-dashed border-line pb-2">
-          {teacherRemarks || "\u00a0"}
-        </p>
+        <p className="mt-1 min-h-[3rem] border-b border-dashed border-line pb-2">{teacherRemarks || "\u00a0"}</p>
       </div>
 
       <div className="mt-10 grid grid-cols-3 gap-6 text-center text-xs text-muted">

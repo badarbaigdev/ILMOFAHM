@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateAcademicTermInput,
-  validateAcademicYearInput,
-} from "./validate";
+import { validateAcademicTermInput, validateAcademicYearInput } from "./validate";
 
 describe("validateAcademicYearInput", () => {
   it("accepts a valid year", () => {

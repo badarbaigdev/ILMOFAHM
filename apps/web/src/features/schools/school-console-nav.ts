@@ -1,9 +1,6 @@
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import type { SchoolRole } from "@/features/schools/authorization";
-import {
-  schoolRoleHasPermission,
-  type SchoolPermission,
-} from "@/features/schools/permissions";
+import { schoolRoleHasPermission, type SchoolPermission } from "@/features/schools/permissions";
 
 type SchoolNavItemDef = {
   href: string;
@@ -127,9 +124,7 @@ export function schoolConsoleNavForRole(role: SchoolRole): ConsoleNavGroup[] {
   return SCHOOL_CONSOLE_NAV_DEF.map((group) => ({
     label: group.label,
     defaultOpen: SCHOOL_GROUP_DEFAULT_OPEN[group.label],
-    items: group.items
-      .filter((item) => schoolRoleHasPermission(role, item.permission))
-      .map(({ href, label, exact }) => ({ href, label, exact })),
+    items: group.items.filter((item) => schoolRoleHasPermission(role, item.permission)).map(({ href, label, exact }) => ({ href, label, exact })),
   })).filter((group) => group.items.length > 0);
 }
 

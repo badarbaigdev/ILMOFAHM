@@ -2,23 +2,12 @@
 
 import { headers } from "next/headers";
 
-import {
-  buildMarketingLeadRateLimitKey,
-  checkRateLimit,
-} from "@/features/marketing-inbound/rate-limit";
-import type {
-  MarketingLeadKind,
-  SubmitMarketingLeadState,
-} from "@/features/marketing-inbound/types";
+import { buildMarketingLeadRateLimitKey, checkRateLimit } from "@/features/marketing-inbound/rate-limit";
+import type { MarketingLeadKind, SubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 import { isEnvValidationError } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import {
-  applySubmitDiagnostics,
-  mapEnvSubmitError,
-  mapSupabaseSubmitError,
-  mapUnknownSubmitError,
-} from "@/lib/supabase/submit-error";
+import { applySubmitDiagnostics, mapEnvSubmitError, mapSupabaseSubmitError, mapUnknownSubmitError } from "@/lib/supabase/submit-error";
 
 export type { SubmitMarketingLeadState };
 
@@ -45,9 +34,7 @@ export type MarketingLeadInput = {
   honeypot?: string;
 };
 
-export async function submitMarketingLead(
-  input: MarketingLeadInput,
-): Promise<SubmitMarketingLeadState> {
+export async function submitMarketingLead(input: MarketingLeadInput): Promise<SubmitMarketingLeadState> {
   const email = input.contactEmail.trim();
   if (!email) {
     return {

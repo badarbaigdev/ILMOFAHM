@@ -1,12 +1,8 @@
 import { getFormDataUploadedFile } from "@/lib/form-data-file";
 
-export type ReadCsvFileResult =
-  { ok: true; filename: string; text: string } | { ok: false; error: string };
+export type ReadCsvFileResult = { ok: true; filename: string; text: string } | { ok: false; error: string };
 
-export async function readCsvFromFormData(
-  formData: FormData,
-  options: { maxBytes?: number; fieldName?: string } = {},
-): Promise<ReadCsvFileResult> {
+export async function readCsvFromFormData(formData: FormData, options: { maxBytes?: number; fieldName?: string } = {}): Promise<ReadCsvFileResult> {
   const fieldName = options.fieldName ?? "file";
   const maxBytes = options.maxBytes ?? 1_000_000;
 

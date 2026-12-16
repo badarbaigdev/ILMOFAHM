@@ -32,10 +32,7 @@ export default function RegisterSchoolPage() {
       </section>
       <p className="mx-auto max-w-xl px-6 pb-10 text-center text-sm text-muted">
         Evaluating first?{" "}
-        <Link
-          href="/free-trial"
-          className="font-medium text-ink underline-offset-2 hover:underline"
-        >
+        <Link href="/free-trial" className="font-medium text-ink underline-offset-2 hover:underline">
           Start with a free trial request
         </Link>
         .

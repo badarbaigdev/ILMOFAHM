@@ -10,10 +10,7 @@ export type PublicListingActionState = {
   success: string | null;
 };
 
-export async function submitSchoolPublicListingAction(
-  _prev: PublicListingActionState,
-  formData: FormData,
-): Promise<PublicListingActionState> {
+export async function submitSchoolPublicListingAction(_prev: PublicListingActionState, formData: FormData): Promise<PublicListingActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!schoolId) {
     return { error: "School context is required.", success: null };
@@ -31,15 +28,13 @@ export async function submitSchoolPublicListingAction(
     p_school_id: schoolId,
     p_name: String(formData.get("name") ?? "").trim() || null,
     p_logo_url: String(formData.get("logo_url") ?? "").trim() || null,
-    p_cover_image_url:
-      String(formData.get("cover_image_url") ?? "").trim() || null,
+    p_cover_image_url: String(formData.get("cover_image_url") ?? "").trim() || null,
     p_address_line1: String(formData.get("address_line1") ?? "").trim() || null,
     p_city: String(formData.get("city") ?? "").trim() || null,
     p_region: String(formData.get("region") ?? "").trim() || null,
     p_postcode: String(formData.get("postcode") ?? "").trim() || null,
     p_website_url: String(formData.get("website_url") ?? "").trim() || null,
-    p_institution_label:
-      String(formData.get("institution_label") ?? "").trim() || null,
+    p_institution_label: String(formData.get("institution_label") ?? "").trim() || null,
     p_admin_review: String(formData.get("admin_review") ?? "").trim() || null,
   });
 
@@ -57,7 +52,6 @@ export async function submitSchoolPublicListingAction(
   revalidatePath("/");
   return {
     error: null,
-    success:
-      "Submitted for platform review. You will appear on the public site after approval.",
+    success: "Submitted for platform review. You will appear on the public site after approval.",
   };
 }

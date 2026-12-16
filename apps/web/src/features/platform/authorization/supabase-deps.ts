@@ -3,11 +3,7 @@ import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 import { isOrgRole } from "./roles";
-import type {
-  AuthorizationDeps,
-  MembershipStatus,
-  TrustedMembership,
-} from "./types";
+import type { AuthorizationDeps, MembershipStatus, TrustedMembership } from "./types";
 
 /**
  * Builds AuthorizationDeps against the cookie session Supabase client.
@@ -67,11 +63,7 @@ export function createSupabaseAuthorizationDeps(
     },
 
     async getCampus(campusId) {
-      const { data, error } = await supabase
-        .from("campuses")
-        .select("id, organization_id, status")
-        .eq("id", campusId)
-        .maybeSingle();
+      const { data, error } = await supabase.from("campuses").select("id, organization_id, status").eq("id", campusId).maybeSingle();
 
       if (error || !data) {
         return null;

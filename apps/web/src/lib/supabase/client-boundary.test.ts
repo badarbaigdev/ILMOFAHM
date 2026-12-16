@@ -4,10 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 function read(relativePath: string): string {
-  return readFileSync(
-    join(process.cwd(), "src/lib/supabase", relativePath),
-    "utf8",
-  );
+  return readFileSync(join(process.cwd(), "src/lib/supabase", relativePath), "utf8");
 }
 
 describe("supabase client boundaries", () => {

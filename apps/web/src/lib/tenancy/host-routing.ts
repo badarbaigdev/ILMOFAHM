@@ -31,14 +31,8 @@ function requestProtocol(request: NextRequest): "http" | "https" {
 /**
  * Decide host-based routing without performing session work.
  */
-export function planHostRouting(
-  request: NextRequest,
-  rootDomain: string | undefined,
-): HostRoutingPlan {
-  const surface = resolveHostSurface(
-    request.headers.get("host") ?? "",
-    rootDomain,
-  );
+export function planHostRouting(request: NextRequest, rootDomain: string | undefined): HostRoutingPlan {
+  const surface = resolveHostSurface(request.headers.get("host") ?? "", rootDomain);
 
   if (surface.kind === "path") {
     return { action: "passthrough", surface };
@@ -110,10 +104,7 @@ export function planHostRouting(
 /**
  * Build the middleware response for a continue plan (rewrite when needed).
  */
-export function buildHostContinueResponse(
-  request: NextRequest,
-  plan: Extract<HostRoutingPlan, { action: "continue" }>,
-): NextResponse {
+export function buildHostContinueResponse(request: NextRequest, plan: Extract<HostRoutingPlan, { action: "continue" }>): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", plan.pathname);
   requestHeaders.set(TENANCY_SURFACE_HEADER, plan.surface.kind);

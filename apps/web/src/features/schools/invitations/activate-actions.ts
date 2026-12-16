@@ -17,10 +17,7 @@ function generateTempPassword(): string {
   return `Tmp.${randomBytes(24).toString("base64url")}!9`;
 }
 
-async function findUserIdByEmail(
-  admin: ReturnType<typeof createServiceSupabaseClient>,
-  email: string,
-): Promise<string | null> {
+async function findUserIdByEmail(admin: ReturnType<typeof createServiceSupabaseClient>, email: string): Promise<string | null> {
   let page = 1;
   for (;;) {
     const listed = await admin.auth.admin.listUsers({ page, perPage: 200 });
@@ -42,24 +39,15 @@ type ActivatedInviteRow = {
 };
 
 function parseActivatedInviteRow(data: unknown): ActivatedInviteRow | null {
-  const row = (Array.isArray(data) ? data[0] : data) as Record<
-    string,
-    unknown
-  > | null;
+  const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | null;
   if (!row || typeof row !== "object") return null;
   const schoolId = row.out_school_id;
   if (typeof schoolId !== "string" || !schoolId) return null;
   return {
     out_school_id: schoolId,
     out_role: typeof row.out_role === "string" ? row.out_role : undefined,
-    out_school_status:
-      typeof row.out_school_status === "string"
-        ? row.out_school_status
-        : undefined,
-    out_setup_completed_at:
-      row.out_setup_completed_at == null
-        ? null
-        : String(row.out_setup_completed_at),
+    out_school_status: typeof row.out_school_status === "string" ? row.out_school_status : undefined,
+    out_setup_completed_at: row.out_setup_completed_at == null ? null : String(row.out_setup_completed_at),
   };
 }
 
@@ -69,10 +57,7 @@ function parseActivatedInviteRow(data: unknown): ActivatedInviteRow | null {
  * membership, signs them in, then sends them to school setup/dashboard.
  * Password can be set afterwards via /auth/update-password.
  */
-export async function activateSchoolInviteAction(
-  _prev: ActivateSchoolInviteState,
-  formData: FormData,
-): Promise<ActivateSchoolInviteState> {
+export async function activateSchoolInviteAction(_prev: ActivateSchoolInviteState, formData: FormData): Promise<ActivateSchoolInviteState> {
   const token = String(formData.get("token") ?? "").trim();
   if (token.length < 32) {
     return { error: "Invitation token is missing or invalid." };
@@ -105,8 +90,7 @@ export async function activateSchoolInviteAction(
     admin = createServiceSupabaseClient();
   } catch {
     return {
-      error:
-        "Server is missing SUPABASE_SECRET_KEY. Add it to apps/web/.env.local to enable one-click school activation.",
+      error: "Server is missing SUPABASE_SECRET_KEY. Add it to apps/web/.env.local to enable one-click school activation.",
     };
   }
 
@@ -128,9 +112,7 @@ export async function activateSchoolInviteAction(
       const raced = await findUserIdByEmail(admin, email);
       if (!raced) {
         return {
-          error:
-            created.error?.message ||
-            "Could not create the school admin account for this invitation.",
+          error: created.error?.message || "Could not create the school admin account for this invitation.",
         };
       }
       userId = raced;
@@ -139,31 +121,22 @@ export async function activateSchoolInviteAction(
       mustSetPassword = true;
     }
 
-    await admin
-      .from("profiles")
-      .upsert(
-        { id: userId, full_name: email.split("@")[0] ?? null },
-        { onConflict: "id" },
-      );
+    await admin.from("profiles").upsert({ id: userId, full_name: email.split("@")[0] ?? null }, { onConflict: "id" });
   } else {
     const { data: existing } = await admin.auth.admin.getUserById(userId);
     mustSetPassword = Boolean(existing.user?.user_metadata?.must_set_password);
   }
 
-  const { data: activated, error: activateError } = await admin.rpc(
-    "activate_school_invitation",
-    {
-      p_token: token,
-      p_user_id: userId,
-    },
-  );
+  const { data: activated, error: activateError } = await admin.rpc("activate_school_invitation", {
+    p_token: token,
+    p_user_id: userId,
+  });
 
   if (activateError) {
     const msg = activateError.message ?? "";
     if (msg.includes("already been used")) {
       return {
-        error:
-          "This invitation was already used by a different account. Ask the platform team to reissue the link.",
+        error: "This invitation was already used by a different account. Ask the platform team to reissue the link.",
       };
     }
     if (msg.includes("expired")) {
@@ -174,8 +147,7 @@ export async function activateSchoolInviteAction(
     }
     if (msg.includes("does not match")) {
       return {
-        error:
-          "The account for this invitation does not match the invite email. Ask the platform team to reissue the link.",
+        error: "The account for this invitation does not match the invite email. Ask the platform team to reissue the link.",
       };
     }
     return {
@@ -190,17 +162,10 @@ export async function activateSchoolInviteAction(
   }
 
   const schoolStatus = String(row.out_school_status ?? "pending_setup");
-  let setupCompletedAt: string | null =
-    row.out_setup_completed_at == null
-      ? null
-      : String(row.out_setup_completed_at);
+  let setupCompletedAt: string | null = row.out_setup_completed_at == null ? null : String(row.out_setup_completed_at);
 
   if (!setupCompletedAt) {
-    const { data: schoolRow } = await admin
-      .from("schools")
-      .select("setup_completed_at")
-      .eq("id", schoolId)
-      .maybeSingle();
+    const { data: schoolRow } = await admin.from("schools").select("setup_completed_at").eq("id", schoolId).maybeSingle();
     if (schoolRow?.setup_completed_at != null) {
       setupCompletedAt = String(schoolRow.setup_completed_at);
     }
@@ -213,9 +178,7 @@ export async function activateSchoolInviteAction(
 
   if (link.error || !link.data.properties?.hashed_token) {
     return {
-      error:
-        link.error?.message ||
-        "School was activated but sign-in failed. Try signing in with this email.",
+      error: link.error?.message || "School was activated but sign-in failed. Try signing in with this email.",
     };
   }
 
@@ -227,9 +190,7 @@ export async function activateSchoolInviteAction(
 
   if (otpError) {
     return {
-      error:
-        otpError.message ||
-        "School was activated but sign-in failed. Try the link again or sign in.",
+      error: otpError.message || "School was activated but sign-in failed. Try the link again or sign in.",
     };
   }
 

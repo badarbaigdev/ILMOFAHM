@@ -12,17 +12,12 @@ export type CohortInput = {
   status: "planned" | "active" | "completed" | "archived";
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COHORT_STATUSES = ["planned", "active", "completed", "archived"] as const;
 
-export function validateCourseInput(raw: {
-  name: string;
-  code: string;
-  description: string;
-}): ValidateResult<CourseInput> {
+export function validateCourseInput(raw: { name: string; code: string; description: string }): ValidateResult<CourseInput> {
   const name = raw.name.trim();
   if (!name) return { ok: false, error: "Course name is required." };
   if (name.length > 160) {

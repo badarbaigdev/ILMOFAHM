@@ -15,15 +15,10 @@ export type SchoolTeacherRow = {
   photoUrl: string | null;
 };
 
-export async function listSchoolTeachers(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolTeacherRow[]> {
+export async function listSchoolTeachers(supabase: SupabaseClient, schoolId: string): Promise<SchoolTeacherRow[]> {
   const { data, error } = await supabase
     .from("school_teachers")
-    .select(
-      "id, school_id, staff_number, first_name, last_name, email, phone, primary_subject, status, photo_url",
-    )
+    .select("id, school_id, staff_number, first_name, last_name, email, phone, primary_subject, status, photo_url")
     .eq("school_id", schoolId)
     .order("last_name", { ascending: true });
 
@@ -45,16 +40,10 @@ export async function listSchoolTeachers(
   }));
 }
 
-export async function getSchoolTeacher(
-  supabase: SupabaseClient,
-  schoolId: string,
-  teacherId: string,
-): Promise<SchoolTeacherRow | null> {
+export async function getSchoolTeacher(supabase: SupabaseClient, schoolId: string, teacherId: string): Promise<SchoolTeacherRow | null> {
   const { data, error } = await supabase
     .from("school_teachers")
-    .select(
-      "id, school_id, staff_number, first_name, last_name, email, phone, primary_subject, status, photo_url",
-    )
+    .select("id, school_id, staff_number, first_name, last_name, email, phone, primary_subject, status, photo_url")
     .eq("school_id", schoolId)
     .eq("id", teacherId)
     .maybeSingle();

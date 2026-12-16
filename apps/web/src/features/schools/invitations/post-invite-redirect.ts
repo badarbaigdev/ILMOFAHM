@@ -23,8 +23,7 @@ export function buildPostSchoolInviteRedirect({
     params.set("setPassword", "1");
   }
 
-  const needsSetup =
-    schoolStatus === "pending_setup" || setupCompletedAt == null;
+  const needsSetup = schoolStatus === "pending_setup" || setupCompletedAt == null;
   const isManager = role === "owner" || role === "admin";
 
   if (isManager && needsSetup) {

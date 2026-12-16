@@ -13,16 +13,10 @@ type StudioContactFieldsProps = {
   idPrefix: string;
 };
 
-export function StudioContactFields({
-  contact,
-  onChange,
-  idPrefix,
-}: StudioContactFieldsProps) {
+export function StudioContactFields({ contact, onChange, idPrefix }: StudioContactFieldsProps) {
   return (
     <fieldset className="space-y-3 rounded-xl border border-line bg-paper-elevated/50 p-4">
-      <legend className="px-1 text-sm font-semibold text-ink">
-        Contact on print &amp; email footer
-      </legend>
+      <legend className="px-1 text-sm font-semibold text-ink">Contact on print &amp; email footer</legend>
       <label className="block text-sm" htmlFor={`${idPrefix}-email`}>
         Email
         <input
@@ -49,9 +43,7 @@ export function StudioContactFields({
           id={`${idPrefix}-wa-label`}
           className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           value={contact.whatsappLabel}
-          onChange={(e) =>
-            onChange({ ...contact, whatsappLabel: e.target.value })
-          }
+          onChange={(e) => onChange({ ...contact, whatsappLabel: e.target.value })}
         />
       </label>
       <label className="block text-sm" htmlFor={`${idPrefix}-wa-url`}>
@@ -61,9 +53,7 @@ export function StudioContactFields({
           type="url"
           className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-mono text-xs"
           value={contact.whatsappUrl}
-          onChange={(e) =>
-            onChange({ ...contact, whatsappUrl: e.target.value })
-          }
+          onChange={(e) => onChange({ ...contact, whatsappUrl: e.target.value })}
         />
       </label>
     </fieldset>
@@ -76,25 +66,17 @@ type StudioTypographyFieldsProps = {
   idPrefix: string;
 };
 
-export function StudioTypographyFields({
-  typography,
-  onChange,
-  idPrefix,
-}: StudioTypographyFieldsProps) {
+export function StudioTypographyFields({ typography, onChange, idPrefix }: StudioTypographyFieldsProps) {
   return (
     <fieldset className="space-y-3 rounded-xl border border-line bg-paper-elevated/50 p-4">
-      <legend className="px-1 text-sm font-semibold text-ink">
-        Typography
-      </legend>
+      <legend className="px-1 text-sm font-semibold text-ink">Typography</legend>
       <label className="block text-sm" htmlFor={`${idPrefix}-body-font`}>
         Body font
         <select
           id={`${idPrefix}-body-font`}
           className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           value={typography.bodyFontFamily}
-          onChange={(e) =>
-            onChange({ ...typography, bodyFontFamily: e.target.value })
-          }
+          onChange={(e) => onChange({ ...typography, bodyFontFamily: e.target.value })}
         >
           {STUDIO_BODY_FONT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -109,9 +91,7 @@ export function StudioTypographyFields({
           id={`${idPrefix}-display-font`}
           className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
           value={typography.displayFontFamily}
-          onChange={(e) =>
-            onChange({ ...typography, displayFontFamily: e.target.value })
-          }
+          onChange={(e) => onChange({ ...typography, displayFontFamily: e.target.value })}
         >
           {STUDIO_DISPLAY_FONT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>

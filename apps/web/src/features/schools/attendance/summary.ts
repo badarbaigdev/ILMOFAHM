@@ -35,9 +35,7 @@ function emptyCounts(): AttendanceStatusCounts {
   };
 }
 
-export function countAttendanceStatuses(
-  marks: AttendanceMarkLike[],
-): AttendanceStatusCounts {
+export function countAttendanceStatuses(marks: AttendanceMarkLike[]): AttendanceStatusCounts {
   const counts = emptyCounts();
   for (const mark of marks) {
     const status = mark.status as AttendanceStatus;
@@ -54,26 +52,20 @@ export function summarizeSchoolAttendanceDay(input: {
   sessions: AttendanceSessionLike[];
   marks: AttendanceMarkLike[];
 }): SchoolAttendanceDaySummary {
-  const daySessions = input.sessions.filter(
-    (s) => s.attendanceDate === input.date,
-  );
+  const daySessions = input.sessions.filter((s) => s.attendanceDate === input.date);
   const byStatus = countAttendanceStatuses(input.marks);
   const attended = byStatus.present + byStatus.late + byStatus.half_day;
   return {
     date: input.date,
     draftSessions: daySessions.filter((s) => s.status === "draft").length,
-    submittedSessions: daySessions.filter((s) => s.status === "submitted")
-      .length,
+    submittedSessions: daySessions.filter((s) => s.status === "submitted").length,
     markedStudents: byStatus.total,
     byStatus,
-    presentRate:
-      byStatus.total > 0 ? Math.round((attended / byStatus.total) * 100) : null,
+    presentRate: byStatus.total > 0 ? Math.round((attended / byStatus.total) * 100) : null,
   };
 }
 
-export function primaryStatusEntries(
-  counts: AttendanceStatusCounts,
-): Array<{ status: AttendanceStatus; value: number }> {
+export function primaryStatusEntries(counts: AttendanceStatusCounts): Array<{ status: AttendanceStatus; value: number }> {
   return PRIMARY_ATTENDANCE_STATUSES.map((status) => ({
     status,
     value: counts[status],

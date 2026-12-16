@@ -18,23 +18,16 @@ export function PublicSiteSubnav() {
   const pathname = usePathname() ?? "/platform/public-site";
 
   return (
-    <nav
-      aria-label="Public Site Control sections"
-      className="flex flex-wrap gap-2 border-b border-line pb-4"
-    >
+    <nav aria-label="Public Site Control sections" className="flex flex-wrap gap-2 border-b border-line pb-4">
       {LINKS.map((link) => {
         const exact = "exact" in link && link.exact === true;
-        const active = exact
-          ? pathname === link.href
-          : pathname === link.href || pathname.startsWith(`${link.href}/`);
+        const active = exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
           <Link
             key={link.href}
             href={link.href}
             className={`rounded-full px-3 py-1.5 text-sm font-medium no-underline ${
-              active
-                ? "bg-teal text-white"
-                : "border border-line bg-paper-elevated text-ink"
+              active ? "bg-teal text-white" : "border border-line bg-paper-elevated text-ink"
             }`}
           >
             {link.label}

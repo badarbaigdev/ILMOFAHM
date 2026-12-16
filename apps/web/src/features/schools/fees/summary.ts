@@ -11,10 +11,7 @@ export type FeeCollectionSummary = {
   overdue: string;
 };
 
-export function summarizeFeeCharges(
-  charges: FeeChargeAmounts[],
-  todayIso = new Date().toISOString().slice(0, 10),
-): FeeCollectionSummary {
+export function summarizeFeeCharges(charges: FeeChargeAmounts[], todayIso = new Date().toISOString().slice(0, 10)): FeeCollectionSummary {
   let collected = 0;
   let due = 0;
   let overdue = 0;

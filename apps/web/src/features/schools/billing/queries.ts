@@ -2,12 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  DEFAULT_INSTITUTION_PLAN_ID,
-  PLAN_CATALOG,
-  entitlementsToJson,
-  getCatalogPlan,
-} from "@/features/billing/plan-catalog";
+import { DEFAULT_INSTITUTION_PLAN_ID, PLAN_CATALOG, entitlementsToJson, getCatalogPlan } from "@/features/billing/plan-catalog";
 import { mergePlanEntitlements } from "@/features/schools/billing/entitlements";
 import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 
@@ -48,10 +43,7 @@ export type PublicPlanOption = {
   sortOrder: number;
 };
 
-export async function getCurrentSchoolSubscription(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolPlanSnapshot | null> {
+export async function getCurrentSchoolSubscription(supabase: SupabaseClient, schoolId: string): Promise<SchoolPlanSnapshot | null> {
   const { data, error } = await supabase
     .from("school_subscriptions")
     .select(
@@ -80,14 +72,9 @@ export async function getCurrentSchoolSubscription(
     | null;
 
   const plan = Array.isArray(planJoin) ? planJoin[0] : planJoin;
-  const baseEntitlements =
-    plan?.entitlements && typeof plan.entitlements === "object"
-      ? (plan.entitlements as Record<string, unknown>)
-      : {};
+  const baseEntitlements = plan?.entitlements && typeof plan.entitlements === "object" ? (plan.entitlements as Record<string, unknown>) : {};
   const overrides =
-    data.entitlement_overrides &&
-    typeof data.entitlement_overrides === "object" &&
-    !Array.isArray(data.entitlement_overrides)
+    data.entitlement_overrides && typeof data.entitlement_overrides === "object" && !Array.isArray(data.entitlement_overrides)
       ? (data.entitlement_overrides as Record<string, unknown>)
       : {};
 
@@ -102,9 +89,7 @@ export async function getCurrentSchoolSubscription(
     renewalAt: data.renewal_at ? String(data.renewal_at) : null,
     cancelledAt: data.cancelled_at ? String(data.cancelled_at) : null,
     entitlements: mergePlanEntitlements(baseEntitlements, overrides),
-    highlights: Array.isArray(plan?.highlights)
-      ? plan!.highlights!.map((h) => String(h))
-      : [],
+    highlights: Array.isArray(plan?.highlights) ? plan!.highlights!.map((h) => String(h)) : [],
   };
 }
 
@@ -137,10 +122,7 @@ function defaultPlanSnapshot(): SchoolPlanSnapshot {
   };
 }
 
-export async function ensureSchoolBillingSubscription(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<void> {
+export async function ensureSchoolBillingSubscription(supabase: SupabaseClient, schoolId: string): Promise<void> {
   const { error } = await supabase.rpc("ensure_school_billing_subscription", {
     p_school_id: schoolId,
   });
@@ -216,14 +198,10 @@ export async function loadSchoolBillingPageData(
   return { current, plans, requests, warnings };
 }
 
-export async function listActivePublicPlans(
-  supabase: SupabaseClient,
-): Promise<PublicPlanOption[]> {
+export async function listActivePublicPlans(supabase: SupabaseClient): Promise<PublicPlanOption[]> {
   const { data, error } = await supabase
     .from("subscription_plans")
-    .select(
-      "id, name, summary, highlights, entitlements, sort_order, is_active, is_public",
-    )
+    .select("id, name, summary, highlights, entitlements, sort_order, is_active, is_public")
     .eq("is_active", true)
     .eq("is_public", true)
     .order("sort_order", { ascending: true });
@@ -236,26 +214,16 @@ export async function listActivePublicPlans(
     id: String(row.id),
     name: String(row.name),
     summary: String(row.summary),
-    highlights: Array.isArray(row.highlights)
-      ? row.highlights.map((h) => String(h))
-      : [],
-    entitlements:
-      row.entitlements && typeof row.entitlements === "object"
-        ? (row.entitlements as Record<string, unknown>)
-        : {},
+    highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
+    entitlements: row.entitlements && typeof row.entitlements === "object" ? (row.entitlements as Record<string, unknown>) : {},
     sortOrder: Number(row.sort_order),
   }));
 }
 
-export async function listSchoolPlanChangeRequests(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolPlanChangeRequestRow[]> {
+export async function listSchoolPlanChangeRequests(supabase: SupabaseClient, schoolId: string): Promise<SchoolPlanChangeRequestRow[]> {
   const { data, error } = await supabase
     .from("school_subscription_change_requests")
-    .select(
-      "id, school_id, request_type, from_plan_id, target_plan_id, status, message, review_notes, created_at, reviewed_at",
-    )
+    .select("id, school_id, request_type, from_plan_id, target_plan_id, status, message, review_notes, created_at, reviewed_at")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: false })
     .limit(20);
@@ -269,8 +237,7 @@ export async function listSchoolPlanChangeRequests(
     schoolId: String(row.school_id),
     requestType: String(row.request_type),
     fromPlanId: row.from_plan_id == null ? null : String(row.from_plan_id),
-    targetPlanId:
-      row.target_plan_id == null ? null : String(row.target_plan_id),
+    targetPlanId: row.target_plan_id == null ? null : String(row.target_plan_id),
     status: String(row.status),
     message: row.message == null ? null : String(row.message),
     reviewNotes: row.review_notes == null ? null : String(row.review_notes),

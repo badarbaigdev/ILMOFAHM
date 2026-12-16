@@ -1,7 +1,4 @@
-import {
-  normalizeCsvHeader,
-  splitCsvLine,
-} from "@/features/schools/bulk-import/csv";
+import { normalizeCsvHeader, splitCsvLine } from "@/features/schools/bulk-import/csv";
 
 export type StaffInviteImportCsvRow = {
   rowNumber: number;
@@ -9,22 +6,16 @@ export type StaffInviteImportCsvRow = {
   role: string;
 };
 
-export type ParseStaffInviteCsvResult =
-  { ok: true; rows: StaffInviteImportCsvRow[] } | { ok: false; error: string };
+export type ParseStaffInviteCsvResult = { ok: true; rows: StaffInviteImportCsvRow[] } | { ok: false; error: string };
 
-const HEADER_ALIASES: Record<
-  string,
-  keyof Omit<StaffInviteImportCsvRow, "rowNumber">
-> = {
+const HEADER_ALIASES: Record<string, keyof Omit<StaffInviteImportCsvRow, "rowNumber">> = {
   email: "email",
   role: "role",
 };
 
 const REQUIRED_HEADERS = ["email", "role"] as const;
 
-export function parseStaffInviteImportCsv(
-  text: string,
-): ParseStaffInviteCsvResult {
+export function parseStaffInviteImportCsv(text: string): ParseStaffInviteCsvResult {
   const normalized = text
     .replace(/^\uFEFF/, "")
     .replace(/\r\n/g, "\n")
@@ -42,9 +33,7 @@ export function parseStaffInviteImportCsv(
   }
 
   const headerCells = splitCsvLine(lines[0] ?? "");
-  const columnMap: Array<
-    keyof Omit<StaffInviteImportCsvRow, "rowNumber"> | null
-  > = headerCells.map(
+  const columnMap: Array<keyof Omit<StaffInviteImportCsvRow, "rowNumber"> | null> = headerCells.map(
     (cell) => HEADER_ALIASES[normalizeCsvHeader(cell)] ?? null,
   );
 

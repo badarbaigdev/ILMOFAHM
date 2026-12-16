@@ -23,19 +23,12 @@ export type FeePaymentInput = {
 
 export type FeePaymentMethod = "cash" | "bank_transfer" | "cheque" | "other";
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const METHODS: readonly FeePaymentMethod[] = [
-  "cash",
-  "bank_transfer",
-  "cheque",
-  "other",
-];
+const METHODS: readonly FeePaymentMethod[] = ["cash", "bank_transfer", "cheque", "other"];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
 
 function parseDate(value: string): boolean {
@@ -52,11 +45,7 @@ function parseAmount(raw: string): string | null {
   return value;
 }
 
-export function validateFeeHeadInput(raw: {
-  code: string;
-  name: string;
-  defaultAmount: string;
-}): ValidateResult<FeeHeadInput> {
+export function validateFeeHeadInput(raw: { code: string; name: string; defaultAmount: string }): ValidateResult<FeeHeadInput> {
   const code = raw.code.trim().toUpperCase();
   const name = raw.name.trim();
   if (!code || !name) {

@@ -1,20 +1,9 @@
 import { StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
-import type {
-  SchoolPasswordRecoveryRow,
-  SchoolStaffAuditRow,
-} from "@/features/schools/members/staff-ops-queries";
+import type { SchoolPasswordRecoveryRow, SchoolStaffAuditRow } from "@/features/schools/members/staff-ops-queries";
 
-export function SchoolStaffActivityPanel({
-  events,
-}: {
-  events: SchoolStaffAuditRow[];
-}) {
+export function SchoolStaffActivityPanel({ events }: { events: SchoolStaffAuditRow[] }) {
   if (events.length === 0) {
-    return (
-      <p className="text-sm text-muted">
-        No recent staff or access activity recorded yet.
-      </p>
-    );
+    return <p className="text-sm text-muted">No recent staff or access activity recorded yet.</p>;
   }
 
   return (
@@ -31,12 +20,8 @@ export function SchoolStaffActivityPanel({
         <tbody>
           {events.map((row) => (
             <tr key={row.id} className="border-b border-line last:border-0">
-              <td className="px-3 py-2 whitespace-nowrap text-muted">
-                {formatListDate(row.createdAt.slice(0, 10))}
-              </td>
-              <td className="px-3 py-2 font-mono text-xs text-ink-soft">
-                {row.action}
-              </td>
+              <td className="px-3 py-2 whitespace-nowrap text-muted">{formatListDate(row.createdAt.slice(0, 10))}</td>
+              <td className="px-3 py-2 font-mono text-xs text-ink-soft">{row.action}</td>
               <td className="px-3 py-2 capitalize">{row.actorRole ?? "—"}</td>
               <td className="px-3 py-2">
                 <StatusBadge status={row.outcome} />
@@ -49,18 +34,9 @@ export function SchoolStaffActivityPanel({
   );
 }
 
-export function SchoolPasswordRecoveryPanel({
-  requests,
-}: {
-  requests: SchoolPasswordRecoveryRow[];
-}) {
+export function SchoolPasswordRecoveryPanel({ requests }: { requests: SchoolPasswordRecoveryRow[] }) {
   if (requests.length === 0) {
-    return (
-      <p className="text-sm text-muted">
-        No password recovery requests for this school. Platform operators
-        fulfill approved resets.
-      </p>
-    );
+    return <p className="text-sm text-muted">No password recovery requests for this school. Platform operators fulfill approved resets.</p>;
   }
 
   return (
@@ -77,13 +53,9 @@ export function SchoolPasswordRecoveryPanel({
         <tbody>
           {requests.map((row) => (
             <tr key={row.id} className="border-b border-line last:border-0">
-              <td className="px-3 py-2 whitespace-nowrap text-muted">
-                {formatListDate(row.createdAt.slice(0, 10))}
-              </td>
+              <td className="px-3 py-2 whitespace-nowrap text-muted">{formatListDate(row.createdAt.slice(0, 10))}</td>
               <td className="px-3 py-2">{row.requesterEmail}</td>
-              <td className="px-3 py-2 capitalize">
-                {row.requesterRole ?? "—"}
-              </td>
+              <td className="px-3 py-2 capitalize">{row.requesterRole ?? "—"}</td>
               <td className="px-3 py-2">
                 <StatusBadge status={row.status} />
               </td>

@@ -25,15 +25,10 @@ export type SchoolEnrolmentRow = {
   enrolledOn: string;
 };
 
-export async function listSchoolStudents(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolStudentRow[]> {
+export async function listSchoolStudents(supabase: SupabaseClient, schoolId: string): Promise<SchoolStudentRow[]> {
   const { data, error } = await supabase
     .from("school_students")
-    .select(
-      "id, school_id, student_number, first_name, last_name, date_of_birth, gender, status, photo_url",
-    )
+    .select("id, school_id, student_number, first_name, last_name, date_of_birth, gender, status, photo_url")
     .eq("school_id", schoolId)
     .order("student_number", { ascending: true });
 
@@ -54,16 +49,10 @@ export async function listSchoolStudents(
   }));
 }
 
-export async function getSchoolStudent(
-  supabase: SupabaseClient,
-  schoolId: string,
-  studentId: string,
-): Promise<SchoolStudentRow | null> {
+export async function getSchoolStudent(supabase: SupabaseClient, schoolId: string, studentId: string): Promise<SchoolStudentRow | null> {
   const { data, error } = await supabase
     .from("school_students")
-    .select(
-      "id, school_id, student_number, first_name, last_name, date_of_birth, gender, status, photo_url",
-    )
+    .select("id, school_id, student_number, first_name, last_name, date_of_birth, gender, status, photo_url")
     .eq("school_id", schoolId)
     .eq("id", studentId)
     .maybeSingle();
@@ -86,15 +75,10 @@ export async function getSchoolStudent(
   };
 }
 
-export async function listSchoolEnrolments(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolEnrolmentRow[]> {
+export async function listSchoolEnrolments(supabase: SupabaseClient, schoolId: string): Promise<SchoolEnrolmentRow[]> {
   const { data, error } = await supabase
     .from("school_enrolments")
-    .select(
-      "id, school_id, student_id, academic_year_id, grade_id, section_id, status, enrolled_on",
-    )
+    .select("id, school_id, student_id, academic_year_id, grade_id, section_id, status, enrolled_on")
     .eq("school_id", schoolId)
     .order("enrolled_on", { ascending: false });
 

@@ -42,15 +42,12 @@ export async function listOrganizationAuditEvents(
   organizationId: string,
   options: ListAuditEventsOptions | number = 50,
 ): Promise<AuditEventRow[]> {
-  const opts: ListAuditEventsOptions =
-    typeof options === "number" ? { limit: options } : options;
+  const opts: ListAuditEventsOptions = typeof options === "number" ? { limit: options } : options;
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 100);
 
   let query = supabase
     .from("audit_events")
-    .select(
-      "id, action, target_type, target_id, outcome, actor_user_id, actor_role, metadata, created_at",
-    )
+    .select("id, action, target_type, target_id, outcome, actor_user_id, actor_role, metadata, created_at")
     .eq("organization_id", organizationId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -73,18 +70,12 @@ export async function listOrganizationAuditEvents(
     outcome: row.outcome,
     actorUserId: row.actor_user_id,
     actorRole: row.actor_role,
-    metadata:
-      row.metadata &&
-      typeof row.metadata === "object" &&
-      !Array.isArray(row.metadata)
-        ? (row.metadata as Record<string, unknown>)
-        : {},
+    metadata: row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata) ? (row.metadata as Record<string, unknown>) : {},
     createdAt: row.created_at,
   }));
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
  * Lists recent audit events across the platform for operators.
@@ -108,9 +99,7 @@ export async function listPlatformAuditEvents(
 
   let query = supabase
     .from("audit_events")
-    .select(
-      "id, action, target_type, target_id, outcome, actor_user_id, actor_role, metadata, created_at, school_id, organization_id",
-    )
+    .select("id, action, target_type, target_id, outcome, actor_user_id, actor_role, metadata, created_at, school_id, organization_id")
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -138,12 +127,7 @@ export async function listPlatformAuditEvents(
     outcome: row.outcome,
     actorUserId: row.actor_user_id,
     actorRole: row.actor_role,
-    metadata:
-      row.metadata &&
-      typeof row.metadata === "object" &&
-      !Array.isArray(row.metadata)
-        ? (row.metadata as Record<string, unknown>)
-        : {},
+    metadata: row.metadata && typeof row.metadata === "object" && !Array.isArray(row.metadata) ? (row.metadata as Record<string, unknown>) : {},
     createdAt: row.created_at,
     schoolId: row.school_id,
     organizationId: row.organization_id,

@@ -1,37 +1,21 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  schoolRoleHasPermission,
-  SCHOOL_INVITE_ROLES,
-  isSchoolInviteRole,
-} from "./permissions";
+import { schoolRoleHasPermission, SCHOOL_INVITE_ROLES, isSchoolInviteRole } from "./permissions";
 
 describe("school permission matrix", () => {
   it("gives owners and admins membership invite rights", () => {
     assert.equal(schoolRoleHasPermission("owner", "membership.invite"), true);
     assert.equal(schoolRoleHasPermission("admin", "membership.invite"), true);
-    assert.equal(
-      schoolRoleHasPermission("admin", "class_assignment.manage"),
-      true,
-    );
+    assert.equal(schoolRoleHasPermission("admin", "class_assignment.manage"), true);
   });
 
   it("denies invite and status manage for teacher/accountant/staff", () => {
     for (const role of ["teacher", "accountant", "staff"] as const) {
       assert.equal(schoolRoleHasPermission(role, "membership.invite"), false);
-      assert.equal(
-        schoolRoleHasPermission(role, "membership.manage_status"),
-        false,
-      );
-      assert.equal(
-        schoolRoleHasPermission(role, "membership.manage_role"),
-        false,
-      );
-      assert.equal(
-        schoolRoleHasPermission(role, "class_assignment.manage"),
-        false,
-      );
+      assert.equal(schoolRoleHasPermission(role, "membership.manage_status"), false);
+      assert.equal(schoolRoleHasPermission(role, "membership.manage_role"), false);
+      assert.equal(schoolRoleHasPermission(role, "class_assignment.manage"), false);
     }
   });
 
@@ -49,18 +33,9 @@ describe("school permission matrix", () => {
 
   it("restricts setup and settings to managers", () => {
     assert.equal(schoolRoleHasPermission("owner", "school.setup.manage"), true);
-    assert.equal(
-      schoolRoleHasPermission("admin", "school.settings.manage"),
-      true,
-    );
-    assert.equal(
-      schoolRoleHasPermission("teacher", "school.setup.manage"),
-      false,
-    );
-    assert.equal(
-      schoolRoleHasPermission("accountant", "school.settings.manage"),
-      false,
-    );
+    assert.equal(schoolRoleHasPermission("admin", "school.settings.manage"), true);
+    assert.equal(schoolRoleHasPermission("teacher", "school.setup.manage"), false);
+    assert.equal(schoolRoleHasPermission("accountant", "school.settings.manage"), false);
   });
 
   it("allows teachers to manage students and guardians in app layer", () => {
@@ -69,10 +44,7 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("teacher", "guardian.read"), true);
     assert.equal(schoolRoleHasPermission("teacher", "guardian.manage"), true);
     assert.equal(schoolRoleHasPermission("teacher", "student_card.read"), true);
-    assert.equal(
-      schoolRoleHasPermission("teacher", "student_card.manage"),
-      true,
-    );
+    assert.equal(schoolRoleHasPermission("teacher", "student_card.manage"), true);
     assert.equal(schoolRoleHasPermission("teacher", "teacher.read"), false);
     assert.equal(schoolRoleHasPermission("teacher", "fee.read"), false);
     assert.equal(schoolRoleHasPermission("teacher", "inventory.read"), false);
@@ -82,15 +54,9 @@ describe("school permission matrix", () => {
     assert.equal(schoolRoleHasPermission("accountant", "fee.manage"), true);
     assert.equal(schoolRoleHasPermission("accountant", "fee.read"), true);
     assert.equal(schoolRoleHasPermission("accountant", "student.read"), true);
-    assert.equal(
-      schoolRoleHasPermission("accountant", "student.manage"),
-      false,
-    );
+    assert.equal(schoolRoleHasPermission("accountant", "student.manage"), false);
     assert.equal(schoolRoleHasPermission("accountant", "guardian.read"), false);
-    assert.equal(
-      schoolRoleHasPermission("accountant", "attendance.read"),
-      false,
-    );
+    assert.equal(schoolRoleHasPermission("accountant", "attendance.read"), false);
     assert.equal(schoolRoleHasPermission("accountant", "exam.read"), false);
   });
 
@@ -101,19 +67,10 @@ describe("school permission matrix", () => {
   });
 
   it("allows teachers to manage class structure but not full academic admin", () => {
-    assert.equal(
-      schoolRoleHasPermission("teacher", "academic.structure.manage"),
-      true,
-    );
+    assert.equal(schoolRoleHasPermission("teacher", "academic.structure.manage"), true);
     assert.equal(schoolRoleHasPermission("teacher", "academic.manage"), false);
-    assert.equal(
-      schoolRoleHasPermission("admin", "academic.structure.manage"),
-      true,
-    );
-    assert.equal(
-      schoolRoleHasPermission("staff", "academic.structure.manage"),
-      false,
-    );
+    assert.equal(schoolRoleHasPermission("admin", "academic.structure.manage"), true);
+    assert.equal(schoolRoleHasPermission("staff", "academic.structure.manage"), false);
   });
 
   it("allows staff inventory manage and broad read modules", () => {

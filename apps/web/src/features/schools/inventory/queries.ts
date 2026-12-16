@@ -31,15 +31,10 @@ export type SchoolInventoryMovementRow = {
   createdAt: string;
 };
 
-export async function listSchoolInventoryItems(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolInventoryItemRow[]> {
+export async function listSchoolInventoryItems(supabase: SupabaseClient, schoolId: string): Promise<SchoolInventoryItemRow[]> {
   const { data, error } = await supabase
     .from("school_inventory_items")
-    .select(
-      "id, school_id, name, sku, category, quantity, reorder_level, condition, unit, location, notes, status",
-    )
+    .select("id, school_id, name, sku, category, quantity, reorder_level, condition, unit, location, notes, status")
     .eq("school_id", schoolId)
     .eq("status", "active")
     .order("name", { ascending: true });
@@ -69,16 +64,10 @@ export async function listSchoolInventoryItems(
   });
 }
 
-export async function listSchoolInventoryMovements(
-  supabase: SupabaseClient,
-  schoolId: string,
-  limit = 100,
-): Promise<SchoolInventoryMovementRow[]> {
+export async function listSchoolInventoryMovements(supabase: SupabaseClient, schoolId: string, limit = 100): Promise<SchoolInventoryMovementRow[]> {
   const { data, error } = await supabase
     .from("school_inventory_movements")
-    .select(
-      "id, school_id, item_id, movement_type, quantity, occurred_on, notes, created_at",
-    )
+    .select("id, school_id, item_id, movement_type, quantity, occurred_on, notes, created_at")
     .eq("school_id", schoolId)
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false })

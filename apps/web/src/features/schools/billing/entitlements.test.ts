@@ -1,17 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  mergePlanEntitlements,
-  parseCustomModulesFormData,
-} from "@/features/schools/billing/entitlements";
+import { mergePlanEntitlements, parseCustomModulesFormData } from "@/features/schools/billing/entitlements";
 
 describe("mergePlanEntitlements", () => {
   it("merges module overrides", () => {
-    const merged = mergePlanEntitlements(
-      { modules: { students: true, fees: true } },
-      { modules: { fees: false, exams: true } },
-    );
+    const merged = mergePlanEntitlements({ modules: { students: true, fees: true } }, { modules: { fees: false, exams: true } });
     const modules = merged.modules as Record<string, boolean>;
     assert.equal(modules.students, true);
     assert.equal(modules.fees, false);

@@ -3,11 +3,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { supabaseAuthCookieOptions } from "./cookie-options";
 
-const keys = [
-  "NEXT_PUBLIC_ROOT_DOMAIN",
-  "NEXT_PUBLIC_APP_URL",
-  "VERCEL",
-] as const;
+const keys = ["NEXT_PUBLIC_ROOT_DOMAIN", "NEXT_PUBLIC_APP_URL", "VERCEL"] as const;
 
 const original = new Map<string, string | undefined>();
 

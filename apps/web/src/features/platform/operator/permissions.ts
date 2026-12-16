@@ -25,8 +25,6 @@ export const PLATFORM_PERMISSIONS = [
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
 
 /** Active operators hold the full platform permission set for this MVP. */
-export function platformOperatorHasPermission(
-  permission: PlatformPermission,
-): boolean {
+export function platformOperatorHasPermission(permission: PlatformPermission): boolean {
   return (PLATFORM_PERMISSIONS as readonly string[]).includes(permission);
 }

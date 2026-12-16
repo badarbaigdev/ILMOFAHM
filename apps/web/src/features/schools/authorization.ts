@@ -4,10 +4,7 @@ import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getActiveSchoolSupportSession } from "@/features/platform/schools/support";
-import {
-  schoolRoleHasPermission,
-  type SchoolPermission,
-} from "@/features/schools/permissions";
+import { schoolRoleHasPermission, type SchoolPermission } from "@/features/schools/permissions";
 
 export type SchoolRole = "owner" | "admin" | "teacher" | "accountant" | "staff";
 
@@ -21,19 +18,14 @@ export type SchoolMembership = {
 export class SchoolAuthorizationError extends Error {
   readonly code: "unauthenticated" | "forbidden" | "not_found";
 
-  constructor(
-    message: string,
-    code: SchoolAuthorizationError["code"] = "forbidden",
-  ) {
+  constructor(message: string, code: SchoolAuthorizationError["code"] = "forbidden") {
     super(message);
     this.name = "SchoolAuthorizationError";
     this.code = code;
   }
 }
 
-export function isSchoolAuthorizationError(
-  error: unknown,
-): error is SchoolAuthorizationError {
+export function isSchoolAuthorizationError(error: unknown): error is SchoolAuthorizationError {
   return error instanceof SchoolAuthorizationError;
 }
 
@@ -47,11 +39,7 @@ export function isSchoolManagerRole(role: SchoolRole): boolean {
  * Resolve active membership for a school from trusted DB rows.
  * Never trust a client-supplied role.
  */
-async function requireSchoolMembershipUncached(
-  supabase: SupabaseClient,
-  userId: string,
-  schoolId: string,
-): Promise<SchoolMembership> {
+async function requireSchoolMembershipUncached(supabase: SupabaseClient, userId: string, schoolId: string): Promise<SchoolMembership> {
   const { data, error } = await supabase
     .from("school_memberships")
     .select("school_id, user_id, role, status")
@@ -61,17 +49,11 @@ async function requireSchoolMembershipUncached(
     .maybeSingle();
 
   if (error) {
-    throw new SchoolAuthorizationError(
-      "Could not verify school membership.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("Could not verify school membership.", "forbidden");
   }
 
   if (!data) {
-    throw new SchoolAuthorizationError(
-      "You do not have access to this school.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("You do not have access to this school.", "forbidden");
   }
 
   return {
@@ -96,16 +78,9 @@ export async function authorizeSchool(
   permission: SchoolPermission,
 ): Promise<SchoolMembership> {
   try {
-    const membership = await requireSchoolMembership(
-      supabase,
-      userId,
-      schoolId,
-    );
+    const membership = await requireSchoolMembership(supabase, userId, schoolId);
     if (!schoolRoleHasPermission(membership.role, permission)) {
-      throw new SchoolAuthorizationError(
-        "You do not have permission to perform this school action.",
-        "forbidden",
-      );
+      throw new SchoolAuthorizationError("You do not have permission to perform this school action.", "forbidden");
     }
     return membership;
   } catch (error) {
@@ -114,22 +89,12 @@ export async function authorizeSchool(
     }
   }
 
-  const support = await getActiveSchoolSupportSession(
-    supabase,
-    schoolId,
-    userId,
-  );
+  const support = await getActiveSchoolSupportSession(supabase, schoolId, userId);
   if (!support) {
-    throw new SchoolAuthorizationError(
-      "You do not have access to this school.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("You do not have access to this school.", "forbidden");
   }
   if (!schoolRoleHasPermission("admin", permission)) {
-    throw new SchoolAuthorizationError(
-      "You do not have permission to perform this school action.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("You do not have permission to perform this school action.", "forbidden");
   }
   return {
     schoolId,
@@ -139,12 +104,7 @@ export async function authorizeSchool(
   };
 }
 
-export async function canSchool(
-  supabase: SupabaseClient,
-  userId: string,
-  schoolId: string,
-  permission: SchoolPermission,
-): Promise<boolean> {
+export async function canSchool(supabase: SupabaseClient, userId: string, schoolId: string, permission: SchoolPermission): Promise<boolean> {
   try {
     await authorizeSchool(supabase, userId, schoolId, permission);
     return true;
@@ -156,21 +116,11 @@ export async function canSchool(
   }
 }
 
-export async function requireSchoolManager(
-  supabase: SupabaseClient,
-  userId: string,
-  schoolId: string,
-): Promise<SchoolMembership> {
+export async function requireSchoolManager(supabase: SupabaseClient, userId: string, schoolId: string): Promise<SchoolMembership> {
   return authorizeSchool(supabase, userId, schoolId, "school.setup.manage");
 }
 
-type StudentScopedPermission =
-  | "student.read"
-  | "student.manage"
-  | "guardian.read"
-  | "guardian.manage"
-  | "student_card.read"
-  | "student_card.manage";
+type StudentScopedPermission = "student.read" | "student.manage" | "guardian.read" | "guardian.manage" | "student_card.read" | "student_card.manage";
 
 /**
  * App-layer check for a single student record. Managers and accountants use the
@@ -183,12 +133,7 @@ export async function authorizeSchoolStudent(
   studentId: string,
   permission: StudentScopedPermission,
 ): Promise<SchoolMembership> {
-  const membership = await authorizeSchool(
-    supabase,
-    userId,
-    schoolId,
-    permission,
-  );
+  const membership = await authorizeSchool(supabase, userId, schoolId, permission);
   if (isSchoolManagerRole(membership.role)) {
     return membership;
   }
@@ -196,27 +141,18 @@ export async function authorizeSchoolStudent(
     if (permission === "student.read") {
       return membership;
     }
-    throw new SchoolAuthorizationError(
-      "You do not have permission to change this student record.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("You do not have permission to change this student record.", "forbidden");
   }
   if (membership.role !== "teacher") {
     return membership;
   }
 
-  const { data: allowed, error } = await supabase.rpc(
-    "teacher_can_access_student",
-    {
-      p_school_id: schoolId,
-      p_student_id: studentId,
-    },
-  );
+  const { data: allowed, error } = await supabase.rpc("teacher_can_access_student", {
+    p_school_id: schoolId,
+    p_student_id: studentId,
+  });
   if (error || !allowed) {
-    throw new SchoolAuthorizationError(
-      "This student is not in one of your assigned classes.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("This student is not in one of your assigned classes.", "forbidden");
   }
   return membership;
 }
@@ -234,12 +170,7 @@ export async function authorizeSchoolSection(
   sectionId: string,
   permission: SectionScopedPermission,
 ): Promise<SchoolMembership> {
-  const membership = await authorizeSchool(
-    supabase,
-    userId,
-    schoolId,
-    permission,
-  );
+  const membership = await authorizeSchool(supabase, userId, schoolId, permission);
   if (isSchoolManagerRole(membership.role)) {
     return membership;
   }
@@ -250,18 +181,12 @@ export async function authorizeSchoolSection(
     return membership;
   }
 
-  const { data: allowed, error } = await supabase.rpc(
-    "teacher_assigned_to_section",
-    {
-      p_school_id: schoolId,
-      p_section_id: sectionId,
-    },
-  );
+  const { data: allowed, error } = await supabase.rpc("teacher_assigned_to_section", {
+    p_school_id: schoolId,
+    p_section_id: sectionId,
+  });
   if (error || !allowed) {
-    throw new SchoolAuthorizationError(
-      "This class is not assigned to you.",
-      "forbidden",
-    );
+    throw new SchoolAuthorizationError("This class is not assigned to you.", "forbidden");
   }
   return membership;
 }

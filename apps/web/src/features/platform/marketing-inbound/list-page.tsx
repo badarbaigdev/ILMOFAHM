@@ -29,22 +29,15 @@ export async function MarketingInboundListPage({
 }) {
   const params = await searchParams;
   const statusParam = params.status?.trim() || "all";
-  const statusFilter = STATUS_TABS.some((t) => t.id === statusParam)
-    ? statusParam
-    : "all";
+  const statusFilter = STATUS_TABS.some((t) => t.id === statusParam) ? statusParam : "all";
 
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.marketing.read",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.marketing.read");
 
   let leads;
   try {
     leads = await listMarketingLeads(supabase, {
       kind,
-      status:
-        statusFilter === "all"
-          ? "all"
-          : (statusFilter as (typeof MARKETING_LEAD_STATUSES)[number]),
+      status: statusFilter === "all" ? "all" : (statusFilter as (typeof MARKETING_LEAD_STATUSES)[number]),
     });
   } catch {
     return (
@@ -58,17 +51,9 @@ export async function MarketingInboundListPage({
   }
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Marketing inbound
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-        {title}
-      </h1>
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Marketing inbound</p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">{description}</p>
 
       <div className="mt-6">

@@ -15,15 +15,10 @@ export type ReissueOwnerInviteState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-export async function reissueSchoolOwnerInvitationAction(
-  _prev: ReissueOwnerInviteState,
-  formData: FormData,
-): Promise<ReissueOwnerInviteState> {
+export async function reissueSchoolOwnerInvitationAction(_prev: ReissueOwnerInviteState, formData: FormData): Promise<ReissueOwnerInviteState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return {
@@ -58,10 +53,7 @@ export async function reissueSchoolOwnerInvitationAction(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "reissue_school_owner_invitation",
-    { p_school_id: schoolId },
-  );
+  const { data, error } = await supabase.rpc("reissue_school_owner_invitation", { p_school_id: schoolId });
 
   if (error) {
     if (error.message?.includes("Not authorized")) {

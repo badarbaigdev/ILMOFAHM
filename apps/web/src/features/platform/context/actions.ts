@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  clearContextCookies,
-  writeContextCookies,
-} from "@/features/platform/context/cookies";
+import { clearContextCookies, writeContextCookies } from "@/features/platform/context/cookies";
 import { loadWorkspaceContext } from "@/features/platform/context/load";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -19,10 +16,7 @@ export type ContextActionState = {
  * Invalid IDs are ignored (fall back) — they must not reveal other tenants.
  * Cookies are preference only and never prove permission.
  */
-export async function switchWorkspaceContextAction(
-  _prev: ContextActionState,
-  formData: FormData,
-): Promise<ContextActionState> {
+export async function switchWorkspaceContextAction(_prev: ContextActionState, formData: FormData): Promise<ContextActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const campusId = String(formData.get("campus_id") ?? "").trim() || null;
   const returnTo = String(formData.get("return_to") ?? "/app").trim() || "/app";
@@ -58,16 +52,9 @@ export async function switchWorkspaceContextAction(
 
   revalidatePath("/app", "layout");
 
-  const safeReturn =
-    returnTo.startsWith("/app") && !returnTo.startsWith("//")
-      ? returnTo.split("?")[0]
-      : "/app";
+  const safeReturn = returnTo.startsWith("/app") && !returnTo.startsWith("//") ? returnTo.split("?")[0] : "/app";
 
-  redirect(
-    `${safeReturn}?organization=${context.organization.id}${
-      context.campus ? `&campus=${context.campus.id}` : ""
-    }`,
-  );
+  redirect(`${safeReturn}?organization=${context.organization.id}${context.campus ? `&campus=${context.campus.id}` : ""}`);
 }
 
 export async function clearWorkspaceContextAction(): Promise<void> {

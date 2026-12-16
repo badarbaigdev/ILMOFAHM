@@ -2,24 +2,12 @@
 
 import { useActionState } from "react";
 
-import {
-  type SchoolAcademicActionState,
-  seedSchoolAcademicStarterAction,
-} from "@/features/schools/academic/actions";
+import { type SchoolAcademicActionState, seedSchoolAcademicStarterAction } from "@/features/schools/academic/actions";
 
 const initial: SchoolAcademicActionState = { error: null, success: null };
 
-export function SchoolAcademicStarterButton({
-  schoolId,
-  compact = false,
-}: {
-  schoolId: string;
-  compact?: boolean;
-}) {
-  const [state, formAction, pending] = useActionState(
-    seedSchoolAcademicStarterAction,
-    initial,
-  );
+export function SchoolAcademicStarterButton({ schoolId, compact = false }: { schoolId: string; compact?: boolean }) {
+  const [state, formAction, pending] = useActionState(seedSchoolAcademicStarterAction, initial);
 
   return (
     <div className={compact ? "" : "mt-3"}>
@@ -34,9 +22,7 @@ export function SchoolAcademicStarterButton({
               : "rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
           }
         >
-          {pending
-            ? "Creating…"
-            : "Add Lahore standard classes (PG–Class 10, Section A)"}
+          {pending ? "Creating…" : "Add Lahore standard classes (PG–Class 10, Section A)"}
         </button>
       </form>
       {state.error ? (

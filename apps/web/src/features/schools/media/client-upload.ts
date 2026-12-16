@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  SCHOOL_MEDIA_ALLOWED_TYPES,
-  SCHOOL_MEDIA_MAX_BYTES,
-  inferImageMimeType,
-} from "@/features/schools/media/file";
+import { SCHOOL_MEDIA_ALLOWED_TYPES, SCHOOL_MEDIA_MAX_BYTES, inferImageMimeType } from "@/features/schools/media/file";
 
 export type SchoolMediaKind = "logo" | "students" | "guardians" | "teachers";
 
@@ -74,8 +70,7 @@ export async function uploadSchoolMediaClient(input: {
     }
 
     if (!signResponse.ok || !signPayload || signPayload.ok !== true) {
-      const error =
-        signPayload && "error" in signPayload ? signPayload.error : null;
+      const error = signPayload && "error" in signPayload ? signPayload.error : null;
       return {
         ok: false,
         error:
@@ -106,9 +101,7 @@ export async function uploadSchoolMediaClient(input: {
       }
       return {
         ok: false,
-        error: detail
-          ? `Could not upload the image (${putResponse.status}).`
-          : "Could not upload the image to storage.",
+        error: detail ? `Could not upload the image (${putResponse.status}).` : "Could not upload the image to storage.",
       };
     }
 
@@ -117,8 +110,7 @@ export async function uploadSchoolMediaClient(input: {
     if (error instanceof DOMException && error.name === "AbortError") {
       return {
         ok: false,
-        error:
-          "Upload timed out. Check your connection and try a smaller image.",
+        error: "Upload timed out. Check your connection and try a smaller image.",
       };
     }
     return {

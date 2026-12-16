@@ -1,6 +1,5 @@
 const DEFAULT_PHONE_E164 = "923000000000";
-const DEFAULT_MESSAGE =
-  "Hello ILMOFAHM — I would like to start a free trial for our school.";
+const DEFAULT_MESSAGE = "Hello ILMOFAHM — I would like to start a free trial for our school.";
 
 /** Public WhatsApp deep link for marketing CTAs (configure in env before launch). */
 export function getWhatsAppTrialHref(): string {

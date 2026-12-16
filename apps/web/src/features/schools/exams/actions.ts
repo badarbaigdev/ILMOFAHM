@@ -3,16 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-  isSchoolManagerRole,
-} from "@/features/schools/authorization";
-import {
-  validateCreateExaminationInput,
-  validateExamMarkInput,
-  validateExamPaperInput,
-} from "@/features/schools/exams/validate";
+import { authorizeSchool, isSchoolAuthorizationError, isSchoolManagerRole } from "@/features/schools/authorization";
+import { validateCreateExaminationInput, validateExamMarkInput, validateExamPaperInput } from "@/features/schools/exams/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolExamActionState = {
@@ -21,9 +13,7 @@ export type SchoolExamActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateExams(schoolId: string) {
@@ -38,9 +28,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/exams?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/exams?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -59,10 +47,7 @@ function mapError(message: string | undefined, fallback: string): string {
   return message;
 }
 
-export async function createSchoolExaminationAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function createSchoolExaminationAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const validated = validateCreateExaminationInput({
     schoolId: String(formData.get("school_id") ?? ""),
     academicYearId: String(formData.get("academic_year_id") ?? ""),
@@ -77,12 +62,7 @@ export async function createSchoolExaminationAction(
 
   const { supabase, user } = await requireUser(validated.value.schoolId);
   try {
-    const membership = await authorizeSchool(
-      supabase,
-      user.id,
-      validated.value.schoolId,
-      "exam.manage",
-    );
+    const membership = await authorizeSchool(supabase, user.id, validated.value.schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
         error: "Only school administrators can create examinations.",
@@ -118,10 +98,7 @@ export async function createSchoolExaminationAction(
   return { error: null, success: "Examination created." };
 }
 
-export async function addSchoolExamPaperAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function addSchoolExamPaperAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -139,12 +116,7 @@ export async function addSchoolExamPaperAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    const membership = await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "exam.manage",
-    );
+    const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
         error: "Only school administrators can configure exam subjects.",
@@ -178,10 +150,7 @@ export async function addSchoolExamPaperAction(
   return { error: null, success: "Subject added to examination." };
 }
 
-export async function upsertSchoolExamMarkAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function upsertSchoolExamMarkAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const maxMarks = Number(formData.get("max_marks") ?? "0");
   if (!isUuid(schoolId)) {
@@ -227,10 +196,7 @@ export async function upsertSchoolExamMarkAction(
   return { error: null, success: "Marks saved." };
 }
 
-export async function publishSchoolExaminationAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function publishSchoolExaminationAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const examinationId = String(formData.get("examination_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(examinationId)) {
@@ -239,12 +205,7 @@ export async function publishSchoolExaminationAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    const membership = await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "exam.manage",
-    );
+    const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
         error: "Only school administrators can publish results.",
@@ -273,10 +234,7 @@ export async function publishSchoolExaminationAction(
   return { error: null, success: "Results published." };
 }
 
-export async function unpublishSchoolExaminationAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function unpublishSchoolExaminationAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const examinationId = String(formData.get("examination_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(examinationId)) {
@@ -285,12 +243,7 @@ export async function unpublishSchoolExaminationAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    const membership = await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "exam.manage",
-    );
+    const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
         error: "Only school administrators can unpublish results.",
@@ -319,10 +272,7 @@ export async function unpublishSchoolExaminationAction(
   return { error: null, success: "Examination reopened for corrections." };
 }
 
-export async function deleteSchoolExamPaperAction(
-  _prev: SchoolExamActionState,
-  formData: FormData,
-): Promise<SchoolExamActionState> {
+export async function deleteSchoolExamPaperAction(_prev: SchoolExamActionState, formData: FormData): Promise<SchoolExamActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const paperId = String(formData.get("paper_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(paperId)) {
@@ -331,12 +281,7 @@ export async function deleteSchoolExamPaperAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    const membership = await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "exam.manage",
-    );
+    const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
         error: "Only school administrators can remove exam subjects.",

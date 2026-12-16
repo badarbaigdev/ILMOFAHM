@@ -4,11 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { authorizePlatform } from "@/features/platform/operator/authorize-platform";
-import {
-  validateAssignSubscriptionInput,
-  validatePaymentInput,
-  isSubscriptionStatus,
-} from "@/features/platform/subscriptions/validate";
+import { validateAssignSubscriptionInput, validatePaymentInput, isSubscriptionStatus } from "@/features/platform/subscriptions/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SubscriptionActionState = {
@@ -30,10 +26,7 @@ async function requireOperator() {
   return { supabase, user };
 }
 
-export async function assignSchoolSubscriptionAction(
-  _prev: SubscriptionActionState,
-  formData: FormData,
-): Promise<SubscriptionActionState> {
+export async function assignSchoolSubscriptionAction(_prev: SubscriptionActionState, formData: FormData): Promise<SubscriptionActionState> {
   const validated = validateAssignSubscriptionInput({
     schoolId: String(formData.get("school_id") ?? ""),
     planId: String(formData.get("plan_id") ?? ""),
@@ -58,9 +51,7 @@ export async function assignSchoolSubscriptionAction(
 
   if (error) {
     return {
-      error: error.message.includes("Not authorized")
-        ? "You are not allowed to manage subscriptions."
-        : "Could not assign the subscription.",
+      error: error.message.includes("Not authorized") ? "You are not allowed to manage subscriptions." : "Could not assign the subscription.",
       success: null,
     };
   }
@@ -79,10 +70,7 @@ export async function assignSchoolSubscriptionAction(
   return { error: null, success: "Subscription assigned." };
 }
 
-export async function setSubscriptionStatusAction(
-  _prev: SubscriptionActionState,
-  formData: FormData,
-): Promise<SubscriptionActionState> {
+export async function setSubscriptionStatusAction(_prev: SubscriptionActionState, formData: FormData): Promise<SubscriptionActionState> {
   const subscriptionId = String(formData.get("subscription_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim() || null;
@@ -107,10 +95,7 @@ export async function setSubscriptionStatusAction(
   return { error: null, success: "Subscription status updated." };
 }
 
-export async function recordSubscriptionPaymentAction(
-  _prev: SubscriptionActionState,
-  formData: FormData,
-): Promise<SubscriptionActionState> {
+export async function recordSubscriptionPaymentAction(_prev: SubscriptionActionState, formData: FormData): Promise<SubscriptionActionState> {
   const validated = validatePaymentInput({
     subscriptionId: String(formData.get("subscription_id") ?? ""),
     amount: String(formData.get("amount") ?? ""),
@@ -153,16 +138,11 @@ export async function recordSubscriptionPaymentAction(
   revalidatePath(`/platform/subscriptions/${validated.value.subscriptionId}`);
   return {
     error: null,
-    success: row?.already_recorded
-      ? "Payment already recorded (idempotent)."
-      : "Payment recorded.",
+    success: row?.already_recorded ? "Payment already recorded (idempotent)." : "Payment recorded.",
   };
 }
 
-export async function reviewPlanChangeRequestAction(
-  _prev: SubscriptionActionState,
-  formData: FormData,
-): Promise<SubscriptionActionState> {
+export async function reviewPlanChangeRequestAction(_prev: SubscriptionActionState, formData: FormData): Promise<SubscriptionActionState> {
   const requestId = String(formData.get("request_id") ?? "").trim();
   const decision = String(formData.get("decision") ?? "")
     .trim()
@@ -174,14 +154,11 @@ export async function reviewPlanChangeRequestAction(
   }
 
   const { supabase } = await requireOperator();
-  const { error } = await supabase.rpc(
-    "review_school_subscription_change_request",
-    {
-      p_request_id: requestId,
-      p_decision: decision,
-      p_review_notes: reviewNotes,
-    },
-  );
+  const { error } = await supabase.rpc("review_school_subscription_change_request", {
+    p_request_id: requestId,
+    p_decision: decision,
+    p_review_notes: reviewNotes,
+  });
 
   if (error) {
     return {
@@ -195,17 +172,11 @@ export async function reviewPlanChangeRequestAction(
   revalidatePath("/school/billing");
   return {
     error: null,
-    success:
-      decision === "approve"
-        ? "Plan change approved and applied."
-        : "Plan change request rejected.",
+    success: decision === "approve" ? "Plan change approved and applied." : "Plan change request rejected.",
   };
 }
 
-export async function voidSubscriptionPaymentAction(
-  _prev: SubscriptionActionState,
-  formData: FormData,
-): Promise<SubscriptionActionState> {
+export async function voidSubscriptionPaymentAction(_prev: SubscriptionActionState, formData: FormData): Promise<SubscriptionActionState> {
   const paymentId = String(formData.get("payment_id") ?? "").trim();
   const subscriptionId = String(formData.get("subscription_id") ?? "").trim();
   const voidReason = String(formData.get("void_reason") ?? "").trim();

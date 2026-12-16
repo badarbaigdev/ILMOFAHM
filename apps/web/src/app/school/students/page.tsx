@@ -2,29 +2,15 @@ import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-brea
 import { redirect } from "next/navigation";
 
 import { SubTabs } from "@/components/ui/sub-tabs";
-import {
-  listSchoolAcademicYears,
-  listSchoolGrades,
-  listSchoolSections,
-} from "@/features/schools/academic/queries";
-import {
-  authorizeSchool,
-  canSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
+import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPage } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
 import { SchoolStudentImportPanel } from "@/features/schools/students/import/import-panel";
-import {
-  listSchoolStudentImportBatches,
-  listSchoolStudentImportRows,
-} from "@/features/schools/students/import/queries";
+import { listSchoolStudentImportBatches, listSchoolStudentImportRows } from "@/features/schools/students/import/queries";
 import { SchoolStudentsPanel } from "@/features/schools/students/students-panel";
-import {
-  listSchoolEnrolments,
-  listSchoolStudents,
-} from "@/features/schools/students/queries";
+import { listSchoolEnrolments, listSchoolStudents } from "@/features/schools/students/queries";
 
 const STUDENT_SECTIONS = [
   { id: "directory", label: "Directory" },
@@ -43,28 +29,15 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
   const requestedSchoolId = params.school?.trim() ?? "";
   const importBatchId = params.import?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "";
-  const signInNext = requestedSchoolId
-    ? `/school/students?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/students";
+  const signInNext = requestedSchoolId ? `/school/students?school=${encodeURIComponent(requestedSchoolId)}` : "/school/students";
 
-  const { supabase, user, loaded } = await bootSchoolPage(
-    requestedSchoolId,
-    signInNext,
-  );
+  const { supabase, user, loaded } = await bootSchoolPage(requestedSchoolId, signInNext);
 
   if (!loaded.active) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Students
-        </h1>
-        <p className="mt-4 text-sm text-muted">
-          You need an active school membership to view students.
-        </p>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
+        <p className="mt-4 text-sm text-muted">You need an active school membership to view students.</p>
       </main>
     );
   }
@@ -76,14 +49,8 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Students
-          </h1>
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             You do not have permission to view students for this school.
           </p>
@@ -93,18 +60,8 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  const canManage = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "student.manage",
-  );
-  const canBulkSetupClasses = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "academic.manage",
-  );
+  const canManage = await canSchool(supabase, user.id, active.school.id, "student.manage");
+  const canBulkSetupClasses = await canSchool(supabase, user.id, active.school.id, "academic.manage");
 
   let students;
   let enrolments;
@@ -113,25 +70,18 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
   let sections;
   let importBatches;
   try {
-    [students, enrolments, years, grades, sections, importBatches] =
-      await Promise.all([
-        listSchoolStudents(supabase, active.school.id),
-        listSchoolEnrolments(supabase, active.school.id),
-        listSchoolAcademicYears(supabase, active.school.id),
-        listSchoolGrades(supabase, active.school.id),
-        listSchoolSections(supabase, active.school.id),
-        listSchoolStudentImportBatches(supabase, active.school.id),
-      ]);
+    [students, enrolments, years, grades, sections, importBatches] = await Promise.all([
+      listSchoolStudents(supabase, active.school.id),
+      listSchoolEnrolments(supabase, active.school.id),
+      listSchoolAcademicYears(supabase, active.school.id),
+      listSchoolGrades(supabase, active.school.id),
+      listSchoolSections(supabase, active.school.id),
+      listSchoolStudentImportBatches(supabase, active.school.id),
+    ]);
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Students
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load students.
         </p>
@@ -139,9 +89,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     );
   }
 
-  const activeBatch = importBatchId
-    ? (importBatches.find((batch) => batch.id === importBatchId) ?? null)
-    : null;
+  const activeBatch = importBatchId ? (importBatches.find((batch) => batch.id === importBatchId) ?? null) : null;
 
   let activeRows: Awaited<ReturnType<typeof listSchoolStudentImportRows>> = [];
   if (activeBatch) {
@@ -149,14 +97,8 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
       activeRows = await listSchoolStudentImportRows(supabase, activeBatch.id);
     } catch {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Students
-          </h1>
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             Could not load import details.
           </p>
@@ -165,37 +107,22 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
     }
   }
 
-  const resolvedSection: StudentSectionId = STUDENT_SECTIONS.some(
-    (s) => s.id === sectionParam,
-  )
+  const resolvedSection: StudentSectionId = STUDENT_SECTIONS.some((s) => s.id === sectionParam)
     ? (sectionParam as StudentSectionId)
     : activeBatch
       ? "import"
       : "directory";
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
-  const enrolledCount = enrolments.filter(
-    (e) => e.status === "enrolled",
-  ).length;
+  const enrolledCount = enrolments.filter((e) => e.status === "enrolled").length;
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <SchoolConsoleBreadcrumbs
-        schoolId={active.school.id}
-        schoolName={active.school.name}
-        segments={[{ label: "Students" }]}
-      />
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Students" }]} />
       <div className="mt-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Students
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Student directory, class enrolments, and bulk CSV import (including
-          parent contacts) for {active.school.name}.
+          Student directory, class enrolments, and bulk CSV import (including parent contacts) for {active.school.name}.
         </p>
       </div>
 
@@ -231,9 +158,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
             id: "import",
             label: "Bulk import",
             href: `/school/students?${schoolQuery}&section=import`,
-            ...(importBatches.length > 0
-              ? { count: importBatches.length }
-              : {}),
+            ...(importBatches.length > 0 ? { count: importBatches.length } : {}),
           },
         ]}
       />

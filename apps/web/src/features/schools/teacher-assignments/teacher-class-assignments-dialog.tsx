@@ -6,10 +6,7 @@ import { FormDialog } from "@/components/ui/dialog";
 import { pushToast } from "@/components/ui/toast";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import type { SchoolSectionRow } from "@/features/schools/academic/queries";
-import {
-  setTeacherSectionAssignmentsAction,
-  type TeacherAssignmentsActionState,
-} from "@/features/schools/teacher-assignments/actions";
+import { setTeacherSectionAssignmentsAction, type TeacherAssignmentsActionState } from "@/features/schools/teacher-assignments/actions";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
 
 const initialState: TeacherAssignmentsActionState = {
@@ -31,20 +28,12 @@ export function TeacherClassAssignmentsDialog({
   assignments: TeacherSectionAssignmentRow[];
 }) {
   const assignedSet = useMemo(
-    () =>
-      new Set(
-        assignments
-          .filter((a) => a.userId === teacherUserId)
-          .map((a) => a.sectionId),
-      ),
+    () => new Set(assignments.filter((a) => a.userId === teacherUserId).map((a) => a.sectionId)),
     [assignments, teacherUserId],
   );
 
   const [selected, setSelected] = useState<Set<string>>(assignedSet);
-  const [state, formAction, pending] = useActionState(
-    setTeacherSectionAssignmentsAction,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(setTeacherSectionAssignmentsAction, initialState);
   const dialog = useActionDialog(state);
   const [seenSuccess, setSeenSuccess] = useState<string | null>(null);
 
@@ -78,11 +67,7 @@ export function TeacherClassAssignmentsDialog({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="text-ink-soft underline-offset-2 hover:underline"
-      >
+      <button type="button" onClick={dialog.openDialog} className="text-ink-soft underline-offset-2 hover:underline">
         Class assignments
       </button>
 
@@ -100,27 +85,14 @@ export function TeacherClassAssignmentsDialog({
       >
         <input type="hidden" name="schoolId" value={schoolId} />
         <input type="hidden" name="teacherUserId" value={teacherUserId} />
-        <input
-          type="hidden"
-          name="sectionIds"
-          value={[...selected].join(",")}
-        />
+        <input type="hidden" name="sectionIds" value={[...selected].join(",")} />
         <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border border-line bg-paper p-3">
           {activeSections.length === 0 ? (
-            <p className="text-sm text-muted">
-              No active sections yet. Add grades and sections under Classes.
-            </p>
+            <p className="text-sm text-muted">No active sections yet. Add grades and sections under Classes.</p>
           ) : (
             activeSections.map((section) => (
-              <label
-                key={section.id}
-                className="flex cursor-pointer items-center gap-2 text-sm text-ink"
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.has(section.id)}
-                  onChange={() => toggle(section.id)}
-                />
+              <label key={section.id} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                <input type="checkbox" checked={selected.has(section.id)} onChange={() => toggle(section.id)} />
                 {section.name}
               </label>
             ))

@@ -3,14 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateGuardianInput,
-  validateGuardianLinkInput,
-} from "@/features/schools/guardians/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateGuardianInput, validateGuardianLinkInput } from "@/features/schools/guardians/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolGuardianActionState = {
@@ -19,9 +13,7 @@ export type SchoolGuardianActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateGuardians(schoolId: string) {
@@ -37,17 +29,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/guardians?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/guardians?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolGuardianAction(
-  _prev: SchoolGuardianActionState,
-  formData: FormData,
-): Promise<SchoolGuardianActionState> {
+export async function createSchoolGuardianAction(_prev: SchoolGuardianActionState, formData: FormData): Promise<SchoolGuardianActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -98,10 +85,7 @@ export async function createSchoolGuardianAction(
   return { error: null, success: "Guardian created." };
 }
 
-export async function linkSchoolStudentGuardianAction(
-  _prev: SchoolGuardianActionState,
-  formData: FormData,
-): Promise<SchoolGuardianActionState> {
+export async function linkSchoolStudentGuardianAction(_prev: SchoolGuardianActionState, formData: FormData): Promise<SchoolGuardianActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -163,10 +147,7 @@ export async function linkSchoolStudentGuardianAction(
   return { error: null, success: "Guardian linked to student." };
 }
 
-export async function unlinkSchoolStudentGuardianAction(
-  _prev: SchoolGuardianActionState,
-  formData: FormData,
-): Promise<SchoolGuardianActionState> {
+export async function unlinkSchoolStudentGuardianAction(_prev: SchoolGuardianActionState, formData: FormData): Promise<SchoolGuardianActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const linkId = String(formData.get("link_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(linkId)) {
@@ -204,10 +185,7 @@ export async function unlinkSchoolStudentGuardianAction(
   return { error: null, success: "Guardian link revoked." };
 }
 
-export async function updateSchoolGuardianAction(
-  _prev: SchoolGuardianActionState,
-  formData: FormData,
-): Promise<SchoolGuardianActionState> {
+export async function updateSchoolGuardianAction(_prev: SchoolGuardianActionState, formData: FormData): Promise<SchoolGuardianActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const guardianId = String(formData.get("guardian_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(guardianId)) {
@@ -234,16 +212,14 @@ export async function updateSchoolGuardianAction(
     throw error;
   }
 
-  const { resolvePhotoUrlFromForm } =
-    await import("@/features/schools/media/file");
+  const { resolvePhotoUrlFromForm } = await import("@/features/schools/media/file");
   const photoResolved = resolvePhotoUrlFromForm(formData);
   if (!photoResolved.ok) {
     return { error: photoResolved.error, success: null };
   }
   let photoUrl = photoResolved.photoUrl;
   if (photoResolved.file) {
-    const { uploadSchoolMedia } =
-      await import("@/features/schools/media/upload");
+    const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
     const uploaded = await uploadSchoolMedia({
       supabase,
       schoolId,

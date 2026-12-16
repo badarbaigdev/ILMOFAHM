@@ -7,20 +7,10 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
  * Uses the session client so RLS (own-row insert/update) applies.
  * Does not overwrite an existing full_name with null.
  */
-export async function ensureProfileForUser(
-  supabase: SupabaseClient,
-  user: User,
-): Promise<{ ok: true } | { ok: false; message: string }> {
-  const fullName =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name.trim() || null
-      : null;
+export async function ensureProfileForUser(supabase: SupabaseClient, user: User): Promise<{ ok: true } | { ok: false; message: string }> {
+  const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() || null : null;
 
-  const { data: existing, error: selectError } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: existing, error: selectError } = await supabase.from("profiles").select("id").eq("id", user.id).maybeSingle();
 
   if (selectError) {
     return {

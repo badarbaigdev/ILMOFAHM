@@ -34,13 +34,7 @@ function formatCount(count: number | string): string {
 /**
  * Horizontal sub-navigation for page sections / filters.
  */
-export function SubTabs({
-  items,
-  activeId,
-  label = "Sections",
-  variant = "underline",
-  trailing,
-}: SubTabsProps) {
+export function SubTabs({ items, activeId, label = "Sections", variant = "underline", trailing }: SubTabsProps) {
   const { startNavigation } = useNavigationLoading();
 
   if (items.length === 0) return null;
@@ -54,13 +48,7 @@ export function SubTabs({
       }
     >
       <nav aria-label={label} className="min-w-0 flex-1">
-        <ul
-          className={
-            variant === "underline"
-              ? "flex flex-wrap gap-1"
-              : "flex flex-wrap gap-1 rounded-xl border border-line bg-paper-elevated p-1"
-          }
-        >
+        <ul className={variant === "underline" ? "flex flex-wrap gap-1" : "flex flex-wrap gap-1 rounded-xl border border-line bg-paper-elevated p-1"}>
           {items.map((item) => {
             const active = item.id === activeId;
             return (

@@ -30,10 +30,7 @@ export type SubjectRow = {
   status: string;
 };
 
-export async function listGrades(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<GradeRow[]> {
+export async function listGrades(supabase: SupabaseClient, organizationId: string): Promise<GradeRow[]> {
   const { data, error } = await supabase
     .from("grades")
     .select("id, organization_id, campus_id, name, code, sort_order, status")
@@ -53,10 +50,7 @@ export async function listGrades(
   }));
 }
 
-export async function listSections(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<SectionRow[]> {
+export async function listSections(supabase: SupabaseClient, organizationId: string): Promise<SectionRow[]> {
   const { data, error } = await supabase
     .from("sections")
     .select("id, organization_id, grade_id, campus_id, name, capacity, status")
@@ -76,10 +70,7 @@ export async function listSections(
   }));
 }
 
-export async function listSubjects(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<SubjectRow[]> {
+export async function listSubjects(supabase: SupabaseClient, organizationId: string): Promise<SubjectRow[]> {
   const { data, error } = await supabase
     .from("subjects")
     .select("id, organization_id, name, code, status")

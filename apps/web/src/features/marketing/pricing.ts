@@ -4,10 +4,7 @@
  * Amounts are illustrative — not confirmed commercial prices.
  */
 
-import {
-  PLAN_CATALOG,
-  type CatalogPlan,
-} from "@/features/billing/plan-catalog";
+import { PLAN_CATALOG, type CatalogPlan } from "@/features/billing/plan-catalog";
 
 export type BillingInterval = "monthly" | "yearly";
 
@@ -85,10 +82,7 @@ function toPricingPlan(plan: CatalogPlan): PricingPlan {
       : {
           amountLabel: "Contact",
           interval: "monthly",
-          currencyNote:
-            plan.id === "demo"
-              ? "Evaluation tier — quote on request"
-              : "Example tier — quote on request",
+          currencyNote: plan.id === "demo" ? "Evaluation tier — quote on request" : "Example tier — quote on request",
         },
     highlights: plan.highlights,
     cta: plan.cta,
@@ -97,6 +91,4 @@ function toPricingPlan(plan: CatalogPlan): PricingPlan {
 }
 
 /** Public cards: Demo, Basic, Premium, Custom. */
-export const pricingPlans: readonly PricingPlan[] = PLAN_CATALOG.filter(
-  (p) => p.public,
-).map(toPricingPlan);
+export const pricingPlans: readonly PricingPlan[] = PLAN_CATALOG.filter((p) => p.public).map(toPricingPlan);

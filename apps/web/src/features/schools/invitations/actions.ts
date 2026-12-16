@@ -23,10 +23,7 @@ async function requireUser() {
   return { supabase, user };
 }
 
-export async function acceptSchoolInvitationAction(
-  _prev: AcceptSchoolInviteState,
-  formData: FormData,
-): Promise<AcceptSchoolInviteState> {
+export async function acceptSchoolInvitationAction(_prev: AcceptSchoolInviteState, formData: FormData): Promise<AcceptSchoolInviteState> {
   const token = String(formData.get("token") ?? "").trim();
   if (token.length < 32) {
     return { error: "Invitation token is missing or invalid.", success: null };
@@ -45,8 +42,7 @@ export async function acceptSchoolInvitationAction(
   if (error) {
     if (error.message?.includes("does not match")) {
       return {
-        error:
-          "Sign in with the email address this invitation was sent to, then try again.",
+        error: "Sign in with the email address this invitation was sent to, then try again.",
         success: null,
       };
     }
@@ -88,17 +84,10 @@ export async function acceptSchoolInvitationAction(
     };
   }
 
-  let setupCompletedAt: string | null =
-    row.out_setup_completed_at == null
-      ? null
-      : String(row.out_setup_completed_at);
+  let setupCompletedAt: string | null = row.out_setup_completed_at == null ? null : String(row.out_setup_completed_at);
 
   if (setupCompletedAt === null) {
-    const { data: schoolRow } = await supabase
-      .from("schools")
-      .select("setup_completed_at")
-      .eq("id", row.out_school_id)
-      .maybeSingle();
+    const { data: schoolRow } = await supabase.from("schools").select("setup_completed_at").eq("id", row.out_school_id).maybeSingle();
     if (schoolRow?.setup_completed_at != null) {
       setupCompletedAt = String(schoolRow.setup_completed_at);
     }

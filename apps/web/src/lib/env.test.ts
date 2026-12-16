@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import {
-  EnvValidationError,
-  getPublicEnv,
-  getServerEnv,
-  requireSupabaseSecretKey,
-  resolveAppUrl,
-} from "./env";
+import { EnvValidationError, getPublicEnv, getServerEnv, requireSupabaseSecretKey, resolveAppUrl } from "./env";
 
 const managedKeys = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -77,11 +71,7 @@ describe("getPublicEnv", () => {
         assert.match(error.message, /NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
         assert.match(error.message, /NEXT_PUBLIC_APP_URL/);
         assert.doesNotMatch(error.message, /super-secret-value-do-not-leak/);
-        assert.deepEqual(error.missing, [
-          "NEXT_PUBLIC_SUPABASE_URL",
-          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-          "NEXT_PUBLIC_APP_URL",
-        ]);
+        assert.deepEqual(error.missing, ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_APP_URL"]);
         return true;
       },
     );
@@ -155,20 +145,14 @@ describe("requireSupabaseSecretKey", () => {
 describe("resolveAppUrl", () => {
   it("keeps an explicit non-loopback URL", () => {
     clearManagedEnv();
-    assert.equal(
-      resolveAppUrl("https://app.example.test"),
-      "https://app.example.test",
-    );
+    assert.equal(resolveAppUrl("https://app.example.test"), "https://app.example.test");
   });
 
   it("falls back to VERCEL_URL on production when APP_URL is loopback", () => {
     clearManagedEnv();
     process.env.VERCEL_ENV = "production";
     process.env.VERCEL_URL = "ilmofahm.vercel.app";
-    assert.equal(
-      resolveAppUrl("http://localhost:3000"),
-      "https://ilmofahm.vercel.app",
-    );
+    assert.equal(resolveAppUrl("http://localhost:3000"), "https://ilmofahm.vercel.app");
   });
 
   it("rejects localhost on Vercel production when VERCEL_URL is missing", () => {
@@ -188,9 +172,6 @@ describe("resolveAppUrl", () => {
     clearManagedEnv();
     process.env.VERCEL_ENV = "preview";
     process.env.VERCEL_URL = "ilmofahm-git-feature.vercel.app";
-    assert.equal(
-      resolveAppUrl("http://localhost:3000"),
-      "https://ilmofahm-git-feature.vercel.app",
-    );
+    assert.equal(resolveAppUrl("http://localhost:3000"), "https://ilmofahm-git-feature.vercel.app");
   });
 });

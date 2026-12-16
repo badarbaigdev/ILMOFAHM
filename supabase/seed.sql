@@ -1,7 +1,6 @@
 -- Local development seed data only.
 -- Use synthetic records; never production student or guardian data.
 --
--- After `supabase db reset`, this loads platform/school fixtures so you can
--- sign in without manually bootstrapping an operator or inviting a school.
-
-\ir fixtures/dev_platform.sql
+-- After `supabase db reset`, fixtures run from `db.seed.sql_paths` in
+-- config.toml (see fixtures/dev_platform.sql). Do not use psql meta-commands
+-- like \ir here — the Supabase CLI seed runner is not psql.

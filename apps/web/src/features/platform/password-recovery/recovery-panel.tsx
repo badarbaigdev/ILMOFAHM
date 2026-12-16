@@ -10,31 +10,16 @@ import {
   type PasswordRecoveryActionState,
 } from "@/features/platform/password-recovery/actions";
 import type { PasswordRecoveryRequestRow } from "@/features/platform/password-recovery/queries";
-import {
-  PersonCell,
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonCell, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: PasswordRecoveryActionState = {
   error: null,
   success: null,
 };
 
-export function PasswordRecoveryPanel({
-  requests,
-}: {
-  requests: PasswordRecoveryRequestRow[];
-}) {
-  const [approveState, approveAction, approvePending] = useActionState(
-    approveAndIssuePasswordRecoveryAction,
-    initial,
-  );
-  const [denyState, denyAction, denyPending] = useActionState(
-    denyPasswordRecoveryRequestAction,
-    initial,
-  );
+export function PasswordRecoveryPanel({ requests }: { requests: PasswordRecoveryRequestRow[] }) {
+  const [approveState, approveAction, approvePending] = useActionState(approveAndIssuePasswordRecoveryAction, initial);
+  const [denyState, denyAction, denyPending] = useActionState(denyPasswordRecoveryRequestAction, initial);
   const approveDialog = useActionDialog(approveState);
   const denyDialog = useActionDialog(denyState);
   const [target, setTarget] = useState<PasswordRecoveryRequestRow | null>(null);
@@ -53,8 +38,7 @@ export function PasswordRecoveryPanel({
       )}
       {approveState.recoveryUrl ? (
         <p className="mb-4 break-all rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-          Recovery link (share once via approved channel):{" "}
-          {approveState.recoveryUrl}
+          Recovery link (share once via approved channel): {approveState.recoveryUrl}
         </p>
       ) : null}
 
@@ -62,15 +46,7 @@ export function PasswordRecoveryPanel({
         rows={requests}
         rowKey={(row) => row.id}
         searchPlaceholder="Search recovery requests"
-        searchText={(row) =>
-          [
-            row.schoolName,
-            row.requesterEmail,
-            row.requesterRole ?? "",
-            row.reason,
-            row.status,
-          ].join(" ")
-        }
+        searchText={(row) => [row.schoolName, row.requesterEmail, row.requesterRole ?? "", row.reason, row.status].join(" ")}
         filterOptions={[
           { value: "pending", label: "Pending" },
           { value: "approved", label: "Approved" },
@@ -87,10 +63,7 @@ export function PasswordRecoveryPanel({
             id: "school",
             header: "School",
             cell: (row) => (
-              <a
-                href={`/platform/schools/${row.schoolId}`}
-                className="font-medium text-teal no-underline hover:underline"
-              >
+              <a href={`/platform/schools/${row.schoolId}`} className="font-medium text-teal no-underline hover:underline">
                 {row.schoolName}
               </a>
             ),
@@ -98,21 +71,12 @@ export function PasswordRecoveryPanel({
           {
             id: "requester",
             header: "Requester",
-            cell: (row) => (
-              <PersonCell
-                name={row.requesterEmail}
-                secondary={row.requesterRole ?? undefined}
-              />
-            ),
+            cell: (row) => <PersonCell name={row.requesterEmail} secondary={row.requesterRole ?? undefined} />,
           },
           {
             id: "reason",
             header: "Reason",
-            cell: (row) => (
-              <span className="line-clamp-2 max-w-xs text-sm text-muted">
-                {row.reason}
-              </span>
-            ),
+            cell: (row) => <span className="line-clamp-2 max-w-xs text-sm text-muted">{row.reason}</span>,
           },
           {
             id: "requested",
@@ -144,9 +108,7 @@ export function PasswordRecoveryPanel({
                       approveDialog.openDialog();
                     }}
                   >
-                    {row.status === "pending"
-                      ? "Approve & issue link"
-                      : "Re-issue link"}
+                    {row.status === "pending" ? "Approve & issue link" : "Re-issue link"}
                   </button>
                   {row.status === "pending" ? (
                     <button
@@ -188,25 +150,10 @@ export function PasswordRecoveryPanel({
       >
         <input type="hidden" name="request_id" value={target?.id ?? ""} />
         <input type="hidden" name="school_id" value={target?.schoolId ?? ""} />
-        <input
-          type="hidden"
-          name="user_id"
-          value={target?.requesterUserId ?? ""}
-        />
-        <input
-          type="hidden"
-          name="email"
-          value={target?.requesterEmail ?? ""}
-        />
-        <p className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-muted">
-          Reason: {target?.reason}
-        </p>
-        <DialogField
-          id="approve-note"
-          name="review_note"
-          label="Review note (optional)"
-          placeholder="Identity verified by phone with school owner"
-        />
+        <input type="hidden" name="user_id" value={target?.requesterUserId ?? ""} />
+        <input type="hidden" name="email" value={target?.requesterEmail ?? ""} />
+        <p className="rounded-lg border border-line bg-paper px-3 py-2 text-sm text-muted">Reason: {target?.reason}</p>
+        <DialogField id="approve-note" name="review_note" label="Review note (optional)" placeholder="Identity verified by phone with school owner" />
       </FormDialog>
 
       <FormDialog
@@ -216,11 +163,7 @@ export function PasswordRecoveryPanel({
           setTarget(null);
         }}
         title="Deny recovery request"
-        description={
-          target
-            ? `Deny the request from ${target.requesterEmail} for ${target.schoolName}?`
-            : undefined
-        }
+        description={target ? `Deny the request from ${target.requesterEmail} for ${target.schoolName}?` : undefined}
         submitLabel="Deny request"
         formAction={denyAction}
         busy={denyPending}
@@ -231,13 +174,7 @@ export function PasswordRecoveryPanel({
       >
         <input type="hidden" name="request_id" value={target?.id ?? ""} />
         <input type="hidden" name="school_id" value={target?.schoolId ?? ""} />
-        <DialogField
-          id="deny-note"
-          name="review_note"
-          label="Reason for denial"
-          required
-          placeholder="Could not verify identity"
-        />
+        <DialogField id="deny-note" name="review_note" label="Reason for denial" required placeholder="Could not verify identity" />
       </FormDialog>
     </div>
   );

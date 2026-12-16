@@ -93,10 +93,7 @@ describe("resolveWorkspaceContext", () => {
   });
 
   it("returns null when the user has no organizations", () => {
-    assert.equal(
-      resolveWorkspaceContext({ organizations: [], campuses: [] }),
-      null,
-    );
+    assert.equal(resolveWorkspaceContext({ organizations: [], campuses: [] }), null);
   });
 
   it("exposes selected-org campuses and keeps all visible campuses separate", () => {
@@ -109,9 +106,6 @@ describe("resolveWorkspaceContext", () => {
       ctx?.campuses.map((c) => c.id),
       [CAMPUS_A1.id],
     );
-    assert.deepEqual(
-      ctx?.allCampuses.map((c) => c.id).sort(),
-      [CAMPUS_A1.id, CAMPUS_B1.id, FOREIGN.id].sort(),
-    );
+    assert.deepEqual(ctx?.allCampuses.map((c) => c.id).sort(), [CAMPUS_A1.id, CAMPUS_B1.id, FOREIGN.id].sort());
   });
 });

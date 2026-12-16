@@ -46,19 +46,13 @@ export const LAHORE_STANDARD_GRADES: readonly LahoreStandardGrade[] = [
 type GradeLike = { id: string; name: string; status: string };
 type SectionLike = { gradeId: string; name: string; status: string };
 
-export function isLahoreStandardStructureComplete(
-  grades: readonly GradeLike[],
-  sections: readonly SectionLike[],
-): boolean {
+export function isLahoreStandardStructureComplete(grades: readonly GradeLike[], sections: readonly SectionLike[]): boolean {
   const activeGrades = grades.filter((g) => g.status === "active");
   const activeSections = sections.filter((s) => s.status === "active");
 
   return LAHORE_STANDARD_GRADES.every((def) => {
     const grade = activeGrades.find((g) => g.name === def.name);
     if (!grade) return false;
-    return activeSections.some(
-      (s) =>
-        s.gradeId === grade.id && s.name === LAHORE_STANDARD_DEFAULT_SECTION,
-    );
+    return activeSections.some((s) => s.gradeId === grade.id && s.name === LAHORE_STANDARD_DEFAULT_SECTION);
   });
 }

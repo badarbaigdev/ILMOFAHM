@@ -5,20 +5,10 @@ import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate"
 import { loadSchoolSetupGuidePrefs } from "@/features/schools/setup-guide/queries";
 import { SchoolSetupGuideHost } from "@/features/schools/setup-guide/setup-guide-host";
 import type { SchoolContext } from "@/features/schools/context";
-import {
-  getRequestSupabase,
-  getRequestUser,
-} from "@/lib/supabase/request-session";
+import { getRequestSupabase, getRequestUser } from "@/lib/supabase/request-session";
 
-export async function SchoolSetupGuideLoader({
-  active,
-}: {
-  active: SchoolContext;
-}) {
-  if (
-    !active.canManage ||
-    !supportsSchoolWorkflows(active.school.institutionType)
-  ) {
+export async function SchoolSetupGuideLoader({ active }: { active: SchoolContext }) {
+  if (!active.canManage || !supportsSchoolWorkflows(active.school.institutionType)) {
     return null;
   }
 
@@ -35,13 +25,7 @@ export async function SchoolSetupGuideLoader({
       loadSchoolSetupGuidePrefs(supabase, active.school.id, user.id),
     ]);
 
-    return (
-      <SchoolSetupGuideHost
-        schoolId={active.school.id}
-        progress={progress}
-        prefs={prefs}
-      />
-    );
+    return <SchoolSetupGuideHost schoolId={active.school.id} progress={progress} prefs={prefs} />;
   } catch {
     return (
       <p className="sr-only" role="status">

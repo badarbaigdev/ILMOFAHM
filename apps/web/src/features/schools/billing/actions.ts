@@ -2,10 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { validatePlanChangeRequestInput } from "@/features/schools/billing/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -15,15 +12,10 @@ export type SchoolBillingActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
-export async function requestSchoolPlanChangeAction(
-  _prev: SchoolBillingActionState,
-  formData: FormData,
-): Promise<SchoolBillingActionState> {
+export async function requestSchoolPlanChangeAction(_prev: SchoolBillingActionState, formData: FormData): Promise<SchoolBillingActionState> {
   const validated = validatePlanChangeRequestInput({
     schoolId: String(formData.get("school_id") ?? ""),
     requestType: String(formData.get("request_type") ?? ""),
@@ -45,12 +37,7 @@ export async function requestSchoolPlanChangeAction(
   }
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      validated.value.schoolId,
-      "school.settings.manage",
-    );
+    await authorizeSchool(supabase, user.id, validated.value.schoolId, "school.settings.manage");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -69,8 +56,7 @@ export async function requestSchoolPlanChangeAction(
   if (error) {
     if (error.message.includes("pending plan change")) {
       return {
-        error:
-          "You already have a pending plan request. Withdraw it or wait for review.",
+        error: "You already have a pending plan request. Withdraw it or wait for review.",
         success: null,
       };
     }
@@ -90,15 +76,11 @@ export async function requestSchoolPlanChangeAction(
   revalidatePath("/platform/subscriptions");
   return {
     error: null,
-    success:
-      "Request submitted. Our team will review it — your plan stays the same until approved.",
+    success: "Request submitted. Our team will review it — your plan stays the same until approved.",
   };
 }
 
-export async function withdrawSchoolPlanChangeAction(
-  _prev: SchoolBillingActionState,
-  formData: FormData,
-): Promise<SchoolBillingActionState> {
+export async function withdrawSchoolPlanChangeAction(_prev: SchoolBillingActionState, formData: FormData): Promise<SchoolBillingActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const requestId = String(formData.get("request_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(requestId)) {
@@ -114,12 +96,7 @@ export async function withdrawSchoolPlanChangeAction(
   }
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "school.settings.manage",
-    );
+    await authorizeSchool(supabase, user.id, schoolId, "school.settings.manage");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -127,10 +104,7 @@ export async function withdrawSchoolPlanChangeAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc(
-    "withdraw_school_subscription_change_request",
-    { p_request_id: requestId },
-  );
+  const { error } = await supabase.rpc("withdraw_school_subscription_change_request", { p_request_id: requestId });
   if (error) {
     return {
       error: error.message || "Could not withdraw the request.",

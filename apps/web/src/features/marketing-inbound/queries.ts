@@ -1,10 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type {
-  MarketingLeadKind,
-  MarketingLeadRow,
-  MarketingLeadStatus,
-} from "./types";
+import type { MarketingLeadKind, MarketingLeadRow, MarketingLeadStatus } from "./types";
 
 type LeadRowDb = {
   id: string;
@@ -76,10 +72,7 @@ export async function listMarketingLeads(
   return (data as LeadRowDb[]).map(mapRow);
 }
 
-export async function getMarketingLead(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<MarketingLeadRow | null> {
+export async function getMarketingLead(supabase: SupabaseClient, id: string): Promise<MarketingLeadRow | null> {
   const { data, error } = await supabase
     .from("marketing_inbound_leads")
     .select(

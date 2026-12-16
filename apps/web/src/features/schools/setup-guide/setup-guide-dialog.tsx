@@ -5,10 +5,7 @@ import { useTransition } from "react";
 
 import { AppDialog } from "@/components/ui/dialog";
 import { SetupGuideStepIllustration } from "@/features/schools/setup-guide/illustrations";
-import {
-  acknowledgeSchoolSetupGuideCompleteAction,
-  dismissSchoolSetupGuideAction,
-} from "@/features/schools/setup-guide/actions";
+import { acknowledgeSchoolSetupGuideCompleteAction, dismissSchoolSetupGuideAction } from "@/features/schools/setup-guide/actions";
 import {
   countCompletedSteps,
   firstIncompleteStepId,
@@ -26,14 +23,7 @@ type Props = {
   onClearError: () => void;
 };
 
-export function SchoolSetupGuideDialog({
-  open,
-  onClose,
-  schoolId,
-  progress,
-  errorMessage,
-  onClearError,
-}: Props) {
+export function SchoolSetupGuideDialog({ open, onClose, schoolId, progress, errorMessage, onClearError }: Props) {
   const [pending, startTransition] = useTransition();
   const completed = countCompletedSteps(progress);
   const total = SETUP_GUIDE_STEPS.length;
@@ -110,17 +100,9 @@ export function SchoolSetupGuideDialog({
       ) : null}
 
       {allDone ? (
-        <div
-          role="status"
-          className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-6 text-center"
-        >
-          <p className="text-lg font-semibold text-emerald-900">
-            Congratulations! Your school is ready.
-          </p>
-          <p className="mt-2 text-sm text-emerald-800/90">
-            All seven setup steps are complete. You can still open modules
-            anytime from the sidebar.
-          </p>
+        <div role="status" className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-6 text-center">
+          <p className="text-lg font-semibold text-emerald-900">Congratulations! Your school is ready.</p>
+          <p className="mt-2 text-sm text-emerald-800/90">All seven setup steps are complete. You can still open modules anytime from the sidebar.</p>
         </div>
       ) : (
         <div className="mb-6">
@@ -137,10 +119,7 @@ export function SchoolSetupGuideDialog({
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div
-              className="h-full rounded-full bg-teal transition-all duration-500"
-              style={{ width: `${percent}%` }}
-            />
+            <div className="h-full rounded-full bg-teal transition-all duration-500" style={{ width: `${percent}%` }} />
           </div>
         </div>
       )}
@@ -152,9 +131,7 @@ export function SchoolSetupGuideDialog({
             <li key={step.id}>
               <article
                 className={`flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm transition hover:shadow-md ${
-                  done
-                    ? "border-emerald-200 bg-emerald-50/40"
-                    : "border-line bg-paper hover:border-teal/30"
+                  done ? "border-emerald-200 bg-emerald-50/40" : "border-line bg-paper hover:border-teal/30"
                 }`}
               >
                 <SetupGuideStepIllustration stepId={step.id} />
@@ -162,9 +139,7 @@ export function SchoolSetupGuideDialog({
                   <div className="flex items-start gap-2">
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        done
-                          ? "bg-emerald-600 text-white"
-                          : "bg-line/90 text-ink"
+                        done ? "bg-emerald-600 text-white" : "bg-line/90 text-ink"
                       }`}
                       aria-hidden
                     >
@@ -173,13 +148,9 @@ export function SchoolSetupGuideDialog({
                     <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-ink">
                         {step.title}
-                        {done ? (
-                          <span className="sr-only"> — completed</span>
-                        ) : null}
+                        {done ? <span className="sr-only"> — completed</span> : null}
                       </h3>
-                      <p className="mt-1 text-sm leading-snug text-muted">
-                        {step.description}
-                      </p>
+                      <p className="mt-1 text-sm leading-snug text-muted">{step.description}</p>
                     </div>
                   </div>
                   <div className="mt-4">
@@ -187,9 +158,7 @@ export function SchoolSetupGuideDialog({
                       href={step.href(schoolId)}
                       onClick={() => handleDismiss()}
                       className={`inline-flex rounded-md px-3 py-2 text-sm font-medium no-underline ${
-                        done
-                          ? "border border-emerald-300 bg-white text-emerald-800"
-                          : "bg-teal text-white"
+                        done ? "border border-emerald-300 bg-white text-emerald-800" : "bg-teal text-white"
                       }`}
                     >
                       {step.actionLabel}

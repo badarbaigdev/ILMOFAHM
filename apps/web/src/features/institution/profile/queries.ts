@@ -2,10 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  type InstitutionType,
-  isInstitutionType,
-} from "@/features/institution/mode";
+import { type InstitutionType, isInstitutionType } from "@/features/institution/mode";
 
 export type OrganizationProfile = {
   id: string;
@@ -27,10 +24,7 @@ export type OrganizationProfile = {
 /**
  * Loads organization profile for an id the caller can SELECT under RLS.
  */
-export async function getOrganizationProfile(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<OrganizationProfile | null> {
+export async function getOrganizationProfile(supabase: SupabaseClient, organizationId: string): Promise<OrganizationProfile | null> {
   const { data, error } = await supabase
     .from("organizations")
     .select(
@@ -49,9 +43,7 @@ export async function getOrganizationProfile(
     throw new Error("Organization has an invalid institution type.");
   }
 
-  const workingDays = Array.isArray(data.working_days)
-    ? data.working_days.map((day: number | string) => Number(day))
-    : [1, 2, 3, 4, 5];
+  const workingDays = Array.isArray(data.working_days) ? data.working_days.map((day: number | string) => Number(day)) : [1, 2, 3, 4, 5];
 
   return {
     id: data.id,

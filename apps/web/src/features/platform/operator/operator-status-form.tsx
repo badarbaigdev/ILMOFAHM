@@ -2,10 +2,7 @@
 
 import { useActionState } from "react";
 
-import {
-  setPlatformOperatorStatusAction,
-  type PlatformOperatorStatusActionState,
-} from "@/features/platform/operator/actions";
+import { setPlatformOperatorStatusAction, type PlatformOperatorStatusActionState } from "@/features/platform/operator/actions";
 
 const initial: PlatformOperatorStatusActionState = {
   error: null,
@@ -17,14 +14,8 @@ type OperatorStatusFormProps = {
   currentStatus: string;
 };
 
-export function OperatorStatusForm({
-  userId,
-  currentStatus,
-}: OperatorStatusFormProps) {
-  const [state, formAction, pending] = useActionState(
-    setPlatformOperatorStatusAction,
-    initial,
-  );
+export function OperatorStatusForm({ userId, currentStatus }: OperatorStatusFormProps) {
+  const [state, formAction, pending] = useActionState(setPlatformOperatorStatusAction, initial);
 
   const actions =
     currentStatus === "active"

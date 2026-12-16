@@ -48,14 +48,10 @@ export type SubscriptionPaymentRow = {
   voidReason: string | null;
 };
 
-export async function listSubscriptionPlans(
-  supabase: SupabaseClient,
-): Promise<SubscriptionPlanRow[]> {
+export async function listSubscriptionPlans(supabase: SupabaseClient): Promise<SubscriptionPlanRow[]> {
   const { data, error } = await supabase
     .from("subscription_plans")
-    .select(
-      "id, name, summary, billing_interval, example_amount, currency_code, highlights, is_public, is_active, sort_order",
-    )
+    .select("id, name, summary, billing_interval, example_amount, currency_code, highlights, is_public, is_active, sort_order")
     .order("sort_order", { ascending: true });
 
   if (error) {
@@ -67,12 +63,9 @@ export async function listSubscriptionPlans(
     name: String(row.name),
     summary: String(row.summary),
     billingInterval: String(row.billing_interval),
-    exampleAmount:
-      row.example_amount == null ? null : Number(row.example_amount),
+    exampleAmount: row.example_amount == null ? null : Number(row.example_amount),
     currencyCode: String(row.currency_code),
-    highlights: Array.isArray(row.highlights)
-      ? row.highlights.map((h) => String(h))
-      : [],
+    highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
     isPublic: Boolean(row.is_public),
     isActive: Boolean(row.is_active),
     sortOrder: Number(row.sort_order),
@@ -104,9 +97,7 @@ export async function listSchoolSubscriptions(
 
   return (data ?? []).map((row) => {
     const school = Array.isArray(row.schools) ? row.schools[0] : row.schools;
-    const plan = Array.isArray(row.subscription_plans)
-      ? row.subscription_plans[0]
-      : row.subscription_plans;
+    const plan = Array.isArray(row.subscription_plans) ? row.subscription_plans[0] : row.subscription_plans;
     return {
       id: String(row.id),
       schoolId: String(row.school_id),
@@ -118,32 +109,20 @@ export async function listSchoolSubscriptions(
       startsAt: String(row.starts_at),
       trialEndsAt: row.trial_ends_at == null ? null : String(row.trial_ends_at),
       renewalAt: row.renewal_at == null ? null : String(row.renewal_at),
-      billingContactName:
-        row.billing_contact_name == null
-          ? null
-          : String(row.billing_contact_name),
-      billingContactEmail:
-        row.billing_contact_email == null
-          ? null
-          : String(row.billing_contact_email),
+      billingContactName: row.billing_contact_name == null ? null : String(row.billing_contact_name),
+      billingContactEmail: row.billing_contact_email == null ? null : String(row.billing_contact_email),
       notes: row.notes == null ? null : String(row.notes),
       isCurrent: Boolean(row.is_current),
     };
   });
 }
 
-export async function getSchoolSubscription(
-  supabase: SupabaseClient,
-  subscriptionId: string,
-): Promise<SchoolSubscriptionRow | null> {
+export async function getSchoolSubscription(supabase: SupabaseClient, subscriptionId: string): Promise<SchoolSubscriptionRow | null> {
   const rows = await listSchoolSubscriptions(supabase, { currentOnly: false });
   return rows.find((r) => r.id === subscriptionId) ?? null;
 }
 
-export async function listSubscriptionPayments(
-  supabase: SupabaseClient,
-  subscriptionId: string,
-): Promise<SubscriptionPaymentRow[]> {
+export async function listSubscriptionPayments(supabase: SupabaseClient, subscriptionId: string): Promise<SubscriptionPaymentRow[]> {
   const { data, error } = await supabase
     .from("subscription_payments")
     .select(
@@ -173,13 +152,8 @@ export async function listSubscriptionPayments(
   }));
 }
 
-export async function countSubscriptionsByStatus(
-  supabase: SupabaseClient,
-): Promise<Record<string, number>> {
-  const { data, error } = await supabase
-    .from("school_subscriptions")
-    .select("status")
-    .eq("is_current", true);
+export async function countSubscriptionsByStatus(supabase: SupabaseClient): Promise<Record<string, number>> {
+  const { data, error } = await supabase.from("school_subscriptions").select("status").eq("is_current", true);
 
   if (error) {
     throw new Error("Could not count subscriptions.");

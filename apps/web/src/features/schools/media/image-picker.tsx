@@ -2,15 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-import {
-  uploadSchoolMediaClient,
-  type SchoolMediaKind,
-} from "@/features/schools/media/client-upload";
-import {
-  SCHOOL_MEDIA_ACCEPT,
-  SCHOOL_MEDIA_HELP_TEXT,
-  validateSchoolImageFile,
-} from "@/features/schools/media/file";
+import { uploadSchoolMediaClient, type SchoolMediaKind } from "@/features/schools/media/client-upload";
+import { SCHOOL_MEDIA_ACCEPT, SCHOOL_MEDIA_HELP_TEXT, validateSchoolImageFile } from "@/features/schools/media/file";
 
 type Props = {
   schoolId: string;
@@ -187,11 +180,7 @@ export function SchoolImagePicker({
           onClick={openPicker}
           disabled={uploading}
           className={`relative ${dim} ${radius} shrink-0 overflow-hidden border border-line bg-[#dce8e6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-60`}
-          aria-label={
-            preview
-              ? `Change ${label.toLowerCase()}`
-              : `Add ${label.toLowerCase()}`
-          }
+          aria-label={preview ? `Change ${label.toLowerCase()}` : `Add ${label.toLowerCase()}`}
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -204,9 +193,7 @@ export function SchoolImagePicker({
               }}
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-teal">
-              {initials}
-            </span>
+            <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-teal">{initials}</span>
           )}
           <span className="absolute inset-x-0 bottom-0 bg-ink/65 py-1 text-center text-[0.65rem] font-medium text-white">
             {uploading ? "Uploading…" : preview ? "Change" : "Upload"}
@@ -214,9 +201,7 @@ export function SchoolImagePicker({
         </button>
 
         <div className="min-w-0 space-y-2">
-          <p className="text-sm text-muted">
-            {uploading ? "Uploading image…" : helpText}
-          </p>
+          <p className="text-sm text-muted">{uploading ? "Uploading image…" : helpText}</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

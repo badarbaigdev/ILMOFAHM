@@ -2,11 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const STAFF_AUDIT_ACTION_PREFIXES = [
-  "school.membership.",
-  "school.password_recovery.",
-  "school.teacher_section_assignments.",
-] as const;
+const STAFF_AUDIT_ACTION_PREFIXES = ["school.membership.", "school.password_recovery.", "school.teacher_section_assignments."] as const;
 
 export type SchoolStaffAuditRow = {
   id: string;
@@ -28,16 +24,10 @@ export type SchoolPasswordRecoveryRow = {
   reviewedAt: string | null;
 };
 
-export async function listSchoolStaffAuditEvents(
-  supabase: SupabaseClient,
-  schoolId: string,
-  limit = 40,
-): Promise<SchoolStaffAuditRow[]> {
+export async function listSchoolStaffAuditEvents(supabase: SupabaseClient, schoolId: string, limit = 40): Promise<SchoolStaffAuditRow[]> {
   const { data, error } = await supabase
     .from("audit_events")
-    .select(
-      "id, action, actor_role, target_type, target_id, outcome, created_at",
-    )
+    .select("id, action, actor_role, target_type, target_id, outcome, created_at")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -49,9 +39,7 @@ export async function listSchoolStaffAuditEvents(
   return (data ?? [])
     .filter((row) => {
       const action = String(row.action ?? "");
-      return STAFF_AUDIT_ACTION_PREFIXES.some((prefix) =>
-        action.startsWith(prefix),
-      );
+      return STAFF_AUDIT_ACTION_PREFIXES.some((prefix) => action.startsWith(prefix));
     })
     .map((row) => ({
       id: String(row.id),
@@ -64,15 +52,10 @@ export async function listSchoolStaffAuditEvents(
     }));
 }
 
-export async function listSchoolPasswordRecoveryRequests(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolPasswordRecoveryRow[]> {
+export async function listSchoolPasswordRecoveryRequests(supabase: SupabaseClient, schoolId: string): Promise<SchoolPasswordRecoveryRow[]> {
   const { data, error } = await supabase
     .from("school_password_recovery_requests")
-    .select(
-      "id, requester_email, requester_role, status, reason, created_at, reviewed_at",
-    )
+    .select("id, requester_email, requester_role, status, reason, created_at, reviewed_at")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: false })
     .limit(30);
@@ -84,8 +67,7 @@ export async function listSchoolPasswordRecoveryRequests(
   return (data ?? []).map((row) => ({
     id: String(row.id),
     requesterEmail: String(row.requester_email),
-    requesterRole:
-      row.requester_role == null ? null : String(row.requester_role),
+    requesterRole: row.requester_role == null ? null : String(row.requester_role),
     status: String(row.status),
     reason: String(row.reason),
     createdAt: String(row.created_at),

@@ -4,29 +4,11 @@ import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import { AcademyPanel } from "@/features/academic/academy/academy-panel";
 import { listCohorts, listCourses } from "@/features/academic/academy/queries";
 import { SchoolPanel } from "@/features/academic/school/school-panel";
-import {
-  listGrades,
-  listSections,
-  listSubjects,
-} from "@/features/academic/school/queries";
+import { listGrades, listSections, listSubjects } from "@/features/academic/school/queries";
 import { YearsPanel } from "@/features/academic/years/years-panel";
-import {
-  listAcademicTermsForOrganization,
-  listAcademicYears,
-} from "@/features/academic/years/queries";
-import {
-  institutionTypeLabel,
-  isInstitutionType,
-  supportsAcademy,
-  supportsSchool,
-  type InstitutionType,
-} from "@/features/institution/mode";
-import {
-  authorize,
-  can,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { listAcademicTermsForOrganization, listAcademicYears } from "@/features/academic/years/queries";
+import { institutionTypeLabel, isInstitutionType, supportsAcademy, supportsSchool, type InstitutionType } from "@/features/institution/mode";
+import { authorize, can, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { ContextSelector } from "@/features/platform/context";
 import { loadWorkspaceContext } from "@/features/platform/context/load";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -55,14 +37,8 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
     });
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Academic setup
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Academic setup</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load academic setup.
         </p>
@@ -87,14 +63,8 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
   } catch (authError) {
     if (isAuthorizationError(authError)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-        >
-          <h1 className="font-display text-4xl tracking-tight text-ink">
-            Academic setup
-          </h1>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+          <h1 className="font-display text-4xl tracking-tight text-ink">Academic setup</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             {authError.message}
           </p>
@@ -113,61 +83,33 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
   );
 
   const rawType = context.organization.institutionType;
-  const institutionType: InstitutionType = isInstitutionType(rawType)
-    ? rawType
-    : "school";
+  const institutionType: InstitutionType = isInstitutionType(rawType) ? rawType : "school";
   const showSchool = supportsSchool(institutionType);
   const showAcademy = supportsAcademy(institutionType);
 
-  const [years, terms, grades, sectionRows, subjects, courses, cohorts] =
-    await Promise.all([
-      listAcademicYears(supabase, context.organization.id),
-      listAcademicTermsForOrganization(supabase, context.organization.id),
-      showSchool
-        ? listGrades(supabase, context.organization.id)
-        : Promise.resolve([]),
-      showSchool
-        ? listSections(supabase, context.organization.id)
-        : Promise.resolve([]),
-      showSchool
-        ? listSubjects(supabase, context.organization.id)
-        : Promise.resolve([]),
-      showAcademy
-        ? listCourses(supabase, context.organization.id)
-        : Promise.resolve([]),
-      showAcademy
-        ? listCohorts(supabase, context.organization.id)
-        : Promise.resolve([]),
-    ]);
+  const [years, terms, grades, sectionRows, subjects, courses, cohorts] = await Promise.all([
+    listAcademicYears(supabase, context.organization.id),
+    listAcademicTermsForOrganization(supabase, context.organization.id),
+    showSchool ? listGrades(supabase, context.organization.id) : Promise.resolve([]),
+    showSchool ? listSections(supabase, context.organization.id) : Promise.resolve([]),
+    showSchool ? listSubjects(supabase, context.organization.id) : Promise.resolve([]),
+    showAcademy ? listCourses(supabase, context.organization.id) : Promise.resolve([]),
+    showAcademy ? listCohorts(supabase, context.organization.id) : Promise.resolve([]),
+  ]);
 
   const pageSections = [
     { id: "academic-years-heading", label: "Academic years" },
-    ...(showSchool
-      ? [{ id: "school-structure-heading", label: "School structure" }]
-      : []),
-    ...(showAcademy
-      ? [{ id: "academy-structure-heading", label: "Academy structure" }]
-      : []),
+    ...(showSchool ? [{ id: "school-structure-heading", label: "School structure" }] : []),
+    ...(showAcademy ? [{ id: "academy-structure-heading", label: "Academy structure" }] : []),
   ];
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-5xl px-6 py-12 outline-none sm:px-10 sm:py-16"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Academic
-      </p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">
-        Academic setup
-      </h1>
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-12 outline-none sm:px-10 sm:py-16">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Academic</p>
+      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">Academic setup</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        Configure years, terms, and structure for{" "}
-        <span className="font-medium text-ink">
-          {context.organization.name}
-        </span>{" "}
-        ({institutionTypeLabel(institutionType)}).
+        Configure years, terms, and structure for <span className="font-medium text-ink">{context.organization.name}</span> (
+        {institutionTypeLabel(institutionType)}).
       </p>
 
       <div className="mt-8">
@@ -182,21 +124,10 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
 
       <PageSectionNav sections={pageSections} />
 
-      <YearsPanel
-        organizationId={context.organization.id}
-        years={years}
-        terms={terms}
-        canManage={canManage}
-      />
+      <YearsPanel organizationId={context.organization.id} years={years} terms={terms} canManage={canManage} />
 
       {showSchool ? (
-        <SchoolPanel
-          organizationId={context.organization.id}
-          grades={grades}
-          sections={sectionRows}
-          subjects={subjects}
-          canManage={canManage}
-        />
+        <SchoolPanel organizationId={context.organization.id} grades={grades} sections={sectionRows} subjects={subjects} canManage={canManage} />
       ) : (
         <p className="mt-12 text-sm text-muted" role="status">
           School grades and sections are hidden for academy-only institutions.
@@ -204,13 +135,7 @@ export default async function SetupPage({ searchParams }: SetupPageProps) {
       )}
 
       {showAcademy ? (
-        <AcademyPanel
-          organizationId={context.organization.id}
-          courses={courses}
-          cohorts={cohorts}
-          years={years}
-          canManage={canManage}
-        />
+        <AcademyPanel organizationId={context.organization.id} courses={courses} cohorts={cohorts} years={years} canManage={canManage} />
       ) : (
         <p className="mt-12 text-sm text-muted" role="status">
           Academy courses and cohorts are hidden for school-only institutions.

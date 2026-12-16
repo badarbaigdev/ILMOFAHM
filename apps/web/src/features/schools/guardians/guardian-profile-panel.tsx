@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import {
-  type SchoolGuardianActionState,
-  updateSchoolGuardianAction,
-} from "@/features/schools/guardians/actions";
+import { type SchoolGuardianActionState, updateSchoolGuardianAction } from "@/features/schools/guardians/actions";
 import type { SchoolGuardianRow } from "@/features/schools/guardians/queries";
 import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import { PersonAvatar, StatusBadge } from "@/features/schools/ui/data-table";
@@ -29,39 +26,21 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolGuardianProfilePanel({
-  schoolId,
-  guardian,
-  students,
-  canManage,
-}: Props) {
-  const [state, action, pending] = useActionState(
-    updateSchoolGuardianAction,
-    initial,
-  );
+export function SchoolGuardianProfilePanel({ schoolId, guardian, students, canManage }: Props) {
+  const [state, action, pending] = useActionState(updateSchoolGuardianAction, initial);
   const fullName = `${guardian.firstName} ${guardian.lastName}`;
   const schoolQuery = `school=${encodeURIComponent(schoolId)}`;
   const idCardHref = `/school/guardians/${guardian.id}/id-card?${schoolQuery}`;
-  const primaryRelationship =
-    students.find((s) => s.isPrimary)?.relationship ??
-    students[0]?.relationship ??
-    "—";
+  const primaryRelationship = students.find((s) => s.isPrimary)?.relationship ?? students[0]?.relationship ?? "—";
 
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
-          <PersonAvatar
-            name={fullName}
-            photoUrl={guardian.photoUrl}
-            size="lg"
-            className="!h-20 !w-20 !rounded-2xl"
-          />
+          <PersonAvatar name={fullName} photoUrl={guardian.photoUrl} size="lg" className="!h-20 !w-20 !rounded-2xl" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">
-                {fullName}
-              </h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">{fullName}</h1>
               <StatusBadge status={guardian.status} />
             </div>
             <p className="mt-1 text-sm text-muted">
@@ -80,10 +59,7 @@ export function SchoolGuardianProfilePanel({
               >
                 Print ID card
               </Link>
-              <Link
-                href={`/school/guardians?${schoolQuery}`}
-                className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink"
-              >
+              <Link href={`/school/guardians?${schoolQuery}`} className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink">
                 Back to guardians
               </Link>
             </div>
@@ -95,19 +71,13 @@ export function SchoolGuardianProfilePanel({
         <ProfileSection title="Personal">
           <DlRow label="First name" value={guardian.firstName} />
           <DlRow label="Last name" value={guardian.lastName} />
-          <DlRow
-            label="Status"
-            value={<StatusBadge status={guardian.status} />}
-          />
+          <DlRow label="Status" value={<StatusBadge status={guardian.status} />} />
         </ProfileSection>
 
         <ProfileSection title="Contact">
           <DlRow label="Email" value={guardian.email ?? "—"} />
           <DlRow label="Phone" value={guardian.phone ?? "—"} />
-          <DlRow
-            label="Relationship"
-            value={<span className="capitalize">{primaryRelationship}</span>}
-          />
+          <DlRow label="Relationship" value={<span className="capitalize">{primaryRelationship}</span>} />
         </ProfileSection>
       </div>
 
@@ -117,19 +87,14 @@ export function SchoolGuardianProfilePanel({
         ) : (
           <ul className="divide-y divide-line/70">
             {students.map((s) => (
-              <li
-                key={s.studentId}
-                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-              >
+              <li key={s.studentId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <Link
                   href={`/school/students/${s.studentId}?${schoolQuery}`}
                   className="flex min-w-0 items-center gap-2.5 no-underline hover:opacity-90"
                 >
                   <PersonAvatar name={s.name} photoUrl={s.photoUrl} />
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-teal">
-                      {s.name}
-                    </span>
+                    <span className="block truncate font-medium text-teal">{s.name}</span>
                     <span className="block text-xs text-muted">
                       {s.studentNumber}
                       <span className="mx-1">·</span>
@@ -145,19 +110,11 @@ export function SchoolGuardianProfilePanel({
       </ProfileSection>
 
       {canManage ? (
-        <section
-          aria-labelledby="edit-guardian-heading"
-          className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6"
-        >
-          <h2
-            id="edit-guardian-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+        <section aria-labelledby="edit-guardian-heading" className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
+          <h2 id="edit-guardian-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Edit profile
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Update guardian contact details and optional photo.
-          </p>
+          <p className="mt-1 text-sm text-muted">Update guardian contact details and optional photo.</p>
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="guardian_id" value={guardian.id} />
@@ -170,29 +127,10 @@ export function SchoolGuardianProfilePanel({
               label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="First name"
-                name="first_name"
-                defaultValue={guardian.firstName}
-                required
-              />
-              <Field
-                label="Last name"
-                name="last_name"
-                defaultValue={guardian.lastName}
-                required
-              />
-              <Field
-                label="Email"
-                name="email"
-                type="email"
-                defaultValue={guardian.email ?? ""}
-              />
-              <Field
-                label="Phone"
-                name="phone"
-                defaultValue={guardian.phone ?? ""}
-              />
+              <Field label="First name" name="first_name" defaultValue={guardian.firstName} required />
+              <Field label="Last name" name="last_name" defaultValue={guardian.lastName} required />
+              <Field label="Email" name="email" type="email" defaultValue={guardian.email ?? ""} />
+              <Field label="Phone" name="phone" defaultValue={guardian.phone ?? ""} />
             </div>
             {state.error ? (
               <p role="alert" className="text-sm text-red-700">
@@ -204,11 +142,7 @@ export function SchoolGuardianProfilePanel({
                 {state.success}
               </p>
             ) : null}
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
               {pending ? "Saving…" : "Save profile"}
             </button>
           </form>
@@ -218,18 +152,10 @@ export function SchoolGuardianProfilePanel({
   );
 }
 
-function ProfileSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function ProfileSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
-      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">{title}</h2>
       <div className="mt-4 space-y-3">{children}</div>
     </section>
   );

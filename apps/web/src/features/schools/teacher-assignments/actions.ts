@@ -2,10 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type TeacherAssignmentsActionState = {
@@ -41,12 +38,7 @@ export async function setTeacherSectionAssignmentsAction(
   }
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "class_assignment.manage",
-    );
+    await authorizeSchool(supabase, user.id, schoolId, "class_assignment.manage");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };

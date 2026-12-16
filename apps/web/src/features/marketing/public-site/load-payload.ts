@@ -11,10 +11,7 @@ function parsePayload(raw: unknown): PublicSitePayload | null {
   return raw as PublicSitePayload;
 }
 
-export async function loadPublicSitePayload(
-  supabase: SupabaseClient,
-  options?: { includeDrafts?: boolean },
-): Promise<PublicSitePayload | null> {
+export async function loadPublicSitePayload(supabase: SupabaseClient, options?: { includeDrafts?: boolean }): Promise<PublicSitePayload | null> {
   const { data, error } = await supabase.rpc("get_public_site_payload", {
     p_include_drafts: options?.includeDrafts ?? false,
   });
@@ -26,10 +23,7 @@ export async function loadPublicSitePayload(
   return parsePayload(data);
 }
 
-export function isSectionEnabled(
-  payload: PublicSitePayload,
-  sectionKey: string,
-): boolean {
+export function isSectionEnabled(payload: PublicSitePayload, sectionKey: string): boolean {
   const section = payload.sections.find((s) => s.key === sectionKey);
   return section?.isEnabled ?? false;
 }

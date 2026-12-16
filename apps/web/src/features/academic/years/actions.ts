@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateAcademicTermInput,
-  validateAcademicYearInput,
-} from "@/features/academic/years/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { validateAcademicTermInput, validateAcademicYearInput } from "@/features/academic/years/validate";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type AcademicActionState = {
@@ -20,9 +13,7 @@ export type AcademicActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -43,10 +34,7 @@ function revalidateSetupPaths() {
   revalidatePath("/app/audit");
 }
 
-export async function createAcademicYearAction(
-  _prev: AcademicActionState,
-  formData: FormData,
-): Promise<AcademicActionState> {
+export async function createAcademicYearAction(_prev: AcademicActionState, formData: FormData): Promise<AcademicActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -66,10 +54,7 @@ export async function createAcademicYearAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -109,10 +94,7 @@ export async function createAcademicYearAction(
   return { error: null, success: "Academic year created." };
 }
 
-export async function updateAcademicYearAction(
-  _prev: AcademicActionState,
-  formData: FormData,
-): Promise<AcademicActionState> {
+export async function updateAcademicYearAction(_prev: AcademicActionState, formData: FormData): Promise<AcademicActionState> {
   const yearId = String(formData.get("academic_year_id") ?? "").trim();
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(yearId) || !isUuid(organizationId)) {
@@ -133,10 +115,7 @@ export async function updateAcademicYearAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -173,10 +152,7 @@ export async function updateAcademicYearAction(
   return { error: null, success: "Academic year updated." };
 }
 
-export async function createAcademicTermAction(
-  _prev: AcademicActionState,
-  formData: FormData,
-): Promise<AcademicActionState> {
+export async function createAcademicTermAction(_prev: AcademicActionState, formData: FormData): Promise<AcademicActionState> {
   const yearId = String(formData.get("academic_year_id") ?? "").trim();
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(yearId) || !isUuid(organizationId)) {
@@ -196,10 +172,7 @@ export async function createAcademicTermAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };

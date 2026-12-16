@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateContactForm,
-  validateDemoForm,
-  validateRegisterSchoolForm,
-  validateTrialForm,
-} from "./validate";
+import { validateContactForm, validateDemoForm, validateRegisterSchoolForm, validateTrialForm } from "./validate";
 
 describe("validateContactForm", () => {
   it("rejects empty required fields", () => {

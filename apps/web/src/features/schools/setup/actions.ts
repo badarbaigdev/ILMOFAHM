@@ -3,15 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  isSchoolAuthorizationError,
-  requireSchoolManager,
-} from "@/features/schools/authorization";
+import { isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
 import { validateOrganizationBrandingInput } from "@/features/institution/branding/validate";
-import {
-  validateHolidayInput,
-  validateLocaleSettingsInput,
-} from "@/features/institution/calendar/validate";
+import { validateHolidayInput, validateLocaleSettingsInput } from "@/features/institution/calendar/validate";
 import { validateCampusProfileInput } from "@/features/institution/campuses/validate";
 import { validateSchoolProfileInput } from "@/features/schools/setup/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -22,9 +16,7 @@ export type SchoolSetupActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateSchool(schoolId: string) {
@@ -48,10 +40,7 @@ async function requireManagerForSchool(schoolId: string) {
   return { supabase, user };
 }
 
-export async function updateSchoolProfileAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function updateSchoolProfileAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -86,9 +75,7 @@ export async function updateSchoolProfileAction(
     });
     if (error) {
       return {
-        error: error.message.includes("Not authorized")
-          ? "You are not allowed to update this school."
-          : "Could not save the school profile.",
+        error: error.message.includes("Not authorized") ? "You are not allowed to update this school." : "Could not save the school profile.",
         success: null,
       };
     }
@@ -103,10 +90,7 @@ export async function updateSchoolProfileAction(
   return { error: null, success: "School profile saved." };
 }
 
-export async function updateSchoolBrandingAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function updateSchoolBrandingAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -115,8 +99,7 @@ export async function updateSchoolBrandingAction(
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
 
-    const { resolvePhotoUrlFromForm } =
-      await import("@/features/schools/media/file");
+    const { resolvePhotoUrlFromForm } = await import("@/features/schools/media/file");
     const logoResolved = resolvePhotoUrlFromForm(formData, {
       fileField: "logo_file",
       urlField: "brand_logo_url",
@@ -128,8 +111,7 @@ export async function updateSchoolBrandingAction(
 
     let brandLogoUrl = logoResolved.photoUrl ?? "";
     if (logoResolved.file) {
-      const { uploadSchoolMedia } =
-        await import("@/features/schools/media/upload");
+      const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
       const uploaded = await uploadSchoolMedia({
         supabase,
         schoolId,
@@ -174,10 +156,7 @@ export async function updateSchoolBrandingAction(
   return { error: null, success: "Branding saved." };
 }
 
-export async function updateSchoolLocaleAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function updateSchoolLocaleAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -219,10 +198,7 @@ export async function updateSchoolLocaleAction(
   return { error: null, success: "Locale and calendar settings saved." };
 }
 
-export async function createSchoolHolidayAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function createSchoolHolidayAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -263,10 +239,7 @@ export async function createSchoolHolidayAction(
   return { error: null, success: "Holiday added." };
 }
 
-export async function deleteSchoolHolidayAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function deleteSchoolHolidayAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const holidayId = String(formData.get("holiday_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(holidayId)) {
@@ -292,10 +265,7 @@ export async function deleteSchoolHolidayAction(
   return { error: null, success: "Holiday removed." };
 }
 
-export async function createSchoolCampusAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function createSchoolCampusAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -338,10 +308,7 @@ export async function createSchoolCampusAction(
   return { error: null, success: "Campus created." };
 }
 
-export async function updateSchoolCampusAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function updateSchoolCampusAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const campusId = String(formData.get("campus_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(campusId)) {
@@ -391,10 +358,7 @@ function optionalCity(formData: FormData): string | null {
   return city.length > 0 ? city : null;
 }
 
-export async function completeSchoolSetupAction(
-  _prev: SchoolSetupActionState,
-  formData: FormData,
-): Promise<SchoolSetupActionState> {
+export async function completeSchoolSetupAction(_prev: SchoolSetupActionState, formData: FormData): Promise<SchoolSetupActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -412,19 +376,13 @@ export async function completeSchoolSetupAction(
           success: null,
         };
       }
-      if (
-        error.message?.includes("timezone") ||
-        error.message?.includes("locale")
-      ) {
+      if (error.message?.includes("timezone") || error.message?.includes("locale")) {
         return {
           error: "Save timezone and locale settings before completing setup.",
           success: null,
         };
       }
-      if (
-        error.message?.includes("name") ||
-        error.message?.includes("Institution")
-      ) {
+      if (error.message?.includes("name") || error.message?.includes("Institution")) {
         return {
           error: "Save the school profile before completing setup.",
           success: null,

@@ -7,8 +7,7 @@ export type OrganizationBrandingInput = {
   brandLogoUrl: string | null;
 };
 
-export type BrandingValidation =
-  { ok: true; value: OrganizationBrandingInput } | { ok: false; error: string };
+export type BrandingValidation = { ok: true; value: OrganizationBrandingInput } | { ok: false; error: string };
 
 export type CampusBrandingOverrideInput = {
   brandDisplayName: string | null;
@@ -16,9 +15,7 @@ export type CampusBrandingOverrideInput = {
   brandLogoUrl: string | null;
 };
 
-export type CampusBrandingValidation =
-  | { ok: true; value: CampusBrandingOverrideInput }
-  | { ok: false; error: string };
+export type CampusBrandingValidation = { ok: true; value: CampusBrandingOverrideInput } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -30,18 +27,14 @@ function optionalTrim(value: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function validateColor(
-  color: string | null,
-): { ok: true } | { ok: false; error: string } {
+function validateColor(color: string | null): { ok: true } | { ok: false; error: string } {
   if (color && !HEX_RE.test(color)) {
     return { ok: false, error: "Brand color must be a #RRGGBB hex value." };
   }
   return { ok: true };
 }
 
-function validateLogo(
-  logo: string | null,
-): { ok: true } | { ok: false; error: string } {
+function validateLogo(logo: string | null): { ok: true } | { ok: false; error: string } {
   if (logo && !HTTPS_URL_RE.test(logo)) {
     return { ok: false, error: "Logo URL must be an https URL." };
   }
@@ -92,9 +85,7 @@ export function validateOrganizationBrandingInput(input: {
       contactPhone,
       websiteUrl,
       brandDisplayName,
-      brandPrimaryColor: brandPrimaryColor
-        ? brandPrimaryColor.toUpperCase()
-        : null,
+      brandPrimaryColor: brandPrimaryColor ? brandPrimaryColor.toUpperCase() : null,
       brandLogoUrl,
     },
   };
@@ -122,9 +113,7 @@ export function validateCampusBrandingOverrideInput(input: {
     ok: true,
     value: {
       brandDisplayName,
-      brandPrimaryColor: brandPrimaryColor
-        ? brandPrimaryColor.toUpperCase()
-        : null,
+      brandPrimaryColor: brandPrimaryColor ? brandPrimaryColor.toUpperCase() : null,
       brandLogoUrl,
     },
   };

@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 
-import {
-  countCompletedSteps,
-  isSetupGuideComplete,
-  SETUP_GUIDE_STEPS,
-  type SetupGuideStepProgress,
-} from "@/features/schools/setup-guide/steps";
+import { countCompletedSteps, isSetupGuideComplete, SETUP_GUIDE_STEPS, type SetupGuideStepProgress } from "@/features/schools/setup-guide/steps";
 
 function resumeSetupGuideHref(schoolId: string): string {
   const params = new URLSearchParams({ setupGuide: "1" });
@@ -15,13 +10,7 @@ function resumeSetupGuideHref(schoolId: string): string {
   return `/school?${params.toString()}`;
 }
 
-export function SchoolSetupGuideResumeBanner({
-  schoolId,
-  progress,
-}: {
-  schoolId: string;
-  progress: SetupGuideStepProgress;
-}) {
+export function SchoolSetupGuideResumeBanner({ schoolId, progress }: { schoolId: string; progress: SetupGuideStepProgress }) {
   if (isSetupGuideComplete(progress)) {
     return null;
   }
@@ -30,16 +19,10 @@ export function SchoolSetupGuideResumeBanner({
   const total = SETUP_GUIDE_STEPS.length;
 
   return (
-    <section
-      aria-labelledby="setup-guide-resume-heading"
-      className="mb-6 rounded-2xl border border-line bg-paper-elevated px-4 py-4 shadow-sm"
-    >
+    <section aria-labelledby="setup-guide-resume-heading" className="mb-6 rounded-2xl border border-line bg-paper-elevated px-4 py-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2
-            id="setup-guide-resume-heading"
-            className="text-sm font-semibold text-ink"
-          >
+          <h2 id="setup-guide-resume-heading" className="text-sm font-semibold text-ink">
             School setup guide
           </h2>
           <p className="mt-1 text-sm text-muted">

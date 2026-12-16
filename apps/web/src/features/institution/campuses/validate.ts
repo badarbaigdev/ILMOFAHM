@@ -7,8 +7,7 @@ export type CampusProfileInput = {
   status: "active" | "archived";
 };
 
-export type CampusProfileValidation =
-  { ok: true; value: CampusProfileInput } | { ok: false; error: string };
+export type CampusProfileValidation = { ok: true; value: CampusProfileInput } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

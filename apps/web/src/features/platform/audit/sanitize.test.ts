@@ -17,10 +17,7 @@ describe("sanitizeAuditMetadata", () => {
   });
 
   it("redacts email values", () => {
-    assert.deepEqual(
-      sanitizeAuditMetadata({ email: "invitee@example.test", note: "ok" }),
-      { email: "i***@example.test", note: "ok" },
-    );
+    assert.deepEqual(sanitizeAuditMetadata({ email: "invitee@example.test", note: "ok" }), { email: "i***@example.test", note: "ok" });
   });
 
   it("sanitizes nested objects", () => {

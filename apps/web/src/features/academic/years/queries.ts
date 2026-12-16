@@ -22,10 +22,7 @@ export type AcademicTermRow = {
   sortOrder: number;
 };
 
-export async function listAcademicYears(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<AcademicYearRow[]> {
+export async function listAcademicYears(supabase: SupabaseClient, organizationId: string): Promise<AcademicYearRow[]> {
   const { data, error } = await supabase
     .from("academic_years")
     .select("id, organization_id, name, starts_on, ends_on, status, is_current")
@@ -47,15 +44,10 @@ export async function listAcademicYears(
   }));
 }
 
-export async function listAcademicTermsForYear(
-  supabase: SupabaseClient,
-  academicYearId: string,
-): Promise<AcademicTermRow[]> {
+export async function listAcademicTermsForYear(supabase: SupabaseClient, academicYearId: string): Promise<AcademicTermRow[]> {
   const { data, error } = await supabase
     .from("academic_terms")
-    .select(
-      "id, organization_id, academic_year_id, name, starts_on, ends_on, sort_order",
-    )
+    .select("id, organization_id, academic_year_id, name, starts_on, ends_on, sort_order")
     .eq("academic_year_id", academicYearId)
     .order("sort_order", { ascending: true });
 
@@ -74,15 +66,10 @@ export async function listAcademicTermsForYear(
   }));
 }
 
-export async function listAcademicTermsForOrganization(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<AcademicTermRow[]> {
+export async function listAcademicTermsForOrganization(supabase: SupabaseClient, organizationId: string): Promise<AcademicTermRow[]> {
   const { data, error } = await supabase
     .from("academic_terms")
-    .select(
-      "id, organization_id, academic_year_id, name, starts_on, ends_on, sort_order",
-    )
+    .select("id, organization_id, academic_year_id, name, starts_on, ends_on, sort_order")
     .eq("organization_id", organizationId)
     .order("sort_order", { ascending: true });
 

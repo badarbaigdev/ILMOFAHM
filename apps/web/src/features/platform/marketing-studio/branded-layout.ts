@@ -9,23 +9,14 @@ import type {
   StudioRenderContext,
   StudioTypography,
 } from "./studio-types";
-import {
-  DEFAULT_STUDIO_CONTACT,
-  DEFAULT_STUDIO_TYPOGRAPHY,
-} from "./studio-defaults";
+import { DEFAULT_STUDIO_CONTACT, DEFAULT_STUDIO_TYPOGRAPHY } from "./studio-defaults";
 import { normalizeStudioRenderContext } from "./studio-render-context";
 
 export function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
-export function resolveStudioDocumentOptions(
-  options?: Partial<StudioDocumentOptions>,
-): StudioDocumentOptions {
+export function resolveStudioDocumentOptions(options?: Partial<StudioDocumentOptions>): StudioDocumentOptions {
   return {
     contact: { ...DEFAULT_STUDIO_CONTACT, ...options?.contact },
     typography: { ...DEFAULT_STUDIO_TYPOGRAPHY, ...options?.typography },
@@ -56,9 +47,7 @@ function contactFooterInner(
   const contactParts: string[] = [];
   if (options.showEmail) {
     const email = escapeHtml(contact.email.trim());
-    contactParts.push(
-      `Email: <a href="mailto:${email}" style="color:#0f766e;">${email}</a>`,
-    );
+    contactParts.push(`Email: <a href="mailto:${email}" style="color:#0f766e;">${email}</a>`);
   }
   if (options.showPhone) {
     contactParts.push(`Phone: ${escapeHtml(contact.phone.trim())}`);
@@ -67,9 +56,7 @@ function contactFooterInner(
     const waLabel = escapeHtml(contact.whatsappLabel.trim());
     const waUrl = escapeHtml(contact.whatsappUrl.trim());
     if (waUrl && waLabel) {
-      contactParts.push(
-        `${waLabel}: <a href="${waUrl}" style="color:#0f766e;">${waUrl}</a>`,
-      );
+      contactParts.push(`${waLabel}: <a href="${waUrl}" style="color:#0f766e;">${waUrl}</a>`);
     }
   }
   if (contactParts.length > 0) {
@@ -94,9 +81,7 @@ function contactFooterHtml(
     return "";
   }
   const pad = compact ? "12px 0 0" : "20px 0 0";
-  const size = compact
-    ? "12px"
-    : `${Math.max(12, typography.bodyFontSizePx - 2)}px`;
+  const size = compact ? "12px" : `${Math.max(12, typography.bodyFontSizePx - 2)}px`;
   return `<p style="margin:${pad};padding-top:12px;border-top:1px solid ${marketingBrandKit.colors.line};font-size:${size};line-height:1.45;color:#5b6b7c;font-family:${typography.bodyFontFamily};">${contactFooterInner(contact, footerOptions)}</p>`;
 }
 
@@ -110,18 +95,12 @@ export function brandedEmailHeaderHtml(typography: StudioTypography): string {
 </td></tr>`;
 }
 
-export function renderBrandedEmailDocument(
-  bodyHtml: string,
-  context?: StudioRenderContext | Partial<StudioDocumentOptions>,
-): string {
-  const { document: resolved, email: emailConfig } =
-    normalizeStudioRenderContext(context);
+export function renderBrandedEmailDocument(bodyHtml: string, context?: StudioRenderContext | Partial<StudioDocumentOptions>): string {
+  const { document: resolved, email: emailConfig } = normalizeStudioRenderContext(context);
   const { typography } = resolved;
   const includes = emailConfig.includes;
 
-  const headerRow = includes.brand_header
-    ? brandedEmailHeaderHtml(typography)
-    : "";
+  const headerRow = includes.brand_header ? brandedEmailHeaderHtml(typography) : "";
 
   const logoRow =
     includes.school_logo && isSafeLogoUrl(emailConfig.schoolLogoUrl)
@@ -174,10 +153,7 @@ function handoutHeaderBlock(typography: StudioTypography): string {
 </style>`;
 }
 
-export function renderBrandedHandoutDocument(
-  config: HandoutPrintConfig,
-  options?: Partial<StudioDocumentOptions>,
-): string {
+export function renderBrandedHandoutDocument(config: HandoutPrintConfig, options?: Partial<StudioDocumentOptions>): string {
   const resolved = resolveStudioDocumentOptions(options);
   const { typography } = resolved;
   const sections: string[] = [handoutHeaderBlock(typography)];
@@ -189,23 +165,17 @@ export function renderBrandedHandoutDocument(
     sections.push(`<p class="studio-body">${escapeHtml(brand.descriptor)}</p>`);
   }
   if (config.sections.voice) {
-    const items = marketingBrandKit.voice
-      .map((line) => `<li>${escapeHtml(line)}</li>`)
-      .join("");
+    const items = marketingBrandKit.voice.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
     sections.push(`<ul class="studio-list">${items}</ul>`);
   }
   if (config.sections.feature_bullets) {
     const lines = config.bulletLines.map((line) => line.trim()).filter(Boolean);
     if (lines.length > 0) {
-      sections.push(
-        `<ul class="studio-list">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`,
-      );
+      sections.push(`<ul class="studio-list">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`);
     }
   }
   if (config.sections.playbook_cards) {
-    const cards = config.playbookCardIndices
-      .map((index) => playbookCards[index])
-      .filter(Boolean);
+    const cards = config.playbookCardIndices.map((index) => playbookCards[index]).filter(Boolean);
     for (const card of cards) {
       sections.push(`
 <section class="studio-card">
@@ -267,10 +237,7 @@ export function renderBrandedHandoutDocument(
 const CARD_LANDSCAPE_MM = { width: 85, height: 55 };
 const CARD_PORTRAIT_MM = { width: 55, height: 85 };
 
-export function renderBrandedBusinessCard(
-  card: BusinessCardConfig,
-  options?: Partial<StudioDocumentOptions>,
-): string {
+export function renderBrandedBusinessCard(card: BusinessCardConfig, options?: Partial<StudioDocumentOptions>): string {
   const resolved = resolveStudioDocumentOptions(options);
   const { typography, contact } = resolved;
   const isLandscape = card.orientation === "landscape";
@@ -283,19 +250,13 @@ export function renderBrandedBusinessCard(
 
   const contactLines: string[] = [];
   if (card.includes.email && contact.email.trim()) {
-    contactLines.push(
-      `<span class="bc-line">✉ ${escapeHtml(contact.email.trim())}</span>`,
-    );
+    contactLines.push(`<span class="bc-line">✉ ${escapeHtml(contact.email.trim())}</span>`);
   }
   if (card.includes.phone && contact.phone.trim()) {
-    contactLines.push(
-      `<span class="bc-line">☎ ${escapeHtml(contact.phone.trim())}</span>`,
-    );
+    contactLines.push(`<span class="bc-line">☎ ${escapeHtml(contact.phone.trim())}</span>`);
   }
   if (card.includes.whatsapp && contact.whatsappUrl.trim()) {
-    contactLines.push(
-      `<span class="bc-line">◎ ${escapeHtml(contact.whatsappLabel.trim())}</span>`,
-    );
+    contactLines.push(`<span class="bc-line">◎ ${escapeHtml(contact.whatsappLabel.trim())}</span>`);
   }
   if (card.includes.website && website) {
     contactLines.push(`<span class="bc-line">🔗 ${website}</span>`);
@@ -306,10 +267,7 @@ export function renderBrandedBusinessCard(
        <span class="bc-brand-name">${escapeHtml(brand.productName)}</span>`
     : "";
 
-  const taglineBlock =
-    card.includes.tagline && card.includes.brand_lockup
-      ? `<p class="bc-tagline">${escapeHtml(brand.tagline)}</p>`
-      : "";
+  const taglineBlock = card.includes.tagline && card.includes.brand_lockup ? `<p class="bc-tagline">${escapeHtml(brand.tagline)}</p>` : "";
 
   const layoutClass = isLandscape ? "bc-landscape" : "bc-portrait";
 
@@ -363,20 +321,12 @@ export function renderBrandedBusinessCard(
 <body>
   <article class="bc-card ${layoutClass}">
     <div class="bc-inner${card.includes.brand_lockup ? "" : " bc-inner-solo"}">
-      ${
-        card.includes.brand_lockup
-          ? `<div class="bc-accent">${brandBlock}${taglineBlock}</div>`
-          : ""
-      }
+      ${card.includes.brand_lockup ? `<div class="bc-accent">${brandBlock}${taglineBlock}</div>` : ""}
       <div class="bc-body" style="${card.includes.brand_lockup ? "" : "border-top: 3mm solid " + marketingBrandKit.colors.ink + ";"}">
         <h1 class="bc-name">${name}</h1>
         ${title ? `<p class="bc-title">${title}</p>` : ""}
         ${org ? `<p class="bc-org">${org}</p>` : ""}
-        ${
-          contactLines.length > 0
-            ? `<div class="bc-contact">${contactLines.join("")}</div>`
-            : ""
-        }
+        ${contactLines.length > 0 ? `<div class="bc-contact">${contactLines.join("")}</div>` : ""}
       </div>
     </div>
   </article>

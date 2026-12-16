@@ -9,10 +9,7 @@ export type FormDataUploadedFile = {
   text: () => Promise<string>;
 };
 
-export function getFormDataUploadedFile(
-  formData: FormData,
-  fieldName: string,
-): FormDataUploadedFile | null {
+export function getFormDataUploadedFile(formData: FormData, fieldName: string): FormDataUploadedFile | null {
   const value = formData.get(fieldName);
   if (typeof value !== "object" || value === null) {
     return null;
@@ -32,11 +29,7 @@ export function getFormDataUploadedFile(
     text?: unknown;
   };
 
-  if (
-    typeof candidate.name === "string" &&
-    typeof candidate.size === "number" &&
-    typeof candidate.text === "function"
-  ) {
+  if (typeof candidate.name === "string" && typeof candidate.size === "number" && typeof candidate.text === "function") {
     const textFn = candidate.text as () => Promise<string>;
     return {
       name: candidate.name,

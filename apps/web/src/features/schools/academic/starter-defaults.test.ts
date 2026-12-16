@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  defaultAcademicYearBounds,
-  isLahoreStandardStructureComplete,
-  LAHORE_STANDARD_GRADES,
-} from "@/features/schools/academic/starter-defaults";
+import { defaultAcademicYearBounds, isLahoreStandardStructureComplete, LAHORE_STANDARD_GRADES } from "@/features/schools/academic/starter-defaults";
 
 describe("defaultAcademicYearBounds", () => {
   it("uses Apr–Mar session starting in April for mid-year dates", () => {
@@ -42,9 +38,6 @@ describe("Lahore standard classes", () => {
       status: "active",
     }));
     assert.equal(isLahoreStandardStructureComplete(grades, sections), true);
-    assert.equal(
-      isLahoreStandardStructureComplete(grades.slice(0, 5), sections),
-      false,
-    );
+    assert.equal(isLahoreStandardStructureComplete(grades.slice(0, 5), sections), false);
   });
 });

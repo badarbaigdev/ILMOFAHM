@@ -48,16 +48,8 @@ export default function ContactPage() {
             <MarketingLeadSidebar variant="contact" />
             <section className="rounded-2xl border border-line bg-paper-elevated p-5">
               <h2 className="font-display text-lg text-ink">Demo calendar</h2>
-              <p className="mt-2 text-sm text-muted">
-                {contactPageContent.channels[1]?.body}
-              </p>
-              <Link
-                href="/demo"
-                className={[
-                  accentButtonClass,
-                  "mt-4 inline-flex w-full justify-center",
-                ].join(" ")}
-              >
+              <p className="mt-2 text-sm text-muted">{contactPageContent.channels[1]?.body}</p>
+              <Link href="/demo" className={[accentButtonClass, "mt-4 inline-flex w-full justify-center"].join(" ")}>
                 Book a calendar
               </Link>
             </section>

@@ -42,11 +42,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
         <p className="mx-auto max-w-md px-6 pb-16 text-sm text-muted sm:px-10">
           Already registered?{" "}
           <Link
-            href={
-              nextPath && nextPath !== "/school"
-                ? `/auth/sign-in?next=${encodeURIComponent(nextPath)}`
-                : "/auth/sign-in"
-            }
+            href={nextPath && nextPath !== "/school" ? `/auth/sign-in?next=${encodeURIComponent(nextPath)}` : "/auth/sign-in"}
             className="text-ink-soft underline"
           >
             Sign in

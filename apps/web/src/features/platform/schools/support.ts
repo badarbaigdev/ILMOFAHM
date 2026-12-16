@@ -20,9 +20,7 @@ async function getActiveSchoolSupportSessionUncached(
 ): Promise<SchoolSupportSessionRow | null> {
   const { data, error } = await supabase
     .from("school_support_sessions")
-    .select(
-      "id, school_id, operator_user_id, reason, started_at, expires_at, ended_at",
-    )
+    .select("id, school_id, operator_user_id, reason, started_at, expires_at, ended_at")
     .eq("school_id", schoolId)
     .eq("operator_user_id", operatorUserId)
     .is("ended_at", null)
@@ -47,19 +45,12 @@ async function getActiveSchoolSupportSessionUncached(
   };
 }
 
-export const getActiveSchoolSupportSession = cache(
-  getActiveSchoolSupportSessionUncached,
-);
+export const getActiveSchoolSupportSession = cache(getActiveSchoolSupportSessionUncached);
 
-async function listOpenSupportSessionsForOperatorUncached(
-  supabase: SupabaseClient,
-  operatorUserId: string,
-): Promise<SchoolSupportSessionRow[]> {
+async function listOpenSupportSessionsForOperatorUncached(supabase: SupabaseClient, operatorUserId: string): Promise<SchoolSupportSessionRow[]> {
   const { data, error } = await supabase
     .from("school_support_sessions")
-    .select(
-      "id, school_id, operator_user_id, reason, started_at, expires_at, ended_at",
-    )
+    .select("id, school_id, operator_user_id, reason, started_at, expires_at, ended_at")
     .eq("operator_user_id", operatorUserId)
     .is("ended_at", null)
     .gt("expires_at", new Date().toISOString())
@@ -80,6 +71,4 @@ async function listOpenSupportSessionsForOperatorUncached(
   }));
 }
 
-export const listOpenSupportSessionsForOperator = cache(
-  listOpenSupportSessionsForOperatorUncached,
-);
+export const listOpenSupportSessionsForOperator = cache(listOpenSupportSessionsForOperatorUncached);

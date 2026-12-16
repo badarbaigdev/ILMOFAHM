@@ -22,43 +22,30 @@ function successCopy(details: MarketingFormSuccessDetails): {
         title: "Registration submitted",
         body: school ? (
           <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received the registration request for {emphasis(school)}. Our team
-            will review it and contact you by email.
+            Request submitted successfully. Thank you, {emphasis(name)}. We received the registration request for {emphasis(school)}. Our team will
+            review it and contact you by email.
           </>
         ) : (
           <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received your school registration request and will contact you by
-            email.
+            Request submitted successfully. Thank you, {emphasis(name)}. We received your school registration request and will contact you by email.
           </>
         ),
       };
     case "contact":
       return {
         title: "Message sent",
-        body: (
-          <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received your message and will reply to your email shortly.
-          </>
-        ),
+        body: <>Request submitted successfully. Thank you, {emphasis(name)}. We received your message and will reply to your email shortly.</>,
       };
     case "free_trial":
       return {
         title: "Free trial request received",
         body: school ? (
           <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received the free trial request for {emphasis(school)} and will
-            confirm next steps by email.
+            Request submitted successfully. Thank you, {emphasis(name)}. We received the free trial request for {emphasis(school)} and will confirm
+            next steps by email.
           </>
         ) : (
-          <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received your free trial request and will confirm next steps by
-            email.
-          </>
+          <>Request submitted successfully. Thank you, {emphasis(name)}. We received your free trial request and will confirm next steps by email.</>
         ),
       };
     case "demo_booking":
@@ -68,15 +55,11 @@ function successCopy(details: MarketingFormSuccessDetails): {
         title: "Demo request received",
         body: school ? (
           <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received the demo request for {emphasis(school)} and will confirm
-            your time by email.
+            Request submitted successfully. Thank you, {emphasis(name)}. We received the demo request for {emphasis(school)} and will confirm your
+            time by email.
           </>
         ) : (
-          <>
-            Request submitted successfully. Thank you, {emphasis(name)}. We
-            received your demo request and will confirm your time by email.
-          </>
+          <>Request submitted successfully. Thank you, {emphasis(name)}. We received your demo request and will confirm your time by email.</>
         ),
       };
   }
@@ -88,11 +71,7 @@ type MarketingSuccessDialogProps = {
   details: MarketingFormSuccessDetails | null;
 };
 
-export function MarketingSuccessDialog({
-  open,
-  onClose,
-  details,
-}: MarketingSuccessDialogProps) {
+export function MarketingSuccessDialog({ open, onClose, details }: MarketingSuccessDialogProps) {
   if (!details) {
     return null;
   }
@@ -116,10 +95,7 @@ export function MarketingSuccessDialog({
       }
     >
       <div className="flex flex-col items-center text-center">
-        <span
-          aria-hidden
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-teal/10 text-2xl text-teal"
-        >
+        <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full bg-teal/10 text-2xl text-teal">
           ✓
         </span>
         <p className="mt-4 text-sm leading-relaxed text-muted">{body}</p>

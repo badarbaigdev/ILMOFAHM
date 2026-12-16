@@ -6,12 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { syncSchoolSetupGuideSnapshotAction } from "@/features/schools/setup-guide/actions";
 import type { SchoolSetupGuidePrefs } from "@/features/schools/setup-guide/queries";
 import { SchoolSetupGuideDialog } from "@/features/schools/setup-guide/setup-guide-dialog";
-import {
-  countCompletedSteps,
-  isSetupGuideComplete,
-  SETUP_GUIDE_STEPS,
-  type SetupGuideStepProgress,
-} from "@/features/schools/setup-guide/steps";
+import { countCompletedSteps, isSetupGuideComplete, SETUP_GUIDE_STEPS, type SetupGuideStepProgress } from "@/features/schools/setup-guide/steps";
 
 export function SchoolSetupGuideHost({
   schoolId,
@@ -63,13 +58,7 @@ export function SchoolSetupGuideHost({
       setOpen(true);
       void syncPresent();
     }
-  }, [
-    hydrated,
-    allDone,
-    prefs.firstPresentedAt,
-    prefs.completedAcknowledgedAt,
-    syncPresent,
-  ]);
+  }, [hydrated, allDone, prefs.firstPresentedAt, prefs.completedAcknowledgedAt, syncPresent]);
 
   useEffect(() => {
     if (!hydrated || !forceOpen) return;

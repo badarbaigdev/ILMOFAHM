@@ -1,23 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  canSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  schoolBrandLogoUrl,
-  schoolBrandName,
-} from "@/features/schools/branding";
+import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolFeesPanel } from "@/features/schools/fees/fees-panel";
-import {
-  listSchoolFeeCharges,
-  listSchoolFeeHeads,
-  listSchoolFeePayments,
-  summarizeFeeCharges,
-} from "@/features/schools/fees/queries";
+import { listSchoolFeeCharges, listSchoolFeeHeads, listSchoolFeePayments, summarizeFeeCharges } from "@/features/schools/fees/queries";
 import { listSchoolStudents } from "@/features/schools/students/queries";
 
 type PageProps = {
@@ -27,18 +15,12 @@ type PageProps = {
 export default async function SchoolFeesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const signInNext = requestedSchoolId
-    ? `/school/fees?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/fees";
+  const signInNext = requestedSchoolId ? `/school/fees?school=${encodeURIComponent(requestedSchoolId)}` : "/school/fees";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Fees</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load fees.
@@ -50,15 +32,9 @@ export default async function SchoolFeesPage({ searchParams }: PageProps) {
 
   if (!loaded.active) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Fees</h1>
-        <p className="mt-4 text-sm text-muted">
-          You need an active school membership to view fees.
-        </p>
+        <p className="mt-4 text-sm text-muted">You need an active school membership to view fees.</p>
       </main>
     );
   }
@@ -70,11 +46,7 @@ export default async function SchoolFeesPage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold text-ink">Fees</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             You do not have permission to view fees for this school.
@@ -98,11 +70,7 @@ export default async function SchoolFeesPage({ searchParams }: PageProps) {
     ]);
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Fees</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load fee records.
@@ -111,40 +79,21 @@ export default async function SchoolFeesPage({ searchParams }: PageProps) {
     );
   }
 
-  const canManage = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "fee.manage",
-  );
+  const canManage = await canSchool(supabase, user.id, active.school.id, "fee.manage");
   const summary = summarizeFeeCharges(charges);
   const brandName = schoolBrandName(active.school);
   const logoUrl = schoolBrandLogoUrl(active.school);
-  const contact = [active.school.phone, active.school.email]
-    .filter(Boolean)
-    .join(" · ");
+  const contact = [active.school.phone, active.school.email].filter(Boolean).join(" · ");
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <p className="text-sm text-muted">
-        <Link
-          href={`/school?school=${active.school.id}`}
-          className="text-ink underline-offset-2 hover:underline"
-        >
+        <Link href={`/school?school=${active.school.id}`} className="text-ink underline-offset-2 hover:underline">
           ← {brandName}
         </Link>
       </p>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">
-        Fees collection
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        Fee bills and payment receipts for {brandName}. Platform SaaS billing
-        stays separate.
-      </p>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">Fees collection</h1>
+      <p className="mt-1 text-sm text-muted">Fee bills and payment receipts for {brandName}. Platform SaaS billing stays separate.</p>
 
       <SchoolFeesPanel
         schoolId={active.school.id}

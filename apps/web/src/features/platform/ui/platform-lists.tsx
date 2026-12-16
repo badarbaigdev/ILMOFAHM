@@ -5,29 +5,15 @@ import { useActionState, useState } from "react";
 
 import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
-import {
-  setPlatformOperatorStatusAction,
-  type PlatformOperatorStatusActionState,
-} from "@/features/platform/operator/actions";
+import { setPlatformOperatorStatusAction, type PlatformOperatorStatusActionState } from "@/features/platform/operator/actions";
 import type { PlatformOperatorRow } from "@/features/platform/operator/queries";
 import { assignSchoolSubscriptionAction } from "@/features/platform/subscriptions/actions";
-import type {
-  SchoolSubscriptionRow,
-  SubscriptionPlanRow,
-} from "@/features/platform/subscriptions/queries";
+import type { SchoolSubscriptionRow, SubscriptionPlanRow } from "@/features/platform/subscriptions/queries";
 import type { SchoolApplicationListItem } from "@/features/school-applications/queries";
 import { schoolApplicationStatusLabel } from "@/features/school-applications/transitions";
-import {
-  institutionTypeLabel,
-  isInstitutionType,
-} from "@/features/institution/mode";
+import { institutionTypeLabel, isInstitutionType } from "@/features/institution/mode";
 import type { PlatformSchoolRow } from "@/features/schools/platform-queries";
-import {
-  PersonCell,
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonCell, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 type SubscriptionActionState = { error: string | null; success: string | null };
 const subscriptionInitial: SubscriptionActionState = {
@@ -39,26 +25,13 @@ const operatorInitial: PlatformOperatorStatusActionState = {
   success: null,
 };
 
-export function PlatformRequestsTable({
-  applications,
-}: {
-  applications: SchoolApplicationListItem[];
-}) {
+export function PlatformRequestsTable({ applications }: { applications: SchoolApplicationListItem[] }) {
   return (
     <SchoolDataTable
       rows={applications}
       rowKey={(row) => row.id}
       searchPlaceholder="Search requests"
-      searchText={(row) =>
-        [
-          row.schoolName,
-          row.applicantName,
-          row.applicantEmail,
-          row.city ?? "",
-          row.status,
-          row.institutionType,
-        ].join(" ")
-      }
+      searchText={(row) => [row.schoolName, row.applicantName, row.applicantEmail, row.city ?? "", row.status, row.institutionType].join(" ")}
       emptyMessage="No applications match this filter."
       exportFileName="school-requests"
       columns={[
@@ -66,10 +39,7 @@ export function PlatformRequestsTable({
           id: "school",
           header: "School",
           cell: (row) => (
-            <Link
-              href={`/platform/requests/${row.id}`}
-              className="font-medium text-teal no-underline hover:underline"
-            >
+            <Link href={`/platform/requests/${row.id}`} className="font-medium text-teal no-underline hover:underline">
               {row.schoolName}
             </Link>
           ),
@@ -77,20 +47,12 @@ export function PlatformRequestsTable({
         {
           id: "applicant",
           header: "Applicant",
-          cell: (row) => (
-            <PersonCell
-              name={row.applicantName}
-              secondary={row.applicantEmail}
-            />
-          ),
+          cell: (row) => <PersonCell name={row.applicantName} secondary={row.applicantEmail} />,
         },
         {
           id: "type",
           header: "Type",
-          cell: (row) =>
-            isInstitutionType(row.institutionType)
-              ? institutionTypeLabel(row.institutionType)
-              : row.institutionType,
+          cell: (row) => (isInstitutionType(row.institutionType) ? institutionTypeLabel(row.institutionType) : row.institutionType),
         },
         {
           id: "city",
@@ -111,10 +73,7 @@ export function PlatformRequestsTable({
           id: "action",
           header: "Action",
           cell: (row) => (
-            <Link
-              href={`/platform/requests/${row.id}`}
-              className="text-sm text-teal no-underline hover:underline"
-            >
+            <Link href={`/platform/requests/${row.id}`} className="text-sm text-teal no-underline hover:underline">
               Review
             </Link>
           ),
@@ -124,26 +83,13 @@ export function PlatformRequestsTable({
   );
 }
 
-export function PlatformSchoolsTable({
-  schools,
-}: {
-  schools: PlatformSchoolRow[];
-}) {
+export function PlatformSchoolsTable({ schools }: { schools: PlatformSchoolRow[] }) {
   return (
     <SchoolDataTable
       rows={schools}
       rowKey={(row) => row.id}
       searchPlaceholder="Search schools"
-      searchText={(row) =>
-        [
-          row.name,
-          row.slug ?? "",
-          row.city ?? "",
-          row.status,
-          row.institutionType,
-          row.defaultCampusName ?? "",
-        ].join(" ")
-      }
+      searchText={(row) => [row.name, row.slug ?? "", row.city ?? "", row.status, row.institutionType, row.defaultCampusName ?? ""].join(" ")}
       filterOptions={[
         { value: "active", label: "Active" },
         { value: "pending_setup", label: "Pending setup" },
@@ -158,20 +104,14 @@ export function PlatformSchoolsTable({
           header: "School",
           cell: (row) => (
             <Link href={`/platform/schools/${row.id}`} className="no-underline">
-              <PersonCell
-                name={row.name}
-                secondary={row.slug ? `/${row.slug}` : row.id.slice(0, 8)}
-              />
+              <PersonCell name={row.name} secondary={row.slug ? `/${row.slug}` : row.id.slice(0, 8)} />
             </Link>
           ),
         },
         {
           id: "type",
           header: "Type",
-          cell: (row) =>
-            isInstitutionType(row.institutionType)
-              ? institutionTypeLabel(row.institutionType)
-              : row.institutionType,
+          cell: (row) => (isInstitutionType(row.institutionType) ? institutionTypeLabel(row.institutionType) : row.institutionType),
         },
         {
           id: "campus",
@@ -193,17 +133,11 @@ export function PlatformSchoolsTable({
           header: "Action",
           cell: (row) => (
             <div className="flex flex-wrap gap-3">
-              <Link
-                href={`/platform/schools/${row.id}`}
-                className="text-sm text-teal no-underline hover:underline"
-              >
+              <Link href={`/platform/schools/${row.id}`} className="text-sm text-teal no-underline hover:underline">
                 Manage
               </Link>
               {row.applicationId ? (
-                <Link
-                  href={`/platform/requests/${row.applicationId}`}
-                  className="text-sm text-muted no-underline hover:underline"
-                >
+                <Link href={`/platform/requests/${row.applicationId}`} className="text-sm text-muted no-underline hover:underline">
                   Application
                 </Link>
               ) : null}
@@ -215,19 +149,13 @@ export function PlatformSchoolsTable({
   );
 }
 
-export function PlatformPlansTable({
-  plans,
-}: {
-  plans: SubscriptionPlanRow[];
-}) {
+export function PlatformPlansTable({ plans }: { plans: SubscriptionPlanRow[] }) {
   return (
     <SchoolDataTable
       rows={plans}
       rowKey={(row) => row.id}
       searchPlaceholder="Search plans"
-      searchText={(row) =>
-        [row.name, row.summary, row.billingInterval, row.id].join(" ")
-      }
+      searchText={(row) => [row.name, row.summary, row.billingInterval, row.id].join(" ")}
       emptyMessage="No plans configured."
       exportFileName="subscription-plans"
       selectable={false}
@@ -245,17 +173,12 @@ export function PlatformPlansTable({
         {
           id: "interval",
           header: "Billing",
-          cell: (row) => (
-            <span className="capitalize">{row.billingInterval}</span>
-          ),
+          cell: (row) => <span className="capitalize">{row.billingInterval}</span>,
         },
         {
           id: "price",
           header: "Example price",
-          cell: (row) =>
-            row.exampleAmount != null
-              ? `${row.exampleAmount} ${row.currencyCode}`
-              : "Contact",
+          cell: (row) => (row.exampleAmount != null ? `${row.exampleAmount} ${row.currencyCode}` : "Contact"),
         },
         {
           id: "visibility",
@@ -265,33 +188,20 @@ export function PlatformPlansTable({
         {
           id: "status",
           header: "Status",
-          cell: (row) => (
-            <StatusBadge status={row.isActive ? "active" : "inactive"} />
-          ),
+          cell: (row) => <StatusBadge status={row.isActive ? "active" : "inactive"} />,
         },
       ]}
     />
   );
 }
 
-export function PlatformSubscriptionsTable({
-  subscriptions,
-}: {
-  subscriptions: SchoolSubscriptionRow[];
-}) {
+export function PlatformSubscriptionsTable({ subscriptions }: { subscriptions: SchoolSubscriptionRow[] }) {
   return (
     <SchoolDataTable
       rows={subscriptions}
       rowKey={(row) => row.id}
       searchPlaceholder="Search subscriptions"
-      searchText={(row) =>
-        [
-          row.schoolName,
-          row.planName,
-          row.status,
-          row.billingContactEmail ?? "",
-        ].join(" ")
-      }
+      searchText={(row) => [row.schoolName, row.planName, row.status, row.billingContactEmail ?? ""].join(" ")}
       emptyMessage="No subscriptions match this filter."
       exportFileName="school-subscriptions"
       columns={[
@@ -299,10 +209,7 @@ export function PlatformSubscriptionsTable({
           id: "school",
           header: "School",
           cell: (row) => (
-            <Link
-              href={`/platform/subscriptions/${row.id}`}
-              className="font-medium text-teal no-underline hover:underline"
-            >
+            <Link href={`/platform/subscriptions/${row.id}`} className="font-medium text-teal no-underline hover:underline">
               {row.schoolName}
             </Link>
           ),
@@ -312,8 +219,7 @@ export function PlatformSubscriptionsTable({
           header: "Plan",
           cell: (row) => (
             <span>
-              {row.planName}{" "}
-              <span className="text-muted">· {row.billingInterval}</span>
+              {row.planName} <span className="text-muted">· {row.billingInterval}</span>
             </span>
           ),
         },
@@ -331,10 +237,7 @@ export function PlatformSubscriptionsTable({
           id: "action",
           header: "Action",
           cell: (row) => (
-            <Link
-              href={`/platform/subscriptions/${row.id}`}
-              className="text-sm text-teal no-underline hover:underline"
-            >
+            <Link href={`/platform/subscriptions/${row.id}`} className="text-sm text-teal no-underline hover:underline">
               Manage
             </Link>
           ),
@@ -344,26 +247,13 @@ export function PlatformSubscriptionsTable({
   );
 }
 
-export function AssignSubscriptionButton({
-  schools,
-  plans,
-}: {
-  schools: Array<{ id: string; name: string }>;
-  plans: SubscriptionPlanRow[];
-}) {
-  const [state, action, pending] = useActionState(
-    assignSchoolSubscriptionAction,
-    subscriptionInitial,
-  );
+export function AssignSubscriptionButton({ schools, plans }: { schools: Array<{ id: string; name: string }>; plans: SubscriptionPlanRow[] }) {
+  const [state, action, pending] = useActionState(assignSchoolSubscriptionAction, subscriptionInitial);
   const dialog = useActionDialog(state);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-      >
+      <button type="button" onClick={dialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
         + Assign subscription
       </button>
       <FormDialog
@@ -391,9 +281,7 @@ export function AssignSubscriptionButton({
           name="plan_id"
           label="Plan"
           required
-          options={plans
-            .filter((p) => p.isActive)
-            .map((p) => ({ value: p.id, label: p.name }))}
+          options={plans.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name }))}
         />
         <DialogSelect
           id="status"
@@ -411,38 +299,21 @@ export function AssignSubscriptionButton({
             { value: "expired", label: "Expired" },
           ]}
         />
-        <DialogField
-          id="billing_contact_name"
-          name="billing_contact_name"
-          label="Billing contact name"
-        />
-        <DialogField
-          id="billing_contact_email"
-          name="billing_contact_email"
-          label="Billing contact email"
-          type="email"
-        />
+        <DialogField id="billing_contact_name" name="billing_contact_name" label="Billing contact name" />
+        <DialogField id="billing_contact_email" name="billing_contact_email" label="Billing contact email" type="email" />
         <DialogField id="notes" name="notes" label="Notes" />
       </FormDialog>
     </>
   );
 }
 
-export function PlatformOperatorsTable({
-  operators,
-  currentUserId,
-}: {
-  operators: PlatformOperatorRow[];
-  currentUserId: string;
-}) {
+export function PlatformOperatorsTable({ operators, currentUserId }: { operators: PlatformOperatorRow[]; currentUserId: string }) {
   return (
     <SchoolDataTable
       rows={operators}
       rowKey={(row) => row.userId}
       searchPlaceholder="Search operators"
-      searchText={(row) =>
-        [row.fullName ?? "", row.role, row.status, row.userId].join(" ")
-      }
+      searchText={(row) => [row.fullName ?? "", row.role, row.status, row.userId].join(" ")}
       filterOptions={[
         { value: "active", label: "Active" },
         { value: "suspended", label: "Suspended" },
@@ -455,12 +326,7 @@ export function PlatformOperatorsTable({
         {
           id: "name",
           header: "Operator",
-          cell: (row) => (
-            <PersonCell
-              name={`${row.fullName ?? "Operator"}${row.userId === currentUserId ? " (you)" : ""}`}
-              secondary={row.userId}
-            />
-          ),
+          cell: (row) => <PersonCell name={`${row.fullName ?? "Operator"}${row.userId === currentUserId ? " (you)" : ""}`} secondary={row.userId} />,
         },
         {
           id: "role",
@@ -475,29 +341,15 @@ export function PlatformOperatorsTable({
         {
           id: "action",
           header: "Action",
-          cell: (row) => (
-            <OperatorStatusActions
-              userId={row.userId}
-              currentStatus={row.status}
-            />
-          ),
+          cell: (row) => <OperatorStatusActions userId={row.userId} currentStatus={row.status} />,
         },
       ]}
     />
   );
 }
 
-function OperatorStatusActions({
-  userId,
-  currentStatus,
-}: {
-  userId: string;
-  currentStatus: string;
-}) {
-  const [state, formAction, pending] = useActionState(
-    setPlatformOperatorStatusAction,
-    operatorInitial,
-  );
+function OperatorStatusActions({ userId, currentStatus }: { userId: string; currentStatus: string }) {
+  const [state, formAction, pending] = useActionState(setPlatformOperatorStatusAction, operatorInitial);
   const dialog = useActionDialog(state);
   const [nextStatus, setNextStatus] = useState<string | null>(null);
 
@@ -534,13 +386,7 @@ function OperatorStatusActions({
           dialog.closeDialog();
           setNextStatus(null);
         }}
-        title={
-          nextStatus === "active"
-            ? "Reactivate operator"
-            : nextStatus === "suspended"
-              ? "Suspend operator"
-              : "Revoke operator"
-        }
+        title={nextStatus === "active" ? "Reactivate operator" : nextStatus === "suspended" ? "Suspend operator" : "Revoke operator"}
         description={
           nextStatus === "active"
             ? "Restore platform access for this operator?"
@@ -548,13 +394,7 @@ function OperatorStatusActions({
               ? "Suspend this operator? They will lose platform access immediately."
               : "Revoke this operator permanently? The last active operator cannot be removed."
         }
-        submitLabel={
-          nextStatus === "active"
-            ? "Reactivate"
-            : nextStatus === "suspended"
-              ? "Suspend"
-              : "Revoke"
-        }
+        submitLabel={nextStatus === "active" ? "Reactivate" : nextStatus === "suspended" ? "Suspend" : "Revoke"}
         formAction={formAction}
         busy={pending}
         error={state.error}

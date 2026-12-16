@@ -5,11 +5,7 @@ import { redirect } from "next/navigation";
 
 import { authorizePlatform } from "@/features/platform/operator/authorize-platform";
 import { isAuthorizationError } from "@/features/platform/authorization";
-import {
-  canApproveApplication,
-  isSchoolApplicationStatus,
-  schoolApplicationTransitionAllowed,
-} from "@/features/school-applications/transitions";
+import { canApproveApplication, isSchoolApplicationStatus, schoolApplicationTransitionAllowed } from "@/features/school-applications/transitions";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type ReviewSchoolApplicationState = {
@@ -59,10 +55,7 @@ function mapRpcError(message: string | undefined): string {
   if (msg.includes("Use approve_school_application")) {
     return "Approvals must use the approve action.";
   }
-  if (
-    msg.includes("slug is already in use") ||
-    msg.includes("slug is reserved")
-  ) {
+  if (msg.includes("slug is already in use") || msg.includes("slug is reserved")) {
     return msg;
   }
   if (msg.includes("School slug must")) {
@@ -74,23 +67,16 @@ function mapRpcError(message: string | undefined): string {
 function readProvisionFields(formData: FormData) {
   const schoolName = String(formData.get("school_name") ?? "").trim();
   const schoolSlug = String(formData.get("school_slug") ?? "").trim();
-  const ownerLoginEmail = String(
-    formData.get("owner_login_email") ?? "",
-  ).trim();
+  const ownerLoginEmail = String(formData.get("owner_login_email") ?? "").trim();
   return { schoolName, schoolSlug, ownerLoginEmail };
 }
 
-export async function reviewSchoolApplicationAction(
-  _prev: ReviewSchoolApplicationState,
-  formData: FormData,
-): Promise<ReviewSchoolApplicationState> {
+export async function reviewSchoolApplicationAction(_prev: ReviewSchoolApplicationState, formData: FormData): Promise<ReviewSchoolApplicationState> {
   const applicationId = String(formData.get("application_id") ?? "").trim();
   const toStatusRaw = String(formData.get("to_status") ?? "").trim();
   const reviewNotes = String(formData.get("review_notes") ?? "").trim();
   const rejectionReason = String(formData.get("rejection_reason") ?? "").trim();
-  const informationRequest = String(
-    formData.get("information_request") ?? "",
-  ).trim();
+  const informationRequest = String(formData.get("information_request") ?? "").trim();
   const fromStatusRaw = String(formData.get("from_status") ?? "").trim();
 
   if (!applicationId) {
@@ -102,10 +88,7 @@ export async function reviewSchoolApplicationAction(
       success: null,
     };
   }
-  if (
-    isSchoolApplicationStatus(fromStatusRaw) &&
-    !schoolApplicationTransitionAllowed(fromStatusRaw, toStatusRaw)
-  ) {
+  if (isSchoolApplicationStatus(fromStatusRaw) && !schoolApplicationTransitionAllowed(fromStatusRaw, toStatusRaw)) {
     return {
       error: "That status change is not allowed from the current state.",
       success: null,
@@ -139,8 +122,7 @@ export async function reviewSchoolApplicationAction(
     p_to_status: toStatusRaw,
     p_review_notes: reviewNotes || null,
     p_rejection_reason: toStatusRaw === "rejected" ? rejectionReason : null,
-    p_information_request:
-      toStatusRaw === "information_requested" ? informationRequest : null,
+    p_information_request: toStatusRaw === "information_requested" ? informationRequest : null,
   });
 
   if (error) {
@@ -166,8 +148,7 @@ export async function approveSchoolApplicationAction(
   const reviewNotes = String(formData.get("review_notes") ?? "").trim();
   const campusName = String(formData.get("campus_name") ?? "").trim();
   const confirm = String(formData.get("confirm_approve") ?? "") === "yes";
-  const { schoolName, schoolSlug, ownerLoginEmail } =
-    readProvisionFields(formData);
+  const { schoolName, schoolSlug, ownerLoginEmail } = readProvisionFields(formData);
 
   if (!applicationId) {
     return {
@@ -202,11 +183,7 @@ export async function approveSchoolApplicationAction(
       alreadyProvisioned: false,
     };
   }
-  if (
-    isSchoolApplicationStatus(fromStatusRaw) &&
-    !canApproveApplication(fromStatusRaw) &&
-    fromStatusRaw !== "approved"
-  ) {
+  if (isSchoolApplicationStatus(fromStatusRaw) && !canApproveApplication(fromStatusRaw) && fromStatusRaw !== "approved") {
     return {
       error: "This application cannot be approved from its current status.",
       success: null,
@@ -262,12 +239,9 @@ export async function approveSchoolApplicationAction(
 
   const row = Array.isArray(data) ? data[0] : data;
   const schoolId = (row?.school_id as string | undefined) ?? null;
-  const invitationToken =
-    (row?.invitation_token as string | null | undefined) ?? null;
-  const schoolSlugResult =
-    (row?.school_slug as string | undefined) ?? schoolSlug;
-  const ownerLoginEmailResult =
-    (row?.owner_login_email as string | undefined) ?? ownerLoginEmail;
+  const invitationToken = (row?.invitation_token as string | null | undefined) ?? null;
+  const schoolSlugResult = (row?.school_slug as string | undefined) ?? schoolSlug;
+  const ownerLoginEmailResult = (row?.owner_login_email as string | undefined) ?? ownerLoginEmail;
   const alreadyProvisioned = Boolean(row?.already_provisioned);
 
   revalidatePath("/platform");

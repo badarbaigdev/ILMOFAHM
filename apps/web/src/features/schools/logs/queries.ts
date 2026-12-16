@@ -10,8 +10,7 @@ export type SchoolActivityLogRow = {
   createdAt: string;
 };
 
-const LOG_SELECT =
-  "id, school_id, actor_user_id, event_type, summary, metadata, created_at";
+const LOG_SELECT = "id, school_id, actor_user_id, event_type, summary, metadata, created_at";
 
 function mapLogRow(raw: {
   id: string;
@@ -23,10 +22,7 @@ function mapLogRow(raw: {
   created_at: string;
 }): SchoolActivityLogRow {
   const eventType = raw.event_type;
-  if (
-    eventType !== "attendance_submitted" &&
-    eventType !== "attendance_reminder"
-  ) {
+  if (eventType !== "attendance_submitted" && eventType !== "attendance_reminder") {
     throw new Error(`Unexpected school activity event type: ${eventType}`);
   }
   return {
@@ -57,9 +53,7 @@ export async function listSchoolActivityLogs(
     throw error;
   }
 
-  return (data ?? []).map((row) =>
-    mapLogRow(row as Parameters<typeof mapLogRow>[0]),
-  );
+  return (data ?? []).map((row) => mapLogRow(row as Parameters<typeof mapLogRow>[0]));
 }
 
 export async function listSchoolAttendanceRemindersForTeacher(

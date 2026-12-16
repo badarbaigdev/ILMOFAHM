@@ -41,16 +41,8 @@ export function StudioDocumentPreview({
 
     const root = doc.documentElement;
     const body = doc.body;
-    const width = Math.max(
-      root.scrollWidth,
-      body.scrollWidth,
-      root.clientWidth,
-    );
-    const height = Math.max(
-      root.scrollHeight,
-      body.scrollHeight,
-      root.clientHeight,
-    );
+    const width = Math.max(root.scrollWidth, body.scrollWidth, root.clientWidth);
+    const height = Math.max(root.scrollHeight, body.scrollHeight, root.clientHeight);
     setContentSize({
       width: width || 560,
       height: height || 400,
@@ -94,17 +86,11 @@ export function StudioDocumentPreview({
   }, [measureIframe]);
 
   const viewportHeight = aspectRatio
-    ? Math.min(
-        maxPreviewHeight,
-        (viewportRef.current?.clientWidth ?? 400) / aspectRatio,
-      )
+    ? Math.min(maxPreviewHeight, (viewportRef.current?.clientWidth ?? 400) / aspectRatio)
     : Math.min(maxPreviewHeight, contentSize.height * scale + 16);
 
   return (
-    <section
-      className="flex flex-col rounded-xl border border-line bg-paper-elevated p-4"
-      aria-labelledby={iframeTitleId}
-    >
+    <section className="flex flex-col rounded-xl border border-line bg-paper-elevated p-4" aria-labelledby={iframeTitleId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={iframeTitleId} className="text-sm font-semibold text-ink">
           {title}

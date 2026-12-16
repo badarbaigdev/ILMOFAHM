@@ -1,19 +1,9 @@
 import Link from "next/link";
 
-import {
-  DonutChart,
-  StatCard,
-  buildSlices,
-} from "@/features/platform/ui/dashboard-charts";
+import { DonutChart, StatCard, buildSlices } from "@/features/platform/ui/dashboard-charts";
 import type { SchoolRole } from "@/features/schools/authorization";
-import {
-  primaryStatusEntries,
-  type SchoolAttendanceDaySummary,
-} from "@/features/schools/attendance/summary";
-import {
-  ATTENDANCE_STATUS_LABELS,
-  type AttendanceStatus,
-} from "@/features/schools/attendance/validate";
+import { primaryStatusEntries, type SchoolAttendanceDaySummary } from "@/features/schools/attendance/summary";
+import { ATTENDANCE_STATUS_LABELS, type AttendanceStatus } from "@/features/schools/attendance/validate";
 import { DashboardInsightPanels } from "@/features/schools/dashboard/dashboard-insight-panels";
 import { DashboardAbsentContactsPanel } from "@/features/schools/dashboard/dashboard-absent-contacts-panel";
 import type {
@@ -76,12 +66,8 @@ function DashboardHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-          Dashboard
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-          {schoolName}
-        </h1>
+        <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Dashboard</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{schoolName}</h1>
         <p className="mt-1 text-sm text-muted">
           <StatusBadge status={schoolStatus} />
           <span className="mx-2 text-line">·</span>
@@ -91,10 +77,7 @@ function DashboardHeader({
         </p>
       </div>
       {primaryAction ? (
-        <Link
-          href={primaryAction.href}
-          className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline"
-        >
+        <Link href={primaryAction.href} className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline">
           {primaryAction.label}
         </Link>
       ) : null}
@@ -184,12 +167,7 @@ function ManagerSchoolDashboard(props: DashboardProps) {
       />
       <AttendanceSection q={q} today={today} attendanceDay={attendanceDay} />
       <section className="mt-4 grid gap-4 lg:grid-cols-3">
-        <DonutChart
-          title="Attendance mix"
-          slices={attendanceSlices}
-          centerLabel="Today"
-          emptyLabel="Mark attendance to see today’s mix."
-        />
+        <DonutChart title="Attendance mix" slices={attendanceSlices} centerLabel="Today" emptyLabel="Mark attendance to see today’s mix." />
         <DonutChart
           title="Student status"
           slices={buildSlices(
@@ -202,21 +180,10 @@ function ManagerSchoolDashboard(props: DashboardProps) {
           centerLabel="Students"
           emptyLabel="Add students to see the mix."
         />
-        <QuickLinks
-          shortcuts={shortcuts}
-          footer={`Fees due ${formatMoney(feeDue)} · Teachers ${teacherCount}`}
-        />
+        <QuickLinks shortcuts={shortcuts} footer={`Fees due ${formatMoney(feeDue)} · Teachers ${teacherCount}`} />
       </section>
-      <DashboardInsightPanels
-        facultyOnLeave={props.facultyOnLeave}
-        upcomingEvents={props.upcomingEvents}
-        notices={props.notices}
-      />
-      <DashboardAbsentContactsPanel
-        schoolId={schoolId}
-        dateLabel={todayLabel}
-        rows={absentParentContacts}
-      />
+      <DashboardInsightPanels facultyOnLeave={props.facultyOnLeave} upcomingEvents={props.upcomingEvents} notices={props.notices} />
+      <DashboardAbsentContactsPanel schoolId={schoolId} dateLabel={todayLabel} rows={absentParentContacts} />
     </>
   );
 }
@@ -275,25 +242,15 @@ function TeacherSchoolDashboard({
         }}
       />
       {assigned === 0 ? (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-        >
-          No class assignments yet. Ask your school principal to assign sections
-          under Staff & roles → Class assignments.
+        <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          No class assignments yet. Ask your school principal to assign sections under Staff & roles → Class assignments.
         </p>
       ) : null}
-      <section
-        aria-label="Assigned classes"
-        className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5"
-      >
+      <section aria-label="Assigned classes" className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5">
         <h2 className="text-sm font-semibold text-ink">Your classes</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {teacherAssignments.map((a) => (
-            <li
-              key={a.sectionId}
-              className="rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink"
-            >
+            <li key={a.sectionId} className="rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink">
               {a.gradeName} · {a.sectionName}
             </li>
           ))}
@@ -309,16 +266,9 @@ function TeacherSchoolDashboard({
       />
       <AttendanceSection q={q} today={today} attendanceDay={attendanceDay} />
       <section className="mt-4">
-        <QuickLinks
-          shortcuts={shortcuts}
-          footer={`${enrolmentCount} enrolled in your classes`}
-        />
+        <QuickLinks shortcuts={shortcuts} footer={`${enrolmentCount} enrolled in your classes`} />
       </section>
-      <DashboardInsightPanels
-        facultyOnLeave={facultyOnLeave}
-        upcomingEvents={upcomingEvents}
-        notices={notices}
-      />
+      <DashboardInsightPanels facultyOnLeave={facultyOnLeave} upcomingEvents={upcomingEvents} notices={notices} />
     </>
   );
 }
@@ -363,24 +313,9 @@ function AccountantSchoolDashboard({
           label: "Open fees",
         }}
       />
-      <section
-        aria-label="Fee metrics"
-        className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <StatCard
-          label="Collected (all)"
-          value={formatMoney(feeCollected)}
-          hint="Recorded payments"
-          href={`/school/fees?${q}`}
-          tone="ok"
-        />
-        <StatCard
-          label="Outstanding"
-          value={formatMoney(feeDue)}
-          hint="Open charges"
-          href={`/school/fees?${q}`}
-          tone="warn"
-        />
+      <section aria-label="Fee metrics" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Collected (all)" value={formatMoney(feeCollected)} hint="Recorded payments" href={`/school/fees?${q}`} tone="ok" />
+        <StatCard label="Outstanding" value={formatMoney(feeDue)} hint="Open charges" href={`/school/fees?${q}`} tone="warn" />
         <StatCard
           label="Overdue"
           value={formatMoney(feeOverdue)}
@@ -388,25 +323,12 @@ function AccountantSchoolDashboard({
           href={`/school/fees?${q}`}
           tone={Number(feeOverdue) > 0 ? "warn" : "default"}
         />
-        <StatCard
-          label="Fee module"
-          value="→"
-          hint="Vouchers & receipts"
-          href={`/school/fees?${q}`}
-          tone="info"
-        />
+        <StatCard label="Fee module" value="→" hint="Vouchers & receipts" href={`/school/fees?${q}`} tone="info" />
       </section>
       <section className="mt-4">
-        <QuickLinks
-          shortcuts={shortcuts}
-          footer="Financial reports live under Fees."
-        />
+        <QuickLinks shortcuts={shortcuts} footer="Financial reports live under Fees." />
       </section>
-      <DashboardInsightPanels
-        facultyOnLeave={facultyOnLeave}
-        upcomingEvents={upcomingEvents}
-        notices={notices}
-      />
+      <DashboardInsightPanels facultyOnLeave={facultyOnLeave} upcomingEvents={upcomingEvents} notices={notices} />
     </>
   );
 }
@@ -427,29 +349,12 @@ function MetricGrid({
   attendanceOpen: number;
 }) {
   return (
-    <section
-      aria-label="Key metrics"
-      className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-    >
-      <StatCard
-        label="Students"
-        value={studentCount}
-        hint={`${enrolmentCount} enrolled`}
-        href={`/school/students?${q}`}
-        tone="info"
-      />
+    <section aria-label="Key metrics" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="Students" value={studentCount} hint={`${enrolmentCount} enrolled`} href={`/school/students?${q}`} tone="info" />
       <StatCard
         label="Present today"
-        value={
-          attendanceDay.byStatus.present +
-          attendanceDay.byStatus.late +
-          attendanceDay.byStatus.half_day
-        }
-        hint={
-          attendanceDay.presentRate != null
-            ? `${attendanceDay.presentRate}% of marked`
-            : "No marks yet"
-        }
+        value={attendanceDay.byStatus.present + attendanceDay.byStatus.late + attendanceDay.byStatus.half_day}
+        hint={attendanceDay.presentRate != null ? `${attendanceDay.presentRate}% of marked` : "No marks yet"}
         href={`/school/attendance?${q}&date=${today}`}
         tone="ok"
       />
@@ -471,20 +376,9 @@ function MetricGrid({
   );
 }
 
-function AttendanceSection({
-  q,
-  today,
-  attendanceDay,
-}: {
-  q: string;
-  today: string;
-  attendanceDay: SchoolAttendanceDaySummary;
-}) {
+function AttendanceSection({ q, today, attendanceDay }: { q: string; today: string; attendanceDay: SchoolAttendanceDaySummary }) {
   return (
-    <section
-      aria-label="Today attendance summary"
-      className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5"
-    >
+    <section aria-label="Today attendance summary" className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-ink">Attendance today</h2>
@@ -494,49 +388,29 @@ function AttendanceSection({
               : "No registers opened for today yet."}
           </p>
         </div>
-        <Link
-          href={`/school/attendance?${q}&date=${today}`}
-          className="text-sm text-teal no-underline hover:underline"
-        >
+        <Link href={`/school/attendance?${q}&date=${today}`} className="text-sm text-teal no-underline hover:underline">
           Open attendance
         </Link>
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-5">
-        {primaryStatusEntries(attendanceDay.byStatus).map(
-          ({ status, value }) => (
-            <div
-              key={status}
-              className="rounded-xl border border-line bg-paper px-3 py-3"
-            >
-              <p className="text-[0.65rem] font-semibold tracking-wide text-muted uppercase">
-                {ATTENDANCE_STATUS_LABELS[status as AttendanceStatus]}
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-ink">{value}</p>
-            </div>
-          ),
-        )}
+        {primaryStatusEntries(attendanceDay.byStatus).map(({ status, value }) => (
+          <div key={status} className="rounded-xl border border-line bg-paper px-3 py-3">
+            <p className="text-[0.65rem] font-semibold tracking-wide text-muted uppercase">{ATTENDANCE_STATUS_LABELS[status as AttendanceStatus]}</p>
+            <p className="mt-1 text-2xl font-semibold text-ink">{value}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function QuickLinks({
-  shortcuts,
-  footer,
-}: {
-  shortcuts: { href: string; label: string; hint: string }[];
-  footer?: string;
-}) {
+function QuickLinks({ shortcuts, footer }: { shortcuts: { href: string; label: string; hint: string }[]; footer?: string }) {
   return (
     <section className="rounded-2xl border border-line bg-paper-elevated p-5">
       <h2 className="text-sm font-semibold text-ink">Quick links</h2>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {shortcuts.map((card) => (
-          <Link
-            key={card.href}
-            href={card.href}
-            className="card-interactive rounded-xl border border-line bg-paper px-3 py-3 no-underline"
-          >
+          <Link key={card.href} href={card.href} className="card-interactive rounded-xl border border-line bg-paper px-3 py-3 no-underline">
             <p className="text-sm font-medium text-ink">{card.label}</p>
             <p className="mt-1 text-xs text-muted">{card.hint}</p>
           </Link>

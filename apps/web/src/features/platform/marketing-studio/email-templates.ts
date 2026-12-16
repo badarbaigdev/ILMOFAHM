@@ -2,26 +2,16 @@ import { brand } from "@/lib/brand";
 
 import { escapeHtml, renderBrandedEmailDocument } from "./branded-layout";
 import { normalizeStudioRenderContext } from "./studio-render-context";
-import type {
-  StudioDocumentOptions,
-  StudioRenderContext,
-} from "./studio-types";
+import type { StudioDocumentOptions, StudioRenderContext } from "./studio-types";
 
-export type EmailTemplateId =
-  | "demo_confirmation"
-  | "trial_welcome"
-  | "registration_received"
-  | "contact_reply";
+export type EmailTemplateId = "demo_confirmation" | "trial_welcome" | "registration_received" | "contact_reply";
 
 export type EmailTemplate = {
   id: EmailTemplateId;
   name: string;
   subject: string;
   description: string;
-  render: (
-    vars: EmailTemplateVars,
-    context?: StudioRenderContext | Partial<StudioDocumentOptions>,
-  ) => string;
+  render: (vars: EmailTemplateVars, context?: StudioRenderContext | Partial<StudioDocumentOptions>) => string;
 };
 
 export type EmailTemplateVars = {
@@ -31,10 +21,7 @@ export type EmailTemplateVars = {
   operatorName?: string;
 };
 
-function schoolPhrase(
-  schoolName: string | undefined,
-  context?: StudioRenderContext | Partial<StudioDocumentOptions>,
-): string {
+function schoolPhrase(schoolName: string | undefined, context?: StudioRenderContext | Partial<StudioDocumentOptions>): string {
   const { email } = normalizeStudioRenderContext(context);
   if (!email.includes.school_name_in_body || !schoolName?.trim()) {
     return "";
@@ -106,8 +93,6 @@ export const EMAIL_TEMPLATES: EmailTemplate[] = [
   },
 ];
 
-export function getEmailTemplate(
-  id: EmailTemplateId,
-): EmailTemplate | undefined {
+export function getEmailTemplate(id: EmailTemplateId): EmailTemplate | undefined {
   return EMAIL_TEMPLATES.find((t) => t.id === id);
 }

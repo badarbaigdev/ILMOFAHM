@@ -1,10 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  PLATFORM_PERMISSIONS,
-  platformOperatorHasPermission,
-} from "./permissions";
+import { PLATFORM_PERMISSIONS, platformOperatorHasPermission } from "./permissions";
 
 describe("platformOperatorHasPermission", () => {
   it("includes public site permissions for active operators", () => {

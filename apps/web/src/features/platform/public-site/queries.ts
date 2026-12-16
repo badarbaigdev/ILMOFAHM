@@ -11,32 +11,17 @@ import type {
   SchoolDisplayAdminRow,
 } from "@/features/platform/public-site/types";
 
-export async function fetchPublicSiteOverview(
-  supabase: SupabaseClient,
-): Promise<PublicSiteOverviewStats> {
-  const [
-    { count: totalSchools },
-    { count: publicVisibleSchools },
-    reviewsRes,
-    notificationsRes,
-    headlinesRes,
-    sectionsRes,
-  ] = await Promise.all([
+export async function fetchPublicSiteOverview(supabase: SupabaseClient): Promise<PublicSiteOverviewStats> {
+  const [{ count: totalSchools }, { count: publicVisibleSchools }, reviewsRes, notificationsRes, headlinesRes, sectionsRes] = await Promise.all([
     supabase.from("schools").select("id", { count: "exact", head: true }),
     supabase
       .from("public_school_display")
       .select("school_id", { count: "exact", head: true })
       .eq("listing_status", "approved")
       .eq("is_public_visible", true),
-    supabase
-      .from("public_school_reviews")
-      .select("id, moderation_status, is_publicly_visible"),
-    supabase
-      .from("public_site_notifications")
-      .select("id, publication_status, is_active, starts_at, ends_at"),
-    supabase
-      .from("public_site_headlines")
-      .select("id, publication_status, is_active, starts_at, ends_at"),
+    supabase.from("public_school_reviews").select("id, moderation_status, is_publicly_visible"),
+    supabase.from("public_site_notifications").select("id, publication_status, is_active, starts_at, ends_at"),
+    supabase.from("public_site_headlines").select("id, publication_status, is_active, starts_at, ends_at"),
     supabase.from("public_site_sections").select("section_key, is_enabled"),
   ]);
 
@@ -46,12 +31,7 @@ export async function fetchPublicSiteOverview(
   const headlines = headlinesRes.data ?? [];
   const sections = sectionsRes.data ?? [];
 
-  const isLive = (row: {
-    publication_status: string;
-    is_active: boolean;
-    starts_at: string;
-    ends_at: string | null;
-  }) =>
+  const isLive = (row: { publication_status: string; is_active: boolean; starts_at: string; ends_at: string | null }) =>
     row.publication_status === "published" &&
     row.is_active &&
     new Date(row.starts_at).getTime() <= now &&
@@ -65,14 +45,9 @@ export async function fetchPublicSiteOverview(
     publicVisibleSchools: visible,
     hiddenSchools: Math.max(0, total - visible),
     totalReviews: reviews.length,
-    approvedReviews: reviews.filter((r) => r.moderation_status === "approved")
-      .length,
-    pendingReviews: reviews.filter((r) => r.moderation_status === "pending")
-      .length,
-    publishedReviews: reviews.filter(
-      (r) =>
-        r.moderation_status === "approved" && r.is_publicly_visible === true,
-    ).length,
+    approvedReviews: reviews.filter((r) => r.moderation_status === "approved").length,
+    pendingReviews: reviews.filter((r) => r.moderation_status === "pending").length,
+    publishedReviews: reviews.filter((r) => r.moderation_status === "approved" && r.is_publicly_visible === true).length,
     activeNotifications: notifications.filter(isLive).length,
     activeHeadlines: headlines.filter(isLive).length,
     enabledSections: sections.filter((s) => s.is_enabled).length,
@@ -80,9 +55,7 @@ export async function fetchPublicSiteOverview(
   };
 }
 
-export async function listSchoolDisplayRows(
-  supabase: SupabaseClient,
-): Promise<SchoolDisplayAdminRow[]> {
+export async function listSchoolDisplayRows(supabase: SupabaseClient): Promise<SchoolDisplayAdminRow[]> {
   const { data: schools, error } = await supabase
     .from("schools")
     .select("id, name, slug, status, city, region, brand_logo_url, created_at")
@@ -108,9 +81,7 @@ export async function listSchoolDisplayRows(
     throw new Error(displayError.message || "Could not load display settings.");
   }
 
-  const displayBySchool = new Map(
-    (displays ?? []).map((d) => [d.school_id as string, d]),
-  );
+  const displayBySchool = new Map((displays ?? []).map((d) => [d.school_id as string, d]));
 
   const stats = await Promise.all(
     ids.map(async (schoolId) => {
@@ -120,8 +91,7 @@ export async function listSchoolDisplayRows(
       const row = Array.isArray(data) ? data[0] : data;
       return {
         schoolId,
-        averageRating:
-          row?.average_rating != null ? Number(row.average_rating) : null,
+        averageRating: row?.average_rating != null ? Number(row.average_rating) : null,
         publishedReviewCount: Number(row?.published_review_count ?? 0),
       };
     }),
@@ -143,52 +113,36 @@ export async function listSchoolDisplayRows(
       logoUrl: (school.brand_logo_url as string | null) ?? null,
       listingStatus: (display?.listing_status as string) ?? "not_submitted",
       submittedAt: (display?.submitted_at as string | null) ?? null,
-      submittedAdminReview:
-        (display?.submitted_admin_review as string | null) ?? null,
-      listingReviewNotes:
-        (display?.listing_review_notes as string | null) ?? null,
+      submittedAdminReview: (display?.submitted_admin_review as string | null) ?? null,
+      listingReviewNotes: (display?.listing_review_notes as string | null) ?? null,
       isPublicVisible: Boolean(display?.is_public_visible),
       showLogo: display?.show_logo !== false,
       includeInShowcase: Boolean(display?.include_in_showcase),
       showcaseSortOrder: Number(display?.showcase_sort_order ?? 0),
       averageRating: rating?.averageRating ?? null,
       publishedReviewCount: rating?.publishedReviewCount ?? 0,
-      updatedAt:
-        (display?.updated_at as string) ?? (school.created_at as string),
+      updatedAt: (display?.updated_at as string) ?? (school.created_at as string),
     };
   });
 }
 
-export async function listReviewAdminRows(
-  supabase: SupabaseClient,
-): Promise<ReviewAdminRow[]> {
+export async function listReviewAdminRows(supabase: SupabaseClient): Promise<ReviewAdminRow[]> {
   const { data: reviews, error } = await supabase
     .from("public_school_reviews")
-    .select(
-      "id, school_id, reviewer_display_name, body, rating, moderation_status, is_publicly_visible, submitted_at, reviewed_at",
-    )
+    .select("id, school_id, reviewer_display_name, body, rating, moderation_status, is_publicly_visible, submitted_at, reviewed_at")
     .order("submitted_at", { ascending: false });
 
   if (error) {
     throw new Error(error.message || "Could not list reviews.");
   }
 
-  const schoolIds = [
-    ...new Set((reviews ?? []).map((r) => r.school_id as string)),
-  ];
+  const schoolIds = [...new Set((reviews ?? []).map((r) => r.school_id as string))];
   const { data: schools } = await supabase
     .from("schools")
     .select("id, name")
-    .in(
-      "id",
-      schoolIds.length > 0
-        ? schoolIds
-        : ["00000000-0000-0000-0000-000000000000"],
-    );
+    .in("id", schoolIds.length > 0 ? schoolIds : ["00000000-0000-0000-0000-000000000000"]);
 
-  const nameById = new Map(
-    (schools ?? []).map((s) => [s.id as string, s.name as string]),
-  );
+  const nameById = new Map((schools ?? []).map((s) => [s.id as string, s.name as string]));
 
   return (reviews ?? []).map((row) => ({
     id: row.id as string,
@@ -204,14 +158,10 @@ export async function listReviewAdminRows(
   }));
 }
 
-export async function listNotificationAdminRows(
-  supabase: SupabaseClient,
-): Promise<NotificationAdminRow[]> {
+export async function listNotificationAdminRows(supabase: SupabaseClient): Promise<NotificationAdminRow[]> {
   const { data, error } = await supabase
     .from("public_site_notifications")
-    .select(
-      "id, title, description, image_url, category, publication_status, is_active, starts_at, ends_at, display_priority, sort_order",
-    )
+    .select("id, title, description, image_url, category, publication_status, is_active, starts_at, ends_at, display_priority, sort_order")
     .order("display_priority", { ascending: false })
     .order("sort_order", { ascending: true });
 
@@ -234,9 +184,7 @@ export async function listNotificationAdminRows(
   }));
 }
 
-export async function listHeadlineAdminRows(
-  supabase: SupabaseClient,
-): Promise<HeadlineAdminRow[]> {
+export async function listHeadlineAdminRows(supabase: SupabaseClient): Promise<HeadlineAdminRow[]> {
   const { data, error } = await supabase
     .from("public_site_headlines")
     .select(
@@ -264,21 +212,14 @@ export async function listHeadlineAdminRows(
   }));
 }
 
-export async function loadPublicSiteAdminPayload(
-  supabase: SupabaseClient,
-  options?: { preview?: boolean },
-) {
+export async function loadPublicSiteAdminPayload(supabase: SupabaseClient, options?: { preview?: boolean }) {
   return loadPublicSitePayload(supabase, {
     includeDrafts: options?.preview ?? false,
   });
 }
 
 export async function getPublicSiteSettingsRow(supabase: SupabaseClient) {
-  const { data, error } = await supabase
-    .from("public_site_settings")
-    .select("*")
-    .eq("id", 1)
-    .maybeSingle();
+  const { data, error } = await supabase.from("public_site_settings").select("*").eq("id", 1).maybeSingle();
 
   if (error || !data) {
     throw new Error(error?.message || "Could not load public site settings.");

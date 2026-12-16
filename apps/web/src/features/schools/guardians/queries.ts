@@ -23,15 +23,10 @@ export type SchoolStudentGuardianRow = {
   status: string;
 };
 
-export async function listSchoolGuardians(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolGuardianRow[]> {
+export async function listSchoolGuardians(supabase: SupabaseClient, schoolId: string): Promise<SchoolGuardianRow[]> {
   const { data, error } = await supabase
     .from("school_guardians")
-    .select(
-      "id, school_id, first_name, last_name, email, phone, status, photo_url",
-    )
+    .select("id, school_id, first_name, last_name, email, phone, status, photo_url")
     .eq("school_id", schoolId)
     .order("last_name", { ascending: true });
 
@@ -51,16 +46,10 @@ export async function listSchoolGuardians(
   }));
 }
 
-export async function getSchoolGuardian(
-  supabase: SupabaseClient,
-  schoolId: string,
-  guardianId: string,
-): Promise<SchoolGuardianRow | null> {
+export async function getSchoolGuardian(supabase: SupabaseClient, schoolId: string, guardianId: string): Promise<SchoolGuardianRow | null> {
   const { data, error } = await supabase
     .from("school_guardians")
-    .select(
-      "id, school_id, first_name, last_name, email, phone, status, photo_url",
-    )
+    .select("id, school_id, first_name, last_name, email, phone, status, photo_url")
     .eq("school_id", schoolId)
     .eq("id", guardianId)
     .maybeSingle();
@@ -82,15 +71,10 @@ export async function getSchoolGuardian(
   };
 }
 
-export async function listSchoolStudentGuardians(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolStudentGuardianRow[]> {
+export async function listSchoolStudentGuardians(supabase: SupabaseClient, schoolId: string): Promise<SchoolStudentGuardianRow[]> {
   const { data, error } = await supabase
     .from("school_student_guardians")
-    .select(
-      "id, school_id, student_id, guardian_id, relationship, is_primary, status",
-    )
+    .select("id, school_id, student_id, guardian_id, relationship, is_primary, status")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: false });
 

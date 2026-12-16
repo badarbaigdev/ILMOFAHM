@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-import {
-  MarketingBreadcrumbs,
-  type MarketingCrumb,
-} from "@/components/marketing/MarketingBreadcrumbs";
+import { MarketingBreadcrumbs, type MarketingCrumb } from "@/components/marketing/MarketingBreadcrumbs";
 import { MarketingHeroIllustration } from "@/components/marketing/MarketingHeroIllustration";
 import { MarketingPrimaryActions } from "@/components/marketing/MarketingPrimaryActions";
 
@@ -28,9 +25,7 @@ export function MarketingDarkHero({
   actions,
   compact = false,
 }: MarketingDarkHeroProps) {
-  const crumbs: readonly MarketingCrumb[] = breadcrumbs ?? [
-    { label: "Home", href: "/" },
-  ];
+  const crumbs: readonly MarketingCrumb[] = breadcrumbs ?? [{ label: "Home", href: "/" }];
 
   return (
     <section className="relative overflow-hidden bg-ink text-paper-elevated">
@@ -47,36 +42,19 @@ export function MarketingDarkHero({
       >
         <div className="max-w-2xl">
           <MarketingBreadcrumbs items={crumbs} onDark />
-          {eyebrow ? (
-            <p className="mt-4 text-[0.65rem] font-semibold tracking-[0.24em] text-teal-bright uppercase">
-              {eyebrow}
-            </p>
-          ) : null}
+          {eyebrow ? <p className="mt-4 text-[0.65rem] font-semibold tracking-[0.24em] text-teal-bright uppercase">{eyebrow}</p> : null}
           <h1
             className={[
               "mt-3 font-display font-semibold leading-[1.05] tracking-tight text-white",
-              compact
-                ? "text-3xl sm:text-4xl"
-                : "text-4xl sm:text-5xl lg:text-[3.25rem]",
+              compact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl lg:text-[3.25rem]",
             ].join(" ")}
           >
             {title}
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/78 sm:text-base">
-            {lead}
-          </p>
-          {showActions ? (
-            <div className="mt-7">
-              {actions ?? <MarketingPrimaryActions variant="onDark" />}
-            </div>
-          ) : null}
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/78 sm:text-base">{lead}</p>
+          {showActions ? <div className="mt-7">{actions ?? <MarketingPrimaryActions variant="onDark" />}</div> : null}
         </div>
-        {showIllustration ? (
-          <MarketingHeroIllustration
-            tone="dark"
-            className="hidden lg:block lg:justify-self-end"
-          />
-        ) : null}
+        {showIllustration ? <MarketingHeroIllustration tone="dark" className="hidden lg:block lg:justify-self-end" /> : null}
       </div>
     </section>
   );

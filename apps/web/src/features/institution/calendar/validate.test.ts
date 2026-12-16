@@ -55,13 +55,7 @@ describe("validateHolidayInput", () => {
   });
 
   it("rejects blank names and bad dates", () => {
-    assert.equal(
-      validateHolidayInput({ name: " ", holidayDate: "2026-08-14" }).ok,
-      false,
-    );
-    assert.equal(
-      validateHolidayInput({ name: "Day", holidayDate: "14/08/2026" }).ok,
-      false,
-    );
+    assert.equal(validateHolidayInput({ name: " ", holidayDate: "2026-08-14" }).ok, false);
+    assert.equal(validateHolidayInput({ name: "Day", holidayDate: "14/08/2026" }).ok, false);
   });
 });

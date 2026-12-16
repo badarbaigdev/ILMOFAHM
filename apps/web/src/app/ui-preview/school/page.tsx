@@ -30,25 +30,12 @@ export default function SchoolDashboardUiPreviewPage() {
   assertUiPreviewAllowed();
 
   return (
-    <SchoolAdminPreviewShell
-      pathname="/ui-preview/school"
-      title="Dashboard"
-      breadcrumbs={["Dashboard"]}
-    >
+    <SchoolAdminPreviewShell pathname="/ui-preview/school" title="Dashboard" breadcrumbs={["Dashboard"]}>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         {previewStatCards.map((card) => (
-          <article
-            key={card.label}
-            className="rounded-xl border border-line bg-paper-elevated p-4"
-          >
-            <div
-              className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${TONE[card.tone]}`}
-            >
-              {card.label}
-            </div>
-            <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-              {card.value}
-            </p>
+          <article key={card.label} className="rounded-xl border border-line bg-paper-elevated p-4">
+            <div className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${TONE[card.tone]}`}>{card.label}</div>
+            <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">{card.value}</p>
             <p className="mt-1 text-xs text-muted">{card.delta}</p>
           </article>
         ))}
@@ -57,25 +44,14 @@ export default function SchoolDashboardUiPreviewPage() {
       <div className="mt-6 grid gap-4 xl:grid-cols-3">
         <section className="rounded-xl border border-line bg-paper-elevated p-5 xl:col-span-2">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">
-              Revenue statistics
-            </h2>
-            <p className="text-xs text-muted">
-              Total fee vs collected (preview)
-            </p>
+            <h2 className="text-sm font-semibold text-ink">Revenue statistics</h2>
+            <p className="text-xs text-muted">Total fee vs collected (preview)</p>
           </div>
           <div className="mt-6 flex h-48 items-end gap-2">
             {previewFeeBars.map((bar) => (
-              <div
-                key={bar.month}
-                className="flex flex-1 flex-col items-center gap-1"
-              >
+              <div key={bar.month} className="flex flex-1 flex-col items-center gap-1">
                 <div className="flex h-40 w-full flex-col justify-end gap-0.5">
-                  <div
-                    className="w-full rounded-t bg-teal/80"
-                    style={{ height: `${bar.total}%` }}
-                    title={`Total ${bar.total}`}
-                  />
+                  <div className="w-full rounded-t bg-teal/80" style={{ height: `${bar.total}%` }} title={`Total ${bar.total}`} />
                   <div
                     className="w-full rounded-b bg-orange-400"
                     style={{ height: `${bar.collected * 0.45}%` }}
@@ -106,10 +82,7 @@ export default function SchoolDashboardUiPreviewPage() {
                   <span className="font-medium text-ink">{row.pct}%</span>
                 </div>
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-line/70">
-                  <div
-                    className={`h-full rounded-full ${row.color}`}
-                    style={{ width: `${row.pct}%` }}
-                  />
+                  <div className={`h-full rounded-full ${row.color}`} style={{ width: `${row.pct}%` }} />
                 </div>
               </div>
             ))}
@@ -126,14 +99,7 @@ export default function SchoolDashboardUiPreviewPage() {
               <span key={d}>{d}</span>
             ))}
             {Array.from({ length: 31 }, (_, i) => (
-              <span
-                key={i}
-                className={
-                  [12, 14, 18].includes(i + 1)
-                    ? "rounded bg-teal/15 py-1 font-medium text-teal"
-                    : "py-1"
-                }
-              >
+              <span key={i} className={[12, 14, 18].includes(i + 1) ? "rounded bg-teal/15 py-1 font-medium text-teal" : "py-1"}>
                 {i + 1}
               </span>
             ))}
@@ -172,9 +138,7 @@ export default function SchoolDashboardUiPreviewPage() {
                 <p className="text-xs text-muted">
                   {req.role} · {req.days}
                 </p>
-                <p className="mt-0.5 text-xs text-muted">
-                  Applied {req.applied}
-                </p>
+                <p className="mt-0.5 text-xs text-muted">Applied {req.applied}</p>
               </li>
             ))}
           </ul>
@@ -202,26 +166,18 @@ export default function SchoolDashboardUiPreviewPage() {
         <section className="rounded-xl border border-line bg-paper-elevated p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-ink">Top teachers</h2>
-            <Link
-              href="/ui-preview/school/teachers"
-              className="text-xs text-teal no-underline hover:underline"
-            >
+            <Link href="/ui-preview/school/teachers" className="text-xs text-teal no-underline hover:underline">
               View all
             </Link>
           </div>
           <ul className="mt-4 divide-y divide-line/70">
             {previewTopTeachers.map((t) => (
-              <li
-                key={t.email}
-                className="flex items-center justify-between gap-3 py-3 text-sm"
-              >
+              <li key={t.email} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div>
                   <p className="font-medium text-ink">{t.name}</p>
                   <p className="text-xs text-muted">{t.email}</p>
                 </div>
-                <span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">
-                  {t.subject}
-                </span>
+                <span className="rounded-full bg-teal/10 px-2.5 py-1 text-xs text-teal">{t.subject}</span>
               </li>
             ))}
           </ul>
@@ -230,19 +186,13 @@ export default function SchoolDashboardUiPreviewPage() {
         <section className="rounded-xl border border-line bg-paper-elevated p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-ink">Top students</h2>
-            <Link
-              href="/ui-preview/school/students"
-              className="text-xs text-teal no-underline hover:underline"
-            >
+            <Link href="/ui-preview/school/students" className="text-xs text-teal no-underline hover:underline">
               View all
             </Link>
           </div>
           <ul className="mt-4 divide-y divide-line/70">
             {previewTopStudents.map((s) => (
-              <li
-                key={s.name}
-                className="flex items-center justify-between gap-3 py-3 text-sm"
-              >
+              <li key={s.name} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div>
                   <p className="font-medium text-ink">{s.name}</p>
                   <p className="text-xs text-muted">{s.classLabel}</p>

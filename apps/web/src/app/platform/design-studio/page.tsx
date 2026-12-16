@@ -4,27 +4,16 @@ import { platformOperatorHasPermission } from "@/features/platform/operator/perm
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
 
 export default async function DesignStudioPage() {
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.marketing.read",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.marketing.read");
   const initial = await loadMarketingStudioSettings(supabase);
   const canManage = platformOperatorHasPermission("platform.marketing.manage");
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Marketing
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-        Design studio
-      </h1>
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Marketing</p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Design studio</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Brand kit, email and handout layouts with live print preview, editable
-        contact details, and playbook cards for sales and onboarding.
+        Brand kit, email and handout layouts with live print preview, editable contact details, and playbook cards for sales and onboarding.
       </p>
       <div className="mt-8 max-w-6xl">
         <MarketingStudioPanel initial={initial} canManage={canManage} />

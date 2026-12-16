@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateCampusBrandingOverrideInput,
-  validateOrganizationBrandingInput,
-} from "./validate";
+import { validateCampusBrandingOverrideInput, validateOrganizationBrandingInput } from "./validate";
 
 describe("validateOrganizationBrandingInput", () => {
   it("accepts contact and branding fields", () => {
@@ -24,14 +21,8 @@ describe("validateOrganizationBrandingInput", () => {
   });
 
   it("rejects invalid email, color, and logo schemes", () => {
-    assert.equal(
-      validateOrganizationBrandingInput({ contactEmail: "bad" }).ok,
-      false,
-    );
-    assert.equal(
-      validateOrganizationBrandingInput({ brandPrimaryColor: "teal" }).ok,
-      false,
-    );
+    assert.equal(validateOrganizationBrandingInput({ contactEmail: "bad" }).ok, false);
+    assert.equal(validateOrganizationBrandingInput({ brandPrimaryColor: "teal" }).ok, false);
     assert.equal(
       validateOrganizationBrandingInput({
         brandLogoUrl: "http://insecure.example.test/logo.png",

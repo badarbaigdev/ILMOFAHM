@@ -4,16 +4,9 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { SchoolImagePicker } from "@/features/schools/media/image-picker";
-import {
-  type SchoolStudentActionState,
-  updateSchoolStudentAction,
-} from "@/features/schools/students/actions";
+import { type SchoolStudentActionState, updateSchoolStudentAction } from "@/features/schools/students/actions";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
-import {
-  PersonAvatar,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonAvatar, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: SchoolStudentActionState = { error: null, success: null };
 
@@ -34,18 +27,8 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolStudentProfilePanel({
-  schoolId,
-  student,
-  classLabel,
-  enrolmentStatus,
-  guardians,
-  canManage,
-}: Props) {
-  const [state, action, pending] = useActionState(
-    updateSchoolStudentAction,
-    initial,
-  );
+export function SchoolStudentProfilePanel({ schoolId, student, classLabel, enrolmentStatus, guardians, canManage }: Props) {
+  const [state, action, pending] = useActionState(updateSchoolStudentAction, initial);
   const fullName = `${student.firstName} ${student.lastName}`;
   const schoolQuery = `school=${encodeURIComponent(schoolId)}`;
   const idCardHref = `/school/students/${student.id}/id-card?${schoolQuery}`;
@@ -54,24 +37,14 @@ export function SchoolStudentProfilePanel({
     <div className="space-y-8">
       <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
-          <PersonAvatar
-            name={fullName}
-            photoUrl={student.photoUrl}
-            size="lg"
-            className="!h-20 !w-20 !rounded-2xl"
-          />
+          <PersonAvatar name={fullName} photoUrl={student.photoUrl} size="lg" className="!h-20 !w-20 !rounded-2xl" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">
-                {fullName}
-              </h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">{fullName}</h1>
               <StatusBadge status={student.status} />
             </div>
             <p className="mt-1 text-sm text-muted">
-              Admission{" "}
-              <span className="font-medium text-teal">
-                {student.studentNumber}
-              </span>
+              Admission <span className="font-medium text-teal">{student.studentNumber}</span>
               {classLabel !== "—" ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -86,10 +59,7 @@ export function SchoolStudentProfilePanel({
               >
                 Print ID card
               </Link>
-              <Link
-                href={`/school/students?${schoolQuery}`}
-                className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink"
-              >
+              <Link href={`/school/students?${schoolQuery}`} className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink">
                 Back to directory
               </Link>
             </div>
@@ -101,29 +71,15 @@ export function SchoolStudentProfilePanel({
         <ProfileSection title="Personal">
           <DlRow label="First name" value={student.firstName} />
           <DlRow label="Last name" value={student.lastName} />
-          <DlRow
-            label="Date of birth"
-            value={formatListDate(student.dateOfBirth)}
-          />
-          <DlRow
-            label="Gender"
-            value={student.gender ? capitalize(student.gender) : "—"}
-          />
+          <DlRow label="Date of birth" value={formatListDate(student.dateOfBirth)} />
+          <DlRow label="Gender" value={student.gender ? capitalize(student.gender) : "—"} />
         </ProfileSection>
 
         <ProfileSection title="Academic">
           <DlRow label="Admission number" value={student.studentNumber} />
           <DlRow label="Class / section" value={classLabel} />
-          <DlRow
-            label="Enrolment"
-            value={
-              enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"
-            }
-          />
-          <DlRow
-            label="Status"
-            value={<StatusBadge status={student.status} />}
-          />
+          <DlRow label="Enrolment" value={enrolmentStatus ? capitalize(enrolmentStatus) : "Not enrolled"} />
+          <DlRow label="Status" value={<StatusBadge status={student.status} />} />
         </ProfileSection>
       </div>
 
@@ -133,19 +89,14 @@ export function SchoolStudentProfilePanel({
         ) : (
           <ul className="divide-y divide-line/70">
             {guardians.map((g) => (
-              <li
-                key={g.guardianId}
-                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-              >
+              <li key={g.guardianId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <Link
                   href={`/school/guardians/${g.guardianId}?${schoolQuery}`}
                   className="flex min-w-0 items-center gap-2.5 no-underline hover:opacity-90"
                 >
                   <PersonAvatar name={g.name} photoUrl={g.photoUrl} />
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-teal">
-                      {g.name}
-                    </span>
+                    <span className="block truncate font-medium text-teal">{g.name}</span>
                     <span className="block text-xs text-muted capitalize">
                       {g.relationship}
                       {g.isPrimary ? " · primary" : ""}
@@ -159,19 +110,11 @@ export function SchoolStudentProfilePanel({
       </ProfileSection>
 
       {canManage ? (
-        <section
-          aria-labelledby="edit-student-heading"
-          className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6"
-        >
-          <h2
-            id="edit-student-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+        <section aria-labelledby="edit-student-heading" className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
+          <h2 id="edit-student-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Edit profile
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Update student details and optional photo.
-          </p>
+          <p className="mt-1 text-sm text-muted">Update student details and optional photo.</p>
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="student_id" value={student.id} />
@@ -184,36 +127,13 @@ export function SchoolStudentProfilePanel({
               label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Student number"
-                name="student_number"
-                defaultValue={student.studentNumber}
-                required
-              />
-              <Field
-                label="Date of birth"
-                name="date_of_birth"
-                type="date"
-                defaultValue={student.dateOfBirth ?? ""}
-              />
-              <Field
-                label="First name"
-                name="first_name"
-                defaultValue={student.firstName}
-                required
-              />
-              <Field
-                label="Last name"
-                name="last_name"
-                defaultValue={student.lastName}
-                required
-              />
+              <Field label="Student number" name="student_number" defaultValue={student.studentNumber} required />
+              <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={student.dateOfBirth ?? ""} />
+              <Field label="First name" name="first_name" defaultValue={student.firstName} required />
+              <Field label="Last name" name="last_name" defaultValue={student.lastName} required />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="student-gender"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="student-gender" className="block text-sm font-medium text-ink">
                 Gender
               </label>
               <select
@@ -239,11 +159,7 @@ export function SchoolStudentProfilePanel({
                 {state.success}
               </p>
             ) : null}
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
               {pending ? "Saving…" : "Save profile"}
             </button>
           </form>
@@ -253,18 +169,10 @@ export function SchoolStudentProfilePanel({
   );
 }
 
-function ProfileSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function ProfileSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
-      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">{title}</h2>
       <div className="mt-4 space-y-3">{children}</div>
     </section>
   );

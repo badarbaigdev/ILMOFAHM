@@ -3,43 +3,34 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateGradeInput,
-  validateSectionInput,
-  validateSubjectInput,
-} from "@/features/academic/school/validate";
-import {
-  validateAcademicTermInput,
-  validateAcademicYearInput,
-} from "@/features/academic/years/validate";
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { validateGradeInput, validateSectionInput, validateSubjectInput } from "@/features/academic/school/validate";
+import { validateAcademicTermInput, validateAcademicYearInput } from "@/features/academic/years/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import {
   defaultAcademicYearBounds,
   isLahoreStandardStructureComplete,
   LAHORE_STANDARD_DEFAULT_SECTION,
   LAHORE_STANDARD_GRADES,
 } from "@/features/schools/academic/starter-defaults";
-import {
-  listSchoolAcademicYears,
-  listSchoolGrades,
-  listSchoolSections,
-} from "@/features/schools/academic/queries";
+import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
+export type SchoolAcademicSectionCreated = {
+  gradeId: string;
+  gradeName: string;
+  sectionName: string;
+};
+
 export type SchoolAcademicActionState = {
   error: string | null;
   success: string | null;
+  sectionCreated?: SchoolAcademicSectionCreated | null;
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateAcademic(schoolId: string) {
@@ -51,10 +42,7 @@ function revalidateAcademic(schoolId: string) {
 
 function schoolWorkflowRpcError(message: string | undefined): string | null {
   if (!message) return null;
-  if (
-    message.includes("school or mixed") ||
-    message.includes("Students require")
-  ) {
+  if (message.includes("school or mixed") || message.includes("Students require")) {
     return (
       "This school type cannot use classes yet. If you registered as an academy, " +
       "contact ILMOFAHM support to enable classes for your school, then try again."
@@ -63,17 +51,8 @@ function schoolWorkflowRpcError(message: string | undefined): string | null {
   return null;
 }
 
-async function authorizeSchoolClassStructure(
-  supabase: SupabaseClient,
-  userId: string,
-  schoolId: string,
-) {
-  await authorizeSchool(
-    supabase,
-    userId,
-    schoolId,
-    "academic.structure.manage",
-  );
+async function authorizeSchoolClassStructure(supabase: SupabaseClient, userId: string, schoolId: string) {
+  await authorizeSchool(supabase, userId, schoolId, "academic.structure.manage");
 }
 
 async function requireUser(schoolId: string) {
@@ -82,17 +61,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/academic?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/academic?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolAcademicYearAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function createSchoolAcademicYearAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -151,10 +125,7 @@ export async function createSchoolAcademicYearAction(
   return { error: null, success: "Academic year created." };
 }
 
-export async function updateSchoolAcademicYearAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function updateSchoolAcademicYearAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const academicYearId = String(formData.get("academic_year_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(academicYearId)) {
@@ -214,10 +185,7 @@ export async function updateSchoolAcademicYearAction(
   return { error: null, success: "Academic year updated." };
 }
 
-export async function createSchoolAcademicTermAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function createSchoolAcademicTermAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const academicYearId = String(formData.get("academic_year_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(academicYearId)) {
@@ -281,10 +249,7 @@ export async function createSchoolAcademicTermAction(
   return { error: null, success: "Term created." };
 }
 
-export async function createSchoolGradeAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function createSchoolGradeAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -334,10 +299,7 @@ export async function createSchoolGradeAction(
   return { error: null, success: "Grade created." };
 }
 
-export async function createSchoolSectionAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function createSchoolSectionAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const gradeId = String(formData.get("grade_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(gradeId)) {
@@ -373,28 +335,38 @@ export async function createSchoolSectionAction(
       return {
         error: "You are not allowed to manage sections.",
         success: null,
+        sectionCreated: null,
       };
     }
     if (error.code === "23505") {
       return {
         error: "A section with that name already exists for this grade.",
         success: null,
+        sectionCreated: null,
       };
     }
     return {
       error: error.message || "Could not create section.",
       success: null,
+      sectionCreated: null,
     };
   }
 
+  const { data: gradeRow } = await supabase.from("school_grades").select("name").eq("id", gradeId).eq("school_id", schoolId).maybeSingle();
+
   revalidateAcademic(schoolId);
-  return { error: null, success: "Section created." };
+  return {
+    error: null,
+    success: null,
+    sectionCreated: {
+      gradeId,
+      gradeName: String(gradeRow?.name ?? "this class"),
+      sectionName: validated.value.name,
+    },
+  };
 }
 
-export async function createSchoolSubjectAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function createSchoolSubjectAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -453,10 +425,7 @@ export async function createSchoolSubjectAction(
   return { error: null, success: "Subject created." };
 }
 
-export async function archiveSchoolGradeAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function archiveSchoolGradeAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const gradeId = String(formData.get("grade_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(gradeId)) {
@@ -491,10 +460,7 @@ export async function archiveSchoolGradeAction(
   return { error: null, success: "Grade archived." };
 }
 
-export async function updateSchoolGradeAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function updateSchoolGradeAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const gradeId = String(formData.get("grade_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(gradeId)) {
@@ -541,10 +507,7 @@ export async function updateSchoolGradeAction(
   return { error: null, success: "Grade updated." };
 }
 
-export async function updateSchoolSectionAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function updateSchoolSectionAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const sectionId = String(formData.get("section_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(sectionId)) {
@@ -598,10 +561,7 @@ export async function updateSchoolSectionAction(
   return { error: null, success: "Section updated." };
 }
 
-export async function archiveSchoolSectionAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function archiveSchoolSectionAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const sectionId = String(formData.get("section_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(sectionId)) {
@@ -639,10 +599,7 @@ export async function archiveSchoolSectionAction(
   return { error: null, success: "Section archived." };
 }
 
-export async function seedSchoolAcademicStarterAction(
-  _prev: SchoolAcademicActionState,
-  formData: FormData,
-): Promise<SchoolAcademicActionState> {
+export async function seedSchoolAcademicStarterAction(_prev: SchoolAcademicActionState, formData: FormData): Promise<SchoolAcademicActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -677,8 +634,7 @@ export async function seedSchoolAcademicStarterAction(
   if (years.length > 0 && isLahoreStandardStructureComplete(grades, sections)) {
     return {
       error: null,
-      success:
-        "Standard Lahore classes are already set up (Playgroup–Class 10, Section A). Enrol students when ready.",
+      success: "Standard Lahore classes are already set up (Playgroup–Class 10, Section A). Enrol students when ready.",
     };
   }
 
@@ -706,9 +662,7 @@ export async function seedSchoolAcademicStarterAction(
   let sectionsCreated = 0;
 
   for (const def of LAHORE_STANDARD_GRADES) {
-    let grade = grades.find(
-      (g) => g.status === "active" && g.name === def.name,
-    );
+    let grade = grades.find((g) => g.status === "active" && g.name === def.name);
     if (!grade) {
       const { data, error } = await supabase.rpc("create_school_grade", {
         p_school_id: schoolId,
@@ -732,9 +686,7 @@ export async function seedSchoolAcademicStarterAction(
         const row = Array.isArray(data) ? data[0] : data;
         const gradeId = (row as { grade_id?: string } | undefined)?.grade_id;
         grades = await listSchoolGrades(supabase, schoolId);
-        grade =
-          grades.find((g) => g.id === gradeId) ??
-          grades.find((g) => g.name === def.name);
+        grade = grades.find((g) => g.id === gradeId) ?? grades.find((g) => g.name === def.name);
       }
     }
 
@@ -745,12 +697,7 @@ export async function seedSchoolAcademicStarterAction(
       };
     }
 
-    const hasSectionA = sections.some(
-      (s) =>
-        s.gradeId === grade!.id &&
-        s.status === "active" &&
-        s.name === LAHORE_STANDARD_DEFAULT_SECTION,
-    );
+    const hasSectionA = sections.some((s) => s.gradeId === grade!.id && s.status === "active" && s.name === LAHORE_STANDARD_DEFAULT_SECTION);
     if (!hasSectionA) {
       const { error } = await supabase.rpc("create_school_section", {
         p_grade_id: grade.id,
@@ -760,10 +707,7 @@ export async function seedSchoolAcademicStarterAction(
       if (error) {
         const workflow = schoolWorkflowRpcError(error.message);
         return {
-          error:
-            workflow ??
-            error.message ??
-            `Could not create Section ${LAHORE_STANDARD_DEFAULT_SECTION} for ${def.name}.`,
+          error: workflow ?? error.message ?? `Could not create Section ${LAHORE_STANDARD_DEFAULT_SECTION} for ${def.name}.`,
           success: null,
         };
       }

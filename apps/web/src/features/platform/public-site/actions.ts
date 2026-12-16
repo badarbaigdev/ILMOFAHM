@@ -54,10 +54,7 @@ function boolField(formData: FormData, key: string): boolean | null {
   return value === "true" || value === "on" || value === "1";
 }
 
-export async function reviewSchoolListingAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function reviewSchoolListingAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const decision = String(formData.get("decision") ?? "").trim();
 
@@ -84,17 +81,11 @@ export async function reviewSchoolListingAction(
   revalidatePublicSite();
   return {
     error: null,
-    success:
-      decision === "approve"
-        ? "Listing approved and published."
-        : "Listing rejected.",
+    success: decision === "approve" ? "Listing approved and published." : "Listing rejected.",
   };
 }
 
-export async function updateSchoolDisplayAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function updateSchoolDisplayAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!schoolId) {
     return { error: "School is required.", success: null };
@@ -106,9 +97,7 @@ export async function updateSchoolDisplayAction(
     p_is_public_visible: boolField(formData, "is_public_visible"),
     p_show_logo: boolField(formData, "show_logo"),
     p_include_in_showcase: boolField(formData, "include_in_showcase"),
-    p_showcase_sort_order: formData.has("showcase_sort_order")
-      ? Number(formData.get("showcase_sort_order"))
-      : null,
+    p_showcase_sort_order: formData.has("showcase_sort_order") ? Number(formData.get("showcase_sort_order")) : null,
   });
 
   if (error) {
@@ -122,10 +111,7 @@ export async function updateSchoolDisplayAction(
   return { error: null, success: "School display updated." };
 }
 
-export async function bulkSchoolDisplayAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function bulkSchoolDisplayAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const ids = String(formData.get("school_ids") ?? "")
     .split(",")
     .map((id) => id.trim())
@@ -153,10 +139,7 @@ export async function bulkSchoolDisplayAction(
   return { error: null, success: `Updated ${ids.length} school(s).` };
 }
 
-export async function moderateReviewAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function moderateReviewAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const reviewId = String(formData.get("review_id") ?? "").trim();
   const status = String(formData.get("moderation_status") ?? "").trim();
 
@@ -169,8 +152,7 @@ export async function moderateReviewAction(
     p_review_id: reviewId,
     p_moderation_status: status,
     p_is_publicly_visible: boolField(formData, "is_publicly_visible"),
-    p_moderator_notes:
-      String(formData.get("moderator_notes") ?? "").trim() || null,
+    p_moderator_notes: String(formData.get("moderator_notes") ?? "").trim() || null,
     p_body: String(formData.get("body") ?? "").trim() || null,
   });
 
@@ -185,10 +167,7 @@ export async function moderateReviewAction(
   return { error: null, success: "Review updated." };
 }
 
-export async function saveNotificationAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function saveNotificationAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const { supabase } = await requireManager();
   const id = String(formData.get("id") ?? "").trim() || null;
 
@@ -217,10 +196,7 @@ export async function saveNotificationAction(
   return { error: null, success: "Notification saved." };
 }
 
-export async function deleteNotificationAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function deleteNotificationAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const id = String(formData.get("id") ?? "").trim();
   if (!id) {
     return { error: "Notification id is required.", success: null };
@@ -242,10 +218,7 @@ export async function deleteNotificationAction(
   return { error: null, success: "Notification deleted." };
 }
 
-export async function saveHeadlineAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function saveHeadlineAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const { supabase } = await requireManager();
   const id = String(formData.get("id") ?? "").trim() || null;
 
@@ -253,10 +226,8 @@ export async function saveHeadlineAction(
     p_id: id,
     p_title: String(formData.get("title") ?? ""),
     p_short_description: String(formData.get("short_description") ?? ""),
-    p_full_description:
-      String(formData.get("full_description") ?? "").trim() || null,
-    p_banner_image_url:
-      String(formData.get("banner_image_url") ?? "").trim() || null,
+    p_full_description: String(formData.get("full_description") ?? "").trim() || null,
+    p_banner_image_url: String(formData.get("banner_image_url") ?? "").trim() || null,
     p_publication_status: String(formData.get("publication_status") ?? "draft"),
     p_is_active: boolField(formData, "is_active") ?? false,
     p_starts_at: String(formData.get("starts_at") ?? "").trim() || null,
@@ -276,10 +247,7 @@ export async function saveHeadlineAction(
   return { error: null, success: "Headline saved." };
 }
 
-export async function deleteHeadlineAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function deleteHeadlineAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const id = String(formData.get("id") ?? "").trim();
   if (!id) {
     return { error: "Headline id is required.", success: null };
@@ -301,10 +269,7 @@ export async function deleteHeadlineAction(
   return { error: null, success: "Headline deleted." };
 }
 
-export async function updateSectionAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function updateSectionAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const sectionKey = String(formData.get("section_key") ?? "").trim();
   if (!sectionKey) {
     return { error: "Section is required.", success: null };
@@ -314,9 +279,7 @@ export async function updateSectionAction(
   const { error } = await supabase.rpc("update_public_site_section", {
     p_section_key: sectionKey,
     p_is_enabled: boolField(formData, "is_enabled"),
-    p_sort_order: formData.has("sort_order")
-      ? Number(formData.get("sort_order"))
-      : null,
+    p_sort_order: formData.has("sort_order") ? Number(formData.get("sort_order")) : null,
     p_title: String(formData.get("title") ?? "").trim() || null,
     p_description: String(formData.get("description") ?? "").trim() || null,
   });
@@ -332,26 +295,17 @@ export async function updateSectionAction(
   return { error: null, success: "Section updated." };
 }
 
-export async function updateSettingsAction(
-  _prev: PublicSiteActionState,
-  formData: FormData,
-): Promise<PublicSiteActionState> {
+export async function updateSettingsAction(_prev: PublicSiteActionState, formData: FormData): Promise<PublicSiteActionState> {
   const { supabase } = await requireManager();
   const { error } = await supabase.rpc("update_public_site_settings", {
     p_showcase_enabled: boolField(formData, "showcase_enabled"),
     p_reviews_enabled: boolField(formData, "reviews_enabled"),
     p_notifications_enabled: boolField(formData, "notifications_enabled"),
     p_headlines_enabled: boolField(formData, "headlines_enabled"),
-    p_max_schools_showcase: formData.has("max_schools_showcase")
-      ? Number(formData.get("max_schools_showcase"))
-      : null,
-    p_max_reviews_home: formData.has("max_reviews_home")
-      ? Number(formData.get("max_reviews_home"))
-      : null,
+    p_max_schools_showcase: formData.has("max_schools_showcase") ? Number(formData.get("max_schools_showcase")) : null,
+    p_max_reviews_home: formData.has("max_reviews_home") ? Number(formData.get("max_reviews_home")) : null,
     p_slider_autoplay: boolField(formData, "slider_autoplay"),
-    p_slider_interval_ms: formData.has("slider_interval_ms")
-      ? Number(formData.get("slider_interval_ms"))
-      : null,
+    p_slider_interval_ms: formData.has("slider_interval_ms") ? Number(formData.get("slider_interval_ms")) : null,
   });
 
   if (error) {

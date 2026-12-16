@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateHolidayInput,
-  validateLocaleSettingsInput,
-} from "@/features/institution/calendar/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { validateHolidayInput, validateLocaleSettingsInput } from "@/features/institution/calendar/validate";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type CalendarActionState = {
@@ -20,9 +13,7 @@ export type CalendarActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -37,10 +28,7 @@ async function requireSignedIn() {
   return { supabase, user };
 }
 
-export async function updateLocaleSettingsAction(
-  _prev: CalendarActionState,
-  formData: FormData,
-): Promise<CalendarActionState> {
+export async function updateLocaleSettingsAction(_prev: CalendarActionState, formData: FormData): Promise<CalendarActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -63,10 +51,7 @@ export async function updateLocaleSettingsAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "organization.update" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "organization.update" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -74,15 +59,12 @@ export async function updateLocaleSettingsAction(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "update_organization_locale_settings",
-    {
-      p_organization_id: organizationId,
-      p_timezone: validated.value.timezone,
-      p_locale: validated.value.locale,
-      p_working_days: validated.value.workingDays,
-    },
-  );
+  const { data, error } = await supabase.rpc("update_organization_locale_settings", {
+    p_organization_id: organizationId,
+    p_timezone: validated.value.timezone,
+    p_locale: validated.value.locale,
+    p_working_days: validated.value.workingDays,
+  });
 
   if (error) {
     if (error.message?.includes("Not authorized")) {
@@ -120,10 +102,7 @@ export async function updateLocaleSettingsAction(
   return { error: null, success: "Locale and calendar settings saved." };
 }
 
-export async function createHolidayAction(
-  _prev: CalendarActionState,
-  formData: FormData,
-): Promise<CalendarActionState> {
+export async function createHolidayAction(_prev: CalendarActionState, formData: FormData): Promise<CalendarActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -140,10 +119,7 @@ export async function createHolidayAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "organization.update" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "organization.update" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -164,10 +140,7 @@ export async function createHolidayAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("organization_holidays_org_date_unique")
-    ) {
+    if (error.code === "23505" || error.message?.includes("organization_holidays_org_date_unique")) {
       return {
         error: "A holiday already exists on that date.",
         success: null,
@@ -193,10 +166,7 @@ export async function createHolidayAction(
   return { error: null, success: "Holiday added." };
 }
 
-export async function deleteHolidayAction(
-  _prev: CalendarActionState,
-  formData: FormData,
-): Promise<CalendarActionState> {
+export async function deleteHolidayAction(_prev: CalendarActionState, formData: FormData): Promise<CalendarActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const holidayId = String(formData.get("holiday_id") ?? "").trim();
 
@@ -207,10 +177,7 @@ export async function deleteHolidayAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "organization.update" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "organization.update" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };

@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  listOwnerLoginEmailCandidates,
-  recommendedOwnerLoginLabel,
-} from "./owner-login-email-candidates";
+import { listOwnerLoginEmailCandidates, recommendedOwnerLoginLabel } from "./owner-login-email-candidates";
 
 describe("owner login email candidates", () => {
   it("lists four system addresses for a slug", () => {
@@ -12,12 +9,7 @@ describe("owner login email candidates", () => {
     assert.equal(list.length, 4);
     assert.deepEqual(
       list.map((c) => c.email),
-      [
-        "allied.school@ilmofahm.com",
-        "allied.academy@ilmofahm.com",
-        "allied.campus@ilmofahm.com",
-        "allied.institute@ilmofahm.com",
-      ],
+      ["allied.school@ilmofahm.com", "allied.academy@ilmofahm.com", "allied.campus@ilmofahm.com", "allied.institute@ilmofahm.com"],
     );
   });
 

@@ -5,13 +5,9 @@ export type OrganizationProfileInput = {
   institutionType: InstitutionType;
 };
 
-export type OrganizationProfileValidation =
-  { ok: true; value: OrganizationProfileInput } | { ok: false; error: string };
+export type OrganizationProfileValidation = { ok: true; value: OrganizationProfileInput } | { ok: false; error: string };
 
-export function validateOrganizationProfileInput(input: {
-  name: string;
-  institutionType: string;
-}): OrganizationProfileValidation {
+export function validateOrganizationProfileInput(input: { name: string; institutionType: string }): OrganizationProfileValidation {
   const name = input.name.trim();
   const institutionType = input.institutionType.trim();
 

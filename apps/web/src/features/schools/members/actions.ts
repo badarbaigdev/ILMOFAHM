@@ -5,10 +5,7 @@ import { redirect } from "next/navigation";
 
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
 import { buildSchoolInviteAcceptUrl } from "@/features/auth/paths";
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { isSchoolInviteRole } from "@/features/schools/permissions";
 import { getServerEnv } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -22,9 +19,7 @@ export type SchoolMembershipActionState = {
 const MEMBERSHIP_STATUSES = new Set(["active", "suspended", "revoked"]);
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateMembers(schoolId: string) {
@@ -39,17 +34,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/members?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/members?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolInvitationAction(
-  _prev: SchoolMembershipActionState,
-  formData: FormData,
-): Promise<SchoolMembershipActionState> {
+export async function createSchoolInvitationAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const email = String(formData.get("email") ?? "")
     .trim()
@@ -98,10 +88,7 @@ export async function createSchoolInvitationAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("school_invitations_pending_email_unique")
-    ) {
+    if (error.code === "23505" || error.message?.includes("school_invitations_pending_email_unique")) {
       return {
         error: "A pending invitation already exists for that email.",
         success: null,
@@ -130,16 +117,12 @@ export async function createSchoolInvitationAction(
   revalidateMembers(schoolId);
   return {
     error: null,
-    success:
-      "Invitation created. Share the link with the invitee (shown once). Email delivery is not wired yet.",
+    success: "Invitation created. Share the link with the invitee (shown once). Email delivery is not wired yet.",
     inviteUrl,
   };
 }
 
-export async function revokeSchoolInvitationAction(
-  _prev: SchoolMembershipActionState,
-  formData: FormData,
-): Promise<SchoolMembershipActionState> {
+export async function revokeSchoolInvitationAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {
   const invitationId = String(formData.get("invitation_id") ?? "").trim();
   const schoolId = String(formData.get("school_id") ?? "").trim();
 
@@ -169,10 +152,7 @@ export async function revokeSchoolInvitationAction(
   return { error: null, success: "Invitation revoked." };
 }
 
-export async function setSchoolMembershipStatusAction(
-  _prev: SchoolMembershipActionState,
-  formData: FormData,
-): Promise<SchoolMembershipActionState> {
+export async function setSchoolMembershipStatusAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {
   const membershipId = String(formData.get("membership_id") ?? "").trim();
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
@@ -186,12 +166,7 @@ export async function setSchoolMembershipStatusAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "membership.manage_status",
-    );
+    await authorizeSchool(supabase, user.id, schoolId, "membership.manage_status");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -224,10 +199,7 @@ export async function setSchoolMembershipStatusAction(
   return { error: null, success: "Membership status updated." };
 }
 
-export async function setSchoolMembershipRoleAction(
-  _prev: SchoolMembershipActionState,
-  formData: FormData,
-): Promise<SchoolMembershipActionState> {
+export async function setSchoolMembershipRoleAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {
   const membershipId = String(formData.get("membership_id") ?? "").trim();
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const role = String(formData.get("role") ?? "").trim();
@@ -244,12 +216,7 @@ export async function setSchoolMembershipRoleAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "membership.manage_role",
-    );
+    await authorizeSchool(supabase, user.id, schoolId, "membership.manage_role");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -287,12 +254,7 @@ export async function requestSchoolStaffPasswordRecoveryAction(
   const membershipId = String(formData.get("membership_id") ?? "").trim();
   const reason = String(formData.get("reason") ?? "").trim();
 
-  if (
-    !schoolId ||
-    !isUuid(schoolId) ||
-    !membershipId ||
-    !isUuid(membershipId)
-  ) {
+  if (!schoolId || !isUuid(schoolId) || !membershipId || !isUuid(membershipId)) {
     return { error: "Invalid school or member.", success: null };
   }
   if (reason.length < 8) {
@@ -304,12 +266,7 @@ export async function requestSchoolStaffPasswordRecoveryAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      schoolId,
-      "membership.manage_status",
-    );
+    await authorizeSchool(supabase, user.id, schoolId, "membership.manage_status");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -317,13 +274,10 @@ export async function requestSchoolStaffPasswordRecoveryAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc(
-    "request_school_staff_password_recovery",
-    {
-      p_membership_id: membershipId,
-      p_reason: reason,
-    },
-  );
+  const { error } = await supabase.rpc("request_school_staff_password_recovery", {
+    p_membership_id: membershipId,
+    p_reason: reason,
+  });
 
   if (error) {
     return {
@@ -335,7 +289,6 @@ export async function requestSchoolStaffPasswordRecoveryAction(
   revalidateMembers(schoolId);
   return {
     error: null,
-    success:
-      "Password recovery request submitted. Our team will review it shortly.",
+    success: "Password recovery request submitted. Our team will review it shortly.",
   };
 }

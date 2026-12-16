@@ -13,9 +13,7 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function TeacherDetailsUiPreviewPage({
-  params,
-}: PageProps) {
+export default async function TeacherDetailsUiPreviewPage({ params }: PageProps) {
   assertUiPreviewAllowed();
   const { id } = await params;
   const teacher = getPreviewTeacher(id);
@@ -27,10 +25,7 @@ export default async function TeacherDetailsUiPreviewPage({
       title="Teacher details"
       breadcrumbs={["Dashboard", "Teacher", "Teacher details"]}
       actions={
-        <button
-          type="button"
-          className="rounded-md border border-line px-3 py-2 text-sm text-ink"
-        >
+        <button type="button" className="rounded-md border border-line px-3 py-2 text-sm text-ink">
           Login details
         </button>
       }
@@ -38,10 +33,7 @@ export default async function TeacherDetailsUiPreviewPage({
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="rounded-xl border border-line bg-paper-elevated p-5 lg:col-span-1">
           <div className="flex flex-col items-start gap-3">
-            <div
-              aria-hidden
-              className="flex h-24 w-24 items-center justify-center rounded-full bg-teal/15 text-2xl font-semibold text-teal"
-            >
+            <div aria-hidden className="flex h-24 w-24 items-center justify-center rounded-full bg-teal/15 text-2xl font-semibold text-teal">
               {teacher.firstName[0]}
               {teacher.lastName[0]}
             </div>
@@ -53,16 +45,10 @@ export default async function TeacherDetailsUiPreviewPage({
               <p className="text-sm text-muted">{teacher.subject}</p>
             </div>
             <div className="flex gap-2">
-              <button
-                type="button"
-                className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700"
-              >
+              <button type="button" className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700">
                 Suspend
               </button>
-              <button
-                type="button"
-                className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white"
-              >
+              <button type="button" className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white">
                 Edit
               </button>
             </div>
@@ -72,9 +58,7 @@ export default async function TeacherDetailsUiPreviewPage({
         <section className="rounded-xl border border-line bg-paper-elevated p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-ink">Personal info</h3>
-            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
-              Active
-            </span>
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">Active</span>
           </div>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
             {[
@@ -97,25 +81,11 @@ export default async function TeacherDetailsUiPreviewPage({
         </section>
       </div>
 
-      <nav
-        aria-label="Teacher sections"
-        className="mt-4 flex flex-wrap gap-1 border-b border-line"
-      >
-        {[
-          "Teacher details",
-          "Class timetable",
-          "Attendance",
-          "Leave",
-          "Payroll",
-          "Library",
-        ].map((tab) => (
+      <nav aria-label="Teacher sections" className="mt-4 flex flex-wrap gap-1 border-b border-line">
+        {["Teacher details", "Class timetable", "Attendance", "Leave", "Payroll", "Library"].map((tab) => (
           <span
             key={tab}
-            className={
-              tab === "Teacher details"
-                ? "border-b-2 border-teal px-3 py-2 text-sm font-medium text-teal"
-                : "px-3 py-2 text-sm text-muted"
-            }
+            className={tab === "Teacher details" ? "border-b-2 border-teal px-3 py-2 text-sm font-medium text-teal" : "px-3 py-2 text-sm text-muted"}
           >
             {tab}
           </span>
@@ -143,18 +113,14 @@ export default async function TeacherDetailsUiPreviewPage({
         </section>
 
         <section className="rounded-xl border border-line bg-paper-elevated p-5">
-          <h3 className="text-sm font-semibold text-ink">
-            Previous school & address
-          </h3>
+          <h3 className="text-sm font-semibold text-ink">Previous school & address</h3>
           <dl className="mt-4 space-y-3 text-sm">
             <div>
               <dt className="text-xs text-muted uppercase">Current address</dt>
               <dd className="mt-1 text-ink">{teacher.address}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted uppercase">
-                Permanent address
-              </dt>
+              <dt className="text-xs text-muted uppercase">Permanent address</dt>
               <dd className="mt-1 text-ink">{teacher.permanentAddress}</dd>
             </div>
           </dl>
@@ -183,10 +149,7 @@ export default async function TeacherDetailsUiPreviewPage({
           <h3 className="text-sm font-semibold text-ink">Description</h3>
           <p className="mt-3 text-sm text-muted">{teacher.bio}</p>
           <p className="mt-4 text-sm">
-            <Link
-              href="/ui-preview/school/teachers"
-              className="text-ink underline-offset-2 hover:underline"
-            >
+            <Link href="/ui-preview/school/teachers" className="text-ink underline-offset-2 hover:underline">
               ← Back to teacher list
             </Link>
           </p>

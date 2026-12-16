@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { parseStudentImportCsv } from "@/features/schools/students/import/parse-csv";
 import { resolveImportAcademicYearName } from "@/features/schools/students/import/resolve-academic-year-name";
 import { getFormDataUploadedFile } from "@/lib/form-data-file";
@@ -19,9 +16,7 @@ export type SchoolStudentImportActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateStudents(schoolId: string) {
@@ -36,9 +31,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/students?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/students?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -87,6 +80,8 @@ function mapRowToRpcPayload(
   },
   schoolYearNames: string[],
 ) {
+  const academicYear = row.academicYearName.trim();
+  const className = row.gradeName.trim();
   return {
     row_number: row.rowNumber,
     student_number: row.studentNumber,
@@ -94,12 +89,10 @@ function mapRowToRpcPayload(
     last_name: row.lastName,
     date_of_birth: row.dateOfBirth || null,
     gender: row.gender || null,
-    academic_year_name: row.academicYearName
-      ? resolveImportAcademicYearName(row.academicYearName, schoolYearNames) ||
-        null
-      : null,
-    grade_name: row.gradeName || null,
-    section_name: row.sectionName || null,
+    academic_year_name: academicYear ? resolveImportAcademicYearName(academicYear, schoolYearNames) || null : null,
+    class_name: className || null,
+    grade_name: className || null,
+    section_name: row.sectionName.trim() || null,
     guardian_first_name: row.guardianFirstName || null,
     guardian_last_name: row.guardianLastName || null,
     guardian_relationship: row.guardianRelationship || null,
@@ -164,14 +157,11 @@ export async function dryRunSchoolStudentImportAction(
     return { error: years.error, success: null, batchId: null };
   }
 
-  const { data, error } = await supabase.rpc(
-    "create_school_student_import_dry_run",
-    {
-      p_school_id: schoolId,
-      p_filename: filename.slice(0, 255),
-      p_rows: parsed.rows.map((row) => mapRowToRpcPayload(row, years.names)),
-    },
-  );
+  const { data, error } = await supabase.rpc("create_school_student_import_dry_run", {
+    p_school_id: schoolId,
+    p_filename: filename.slice(0, 255),
+    p_rows: parsed.rows.map((row) => mapRowToRpcPayload(row, years.names)),
+  });
 
   if (error) {
     return {
@@ -182,16 +172,11 @@ export async function dryRunSchoolStudentImportAction(
   }
 
   const result = Array.isArray(data) ? data[0] : data;
-  const batchId =
-    result && typeof result === "object" && "batch_id" in result
-      ? String((result as { batch_id: string }).batch_id)
-      : null;
+  const batchId = result && typeof result === "object" && "batch_id" in result ? String((result as { batch_id: string }).batch_id) : null;
 
   revalidateStudents(schoolId);
   if (batchId) {
-    redirect(
-      `/school/students?school=${encodeURIComponent(schoolId)}&section=import&import=${encodeURIComponent(batchId)}`,
-    );
+    redirect(`/school/students?school=${encodeURIComponent(schoolId)}&section=import&import=${encodeURIComponent(batchId)}`);
   }
 
   return {
@@ -221,10 +206,7 @@ export async function commitSchoolStudentImportAction(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "commit_school_student_import_batch",
-    { p_batch_id: batchId },
-  );
+  const { data, error } = await supabase.rpc("commit_school_student_import_batch", { p_batch_id: batchId });
   if (error) {
     return {
       error: error.message || "Could not commit import.",
@@ -235,9 +217,7 @@ export async function commitSchoolStudentImportAction(
 
   const result = Array.isArray(data) ? data[0] : data;
   const imported =
-    result && typeof result === "object" && "imported_count" in result
-      ? Number((result as { imported_count: number }).imported_count)
-      : 0;
+    result && typeof result === "object" && "imported_count" in result ? Number((result as { imported_count: number }).imported_count) : 0;
 
   revalidateStudents(schoolId);
   return {
@@ -319,10 +299,9 @@ export async function updateSchoolStudentImportRowAction(
     last_name: String(formData.get("last_name") ?? ""),
     date_of_birth: String(formData.get("date_of_birth") ?? ""),
     gender: String(formData.get("gender") ?? ""),
-    academic_year_name: academicYearRaw
-      ? resolveImportAcademicYearName(academicYearRaw, years.names)
-      : "",
-    grade_name: String(formData.get("grade_name") ?? ""),
+    academic_year_name: academicYearRaw ? resolveImportAcademicYearName(academicYearRaw, years.names) : "",
+    class_name: String(formData.get("class_name") ?? formData.get("grade_name") ?? ""),
+    grade_name: String(formData.get("class_name") ?? formData.get("grade_name") ?? ""),
     section_name: String(formData.get("section_name") ?? ""),
     guardian_first_name: String(formData.get("guardian_first_name") ?? ""),
     guardian_last_name: String(formData.get("guardian_last_name") ?? ""),
@@ -380,7 +359,5 @@ export async function deleteSchoolStudentImportBatchAction(
   }
 
   revalidateStudents(schoolId);
-  redirect(
-    `/school/students?school=${encodeURIComponent(schoolId)}&section=import`,
-  );
+  redirect(`/school/students?school=${encodeURIComponent(schoolId)}&section=import`);
 }

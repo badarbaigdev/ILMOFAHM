@@ -2,11 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import {
-  buildAuthCallbackUrl,
-  defaultPostAuthPath,
-  safeAuthNextPath,
-} from "@/features/auth/paths";
+import { buildAuthCallbackUrl, defaultPostAuthPath, safeAuthNextPath } from "@/features/auth/paths";
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
 import { isActivePlatformOperator } from "@/features/platform/operator/authorize-platform";
 import { getServerEnv } from "@/lib/env";
@@ -36,10 +32,7 @@ function readEmailPassword(formData: FormData): {
   return { email, password };
 }
 
-export async function signInAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+export async function signInAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const parsed = readEmailPassword(formData);
   if (!parsed) {
     return {
@@ -58,11 +51,7 @@ export async function signInAction(
   if (error || !data.user) {
     const raw = error?.message ?? "";
     const msg = raw.toLowerCase();
-    if (
-      msg.includes("email not confirmed") ||
-      msg.includes("not confirmed") ||
-      error?.code === "email_not_confirmed"
-    ) {
+    if (msg.includes("email not confirmed") || msg.includes("not confirmed") || error?.code === "email_not_confirmed") {
       return {
         error:
           "This account is not confirmed yet. In Supabase Dashboard → Authentication → Users, open your user and confirm the email, or turn off “Confirm email” under Providers → Email until SMTP is configured.",
@@ -71,15 +60,12 @@ export async function signInAction(
     }
     if (msg.includes("invalid login credentials") || msg.includes("invalid")) {
       return {
-        error:
-          "Invalid email or password. If you just signed up, confirm your email in Supabase or use Forgot password.",
+        error: "Invalid email or password. If you just signed up, confirm your email in Supabase or use Forgot password.",
         success: null,
       };
     }
     return {
-      error: raw
-        ? `Sign-in failed: ${raw}`
-        : "Sign-in failed. Check your email and password.",
+      error: raw ? `Sign-in failed: ${raw}` : "Sign-in failed. Check your email and password.",
       success: null,
     };
   }
@@ -91,25 +77,17 @@ export async function signInAction(
 
   const isOperator = await isActivePlatformOperator(supabase, data.user.id);
   const fallback = defaultPostAuthPath(isOperator);
-  const next = requestedNext
-    ? safeAuthNextPath(requestedNext, fallback)
-    : fallback;
+  const next = requestedNext ? safeAuthNextPath(requestedNext, fallback) : fallback;
 
   // Default home: operators land on the platform console.
-  if (
-    isOperator &&
-    (next === "/school" || next === "/school/" || !requestedNext)
-  ) {
+  if (isOperator && (next === "/school" || next === "/school/" || !requestedNext)) {
     redirect("/platform");
   }
 
   redirect(next);
 }
 
-export async function signUpAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+export async function signUpAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const parsed = readEmailPassword(formData);
   if (!parsed) {
     return {
@@ -139,27 +117,16 @@ export async function signUpAction(
   if (error) {
     const raw = error.message ?? "";
     const msg = raw.toLowerCase();
-    if (
-      msg.includes("confirmation") ||
-      msg.includes("sending") ||
-      msg.includes("smtp") ||
-      msg.includes("error sending")
-    ) {
+    if (msg.includes("confirmation") || msg.includes("sending") || msg.includes("smtp") || msg.includes("error sending")) {
       return {
         error:
           "Signup failed while sending the confirmation email. For develop, turn off Authentication → Providers → Email → Confirm email in the Supabase dashboard, then try again.",
         success: null,
       };
     }
-    if (
-      msg.includes("invalid") ||
-      msg.includes("email address") ||
-      msg.includes("not allowed") ||
-      msg.includes("is invalid")
-    ) {
+    if (msg.includes("invalid") || msg.includes("email address") || msg.includes("not allowed") || msg.includes("is invalid")) {
       return {
-        error:
-          "That email address cannot be used for signup (reserved or invalid domain). Use a normal email — not example.com / .test addresses.",
+        error: "That email address cannot be used for signup (reserved or invalid domain). Use a normal email — not example.com / .test addresses.",
         success: null,
       };
     }
@@ -176,9 +143,7 @@ export async function signUpAction(
       };
     }
     return {
-      error: raw
-        ? `Could not create the account: ${raw}`
-        : "Could not create the account. Try a different email.",
+      error: raw ? `Could not create the account: ${raw}` : "Could not create the account. Try a different email.",
       success: null,
     };
   }
@@ -193,24 +158,19 @@ export async function signUpAction(
 
   return {
     error: null,
-    success:
-      "Account created. Sign in to register your institution in the school portal. Platform admin is never granted by signup.",
+    success: "Account created. Sign in to register your institution in the school portal. Platform admin is never granted by signup.",
   };
 }
 
 export async function signOutAction(): Promise<void> {
-  const { clearContextCookies } =
-    await import("@/features/platform/context/cookies");
+  const { clearContextCookies } = await import("@/features/platform/context/cookies");
   const supabase = await createServerSupabaseClient();
   await supabase.auth.signOut();
   await clearContextCookies();
   redirect("/");
 }
 
-export async function requestPasswordResetAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+export async function requestPasswordResetAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -235,15 +195,11 @@ export async function requestPasswordResetAction(
   // Same message whether or not the email exists — avoid account enumeration.
   return {
     error: null,
-    success:
-      "If an account exists for that email, a reset link has been sent. Check Mailpit locally or your inbox.",
+    success: "If an account exists for that email, a reset link has been sent. Check Mailpit locally or your inbox.",
   };
 }
 
-export async function updatePasswordAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+export async function updatePasswordAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm_password") ?? "");
 
@@ -275,9 +231,7 @@ export async function updatePasswordAction(
   });
   if (error) {
     return {
-      error:
-        error.message ||
-        "Could not update the password. Try again or request a reset link.",
+      error: error.message || "Could not update the password. Try again or request a reset link.",
       success: null,
     };
   }

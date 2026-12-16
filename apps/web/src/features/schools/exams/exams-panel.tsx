@@ -20,22 +20,9 @@ import {
   unpublishSchoolExaminationAction,
   upsertSchoolExamMarkAction,
 } from "@/features/schools/exams/actions";
-import {
-  assignRanks,
-  buildStudentExamResult,
-  type GradingBand,
-  type SubjectMarkInput,
-} from "@/features/schools/exams/calculate";
-import type {
-  SchoolExamMarkRow,
-  SchoolExamPaperRow,
-  SchoolExaminationRow,
-  SchoolGradingBandRow,
-} from "@/features/schools/exams/queries";
-import {
-  ExamReportCard,
-  type AttendanceSummary,
-} from "@/features/schools/exams/report-card";
+import { assignRanks, buildStudentExamResult, type GradingBand, type SubjectMarkInput } from "@/features/schools/exams/calculate";
+import type { SchoolExamMarkRow, SchoolExamPaperRow, SchoolExaminationRow, SchoolGradingBandRow } from "@/features/schools/exams/queries";
+import { ExamReportCard, type AttendanceSummary } from "@/features/schools/exams/report-card";
 import { EXAM_TYPES } from "@/features/schools/exams/validate";
 import { printElement } from "@/features/schools/print/print-element";
 import type { SchoolEnrolmentRow } from "@/features/schools/students/queries";
@@ -105,64 +92,27 @@ export function SchoolExamsPanel({
   const [search, setSearch] = useState("");
   const [reportStudentId, setReportStudentId] = useState("");
 
-  const [createState, createAction, createPending] = useActionState(
-    createSchoolExaminationAction,
-    initial,
-  );
-  const [paperState, paperAction, paperPending] = useActionState(
-    addSchoolExamPaperAction,
-    initial,
-  );
-  const [markState, markAction, markPending] = useActionState(
-    upsertSchoolExamMarkAction,
-    initial,
-  );
-  const [publishState, publishAction, publishPending] = useActionState(
-    publishSchoolExaminationAction,
-    initial,
-  );
-  const [unpublishState, unpublishAction, unpublishPending] = useActionState(
-    unpublishSchoolExaminationAction,
-    initial,
-  );
-  const [, deletePaperAction, deletePaperPending] = useActionState(
-    deleteSchoolExamPaperAction,
-    initial,
-  );
+  const [createState, createAction, createPending] = useActionState(createSchoolExaminationAction, initial);
+  const [paperState, paperAction, paperPending] = useActionState(addSchoolExamPaperAction, initial);
+  const [markState, markAction, markPending] = useActionState(upsertSchoolExamMarkAction, initial);
+  const [publishState, publishAction, publishPending] = useActionState(publishSchoolExaminationAction, initial);
+  const [unpublishState, unpublishAction, unpublishPending] = useActionState(unpublishSchoolExaminationAction, initial);
+  const [, deletePaperAction, deletePaperPending] = useActionState(deleteSchoolExamPaperAction, initial);
 
   const createDialog = useActionDialog(createState);
   const paperDialog = useActionDialog(paperState);
   const markDialog = useActionDialog(markState);
 
-  const gradeName = useMemo(
-    () => new Map(grades.map((g) => [g.id, g.name])),
-    [grades],
-  );
-  const sectionName = useMemo(
-    () => new Map(sections.map((s) => [s.id, s.name])),
-    [sections],
-  );
-  const subjectName = useMemo(
-    () => new Map(subjects.map((s) => [s.id, s.name])),
-    [subjects],
-  );
-  const studentById = useMemo(
-    () => new Map(students.map((s) => [s.id, s])),
-    [students],
-  );
-  const yearName = useMemo(
-    () => new Map(years.map((y) => [y.id, y.name])),
-    [years],
-  );
+  const gradeName = useMemo(() => new Map(grades.map((g) => [g.id, g.name])), [grades]);
+  const sectionName = useMemo(() => new Map(sections.map((s) => [s.id, s.name])), [sections]);
+  const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, s.name])), [subjects]);
+  const studentById = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
+  const yearName = useMemo(() => new Map(years.map((y) => [y.id, y.name])), [years]);
 
   const exam = examinations.find((e) => e.id === examId) ?? null;
-  const examPapers = useMemo(
-    () => papers.filter((p) => p.examinationId === examId),
-    [papers, examId],
-  );
+  const examPapers = useMemo(() => papers.filter((p) => p.examinationId === examId), [papers, examId]);
 
-  const activePaper =
-    examPapers.find((p) => p.id === paperId) ?? examPapers[0] ?? null;
+  const activePaper = examPapers.find((p) => p.id === paperId) ?? examPapers[0] ?? null;
 
   const bandsForExam: GradingBand[] = useMemo(() => {
     if (!exam) return [];
@@ -177,10 +127,7 @@ export function SchoolExamsPanel({
       }));
   }, [gradingBands, exam]);
 
-  const sectionIdsForExam = useMemo(
-    () => [...new Set(examPapers.map((p) => p.sectionId))],
-    [examPapers],
-  );
+  const sectionIdsForExam = useMemo(() => [...new Set(examPapers.map((p) => p.sectionId))], [examPapers]);
 
   const results = useMemo(() => {
     if (!exam) return [];
@@ -192,40 +139,25 @@ export function SchoolExamsPanel({
 
     const studentIds = new Set(
       enrolments
-        .filter(
-          (e) =>
-            e.status === "enrolled" &&
-            e.academicYearId === exam.academicYearId &&
-            e.sectionId &&
-            targetSections.includes(e.sectionId),
-        )
+        .filter((e) => e.status === "enrolled" && e.academicYearId === exam.academicYearId && e.sectionId && targetSections.includes(e.sectionId))
         .map((e) => e.studentId),
     );
 
     const built = [...studentIds].map((sid) => {
       const subjectInputs: SubjectMarkInput[] = examPapers
         .filter((p) => {
-          const enr = enrolments.find(
-            (e) =>
-              e.studentId === sid &&
-              e.academicYearId === exam.academicYearId &&
-              e.status === "enrolled",
-          );
+          const enr = enrolments.find((e) => e.studentId === sid && e.academicYearId === exam.academicYearId && e.status === "enrolled");
           return enr?.sectionId === p.sectionId;
         })
         .map((p) => {
-          const mark = marks.find(
-            (m) => m.paperId === p.id && m.studentId === sid,
-          );
+          const mark = marks.find((m) => m.paperId === p.id && m.studentId === sid);
           return {
             subjectId: p.subjectId,
             subjectName: subjectName.get(p.subjectId) ?? "Subject",
             maxMarks: p.maxMarks,
             passMarks: p.passMarks,
             marksObtained: mark?.marksObtained ?? null,
-            attendanceStatus:
-              (mark?.attendanceStatus as
-                "present" | "absent" | "exempt" | undefined) ?? "missing",
+            attendanceStatus: (mark?.attendanceStatus as "present" | "absent" | "exempt" | undefined) ?? "missing",
             remarks: mark?.remarks ?? null,
           };
         });
@@ -244,66 +176,34 @@ export function SchoolExamsPanel({
       ranked = ranked.filter((r) => {
         const st = studentById.get(r.studentId);
         if (!st) return false;
-        return (
-          `${st.firstName} ${st.lastName}`.toLowerCase().includes(q) ||
-          st.studentNumber.toLowerCase().includes(q)
-        );
+        return `${st.firstName} ${st.lastName}`.toLowerCase().includes(q) || st.studentNumber.toLowerCase().includes(q);
       });
     }
     return ranked;
-  }, [
-    exam,
-    canManageMarks,
-    sectionFilter,
-    sectionIdsForExam,
-    enrolments,
-    examPapers,
-    marks,
-    subjectName,
-    bandsForExam,
-    search,
-    studentById,
-  ]);
+  }, [exam, canManageMarks, sectionFilter, sectionIdsForExam, enrolments, examPapers, marks, subjectName, bandsForExam, search, studentById]);
 
   const paperStudents = useMemo(() => {
     if (!activePaper || !exam) return [];
     return enrolments
-      .filter(
-        (e) =>
-          e.status === "enrolled" &&
-          e.academicYearId === exam.academicYearId &&
-          e.sectionId === activePaper.sectionId,
-      )
+      .filter((e) => e.status === "enrolled" && e.academicYearId === exam.academicYearId && e.sectionId === activePaper.sectionId)
       .map((e) => studentById.get(e.studentId))
       .filter((s): s is SchoolStudentRow => Boolean(s))
       .sort((a, b) => a.studentNumber.localeCompare(b.studentNumber));
   }, [activePaper, exam, enrolments, studentById]);
 
-  const [editingStudent, setEditingStudent] = useState<SchoolStudentRow | null>(
-    null,
-  );
+  const [editingStudent, setEditingStudent] = useState<SchoolStudentRow | null>(null);
 
-  const reportStudent =
-    studentById.get(reportStudentId) ??
-    studentById.get(results[0]?.studentId ?? "") ??
-    null;
-  const reportResult =
-    results.find((r) => r.studentId === reportStudent?.id) ?? null;
+  const reportStudent = studentById.get(reportStudentId) ?? studentById.get(results[0]?.studentId ?? "") ?? null;
+  const reportResult = results.find((r) => r.studentId === reportStudent?.id) ?? null;
 
   function printReport() {
     if (!reportRef.current || !reportStudent) return;
-    printElement(
-      reportRef.current,
-      `Report card · ${reportStudent.firstName} ${reportStudent.lastName} · ${schoolName}`,
-    );
+    printElement(reportRef.current, `Report card · ${reportStudent.firstName} ${reportStudent.lastName} · ${schoolName}`);
   }
 
   function printClassSheet() {
     if (!sheetRef.current) return;
-    printElement(
-      sheetRef.current,
-      `Class result sheet · ${exam?.name ?? "Exam"} · ${schoolName}`,
-    );
+    printElement(sheetRef.current, `Class result sheet · ${exam?.name ?? "Exam"} · ${schoolName}`);
   }
 
   const locked = exam?.status === "published";
@@ -312,40 +212,21 @@ export function SchoolExamsPanel({
     <div>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
-          <SchoolLogo
-            schoolName={schoolName}
-            logoUrl={schoolLogoUrl}
-            size="sm"
-          />
+          <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
           <div>
-            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-              {schoolName}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-              Examinations
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              Set up exams, enter marks, publish results, and print report
-              cards.
-            </p>
+            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{schoolName}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Examinations</h1>
+            <p className="mt-1 text-sm text-muted">Set up exams, enter marks, publish results, and print report cards.</p>
           </div>
         </div>
         {canAdminister ? (
-          <button
-            type="button"
-            onClick={createDialog.openDialog}
-            className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white"
-          >
+          <button type="button" onClick={createDialog.openDialog} className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white">
             New examination
           </button>
         ) : null}
       </header>
 
-      <div
-        role="tablist"
-        aria-label="Examination views"
-        className="mt-6 flex flex-wrap gap-1 rounded-md border border-line bg-paper-elevated p-0.5"
-      >
+      <div role="tablist" aria-label="Examination views" className="mt-6 flex flex-wrap gap-1 rounded-md border border-line bg-paper-elevated p-0.5">
         {(
           [
             ["exams", "Exams"],
@@ -359,9 +240,7 @@ export function SchoolExamsPanel({
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${
-              tab === id ? "bg-teal text-white" : "text-ink hover:bg-paper"
-            }`}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${tab === id ? "bg-teal text-white" : "text-ink hover:bg-paper"}`}
           >
             {label}
           </button>
@@ -393,38 +272,23 @@ export function SchoolExamsPanel({
       {tab === "exams" ? (
         <section className="mt-6 space-y-4">
           {!exam ? (
-            <p className="text-sm text-muted">
-              Create an examination to get started.
-            </p>
+            <p className="text-sm text-muted">Create an examination to get started.</p>
           ) : (
             <>
               <div className="rounded-2xl border border-line bg-paper-elevated p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-ink">
-                      {exam.name}
-                    </h2>
+                    <h2 className="text-lg font-semibold text-ink">{exam.name}</h2>
                     <p className="mt-1 text-sm text-muted">
-                      {examTypeLabel(exam.examType)} ·{" "}
-                      {yearName.get(exam.academicYearId) ?? "Session"} · status{" "}
-                      <span className="font-medium text-ink">
-                        {exam.status}
-                      </span>
+                      {examTypeLabel(exam.examType)} · {yearName.get(exam.academicYearId) ?? "Session"} · status{" "}
+                      <span className="font-medium text-ink">{exam.status}</span>
                     </p>
                   </div>
                   <div className="school-print-screen-only flex flex-wrap gap-2">
                     {canAdminister && exam.status !== "published" ? (
                       <form action={publishAction}>
-                        <input
-                          type="hidden"
-                          name="school_id"
-                          value={schoolId}
-                        />
-                        <input
-                          type="hidden"
-                          name="examination_id"
-                          value={exam.id}
-                        />
+                        <input type="hidden" name="school_id" value={schoolId} />
+                        <input type="hidden" name="examination_id" value={exam.id} />
                         <button
                           type="submit"
                           disabled={publishPending}
@@ -436,16 +300,8 @@ export function SchoolExamsPanel({
                     ) : null}
                     {canAdminister && exam.status === "published" ? (
                       <form action={unpublishAction}>
-                        <input
-                          type="hidden"
-                          name="school_id"
-                          value={schoolId}
-                        />
-                        <input
-                          type="hidden"
-                          name="examination_id"
-                          value={exam.id}
-                        />
+                        <input type="hidden" name="school_id" value={schoolId} />
+                        <input type="hidden" name="examination_id" value={exam.id} />
                         <button
                           type="submit"
                           disabled={unpublishPending}
@@ -482,53 +338,30 @@ export function SchoolExamsPanel({
                       <th className="px-3 py-3 font-medium">Subject</th>
                       <th className="px-3 py-3 font-medium">Max</th>
                       <th className="px-3 py-3 font-medium">Pass</th>
-                      <th className="px-3 py-3 font-medium school-print-screen-only">
-                        Actions
-                      </th>
+                      <th className="px-3 py-3 font-medium school-print-screen-only">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {examPapers.length === 0 ? (
                       <tr>
-                        <td
-                          colSpan={6}
-                          className="px-3 py-8 text-center text-muted"
-                        >
+                        <td colSpan={6} className="px-3 py-8 text-center text-muted">
                           No subjects configured yet.
                         </td>
                       </tr>
                     ) : (
                       examPapers.map((paper) => (
                         <tr key={paper.id} className="border-b border-line/70">
-                          <td className="px-3 py-2">
-                            {gradeName.get(paper.gradeId) ?? "—"}
-                          </td>
-                          <td className="px-3 py-2">
-                            {sectionName.get(paper.sectionId) ?? "—"}
-                          </td>
-                          <td className="px-3 py-2 font-medium">
-                            {subjectName.get(paper.subjectId) ?? "—"}
-                          </td>
+                          <td className="px-3 py-2">{gradeName.get(paper.gradeId) ?? "—"}</td>
+                          <td className="px-3 py-2">{sectionName.get(paper.sectionId) ?? "—"}</td>
+                          <td className="px-3 py-2 font-medium">{subjectName.get(paper.subjectId) ?? "—"}</td>
                           <td className="px-3 py-2">{paper.maxMarks}</td>
                           <td className="px-3 py-2">{paper.passMarks}</td>
                           <td className="px-3 py-2 school-print-screen-only">
                             {canAdminister && !locked ? (
                               <form action={deletePaperAction}>
-                                <input
-                                  type="hidden"
-                                  name="school_id"
-                                  value={schoolId}
-                                />
-                                <input
-                                  type="hidden"
-                                  name="paper_id"
-                                  value={paper.id}
-                                />
-                                <button
-                                  type="submit"
-                                  disabled={deletePaperPending}
-                                  className="text-xs text-muted hover:underline"
-                                >
+                                <input type="hidden" name="school_id" value={schoolId} />
+                                <input type="hidden" name="paper_id" value={paper.id} />
+                                <button type="submit" disabled={deletePaperPending} className="text-xs text-muted hover:underline">
                                   Remove
                                 </button>
                               </form>
@@ -548,9 +381,7 @@ export function SchoolExamsPanel({
       {tab === "marks" ? (
         <section className="mt-6 space-y-4">
           {!exam || examPapers.length === 0 ? (
-            <p className="text-sm text-muted">
-              Configure subjects on the Exams tab before entering marks.
-            </p>
+            <p className="text-sm text-muted">Configure subjects on the Exams tab before entering marks.</p>
           ) : (
             <>
               <label className="block text-sm">
@@ -562,18 +393,12 @@ export function SchoolExamsPanel({
                 >
                   {examPapers.map((paper) => (
                     <option key={paper.id} value={paper.id}>
-                      {gradeName.get(paper.gradeId)} ·{" "}
-                      {sectionName.get(paper.sectionId)} ·{" "}
-                      {subjectName.get(paper.subjectId)} (max {paper.maxMarks})
+                      {gradeName.get(paper.gradeId)} · {sectionName.get(paper.sectionId)} · {subjectName.get(paper.subjectId)} (max {paper.maxMarks})
                     </option>
                   ))}
                 </select>
               </label>
-              {locked ? (
-                <p className="text-sm text-amber-800">
-                  Results are published and locked. Unpublish to edit marks.
-                </p>
-              ) : null}
+              {locked ? <p className="text-sm text-amber-800">Results are published and locked. Unpublish to edit marks.</p> : null}
               {markState.error ? (
                 <p role="alert" className="text-sm text-red-700">
                   {markState.error}
@@ -587,35 +412,20 @@ export function SchoolExamsPanel({
                       <th className="px-3 py-3 font-medium">ID</th>
                       <th className="px-3 py-3 font-medium">Status</th>
                       <th className="px-3 py-3 font-medium">Marks</th>
-                      <th className="px-3 py-3 font-medium school-print-screen-only">
-                        Edit
-                      </th>
+                      <th className="px-3 py-3 font-medium school-print-screen-only">Edit</th>
                     </tr>
                   </thead>
                   <tbody>
                     {paperStudents.map((student) => {
-                      const mark = marks.find(
-                        (m) =>
-                          m.paperId === activePaper?.id &&
-                          m.studentId === student.id,
-                      );
+                      const mark = marks.find((m) => m.paperId === activePaper?.id && m.studentId === student.id);
                       return (
-                        <tr
-                          key={student.id}
-                          className="border-b border-line/70"
-                        >
+                        <tr key={student.id} className="border-b border-line/70">
                           <td className="px-3 py-2 font-medium">
                             {student.firstName} {student.lastName}
                           </td>
-                          <td className="px-3 py-2 text-muted">
-                            {student.studentNumber}
-                          </td>
-                          <td className="px-3 py-2">
-                            {mark?.attendanceStatus ?? "—"}
-                          </td>
-                          <td className="px-3 py-2">
-                            {mark?.marksObtained ?? "—"}
-                          </td>
+                          <td className="px-3 py-2 text-muted">{student.studentNumber}</td>
+                          <td className="px-3 py-2">{mark?.attendanceStatus ?? "—"}</td>
+                          <td className="px-3 py-2">{mark?.marksObtained ?? "—"}</td>
                           <td className="px-3 py-2 school-print-screen-only">
                             {canManageMarks && !locked && activePaper ? (
                               <button
@@ -646,9 +456,7 @@ export function SchoolExamsPanel({
           {!exam ? (
             <p className="text-sm text-muted">Select an examination.</p>
           ) : exam.status !== "published" && !canManageMarks ? (
-            <p className="text-sm text-muted">
-              Results will appear here after publication.
-            </p>
+            <p className="text-sm text-muted">Results will appear here after publication.</p>
           ) : (
             <>
               <div className="flex flex-wrap items-end gap-3">
@@ -662,10 +470,7 @@ export function SchoolExamsPanel({
                     <option value="">All sections</option>
                     {sectionIdsForExam.map((id) => (
                       <option key={id} value={id}>
-                        {gradeName.get(
-                          sections.find((s) => s.id === id)?.gradeId ?? "",
-                        )}{" "}
-                        · {sectionName.get(id)}
+                        {gradeName.get(sections.find((s) => s.id === id)?.gradeId ?? "")} · {sectionName.get(id)}
                       </option>
                     ))}
                   </select>
@@ -733,10 +538,7 @@ export function SchoolExamsPanel({
                   <tbody>
                     {results.length === 0 ? (
                       <tr>
-                        <td
-                          colSpan={8}
-                          className="px-3 py-8 text-center text-muted"
-                        >
+                        <td colSpan={8} className="px-3 py-8 text-center text-muted">
                           No results to show.
                         </td>
                       </tr>
@@ -744,25 +546,14 @@ export function SchoolExamsPanel({
                       results.map((r, idx) => {
                         const st = studentById.get(r.studentId);
                         return (
-                          <tr
-                            key={r.studentId}
-                            className="border-b border-line/70"
-                          >
+                          <tr key={r.studentId} className="border-b border-line/70">
                             <td className="px-3 py-2 text-muted">{idx + 1}</td>
-                            <td className="px-3 py-2 font-medium">
-                              {st
-                                ? `${st.firstName} ${st.lastName}`
-                                : r.studentId}
-                            </td>
+                            <td className="px-3 py-2 font-medium">{st ? `${st.firstName} ${st.lastName}` : r.studentId}</td>
                             <td className="px-3 py-2">{r.totalObtained}</td>
                             <td className="px-3 py-2">{r.totalMax}</td>
-                            <td className="px-3 py-2">
-                              {r.percent != null ? `${r.percent}%` : "—"}
-                            </td>
+                            <td className="px-3 py-2">{r.percent != null ? `${r.percent}%` : "—"}</td>
                             <td className="px-3 py-2">{r.gradeLabel ?? "—"}</td>
-                            <td className="px-3 py-2 capitalize">
-                              {r.overallStatus}
-                            </td>
+                            <td className="px-3 py-2 capitalize">{r.overallStatus}</td>
                             <td className="px-3 py-2">{r.rank ?? "—"}</td>
                           </tr>
                         );
@@ -774,10 +565,7 @@ export function SchoolExamsPanel({
 
               {/* Print targets (visually available for report preview) */}
               {reportStudent && reportResult && exam ? (
-                <div
-                  ref={reportRef}
-                  className="mt-6 rounded-2xl border border-line"
-                >
+                <div ref={reportRef} className="mt-6 rounded-2xl border border-line">
                   <ExamReportCard
                     schoolName={schoolName}
                     schoolLogoUrl={schoolLogoUrl}
@@ -789,20 +577,12 @@ export function SchoolExamsPanel({
                     yearName={yearName.get(exam.academicYearId) ?? "Session"}
                     classLabel={
                       gradeName.get(
-                        enrolments.find(
-                          (e) =>
-                            e.studentId === reportStudent.id &&
-                            e.academicYearId === exam.academicYearId,
-                        )?.gradeId ?? "",
+                        enrolments.find((e) => e.studentId === reportStudent.id && e.academicYearId === exam.academicYearId)?.gradeId ?? "",
                       ) ?? "—"
                     }
                     sectionLabel={
                       sectionName.get(
-                        enrolments.find(
-                          (e) =>
-                            e.studentId === reportStudent.id &&
-                            e.academicYearId === exam.academicYearId,
-                        )?.sectionId ?? "",
+                        enrolments.find((e) => e.studentId === reportStudent.id && e.academicYearId === exam.academicYearId)?.sectionId ?? "",
                       ) ?? "—"
                     }
                     student={reportStudent}
@@ -837,14 +617,8 @@ export function SchoolExamsPanel({
                         return (
                           <tr key={r.studentId} className="border-b">
                             <td className="py-1 pr-2">{idx + 1}</td>
-                            <td className="py-1 pr-2">
-                              {st
-                                ? `${st.firstName} ${st.lastName}`
-                                : r.studentId}
-                            </td>
-                            <td className="py-1 pr-2">
-                              {st?.studentNumber ?? ""}
-                            </td>
+                            <td className="py-1 pr-2">{st ? `${st.firstName} ${st.lastName}` : r.studentId}</td>
+                            <td className="py-1 pr-2">{st?.studentNumber ?? ""}</td>
                             <td className="py-1 pr-2">{r.totalObtained}</td>
                             <td className="py-1 pr-2">{r.totalMax}</td>
                             <td className="py-1 pr-2">{r.percent ?? "—"}</td>
@@ -877,13 +651,7 @@ export function SchoolExamsPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <input type="hidden" name="publish_ranks" value="true" />
-        <DialogField
-          id="exam-name"
-          name="name"
-          label="Examination name"
-          required
-          placeholder="Midterm — Spring"
-        />
+        <DialogField id="exam-name" name="name" label="Examination name" required placeholder="Midterm — Spring" />
         <DialogSelect
           id="exam-type"
           name="exam_type"
@@ -917,12 +685,7 @@ export function SchoolExamsPanel({
           ]}
         />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField
-            id="exam-start"
-            name="starts_on"
-            label="Starts"
-            type="date"
-          />
+          <DialogField id="exam-start" name="starts_on" label="Starts" type="date" />
           <DialogField id="exam-end" name="ends_on" label="Ends" type="date" />
         </div>
       </FormDialog>
@@ -946,9 +709,7 @@ export function SchoolExamsPanel({
           name="grade_id"
           label="Class"
           required
-          options={grades
-            .filter((g) => g.status === "active")
-            .map((g) => ({ value: g.id, label: g.name }))}
+          options={grades.filter((g) => g.status === "active").map((g) => ({ value: g.id, label: g.name }))}
         />
         <DialogSelect
           id="paper-section"
@@ -967,42 +728,22 @@ export function SchoolExamsPanel({
           name="subject_id"
           label="Subject"
           required
-          options={subjects
-            .filter((s) => s.status === "active")
-            .map((s) => ({ value: s.id, label: s.name }))}
+          options={subjects.filter((s) => s.status === "active").map((s) => ({ value: s.id, label: s.name }))}
         />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField
-            id="paper-max"
-            name="max_marks"
-            label="Maximum marks"
-            required
-            defaultValue="100"
-          />
-          <DialogField
-            id="paper-pass"
-            name="pass_marks"
-            label="Passing marks"
-            required
-            defaultValue="40"
-          />
+          <DialogField id="paper-max" name="max_marks" label="Maximum marks" required defaultValue="100" />
+          <DialogField id="paper-pass" name="pass_marks" label="Passing marks" required defaultValue="40" />
         </div>
       </FormDialog>
 
       <FormDialog
-        open={
-          markDialog.open && editingStudent !== null && activePaper !== null
-        }
+        open={markDialog.open && editingStudent !== null && activePaper !== null}
         onClose={() => {
           markDialog.closeDialog();
           setEditingStudent(null);
         }}
         title="Enter marks"
-        description={
-          editingStudent
-            ? `${editingStudent.firstName} ${editingStudent.lastName} · max ${activePaper?.maxMarks ?? ""}`
-            : undefined
-        }
+        description={editingStudent ? `${editingStudent.firstName} ${editingStudent.lastName} · max ${activePaper?.maxMarks ?? ""}` : undefined}
         submitLabel="Save marks"
         formAction={markAction}
         busy={markPending}
@@ -1012,28 +753,14 @@ export function SchoolExamsPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <input type="hidden" name="paper_id" value={activePaper?.id ?? ""} />
-        <input
-          type="hidden"
-          name="student_id"
-          value={editingStudent?.id ?? ""}
-        />
-        <input
-          type="hidden"
-          name="max_marks"
-          value={String(activePaper?.maxMarks ?? 0)}
-        />
+        <input type="hidden" name="student_id" value={editingStudent?.id ?? ""} />
+        <input type="hidden" name="max_marks" value={String(activePaper?.maxMarks ?? 0)} />
         <DialogSelect
           id="mark-status"
           name="attendance_status"
           label="Status"
           required
-          defaultValue={
-            marks.find(
-              (m) =>
-                m.paperId === activePaper?.id &&
-                m.studentId === editingStudent?.id,
-            )?.attendanceStatus ?? "present"
-          }
+          defaultValue={marks.find((m) => m.paperId === activePaper?.id && m.studentId === editingStudent?.id)?.attendanceStatus ?? "present"}
           options={[
             { value: "present", label: "Present" },
             { value: "absent", label: "Absent" },
@@ -1044,27 +771,13 @@ export function SchoolExamsPanel({
           id="mark-obtained"
           name="marks_obtained"
           label="Marks obtained"
-          defaultValue={
-            marks
-              .find(
-                (m) =>
-                  m.paperId === activePaper?.id &&
-                  m.studentId === editingStudent?.id,
-              )
-              ?.marksObtained?.toString() ?? ""
-          }
+          defaultValue={marks.find((m) => m.paperId === activePaper?.id && m.studentId === editingStudent?.id)?.marksObtained?.toString() ?? ""}
         />
         <DialogField
           id="mark-remarks"
           name="remarks"
           label="Remarks (optional)"
-          defaultValue={
-            marks.find(
-              (m) =>
-                m.paperId === activePaper?.id &&
-                m.studentId === editingStudent?.id,
-            )?.remarks ?? ""
-          }
+          defaultValue={marks.find((m) => m.paperId === activePaper?.id && m.studentId === editingStudent?.id)?.remarks ?? ""}
         />
       </FormDialog>
     </div>

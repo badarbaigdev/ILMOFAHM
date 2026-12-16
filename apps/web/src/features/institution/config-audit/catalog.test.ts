@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  CONFIG_AUDIT_ACTIONS,
-  configAuditActionLabel,
-  isConfigAuditAction,
-} from "./catalog";
+import { CONFIG_AUDIT_ACTIONS, configAuditActionLabel, isConfigAuditAction } from "./catalog";
 
 describe("config audit catalog", () => {
   it("recognizes all registered config actions", () => {

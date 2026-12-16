@@ -7,9 +7,7 @@ type PageProps = {
 /**
  * Legacy organization invite URL — school invites are the product path.
  */
-export default async function LegacyAcceptInviteRedirect({
-  searchParams,
-}: PageProps) {
+export default async function LegacyAcceptInviteRedirect({ searchParams }: PageProps) {
   const params = await searchParams;
   const token = params.token?.trim();
   if (token) {

@@ -49,28 +49,22 @@ export async function listPasswordRecoveryRequests(
       id: String(row.id),
       schoolId: String(row.school_id),
       schoolName: school?.name ? String(school.name) : "School",
-      membershipId:
-        row.membership_id == null ? null : String(row.membership_id),
-      requesterUserId:
-        row.requester_user_id == null ? null : String(row.requester_user_id),
+      membershipId: row.membership_id == null ? null : String(row.membership_id),
+      requesterUserId: row.requester_user_id == null ? null : String(row.requester_user_id),
       requesterEmail: String(row.requester_email),
-      requesterRole:
-        row.requester_role == null ? null : String(row.requester_role),
+      requesterRole: row.requester_role == null ? null : String(row.requester_role),
       reason: String(row.reason),
       status: String(row.status),
       reviewedBy: row.reviewed_by == null ? null : String(row.reviewed_by),
       reviewedAt: row.reviewed_at == null ? null : String(row.reviewed_at),
       reviewNote: row.review_note == null ? null : String(row.review_note),
-      recoveryIssuedAt:
-        row.recovery_issued_at == null ? null : String(row.recovery_issued_at),
+      recoveryIssuedAt: row.recovery_issued_at == null ? null : String(row.recovery_issued_at),
       createdAt: String(row.created_at),
     };
   });
 }
 
-export async function countPendingPasswordRecoveryRequests(
-  supabase: SupabaseClient,
-): Promise<number> {
+export async function countPendingPasswordRecoveryRequests(supabase: SupabaseClient): Promise<number> {
   const { count, error } = await supabase
     .from("school_password_recovery_requests")
     .select("id", { count: "exact", head: true })

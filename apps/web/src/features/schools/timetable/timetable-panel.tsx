@@ -4,11 +4,7 @@ import { useActionState, useMemo, useRef, useState } from "react";
 
 import { DialogField, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
-import type {
-  SchoolGradeRow,
-  SchoolSectionRow,
-  SchoolSubjectRow,
-} from "@/features/schools/academic/queries";
+import type { SchoolGradeRow, SchoolSectionRow, SchoolSubjectRow } from "@/features/schools/academic/queries";
 import { printElement } from "@/features/schools/print/print-element";
 import type { SchoolTeacherRow } from "@/features/schools/teachers/queries";
 import {
@@ -18,10 +14,7 @@ import {
   deleteSchoolTimetableEntryAction,
   updateSchoolTimetableEntryAction,
 } from "@/features/schools/timetable/actions";
-import type {
-  SchoolRoomRow,
-  SchoolTimetableEntryRow,
-} from "@/features/schools/timetable/queries";
+import type { SchoolRoomRow, SchoolTimetableEntryRow } from "@/features/schools/timetable/queries";
 import {
   TIMETABLE_DAYS,
   TIMETABLE_HOUR_SLOTS,
@@ -52,10 +45,7 @@ type Props = {
   initialTeacherId?: string;
 };
 
-function sectionLabel(
-  section: SchoolSectionRow,
-  gradeName: Map<string, string>,
-): string {
+function sectionLabel(section: SchoolSectionRow, gradeName: Map<string, string>): string {
   return `${gradeName.get(section.gradeId) ?? "Class"} · ${section.name}`;
 }
 
@@ -79,22 +69,10 @@ export function SchoolTimetablePanel({
 }: Props) {
   const printRef = useRef<HTMLElement>(null);
 
-  const [createState, createAction, createPending] = useActionState(
-    createSchoolTimetableEntryAction,
-    initial,
-  );
-  const [updateState, updateAction, updatePending] = useActionState(
-    updateSchoolTimetableEntryAction,
-    initial,
-  );
-  const [deleteState, deleteAction, deletePending] = useActionState(
-    deleteSchoolTimetableEntryAction,
-    initial,
-  );
-  const [roomState, roomAction, roomPending] = useActionState(
-    createSchoolRoomAction,
-    initial,
-  );
+  const [createState, createAction, createPending] = useActionState(createSchoolTimetableEntryAction, initial);
+  const [updateState, updateAction, updatePending] = useActionState(updateSchoolTimetableEntryAction, initial);
+  const [deleteState, deleteAction, deletePending] = useActionState(deleteSchoolTimetableEntryAction, initial);
+  const [roomState, roomAction, roomPending] = useActionState(createSchoolRoomAction, initial);
 
   const createDialog = useActionDialog(createState);
   const editDialog = useActionDialog(updateState);
@@ -106,39 +84,20 @@ export function SchoolTimetablePanel({
   const activeTeachers = teachers.filter((t) => t.status === "active");
   const activeRooms = rooms.filter((r) => r.status === "active");
 
-  const gradeName = useMemo(
-    () => new Map(grades.map((g) => [g.id, g.name])),
-    [grades],
-  );
-  const sectionById = useMemo(
-    () => new Map(sections.map((s) => [s.id, s])),
-    [sections],
-  );
-  const subjectById = useMemo(
-    () => new Map(subjects.map((s) => [s.id, s])),
-    [subjects],
-  );
-  const teacherById = useMemo(
-    () => new Map(teachers.map((t) => [t.id, t])),
-    [teachers],
-  );
+  const gradeName = useMemo(() => new Map(grades.map((g) => [g.id, g.name])), [grades]);
+  const sectionById = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
+  const subjectById = useMemo(() => new Map(subjects.map((s) => [s.id, s])), [subjects]);
+  const teacherById = useMemo(() => new Map(teachers.map((t) => [t.id, t])), [teachers]);
   const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
 
-  const defaultSectionId =
-    initialSectionId ||
-    activeSections.find((s) => s.status === "active")?.id ||
-    "";
+  const defaultSectionId = initialSectionId || activeSections.find((s) => s.status === "active")?.id || "";
   const defaultTeacherId = initialTeacherId || activeTeachers[0]?.id || "";
 
-  const [viewMode, setViewMode] = useState<ViewMode>(
-    initialTeacherId ? "teacher" : "class",
-  );
+  const [viewMode, setViewMode] = useState<ViewMode>(initialTeacherId ? "teacher" : "class");
   const [sectionId, setSectionId] = useState(defaultSectionId);
   const [teacherId, setTeacherId] = useState(defaultTeacherId);
   const [editing, setEditing] = useState<SchoolTimetableEntryRow | null>(null);
-  const [deleting, setDeleting] = useState<SchoolTimetableEntryRow | null>(
-    null,
-  );
+  const [deleting, setDeleting] = useState<SchoolTimetableEntryRow | null>(null);
   const [createPrefill, setCreatePrefill] = useState<{
     dayOfWeek: string;
     startsAt: string;
@@ -169,9 +128,7 @@ export function SchoolTimetablePanel({
         })();
 
   function openCreate(day?: number, startsAt?: string, endsAt?: string) {
-    const slot =
-      TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === startsAt) ??
-      TIMETABLE_HOUR_SLOTS[0];
+    const slot = TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === startsAt) ?? TIMETABLE_HOUR_SLOTS[0];
     setEditing(null);
     setCreatePrefill({
       dayOfWeek: day != null ? String(day) : "1",
@@ -202,18 +159,13 @@ export function SchoolTimetablePanel({
       ["Day", "Starts", "Ends", "Subject", "Class", "Teacher", "Room", "Notes"],
       ...visibleEntries
         .slice()
-        .sort(
-          (a, b) =>
-            a.dayOfWeek - b.dayOfWeek || a.startsAt.localeCompare(b.startsAt),
-        )
+        .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startsAt.localeCompare(b.startsAt))
         .map((entry) => {
           const section = sectionById.get(entry.sectionId);
           const subject = subjectById.get(entry.subjectId);
           const teacher = teacherById.get(entry.teacherId);
           const room = entry.roomId ? roomById.get(entry.roomId) : null;
-          const day =
-            TIMETABLE_DAYS.find((d) => d.value === entry.dayOfWeek)?.label ??
-            String(entry.dayOfWeek);
+          const day = TIMETABLE_DAYS.find((d) => d.value === entry.dayOfWeek)?.label ?? String(entry.dayOfWeek);
           return [
             day,
             entry.startsAt,
@@ -226,11 +178,7 @@ export function SchoolTimetablePanel({
           ];
         }),
     ];
-    const csv = rows
-      .map((row) =>
-        row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
-      )
-      .join("\n");
+    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -245,21 +193,12 @@ export function SchoolTimetablePanel({
     <div>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
-          <SchoolLogo
-            schoolName={schoolName}
-            logoUrl={schoolLogoUrl}
-            size="sm"
-          />
+          <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
           <div>
-            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-              {schoolName}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
-              Timetable
-            </h1>
+            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{schoolName}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Timetable</h1>
             <p className="mt-1 text-sm text-muted">
-              Hourly week grid by class or teacher. Empty hours stay visible so
-              you can assign them or leave them free.
+              Hourly week grid by class or teacher. Empty hours stay visible so you can assign them or leave them free.
             </p>
           </div>
         </div>
@@ -288,11 +227,7 @@ export function SchoolTimetablePanel({
               >
                 Add classroom
               </button>
-              <button
-                type="button"
-                onClick={() => openCreate()}
-                className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white"
-              >
+              <button type="button" onClick={() => openCreate()} className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white">
                 Add period
               </button>
             </>
@@ -301,30 +236,18 @@ export function SchoolTimetablePanel({
       </header>
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
-        <div
-          role="group"
-          aria-label="Timetable view"
-          className="flex rounded-md border border-line bg-paper-elevated p-0.5"
-        >
+        <div role="group" aria-label="Timetable view" className="flex rounded-md border border-line bg-paper-elevated p-0.5">
           <button
             type="button"
             onClick={() => setViewMode("class")}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${
-              viewMode === "class"
-                ? "bg-teal text-white"
-                : "text-ink hover:bg-paper"
-            }`}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${viewMode === "class" ? "bg-teal text-white" : "text-ink hover:bg-paper"}`}
           >
             Class
           </button>
           <button
             type="button"
             onClick={() => setViewMode("teacher")}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${
-              viewMode === "teacher"
-                ? "bg-teal text-white"
-                : "text-ink hover:bg-paper"
-            }`}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${viewMode === "teacher" ? "bg-teal text-white" : "text-ink hover:bg-paper"}`}
           >
             Teacher
           </button>
@@ -365,33 +288,22 @@ export function SchoolTimetablePanel({
         )}
       </div>
 
-      <article
-        ref={printRef}
-        className="school-print-face mt-6 overflow-x-auto rounded-2xl border border-line bg-paper-elevated"
-      >
+      <article ref={printRef} className="school-print-face mt-6 overflow-x-auto rounded-2xl border border-line bg-paper-elevated">
         <div className="border-b border-line px-4 py-3">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Weekly timetable
-          </p>
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Weekly timetable</p>
           <p className="mt-1 text-sm font-semibold text-ink">{titleLabel}</p>
           <p className="text-xs text-muted">{schoolName}</p>
         </div>
 
         {!sectionId && viewMode === "class" ? (
-          <p className="px-4 py-10 text-center text-sm text-muted">
-            Choose a class section to view its weekly schedule.
-          </p>
+          <p className="px-4 py-10 text-center text-sm text-muted">Choose a class section to view its weekly schedule.</p>
         ) : !teacherId && viewMode === "teacher" ? (
-          <p className="px-4 py-10 text-center text-sm text-muted">
-            Choose a teacher to view their teaching schedule.
-          </p>
+          <p className="px-4 py-10 text-center text-sm text-muted">Choose a teacher to view their teaching schedule.</p>
         ) : (
           <table className="min-w-full border-collapse text-left text-sm">
             <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
               <tr>
-                <th className="sticky left-0 z-[1] bg-paper px-3 py-3 font-medium">
-                  Time
-                </th>
+                <th className="sticky left-0 z-[1] bg-paper px-3 py-3 font-medium">Time</th>
                 {TIMETABLE_DAYS.map((day) => (
                   <th key={day.value} className="px-3 py-3 font-medium">
                     {day.short}
@@ -403,16 +315,11 @@ export function SchoolTimetablePanel({
               {TIMETABLE_HOUR_SLOTS.map((slot) => {
                 const isBreak = isTimetableBreakSlot(slot);
                 return (
-                  <tr
-                    key={slot.startsAt}
-                    className="align-top border-b border-line/70"
-                  >
+                  <tr key={slot.startsAt} className="align-top border-b border-line/70">
                     <th
                       scope="row"
                       className={`sticky left-0 z-[1] whitespace-nowrap border-r border-line/70 px-3 py-3 text-xs font-medium ${
-                        isBreak
-                          ? "bg-amber-50/80 text-amber-900/80"
-                          : "bg-paper-elevated text-muted"
+                        isBreak ? "bg-amber-50/80 text-amber-900/80" : "bg-paper-elevated text-muted"
                       }`}
                     >
                       {isBreak ? "Break" : formatTimetableSlotLabel(slot)}
@@ -424,42 +331,24 @@ export function SchoolTimetablePanel({
                             key={`${day.value}-${slot.startsAt}`}
                             className="min-w-[9.5rem] border-r border-line/70 bg-amber-50/50 p-2 text-center last:border-r-0"
                           >
-                            <p className="py-6 text-xs font-semibold tracking-wide text-amber-900/70 uppercase">
-                              Break
-                            </p>
+                            <p className="py-6 text-xs font-semibold tracking-wide text-amber-900/70 uppercase">Break</p>
                           </td>
                         );
                       }
                       const slotEntries = visibleEntries
-                        .filter(
-                          (entry) =>
-                            entry.dayOfWeek === day.value &&
-                            entryOverlapsHourSlot(entry, slot),
-                        )
+                        .filter((entry) => entry.dayOfWeek === day.value && entryOverlapsHourSlot(entry, slot))
                         .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-                      const canAssign =
-                        canManage &&
-                        ((viewMode === "class" && Boolean(sectionId)) ||
-                          (viewMode === "teacher" && Boolean(teacherId)));
+                      const canAssign = canManage && ((viewMode === "class" && Boolean(sectionId)) || (viewMode === "teacher" && Boolean(teacherId)));
 
                       return (
-                        <td
-                          key={`${day.value}-${slot.startsAt}`}
-                          className="min-w-[9.5rem] border-r border-line/70 p-2 last:border-r-0"
-                        >
+                        <td key={`${day.value}-${slot.startsAt}`} className="min-w-[9.5rem] border-r border-line/70 p-2 last:border-r-0">
                           {slotEntries.length === 0 ? (
                             <div className="flex min-h-[5.5rem] flex-col justify-between rounded-xl border border-dashed border-line/80 bg-paper/60 px-2.5 py-2">
                               <p className="text-xs text-muted">Empty</p>
                               {canAssign ? (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    openCreate(
-                                      day.value,
-                                      slot.startsAt,
-                                      slot.endsAt,
-                                    )
-                                  }
+                                  onClick={() => openCreate(day.value, slot.startsAt, slot.endsAt)}
                                   className="school-print-screen-only mt-2 self-start text-xs font-medium text-teal hover:underline"
                                 >
                                   Assign
@@ -471,29 +360,16 @@ export function SchoolTimetablePanel({
                           ) : (
                             <ul className="space-y-2">
                               {slotEntries.map((entry) => {
-                                const subject = subjectById.get(
-                                  entry.subjectId,
-                                );
-                                const teacher = teacherById.get(
-                                  entry.teacherId,
-                                );
-                                const room = entry.roomId
-                                  ? roomById.get(entry.roomId)
-                                  : null;
-                                const section = sectionById.get(
-                                  entry.sectionId,
-                                );
+                                const subject = subjectById.get(entry.subjectId);
+                                const teacher = teacherById.get(entry.teacherId);
+                                const room = entry.roomId ? roomById.get(entry.roomId) : null;
+                                const section = sectionById.get(entry.sectionId);
                                 return (
-                                  <li
-                                    key={entry.id}
-                                    className="rounded-xl border border-line bg-paper px-2.5 py-2"
-                                  >
+                                  <li key={entry.id} className="rounded-xl border border-line bg-paper px-2.5 py-2">
                                     <p className="text-xs font-medium text-teal">
                                       {entry.startsAt}–{entry.endsAt}
                                     </p>
-                                    <p className="mt-0.5 text-sm font-semibold text-ink">
-                                      {subject?.name ?? "Subject"}
-                                    </p>
+                                    <p className="mt-0.5 text-sm font-semibold text-ink">{subject?.name ?? "Subject"}</p>
                                     <p className="text-xs text-muted">
                                       {viewMode === "class"
                                         ? teacher
@@ -513,11 +389,7 @@ export function SchoolTimetablePanel({
                                         >
                                           Edit
                                         </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => openDelete(entry)}
-                                          className="text-xs text-muted hover:underline"
-                                        >
+                                        <button type="button" onClick={() => openDelete(entry)} className="text-xs text-muted hover:underline">
                                           Remove
                                         </button>
                                       </div>
@@ -538,8 +410,7 @@ export function SchoolTimetablePanel({
         )}
       </article>
 
-      {(viewMode === "class" && sectionId) ||
-      (viewMode === "teacher" && teacherId) ? (
+      {(viewMode === "class" && sectionId) || (viewMode === "teacher" && teacherId) ? (
         <p className="mt-3 text-sm text-muted">
           {visibleEntries.length === 0
             ? canManage
@@ -650,13 +521,7 @@ export function SchoolTimetablePanel({
         error={roomState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField
-          id="tt-room-name"
-          name="name"
-          label="Classroom name"
-          required
-          placeholder="Room 12"
-        />
+        <DialogField id="tt-room-name" name="name" label="Classroom name" required placeholder="Room 12" />
       </FormDialog>
     </div>
   );
@@ -719,16 +584,7 @@ function PeriodFields({
       startsAt,
       endsAt,
     });
-  }, [
-    entries,
-    editingId,
-    sectionId,
-    teacherId,
-    roomId,
-    dayOfWeek,
-    startsAt,
-    endsAt,
-  ]);
+  }, [entries, editingId, sectionId, teacherId, roomId, dayOfWeek, startsAt, endsAt]);
 
   return (
     <>
@@ -842,12 +698,7 @@ function PeriodFields({
           />
         </label>
       </div>
-      <DialogField
-        id={`${idPrefix}-notes`}
-        name="notes"
-        label="Notes (optional)"
-        defaultValue={defaultNotes}
-      />
+      <DialogField id={`${idPrefix}-notes`} name="notes" label="Notes (optional)" defaultValue={defaultNotes} />
       {conflict ? (
         <p role="status" className="text-sm text-amber-800">
           {timetableConflictMessage(conflict)}

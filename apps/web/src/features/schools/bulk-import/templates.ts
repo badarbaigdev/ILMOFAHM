@@ -1,10 +1,6 @@
-import {
-  INVENTORY_CATEGORIES,
-  INVENTORY_CONDITIONS,
-} from "@/features/schools/inventory/validate";
+import { INVENTORY_CATEGORIES, INVENTORY_CONDITIONS } from "@/features/schools/inventory/validate";
 
-export type BulkImportTemplateId =
-  "students" | "teachers" | "staff" | "inventory";
+export type BulkImportTemplateId = "students" | "teachers" | "staff" | "inventory";
 
 export type BulkImportColumnHelp = {
   header: string;
@@ -29,27 +25,19 @@ export type BulkImportTemplate = {
   extraNotes?: string[];
 };
 
-const inventoryCategoryList = INVENTORY_CATEGORIES.map((c) => c.value).join(
-  ", ",
-);
-const inventoryConditionList = INVENTORY_CONDITIONS.map((c) => c.value).join(
-  ", ",
-);
+const inventoryCategoryList = INVENTORY_CATEGORIES.map((c) => c.value).join(", ");
+const inventoryConditionList = INVENTORY_CONDITIONS.map((c) => c.value).join(", ");
 
-export const BULK_IMPORT_TEMPLATES: Record<
-  BulkImportTemplateId,
-  BulkImportTemplate
-> = {
+export const BULK_IMPORT_TEMPLATES: Record<BulkImportTemplateId, BulkImportTemplate> = {
   students: {
     id: "students",
     title: "Students",
     fileName: "ilmofahm-student-import-template.csv",
-    intro:
-      "Each row is one student. You can include class placement and a parent/guardian contact in the same row.",
+    intro: "Each row is one student. You can include class placement and a parent/guardian contact in the same row.",
     csv: [
-      "student_number,first_name,last_name,date_of_birth,gender,academic_year_name,grade_name,section_name,guardian_first_name,guardian_last_name,guardian_relationship,guardian_phone,guardian_email,guardian_is_primary",
-      'STU-001,Sara,Ali,2015-05-01,female,"2026-27",Grade 1,A,Fatima,Ali,mother,+92 300 1112233,fatima@example.com,yes',
-      'STU-002,Omar,Khan,2014-11-20,male,"2026-27",Grade 1,A,Hassan,Khan,father,+92 321 9988776,,yes',
+      "student_number,first_name,last_name,date_of_birth,gender,academic_year_name,class_name,section_name,guardian_first_name,guardian_last_name,guardian_relationship,guardian_phone,guardian_email,guardian_is_primary",
+      'STU-001,Sara,Ali,2015-05-01,female,"2026-27",Class 1,A,Fatima,Ali,mother,+92 300 1112233,fatima@example.com,yes',
+      'STU-002,Omar,Khan,2014-11-20,male,"2026-27",Class 1,A,Hassan,Khan,father,+92 321 9988776,,yes',
     ].join("\n"),
     columnGroups: [
       {
@@ -82,24 +70,25 @@ export const BULK_IMPORT_TEMPLATES: Record<
       },
       {
         title: "Class placement",
-        description: "Optional. Names must match Academics exactly.",
+        description: "Optional. Names must match Academics exactly (year, class, section).",
         columns: [
           { header: "academic_year_name", description: "e.g. 2026-27" },
-          { header: "grade_name", description: "e.g. Grade 1" },
+          {
+            header: "class_name",
+            description: "e.g. Class 1 (grade_name also accepted)",
+          },
           { header: "section_name", description: "e.g. A" },
         ],
       },
       {
         title: "Parent / guardian",
-        description:
-          "Optional. If you add any guardian column, first and last name are required. Existing guardians are matched by email.",
+        description: "Optional. If you add any guardian column, first and last name are required. Existing guardians are matched by email.",
         columns: [
           { header: "guardian_first_name", description: "Contact given name." },
           { header: "guardian_last_name", description: "Contact family name." },
           {
             header: "guardian_relationship",
-            description:
-              "mother, father, guardian, grandparent, sibling, or other (defaults to guardian).",
+            description: "mother, father, guardian, grandparent, sibling, or other (defaults to guardian).",
           },
           {
             header: "guardian_phone",
@@ -139,8 +128,8 @@ export const BULK_IMPORT_TEMPLATES: Record<
         description: "Must match a year in Academics (optional).",
       },
       {
-        header: "grade_name",
-        description: "Must match a grade name (optional).",
+        header: "class_name",
+        description: "Must match the class name in Academics (e.g. Class 1).",
       },
       {
         header: "section_name",
@@ -166,6 +155,7 @@ export const BULK_IMPORT_TEMPLATES: Record<
       },
     ],
     extraNotes: [
+      "Use class_name (e.g. Class 1) to match Academics; the older grade_name column still works.",
       "Add student photos from each profile after import — photos are not stored in the CSV.",
     ],
   },
@@ -173,8 +163,7 @@ export const BULK_IMPORT_TEMPLATES: Record<
     id: "teachers",
     title: "Teachers",
     fileName: "ilmofahm-teacher-import-template.csv",
-    intro:
-      "One row per teacher record (directory). This does not send login invites—use Staff invites for accounts.",
+    intro: "One row per teacher record (directory). This does not send login invites—use Staff invites for accounts.",
     csv: [
       "staff_number,first_name,last_name,email,phone,primary_subject",
       "TCH-101,Amina,Hussain,amina@example.com,+92 300 1112233,Mathematics",
@@ -195,23 +184,16 @@ export const BULK_IMPORT_TEMPLATES: Record<
         description: "Main subject taught (optional).",
       },
     ],
-    extraNotes: [
-      "Teacher photos are not part of this file. Add photos from each teacher profile after import.",
-    ],
+    extraNotes: ["Teacher photos are not part of this file. Add photos from each teacher profile after import."],
   },
   staff: {
     id: "staff",
     title: "Staff invites",
     fileName: "ilmofahm-staff-invite-template.csv",
-    intro:
-      "One row per person to invite to the school app. They will receive a sign-in link from you (email delivery is not automatic yet).",
-    csv: [
-      "email,role",
-      "admin@example.com,admin",
-      "teacher@example.com,teacher",
-      "finance@example.com,accountant",
-      "office@example.com,staff",
-    ].join("\n"),
+    intro: "One row per person to invite to the school app. They will receive a sign-in link from you (email delivery is not automatic yet).",
+    csv: ["email,role", "admin@example.com,admin", "teacher@example.com,teacher", "finance@example.com,accountant", "office@example.com,staff"].join(
+      "\n",
+    ),
     columns: [
       {
         header: "email",
@@ -269,8 +251,6 @@ export const BULK_IMPORT_TEMPLATES: Record<
   },
 };
 
-export function getBulkImportTemplate(
-  id: BulkImportTemplateId,
-): BulkImportTemplate {
+export function getBulkImportTemplate(id: BulkImportTemplateId): BulkImportTemplate {
   return BULK_IMPORT_TEMPLATES[id];
 }

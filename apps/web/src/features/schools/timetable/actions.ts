@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { validateTimetableEntryInput } from "@/features/schools/timetable/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -16,9 +13,7 @@ export type SchoolTimetableActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateTimetable(schoolId: string) {
@@ -33,9 +28,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/timetable?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/timetable?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -51,10 +44,7 @@ function mapConflictError(message: string | undefined): string | null {
   return null;
 }
 
-export async function createSchoolRoomAction(
-  _prev: SchoolTimetableActionState,
-  formData: FormData,
-): Promise<SchoolTimetableActionState> {
+export async function createSchoolRoomAction(_prev: SchoolTimetableActionState, formData: FormData): Promise<SchoolTimetableActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   if (!isUuid(schoolId)) {
@@ -87,10 +77,7 @@ export async function createSchoolRoomAction(
       };
     }
     return {
-      error:
-        mapConflictError(error.message) ||
-        error.message ||
-        "Could not create classroom.",
+      error: mapConflictError(error.message) || error.message || "Could not create classroom.",
       success: null,
     };
   }
@@ -99,10 +86,7 @@ export async function createSchoolRoomAction(
   return { error: null, success: "Classroom created." };
 }
 
-export async function createSchoolTimetableEntryAction(
-  _prev: SchoolTimetableActionState,
-  formData: FormData,
-): Promise<SchoolTimetableActionState> {
+export async function createSchoolTimetableEntryAction(_prev: SchoolTimetableActionState, formData: FormData): Promise<SchoolTimetableActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -146,10 +130,7 @@ export async function createSchoolTimetableEntryAction(
 
   if (error) {
     return {
-      error:
-        mapConflictError(error.message) ||
-        error.message ||
-        "Could not create timetable period.",
+      error: mapConflictError(error.message) || error.message || "Could not create timetable period.",
       success: null,
     };
   }
@@ -158,10 +139,7 @@ export async function createSchoolTimetableEntryAction(
   return { error: null, success: "Period added to timetable." };
 }
 
-export async function updateSchoolTimetableEntryAction(
-  _prev: SchoolTimetableActionState,
-  formData: FormData,
-): Promise<SchoolTimetableActionState> {
+export async function updateSchoolTimetableEntryAction(_prev: SchoolTimetableActionState, formData: FormData): Promise<SchoolTimetableActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const entryId = String(formData.get("entry_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(entryId)) {
@@ -206,10 +184,7 @@ export async function updateSchoolTimetableEntryAction(
 
   if (error) {
     return {
-      error:
-        mapConflictError(error.message) ||
-        error.message ||
-        "Could not update timetable period.",
+      error: mapConflictError(error.message) || error.message || "Could not update timetable period.",
       success: null,
     };
   }
@@ -218,10 +193,7 @@ export async function updateSchoolTimetableEntryAction(
   return { error: null, success: "Period updated." };
 }
 
-export async function deleteSchoolTimetableEntryAction(
-  _prev: SchoolTimetableActionState,
-  formData: FormData,
-): Promise<SchoolTimetableActionState> {
+export async function deleteSchoolTimetableEntryAction(_prev: SchoolTimetableActionState, formData: FormData): Promise<SchoolTimetableActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const entryId = String(formData.get("entry_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(entryId)) {
@@ -244,10 +216,7 @@ export async function deleteSchoolTimetableEntryAction(
 
   if (error) {
     return {
-      error:
-        mapConflictError(error.message) ||
-        error.message ||
-        "Could not remove timetable period.",
+      error: mapConflictError(error.message) || error.message || "Could not remove timetable period.",
       success: null,
     };
   }

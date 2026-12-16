@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateGradeInput,
-  validateSectionInput,
-  validateSubjectInput,
-} from "./validate";
+import { validateGradeInput, validateSectionInput, validateSubjectInput } from "./validate";
 
 describe("school structure validation", () => {
   it("accepts a valid grade", () => {

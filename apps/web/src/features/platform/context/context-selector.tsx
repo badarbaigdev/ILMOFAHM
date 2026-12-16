@@ -2,14 +2,8 @@
 
 import { useActionState, useState } from "react";
 
-import {
-  type ContextActionState,
-  switchWorkspaceContextAction,
-} from "@/features/platform/context/actions";
-import type {
-  ContextCampus,
-  ContextOrganization,
-} from "@/features/platform/context/types";
+import { type ContextActionState, switchWorkspaceContextAction } from "@/features/platform/context/actions";
+import type { ContextCampus, ContextOrganization } from "@/features/platform/context/types";
 
 const initialState: ContextActionState = { error: null };
 
@@ -25,41 +19,22 @@ type ContextSelectorProps = {
  * UX control for workspace context. Server action re-validates membership;
  * selection cookies are not authorization.
  */
-export function ContextSelector({
-  organizations,
-  campuses,
-  organizationId,
-  campusId,
-  returnTo = "/app",
-}: ContextSelectorProps) {
-  const [state, formAction, pending] = useActionState(
-    switchWorkspaceContextAction,
-    initialState,
-  );
+export function ContextSelector({ organizations, campuses, organizationId, campusId, returnTo = "/app" }: ContextSelectorProps) {
+  const [state, formAction, pending] = useActionState(switchWorkspaceContextAction, initialState);
   const [selectedOrgId, setSelectedOrgId] = useState(organizationId);
-  const orgCampuses = campuses.filter(
-    (campus) => campus.organizationId === selectedOrgId,
-  );
-  const defaultCampus =
-    orgCampuses.find((c) => c.id === campusId)?.id ?? orgCampuses[0]?.id ?? "";
+  const orgCampuses = campuses.filter((campus) => campus.organizationId === selectedOrgId);
+  const defaultCampus = orgCampuses.find((c) => c.id === campusId)?.id ?? orgCampuses[0]?.id ?? "";
 
   if (organizations.length === 0) {
     return null;
   }
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-wrap items-end gap-3"
-      aria-label="Workspace context"
-    >
+    <form action={formAction} className="flex flex-wrap items-end gap-3" aria-label="Workspace context">
       <input type="hidden" name="return_to" value={returnTo} />
 
       <div className="space-y-1">
-        <label
-          htmlFor="context-organization"
-          className="block text-xs font-medium tracking-wide text-muted uppercase"
-        >
+        <label htmlFor="context-organization" className="block text-xs font-medium tracking-wide text-muted uppercase">
           Organization
         </label>
         <select
@@ -78,10 +53,7 @@ export function ContextSelector({
       </div>
 
       <div className="space-y-1">
-        <label
-          htmlFor="context-campus"
-          className="block text-xs font-medium tracking-wide text-muted uppercase"
-        >
+        <label htmlFor="context-campus" className="block text-xs font-medium tracking-wide text-muted uppercase">
           Campus
         </label>
         <select

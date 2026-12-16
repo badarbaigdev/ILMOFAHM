@@ -45,8 +45,7 @@ export const homeContent = {
     title: brand.productName,
     tagline: brand.tagline,
     lead: brand.descriptor,
-    supporting:
-      "Administration, attendance, fees, and results in one secure workspace — built for schools that need clear ownership at a glance.",
+    supporting: "Administration, attendance, fees, and results in one secure workspace — built for schools that need clear ownership at a glance.",
   },
   glimpse: {
     heading: "See the essentials in one glance",
@@ -288,6 +287,5 @@ export const legalContent = {
 
 /** Short helper lines on public forms (no internal/dev wording). */
 export const formHelpers = {
-  register:
-    "We review every application and reply by email. You will receive sign-in instructions only after approval.",
+  register: "We review every application and reply by email. You will receive sign-in instructions only after approval.",
 } as const;

@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
@@ -18,14 +10,9 @@ type NavigationLoadingContextValue = {
   navigationPending: boolean;
 };
 
-const NavigationLoadingContext =
-  createContext<NavigationLoadingContextValue | null>(null);
+const NavigationLoadingContext = createContext<NavigationLoadingContextValue | null>(null);
 
-export function NavigationLoadingProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function NavigationLoadingProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchKey = searchParams?.toString() ?? "";

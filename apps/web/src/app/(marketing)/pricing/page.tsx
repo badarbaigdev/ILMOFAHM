@@ -8,8 +8,7 @@ import { pricingPage } from "@/features/marketing/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description:
-    "Illustrative ILMOFAHM school management pricing by student capacity in PKR.",
+  description: "Illustrative ILMOFAHM school management pricing by student capacity in PKR.",
 };
 
 export default function PricingPage() {
@@ -47,17 +46,9 @@ export default function PricingPage() {
 
       <section className="bg-ink py-10 text-center text-paper-elevated sm:py-12">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="font-display text-2xl sm:text-3xl">
-            See the product before you decide
-          </h2>
-          <p className="mt-3 text-sm text-white/75">
-            Book a live office walkthrough — not a slide deck — then start your
-            trial school.
-          </p>
-          <Link
-            href="/free-trial"
-            className={[accentButtonClass, "mt-6 inline-flex"].join(" ")}
-          >
+          <h2 className="font-display text-2xl sm:text-3xl">See the product before you decide</h2>
+          <p className="mt-3 text-sm text-white/75">Book a live office walkthrough — not a slide deck — then start your trial school.</p>
+          <Link href="/free-trial" className={[accentButtonClass, "mt-6 inline-flex"].join(" ")}>
             Request free trial
           </Link>
         </div>

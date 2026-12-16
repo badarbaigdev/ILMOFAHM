@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  SchoolPlanVariantBadge,
-  SchoolPlanVariantIconMark,
-  type SchoolPlanVariant,
-} from "@/features/billing/plan-variant-mark";
+import { SchoolPlanVariantBadge, SchoolPlanVariantIconMark, type SchoolPlanVariant } from "@/features/billing/plan-variant-mark";
 
 function formatLiveClock(now: Date): string {
   const date = now.toLocaleString(undefined, {
@@ -58,17 +54,11 @@ export function DashboardWelcomeBanner({
     >
       <div className="flex min-h-[5.5rem] flex-col justify-center gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal uppercase">
-            {greeting}
-          </p>
+          <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal uppercase">{greeting}</p>
           <h1 className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-2xl font-semibold tracking-tight text-ink">
-            {ownerPlanVariant ? (
-              <SchoolPlanVariantIconMark plan={ownerPlanVariant} />
-            ) : null}
+            {ownerPlanVariant ? <SchoolPlanVariantIconMark plan={ownerPlanVariant} /> : null}
             <span>Welcome, {firstName}</span>
-            {ownerPlanVariant ? (
-              <SchoolPlanVariantBadge plan={ownerPlanVariant} />
-            ) : null}
+            {ownerPlanVariant ? <SchoolPlanVariantBadge plan={ownerPlanVariant} /> : null}
           </h1>
           <p className="mt-1 text-sm text-muted">
             {schoolName ? (

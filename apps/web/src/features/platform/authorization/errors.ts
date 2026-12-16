@@ -1,10 +1,5 @@
 export type AuthorizationDenialCode =
-  | "unauthenticated"
-  | "forbidden"
-  | "not_a_member"
-  | "missing_permission"
-  | "invalid_scope"
-  | "cross_tenant_scope";
+  "unauthenticated" | "forbidden" | "not_a_member" | "missing_permission" | "invalid_scope" | "cross_tenant_scope";
 
 /**
  * Stable authorization failure. Message is safe to show to the caller;
@@ -20,8 +15,6 @@ export class AuthorizationError extends Error {
   }
 }
 
-export function isAuthorizationError(
-  error: unknown,
-): error is AuthorizationError {
+export function isAuthorizationError(error: unknown): error is AuthorizationError {
   return error instanceof AuthorizationError;
 }

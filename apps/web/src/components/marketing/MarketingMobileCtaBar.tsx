@@ -7,15 +7,7 @@ import { usePathname } from "next/navigation";
 import { marketingCta } from "@/features/marketing/content";
 import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 
-const SHOW_ON = new Set([
-  "/",
-  "/features",
-  "/pricing",
-  "/free-trial",
-  "/demo",
-  "/register-school",
-  "/contact",
-]);
+const SHOW_ON = new Set(["/", "/features", "/pricing", "/free-trial", "/demo", "/register-school", "/contact"]);
 
 export function MarketingMobileCtaBar() {
   const pathname = usePathname();
@@ -31,10 +23,7 @@ export function MarketingMobileCtaBar() {
       role="presentation"
     >
       <SafeAreaPad className="pointer-events-auto mx-auto grid max-w-lg grid-cols-3 gap-2">
-        <Link
-          href="/free-trial"
-          className="rounded-lg bg-accent px-2 py-2.5 text-center text-xs font-semibold text-white"
-        >
+        <Link href="/free-trial" className="rounded-lg bg-accent px-2 py-2.5 text-center text-xs font-semibold text-white">
           Trial
         </Link>
         <Link
@@ -56,18 +45,9 @@ export function MarketingMobileCtaBar() {
   );
 }
 
-function SafeAreaPad({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function SafeAreaPad({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div
-      className={className}
-      style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}
-    >
+    <div className={className} style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}>
       {children}
     </div>
   );

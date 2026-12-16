@@ -2,14 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  can,
-  createSupabaseAuthorizationDeps,
-} from "@/features/platform/authorization";
-import {
-  type ActiveMembershipSummary,
-  listActiveMemberships,
-} from "@/features/platform/onboarding/memberships";
+import { can, createSupabaseAuthorizationDeps } from "@/features/platform/authorization";
+import { type ActiveMembershipSummary, listActiveMemberships } from "@/features/platform/onboarding/memberships";
 
 export type OrgMemberRow = {
   id: string;
@@ -44,10 +38,7 @@ export async function resolveManagedOrganization(
   canManageStatus: boolean;
 }> {
   const memberships = await listActiveMemberships(supabase, userId);
-  const selected =
-    memberships.find((m) => m.organizationId === requestedOrgId) ??
-    memberships[0] ??
-    null;
+  const selected = memberships.find((m) => m.organizationId === requestedOrgId) ?? memberships[0] ?? null;
 
   if (!selected) {
     return {
@@ -80,10 +71,7 @@ export async function resolveManagedOrganization(
   return { memberships, selected, canInvite, canManageStatus };
 }
 
-export async function listOrganizationMembers(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<OrgMemberRow[]> {
+export async function listOrganizationMembers(supabase: SupabaseClient, organizationId: string): Promise<OrgMemberRow[]> {
   const { data, error } = await supabase
     .from("organization_memberships")
     .select(
@@ -105,16 +93,8 @@ export async function listOrganizationMembers(
   }
 
   return (data ?? []).map((row) => {
-    const profile = Array.isArray(row.profiles)
-      ? row.profiles[0]
-      : row.profiles;
-    const fullName =
-      profile &&
-      typeof profile === "object" &&
-      "full_name" in profile &&
-      profile.full_name != null
-        ? String(profile.full_name)
-        : null;
+    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const fullName = profile && typeof profile === "object" && "full_name" in profile && profile.full_name != null ? String(profile.full_name) : null;
     return {
       id: row.id,
       userId: row.user_id,
@@ -125,10 +105,7 @@ export async function listOrganizationMembers(
   });
 }
 
-export async function listPendingInvitations(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<PendingInvitationRow[]> {
+export async function listPendingInvitations(supabase: SupabaseClient, organizationId: string): Promise<PendingInvitationRow[]> {
   const { data, error } = await supabase
     .from("organization_invitations")
     .select("id, email, role, status, expires_at, created_at")

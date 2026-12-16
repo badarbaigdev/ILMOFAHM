@@ -7,15 +7,7 @@
  * (passed by CI) are accepted and ignored when not applicable.
  */
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,11 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(__dirname, "..");
 const srcRoot = join(appRoot, "src");
 
-const passthroughArgs = process.argv
-  .slice(2)
-  .filter(
-    (arg) => arg !== "--run" && arg !== "--watch" && arg !== "--watchAll",
-  );
+const passthroughArgs = process.argv.slice(2).filter((arg) => arg !== "--run" && arg !== "--watch" && arg !== "--watchAll");
 
 function walk(dir) {
   /** @type {string[]} */
@@ -81,25 +69,19 @@ try {
     writeFileSync(outFile, emitted.outputText, "utf8");
   }
 
-  const compiledTests = testFiles.map((file) =>
-    join(outDir, relative(srcRoot, file).replace(/\.tsx?$/, ".js")),
-  );
+  const compiledTests = testFiles.map((file) => join(outDir, relative(srcRoot, file).replace(/\.tsx?$/, ".js")));
 
   const registerHook = join(__dirname, "unit-test-register.cjs");
 
-  const result = spawnSync(
-    process.execPath,
-    ["--require", registerHook, "--test", ...passthroughArgs, ...compiledTests],
-    {
-      cwd: appRoot,
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        NODE_ENV: "test",
-        ILM_UNIT_OUT_DIR: outDir,
-      },
+  const result = spawnSync(process.execPath, ["--require", registerHook, "--test", ...passthroughArgs, ...compiledTests], {
+    cwd: appRoot,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      NODE_ENV: "test",
+      ILM_UNIT_OUT_DIR: outDir,
     },
-  );
+  });
 
   process.exit(result.status ?? 1);
 } finally {

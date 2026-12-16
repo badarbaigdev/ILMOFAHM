@@ -2,12 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import {
-  DialogField,
-  DialogSelect,
-  DialogTextarea,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogSelect, DialogTextarea, FormDialog } from "@/components/ui/dialog";
 import { pushToast } from "@/components/ui/toast";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-import-panel";
@@ -21,18 +16,10 @@ import {
   type SchoolMembershipActionState,
 } from "@/features/schools/members/actions";
 import type { SchoolSectionRow } from "@/features/schools/academic/queries";
-import type {
-  SchoolMemberRow,
-  SchoolPendingInviteRow,
-} from "@/features/schools/members/queries";
+import type { SchoolMemberRow, SchoolPendingInviteRow } from "@/features/schools/members/queries";
 import { TeacherClassAssignmentsDialog } from "@/features/schools/teacher-assignments/teacher-class-assignments-dialog";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
-import {
-  PersonCell,
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonCell, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initialState: SchoolMembershipActionState = {
   error: null,
@@ -65,15 +52,10 @@ export function SchoolMembersPanel({
   sections: SchoolSectionRow[];
   teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
-  const [inviteState, inviteAction, invitePending] = useActionState(
-    createSchoolInvitationAction,
-    initialState,
-  );
+  const [inviteState, inviteAction, invitePending] = useActionState(createSchoolInvitationAction, initialState);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteDirty, setInviteDirty] = useState(false);
-  const [seenInviteSuccess, setSeenInviteSuccess] = useState<string | null>(
-    null,
-  );
+  const [seenInviteSuccess, setSeenInviteSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (!inviteState.success || inviteState.success === seenInviteSuccess) {
@@ -93,9 +75,8 @@ export function SchoolMembersPanel({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted">
-          Invitations for {schoolName} are time-bound and single-use. Owner
-          membership comes from platform provisioning; staff roles are invited
-          here. Suspended or revoked members lose access on the next request.
+          Invitations for {schoolName} are time-bound and single-use. Owner membership comes from platform provisioning; staff roles are invited here.
+          Suspended or revoked members lose access on the next request.
         </p>
         {canInvite ? (
           <button
@@ -112,19 +93,14 @@ export function SchoolMembersPanel({
       </div>
 
       <section aria-labelledby="members-heading" className="mt-10">
-        <h2
-          id="members-heading"
-          className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <h2 id="members-heading" className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase">
           Current members
         </h2>
         <SchoolDataTable
           rows={members}
           rowKey={(row) => row.id}
           searchPlaceholder="Search members"
-          searchText={(row) =>
-            [row.fullName ?? "", row.role, row.status].join(" ")
-          }
+          searchText={(row) => [row.fullName ?? "", row.role, row.status].join(" ")}
           filterOptions={[
             { value: "active", label: "Active" },
             { value: "suspended", label: "Suspended" },
@@ -139,12 +115,7 @@ export function SchoolMembersPanel({
               header: "Name",
               cell: (row) => {
                 const isSelf = row.userId === currentUserId;
-                return (
-                  <PersonCell
-                    name={`${row.fullName ?? "Member"}${isSelf ? " (you)" : ""}`}
-                    secondary={row.role}
-                  />
-                );
+                return <PersonCell name={`${row.fullName ?? "Member"}${isSelf ? " (you)" : ""}`} secondary={row.role} />;
               },
             },
             {
@@ -187,10 +158,7 @@ export function SchoolMembersPanel({
       />
 
       <section aria-labelledby="invites-heading" className="mt-12">
-        <h2
-          id="invites-heading"
-          className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <h2 id="invites-heading" className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase">
           Pending invitations
         </h2>
         <SchoolDataTable
@@ -205,9 +173,7 @@ export function SchoolMembersPanel({
             {
               id: "email",
               header: "Email",
-              cell: (row) => (
-                <span className="font-medium text-teal">{row.email}</span>
-              ),
+              cell: (row) => <span className="font-medium text-teal">{row.email}</span>,
             },
             {
               id: "role",
@@ -224,11 +190,7 @@ export function SchoolMembersPanel({
               header: "Action",
               cell: (row) =>
                 canInvite ? (
-                  <RevokeInviteButton
-                    invitationId={row.id}
-                    schoolId={schoolId}
-                    email={row.email}
-                  />
+                  <RevokeInviteButton invitationId={row.id} schoolId={schoolId} email={row.email} />
                 ) : (
                   <span className="text-muted">—</span>
                 ),
@@ -254,13 +216,7 @@ export function SchoolMembersPanel({
         success={inviteState.success}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField
-          id="invite-email"
-          name="email"
-          label="Email"
-          type="email"
-          required
-        />
+        <DialogField id="invite-email" name="email" label="Email" type="email" required />
         <DialogSelect
           id="invite-role"
           name="role"
@@ -275,9 +231,7 @@ export function SchoolMembersPanel({
           ]}
         />
         {inviteState.inviteUrl ? (
-          <p className="break-all rounded-md border border-line bg-paper p-3 font-mono text-xs text-ink-soft">
-            {inviteState.inviteUrl}
-          </p>
+          <p className="break-all rounded-md border border-line bg-paper p-3 font-mono text-xs text-ink-soft">{inviteState.inviteUrl}</p>
         ) : null}
       </FormDialog>
     </div>
@@ -308,31 +262,16 @@ function MemberActions({
   const showRole = canManageRole && !isOwner && !isSelf;
   const showStatus = canManageStatus && !isSelf;
 
-  const [roleState, roleAction, rolePending] = useActionState(
-    setSchoolMembershipRoleAction,
-    initialState,
-  );
-  const [statusState, statusAction, statusPending] = useActionState(
-    setSchoolMembershipStatusAction,
-    initialState,
-  );
-  const [recoveryState, recoveryAction, recoveryPending] = useActionState(
-    requestSchoolStaffPasswordRecoveryAction,
-    initialState,
-  );
+  const [roleState, roleAction, rolePending] = useActionState(setSchoolMembershipRoleAction, initialState);
+  const [statusState, statusAction, statusPending] = useActionState(setSchoolMembershipStatusAction, initialState);
+  const [recoveryState, recoveryAction, recoveryPending] = useActionState(requestSchoolStaffPasswordRecoveryAction, initialState);
   const roleDialog = useActionDialog(roleState);
   const statusDialog = useActionDialog(statusState);
   const recoveryDialog = useActionDialog(recoveryState);
-  const [nextStatus, setNextStatus] = useState<
-    "active" | "suspended" | "revoked" | null
-  >(null);
+  const [nextStatus, setNextStatus] = useState<"active" | "suspended" | "revoked" | null>(null);
 
-  const showClasses =
-    canManageClassAssignments &&
-    member.role === "teacher" &&
-    member.status === "active";
-  const showRecovery =
-    canManageStatus && !isSelf && !isOwner && member.status === "active";
+  const showClasses = canManageClassAssignments && member.role === "teacher" && member.status === "active";
+  const showRecovery = canManageStatus && !isSelf && !isOwner && member.status === "active";
 
   if (!showRole && !showStatus && !showClasses && !showRecovery) {
     return <span className="text-muted">—</span>;
@@ -350,20 +289,12 @@ function MemberActions({
         />
       ) : null}
       {showRecovery ? (
-        <button
-          type="button"
-          onClick={recoveryDialog.openDialog}
-          className="text-ink-soft underline-offset-2 hover:underline"
-        >
+        <button type="button" onClick={recoveryDialog.openDialog} className="text-ink-soft underline-offset-2 hover:underline">
           Request password reset
         </button>
       ) : null}
       {showRole ? (
-        <button
-          type="button"
-          onClick={roleDialog.openDialog}
-          className="text-ink-soft underline-offset-2 hover:underline"
-        >
+        <button type="button" onClick={roleDialog.openDialog} className="text-ink-soft underline-offset-2 hover:underline">
           Edit role
         </button>
       ) : null}
@@ -439,13 +370,7 @@ function MemberActions({
           statusDialog.closeDialog();
           setNextStatus(null);
         }}
-        title={
-          nextStatus === "active"
-            ? "Activate member"
-            : nextStatus === "suspended"
-              ? "Suspend member"
-              : "Revoke member"
-        }
+        title={nextStatus === "active" ? "Activate member" : nextStatus === "suspended" ? "Suspend member" : "Revoke member"}
         description={
           nextStatus === "active"
             ? `Restore access for ${member.fullName ?? "this member"}?`
@@ -453,13 +378,7 @@ function MemberActions({
               ? `Suspend ${member.fullName ?? "this member"}? They will lose access on the next request.`
               : `Revoke ${member.fullName ?? "this member"} permanently from this school?`
         }
-        submitLabel={
-          nextStatus === "active"
-            ? "Activate"
-            : nextStatus === "suspended"
-              ? "Suspend"
-              : "Revoke"
-        }
+        submitLabel={nextStatus === "active" ? "Activate" : nextStatus === "suspended" ? "Suspend" : "Revoke"}
         formAction={statusAction}
         busy={statusPending}
         error={statusState.error}
@@ -496,28 +415,13 @@ function MemberActions({
   );
 }
 
-function RevokeInviteButton({
-  invitationId,
-  schoolId,
-  email,
-}: {
-  invitationId: string;
-  schoolId: string;
-  email: string;
-}) {
-  const [state, formAction, pending] = useActionState(
-    revokeSchoolInvitationAction,
-    initialState,
-  );
+function RevokeInviteButton({ invitationId, schoolId, email }: { invitationId: string; schoolId: string; email: string }) {
+  const [state, formAction, pending] = useActionState(revokeSchoolInvitationAction, initialState);
   const dialog = useActionDialog(state);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="text-red-700 underline-offset-2 hover:underline"
-      >
+      <button type="button" onClick={dialog.openDialog} className="text-red-700 underline-offset-2 hover:underline">
         Revoke
       </button>
       <FormDialog

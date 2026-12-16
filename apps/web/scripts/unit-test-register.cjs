@@ -27,11 +27,7 @@ function resolveAlias(request) {
 
   const subpath = request.slice(2).replace(/\\/g, "/");
   const base = path.join(outDir, subpath);
-  const candidates = [
-    `${base}.js`,
-    path.join(base, "index.js"),
-    base.endsWith(".js") ? base : null,
-  ].filter(Boolean);
+  const candidates = [`${base}.js`, path.join(base, "index.js"), base.endsWith(".js") ? base : null].filter(Boolean);
 
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
@@ -44,12 +40,7 @@ function resolveAlias(request) {
 
 const originalResolveFilename = Module._resolveFilename;
 
-Module._resolveFilename = function resolveFilename(
-  request,
-  parent,
-  isMain,
-  options,
-) {
+Module._resolveFilename = function resolveFilename(request, parent, isMain, options) {
   const aliased = resolveAlias(request);
   if (aliased) {
     return aliased;

@@ -44,10 +44,7 @@ function money(value: unknown): string {
   return "0.00";
 }
 
-export async function listSchoolFeeHeads(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolFeeHeadRow[]> {
+export async function listSchoolFeeHeads(supabase: SupabaseClient, schoolId: string): Promise<SchoolFeeHeadRow[]> {
   const { data, error } = await supabase
     .from("school_fee_heads")
     .select("id, school_id, code, name, default_amount, status")
@@ -68,15 +65,10 @@ export async function listSchoolFeeHeads(
   }));
 }
 
-export async function listSchoolFeeCharges(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolFeeChargeRow[]> {
+export async function listSchoolFeeCharges(supabase: SupabaseClient, schoolId: string): Promise<SchoolFeeChargeRow[]> {
   const { data, error } = await supabase
     .from("school_fee_charges")
-    .select(
-      "id, school_id, student_id, fee_head_id, amount, amount_paid, due_date, status",
-    )
+    .select("id, school_id, student_id, fee_head_id, amount, amount_paid, due_date, status")
     .eq("school_id", schoolId)
     .order("due_date", { ascending: true });
 
@@ -96,10 +88,7 @@ export async function listSchoolFeeCharges(
   }));
 }
 
-export async function listSchoolFeePayments(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolFeePaymentRow[]> {
+export async function listSchoolFeePayments(supabase: SupabaseClient, schoolId: string): Promise<SchoolFeePaymentRow[]> {
   const { data, error } = await supabase
     .from("school_fee_payments")
     .select("id, school_id, charge_id, amount, method, paid_on, receipt_number")

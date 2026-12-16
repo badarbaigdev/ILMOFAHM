@@ -21,10 +21,7 @@ async function requireSignedIn() {
   return { supabase, user };
 }
 
-export async function updateSchoolAccountProfileAction(
-  _prev: SchoolAccountActionState,
-  formData: FormData,
-): Promise<SchoolAccountActionState> {
+export async function updateSchoolAccountProfileAction(_prev: SchoolAccountActionState, formData: FormData): Promise<SchoolAccountActionState> {
   const fullName = String(formData.get("full_name") ?? "").trim();
   if (!fullName || fullName.length > 120) {
     return {
@@ -34,10 +31,7 @@ export async function updateSchoolAccountProfileAction(
   }
 
   const { supabase, user } = await requireSignedIn();
-  const { error } = await supabase
-    .from("profiles")
-    .update({ full_name: fullName })
-    .eq("id", user.id);
+  const { error } = await supabase.from("profiles").update({ full_name: fullName }).eq("id", user.id);
 
   if (error) {
     return {
@@ -51,10 +45,7 @@ export async function updateSchoolAccountProfileAction(
   return { error: null, success: "Profile saved." };
 }
 
-export async function updateSchoolAccountPasswordAction(
-  _prev: SchoolAccountActionState,
-  formData: FormData,
-): Promise<SchoolAccountActionState> {
+export async function updateSchoolAccountPasswordAction(_prev: SchoolAccountActionState, formData: FormData): Promise<SchoolAccountActionState> {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm_password") ?? "");
 

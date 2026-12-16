@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateCohortInput,
-  validateCourseInput,
-} from "@/features/academic/academy/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { validateCohortInput, validateCourseInput } from "@/features/academic/academy/validate";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type AcademyActionState = {
@@ -20,9 +13,7 @@ export type AcademyActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -42,10 +33,7 @@ function revalidateSetup() {
   revalidatePath("/app/audit");
 }
 
-export async function createCourseAction(
-  _prev: AcademyActionState,
-  formData: FormData,
-): Promise<AcademyActionState> {
+export async function createCourseAction(_prev: AcademyActionState, formData: FormData): Promise<AcademyActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -60,10 +48,7 @@ export async function createCourseAction(
 
   const { supabase, user } = await requireSignedIn();
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -107,10 +92,7 @@ export async function createCourseAction(
   return { error: null, success: "Course created." };
 }
 
-export async function createCohortAction(
-  _prev: AcademyActionState,
-  formData: FormData,
-): Promise<AcademyActionState> {
+export async function createCohortAction(_prev: AcademyActionState, formData: FormData): Promise<AcademyActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const courseId = String(formData.get("course_id") ?? "").trim();
   if (!isUuid(organizationId) || !isUuid(courseId)) {
@@ -118,8 +100,7 @@ export async function createCohortAction(
   }
 
   const academicYearRaw = String(formData.get("academic_year_id") ?? "").trim();
-  const academicYearId =
-    academicYearRaw && isUuid(academicYearRaw) ? academicYearRaw : null;
+  const academicYearId = academicYearRaw && isUuid(academicYearRaw) ? academicYearRaw : null;
 
   const validated = validateCohortInput({
     name: String(formData.get("name") ?? ""),
@@ -132,10 +113,7 @@ export async function createCohortAction(
 
   const { supabase, user } = await requireSignedIn();
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };

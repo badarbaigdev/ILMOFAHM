@@ -2,12 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  SCHOOL_MEDIA_ALLOWED_TYPES,
-  SCHOOL_MEDIA_MAX_BYTES,
-  type FormImageFile,
-  inferImageMimeType,
-} from "@/features/schools/media/file";
+import { SCHOOL_MEDIA_ALLOWED_TYPES, SCHOOL_MEDIA_MAX_BYTES, type FormImageFile, inferImageMimeType } from "@/features/schools/media/file";
 
 export type SchoolMediaKind = "logo" | "students" | "guardians" | "teachers";
 
@@ -26,48 +21,34 @@ export async function uploadSchoolMedia(input: {
   if (!file || file.size === 0) {
     return {
       ok: false,
-      error:
-        "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
+      error: "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
     };
   }
   if (file.size > SCHOOL_MEDIA_MAX_BYTES) {
     return { ok: false, error: "Image must be 5 MB or smaller." };
   }
 
-  const contentType =
-    input.contentType?.trim() ||
-    inferImageMimeType(file.name, file.type) ||
-    null;
+  const contentType = input.contentType?.trim() || inferImageMimeType(file.name, file.type) || null;
   if (!contentType || !SCHOOL_MEDIA_ALLOWED_TYPES.has(contentType)) {
     return { ok: false, error: "Use a JPEG, PNG, WebP, or GIF image." };
   }
 
-  const ext =
-    contentType === "image/png"
-      ? "png"
-      : contentType === "image/webp"
-        ? "webp"
-        : contentType === "image/gif"
-          ? "gif"
-          : "jpg";
+  const ext = contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : contentType === "image/gif" ? "gif" : "jpg";
   const path = `${schoolId}/${kind}/${crypto.randomUUID()}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   if (buffer.byteLength === 0) {
     return {
       ok: false,
-      error:
-        "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
+      error: "The image did not upload. Use a JPEG, PNG, WebP, or GIF under 5 MB and try again.",
     };
   }
 
-  const { error } = await supabase.storage
-    .from("school-media")
-    .upload(path, buffer, {
-      contentType,
-      upsert: false,
-      cacheControl: "3600",
-    });
+  const { error } = await supabase.storage.from("school-media").upload(path, buffer, {
+    contentType,
+    upsert: false,
+    cacheControl: "3600",
+  });
 
   if (error) {
     const message = error.message || "Could not upload the image.";

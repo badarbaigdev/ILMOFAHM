@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateCampusBrandingOverrideInput,
-  validateOrganizationBrandingInput,
-} from "@/features/institution/branding/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { validateCampusBrandingOverrideInput, validateOrganizationBrandingInput } from "@/features/institution/branding/validate";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type BrandingActionState = {
@@ -20,9 +13,7 @@ export type BrandingActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -37,10 +28,7 @@ async function requireSignedIn() {
   return { supabase, user };
 }
 
-export async function updateOrganizationBrandingAction(
-  _prev: BrandingActionState,
-  formData: FormData,
-): Promise<BrandingActionState> {
+export async function updateOrganizationBrandingAction(_prev: BrandingActionState, formData: FormData): Promise<BrandingActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -61,10 +49,7 @@ export async function updateOrganizationBrandingAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "organization.update" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "organization.update" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -124,10 +109,7 @@ export async function updateOrganizationBrandingAction(
   return { error: null, success: "Branding and contact details saved." };
 }
 
-export async function updateCampusBrandingOverridesAction(
-  _prev: BrandingActionState,
-  formData: FormData,
-): Promise<BrandingActionState> {
+export async function updateCampusBrandingOverridesAction(_prev: BrandingActionState, formData: FormData): Promise<BrandingActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const campusId = String(formData.get("campus_id") ?? "").trim();
   if (!isUuid(organizationId) || !isUuid(campusId)) {
@@ -146,10 +128,7 @@ export async function updateCampusBrandingOverridesAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "campus.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "campus.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -157,15 +136,12 @@ export async function updateCampusBrandingOverridesAction(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "update_campus_branding_overrides",
-    {
-      p_campus_id: campusId,
-      p_brand_display_name: validated.value.brandDisplayName,
-      p_brand_primary_color: validated.value.brandPrimaryColor,
-      p_brand_logo_url: validated.value.brandLogoUrl,
-    },
-  );
+  const { data, error } = await supabase.rpc("update_campus_branding_overrides", {
+    p_campus_id: campusId,
+    p_brand_display_name: validated.value.brandDisplayName,
+    p_brand_primary_color: validated.value.brandPrimaryColor,
+    p_brand_logo_url: validated.value.brandLogoUrl,
+  });
 
   if (error) {
     if (error.message?.includes("Not authorized")) {

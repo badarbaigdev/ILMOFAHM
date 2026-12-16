@@ -14,10 +14,7 @@ export type ActiveMembershipSummary = {
  * Lists active memberships for the signed-in user.
  * Relies on RLS (own/member select) — never takes a client org id as authority.
  */
-export async function listActiveMemberships(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<ActiveMembershipSummary[]> {
+export async function listActiveMemberships(supabase: SupabaseClient, userId: string): Promise<ActiveMembershipSummary[]> {
   const { data, error } = await supabase
     .from("organization_memberships")
     .select(
@@ -43,16 +40,8 @@ export async function listActiveMemberships(
   const summaries: ActiveMembershipSummary[] = [];
 
   for (const row of rows) {
-    const org = Array.isArray(row.organizations)
-      ? row.organizations[0]
-      : row.organizations;
-    if (
-      !org ||
-      typeof org !== "object" ||
-      !("id" in org) ||
-      !("name" in org) ||
-      !("institution_type" in org)
-    ) {
+    const org = Array.isArray(row.organizations) ? row.organizations[0] : row.organizations;
+    if (!org || typeof org !== "object" || !("id" in org) || !("name" in org) || !("institution_type" in org)) {
       continue;
     }
     summaries.push({

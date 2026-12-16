@@ -1,36 +1,14 @@
-export type SubscriptionStatus =
-  | "trial"
-  | "active"
-  | "past_due"
-  | "grace"
-  | "cancelled"
-  | "suspended"
-  | "expired";
+export type SubscriptionStatus = "trial" | "active" | "past_due" | "grace" | "cancelled" | "suspended" | "expired";
 
 export type PaymentMethod = "bank_transfer" | "cash" | "cheque" | "other";
 
-const STATUSES = new Set<SubscriptionStatus>([
-  "trial",
-  "active",
-  "past_due",
-  "grace",
-  "cancelled",
-  "suspended",
-  "expired",
-]);
+const STATUSES = new Set<SubscriptionStatus>(["trial", "active", "past_due", "grace", "cancelled", "suspended", "expired"]);
 
-const METHODS = new Set<PaymentMethod>([
-  "bank_transfer",
-  "cash",
-  "cheque",
-  "other",
-]);
+const METHODS = new Set<PaymentMethod>(["bank_transfer", "cash", "cheque", "other"]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function isSubscriptionStatus(
-  value: string,
-): value is SubscriptionStatus {
+export function isSubscriptionStatus(value: string): value is SubscriptionStatus {
   return STATUSES.has(value as SubscriptionStatus);
 }
 
@@ -62,8 +40,7 @@ export function validateAssignSubscriptionInput(input: {
   const planId = input.planId.trim();
   const status = input.status.trim();
   const billingContactName = optional(input.billingContactName);
-  const billingContactEmail =
-    optional(input.billingContactEmail)?.toLowerCase() ?? null;
+  const billingContactEmail = optional(input.billingContactEmail)?.toLowerCase() ?? null;
   const notes = optional(input.notes);
 
   if (!isUuid(schoolId)) {
@@ -182,7 +159,5 @@ function optional(value?: string): string | null {
 }
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }

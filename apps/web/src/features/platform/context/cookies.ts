@@ -2,10 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import {
-  CAMPUS_CONTEXT_COOKIE,
-  ORG_CONTEXT_COOKIE,
-} from "@/features/platform/context/types";
+import { CAMPUS_CONTEXT_COOKIE, ORG_CONTEXT_COOKIE } from "@/features/platform/context/types";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -26,10 +23,7 @@ export async function readContextCookies(): Promise<{
   };
 }
 
-export async function writeContextCookies(input: {
-  organizationId: string;
-  campusId: string | null;
-}): Promise<void> {
+export async function writeContextCookies(input: { organizationId: string; campusId: string | null }): Promise<void> {
   const jar = await cookies();
   jar.set(ORG_CONTEXT_COOKIE, input.organizationId, COOKIE_OPTIONS);
   if (input.campusId) {

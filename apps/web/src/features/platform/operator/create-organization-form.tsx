@@ -2,10 +2,7 @@
 
 import { useActionState } from "react";
 
-import {
-  type PlatformProvisionActionState,
-  platformCreateOrganizationAction,
-} from "@/features/platform/operator/actions";
+import { type PlatformProvisionActionState, platformCreateOrganizationAction } from "@/features/platform/operator/actions";
 
 const initialState: PlatformProvisionActionState = {
   error: null,
@@ -14,18 +11,12 @@ const initialState: PlatformProvisionActionState = {
 };
 
 export function CreateOrganizationForm() {
-  const [state, formAction, pending] = useActionState(
-    platformCreateOrganizationAction,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(platformCreateOrganizationAction, initialState);
 
   return (
     <form action={formAction} className="mt-8 max-w-lg space-y-4" noValidate>
       <div className="space-y-1.5">
-        <label
-          htmlFor="org-name"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="org-name" className="block text-sm font-medium text-ink">
           Organization name
         </label>
         <input
@@ -38,10 +29,7 @@ export function CreateOrganizationForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="org-type"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="org-type" className="block text-sm font-medium text-ink">
           Institution type
         </label>
         <select
@@ -57,10 +45,7 @@ export function CreateOrganizationForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="org-slug"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="org-slug" className="block text-sm font-medium text-ink">
           Slug (optional)
         </label>
         <input
@@ -73,10 +58,7 @@ export function CreateOrganizationForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="campus-name"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="campus-name" className="block text-sm font-medium text-ink">
           Default campus name
         </label>
         <input
@@ -89,19 +71,13 @@ export function CreateOrganizationForm() {
       </div>
 
       <fieldset className="space-y-4 border-t border-line/70 pt-6">
-        <legend className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Organization admin
-        </legend>
+        <legend className="text-sm font-semibold tracking-wide text-ink uppercase">Organization admin</legend>
         <p className="text-sm text-muted">
-          Assign an existing account by email, or create a new admin with an
-          optional password (generated if left blank).
+          Assign an existing account by email, or create a new admin with an optional password (generated if left blank).
         </p>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-email"
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor="admin-email" className="block text-sm font-medium text-ink">
             Admin email
           </label>
           <input
@@ -115,10 +91,7 @@ export function CreateOrganizationForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-name"
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor="admin-name" className="block text-sm font-medium text-ink">
             Admin full name (optional)
           </label>
           <input
@@ -130,10 +103,7 @@ export function CreateOrganizationForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-password"
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor="admin-password" className="block text-sm font-medium text-ink">
             Admin password (optional for new accounts)
           </label>
           <input
@@ -160,14 +130,9 @@ export function CreateOrganizationForm() {
       ) : null}
 
       {state.createdAdmin ? (
-        <div
-          role="status"
-          className="rounded-md border border-line bg-paper-elevated p-4 text-sm"
-        >
+        <div role="status" className="rounded-md border border-line bg-paper-elevated p-4 text-sm">
           <p className="font-medium text-ink">One-time admin credentials</p>
-          <p className="mt-2 text-muted">
-            Share securely with the organization admin, then discard.
-          </p>
+          <p className="mt-2 text-muted">Share securely with the organization admin, then discard.</p>
           <dl className="mt-3 space-y-1 font-mono text-ink">
             <div>
               <dt className="inline text-muted">Email: </dt>
@@ -179,19 +144,13 @@ export function CreateOrganizationForm() {
             </div>
           </dl>
           <p className="mt-3 text-muted">
-            They sign in at{" "}
-            <span className="font-mono text-ink">/auth/sign-in</span> and land
-            on their organization workspace at{" "}
+            They sign in at <span className="font-mono text-ink">/auth/sign-in</span> and land on their organization workspace at{" "}
             <span className="font-mono text-ink">/app</span>.
           </p>
         </div>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
         {pending ? "Creating…" : "Create organization"}
       </button>
     </form>

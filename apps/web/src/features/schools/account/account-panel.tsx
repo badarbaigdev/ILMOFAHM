@@ -16,34 +16,17 @@ type Props = {
 };
 
 export function SchoolAccountPanel({ email, fullName }: Props) {
-  const [profileState, profileAction, profilePending] = useActionState(
-    updateSchoolAccountProfileAction,
-    initial,
-  );
-  const [passwordState, passwordAction, passwordPending] = useActionState(
-    updateSchoolAccountPasswordAction,
-    initial,
-  );
+  const [profileState, profileAction, profilePending] = useActionState(updateSchoolAccountProfileAction, initial);
+  const [passwordState, passwordAction, passwordPending] = useActionState(updateSchoolAccountPasswordAction, initial);
 
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Profile
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          Your name appears in the school console. Email cannot be changed here.
-        </p>
-        <form
-          action={profileAction}
-          className="mt-6 max-w-md space-y-4"
-          noValidate
-        >
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Profile</h2>
+        <p className="mt-1 text-sm text-muted">Your name appears in the school console. Email cannot be changed here.</p>
+        <form action={profileAction} className="mt-6 max-w-md space-y-4" noValidate>
           <div className="space-y-1.5">
-            <label
-              htmlFor="account-email"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="account-email" className="block text-sm font-medium text-ink">
               Email
             </label>
             <input
@@ -55,10 +38,7 @@ export function SchoolAccountPanel({ email, fullName }: Props) {
             />
           </div>
           <div className="space-y-1.5">
-            <label
-              htmlFor="account-full-name"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="account-full-name" className="block text-sm font-medium text-ink">
               Full name <span className="text-red-700">*</span>
             </label>
             <input
@@ -81,33 +61,18 @@ export function SchoolAccountPanel({ email, fullName }: Props) {
               {profileState.success}
             </p>
           ) : null}
-          <button
-            type="submit"
-            disabled={profilePending}
-            className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-          >
+          <button type="submit" disabled={profilePending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
             {profilePending ? "Saving…" : "Save profile"}
           </button>
         </form>
       </section>
 
       <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Password
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          Choose a new password with at least 8 characters.
-        </p>
-        <form
-          action={passwordAction}
-          className="mt-6 max-w-md space-y-4"
-          noValidate
-        >
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Password</h2>
+        <p className="mt-1 text-sm text-muted">Choose a new password with at least 8 characters.</p>
+        <form action={passwordAction} className="mt-6 max-w-md space-y-4" noValidate>
           <div className="space-y-1.5">
-            <label
-              htmlFor="account-password"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="account-password" className="block text-sm font-medium text-ink">
               New password <span className="text-red-700">*</span>
             </label>
             <input
@@ -121,10 +86,7 @@ export function SchoolAccountPanel({ email, fullName }: Props) {
             />
           </div>
           <div className="space-y-1.5">
-            <label
-              htmlFor="account-confirm-password"
-              className="block text-sm font-medium text-ink"
-            >
+            <label htmlFor="account-confirm-password" className="block text-sm font-medium text-ink">
               Confirm password <span className="text-red-700">*</span>
             </label>
             <input

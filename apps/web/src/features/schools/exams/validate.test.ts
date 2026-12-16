@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateCreateExaminationInput,
-  validateExamMarkInput,
-  validateExamPaperInput,
-} from "./validate";
+import { validateCreateExaminationInput, validateExamMarkInput, validateExamPaperInput } from "./validate";
 
 describe("validateCreateExaminationInput", () => {
   it("accepts a valid exam", () => {

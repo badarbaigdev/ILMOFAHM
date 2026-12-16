@@ -4,11 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { getServerEnv } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -18,20 +14,12 @@ export type MembershipActionState = {
   inviteUrl?: string | null;
 };
 
-const INVITE_ROLES = new Set([
-  "admin",
-  "staff",
-  "teacher",
-  "finance",
-  "guardian",
-]);
+const INVITE_ROLES = new Set(["admin", "staff", "teacher", "finance", "guardian"]);
 
 const MEMBERSHIP_STATUSES = new Set(["active", "suspended", "revoked"]);
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireUser() {
@@ -46,10 +34,7 @@ async function requireUser() {
   return { supabase, user };
 }
 
-export async function createInvitationAction(
-  _prev: MembershipActionState,
-  formData: FormData,
-): Promise<MembershipActionState> {
+export async function createInvitationAction(_prev: MembershipActionState, formData: FormData): Promise<MembershipActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const email = String(formData.get("email") ?? "")
     .trim()
@@ -74,10 +59,7 @@ export async function createInvitationAction(
 
   try {
     // Body organization_id is re-validated via active membership + permission.
-    await authorize(
-      { organizationId, permission: "membership.invite" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "membership.invite" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -99,10 +81,7 @@ export async function createInvitationAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("organization_invitations_pending_email_unique")
-    ) {
+    if (error.code === "23505" || error.message?.includes("organization_invitations_pending_email_unique")) {
       return {
         error: "A pending invitation already exists for that email.",
         success: null,
@@ -134,16 +113,12 @@ export async function createInvitationAction(
   revalidatePath("/app/members");
   return {
     error: null,
-    success:
-      "Invitation created. Share the link with the invitee (shown once). Email delivery is not wired yet — copy the link.",
+    success: "Invitation created. Share the link with the invitee (shown once). Email delivery is not wired yet — copy the link.",
     inviteUrl: inviteUrl.toString(),
   };
 }
 
-export async function revokeInvitationAction(
-  _prev: MembershipActionState,
-  formData: FormData,
-): Promise<MembershipActionState> {
+export async function revokeInvitationAction(_prev: MembershipActionState, formData: FormData): Promise<MembershipActionState> {
   const invitationId = String(formData.get("invitation_id") ?? "").trim();
   const organizationId = String(formData.get("organization_id") ?? "").trim();
 
@@ -157,10 +132,7 @@ export async function revokeInvitationAction(
   const { supabase, user } = await requireUser();
 
   try {
-    await authorize(
-      { organizationId, permission: "membership.invite" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "membership.invite" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -184,10 +156,7 @@ export async function revokeInvitationAction(
   return { error: null, success: "Invitation revoked." };
 }
 
-export async function setMembershipStatusAction(
-  _prev: MembershipActionState,
-  formData: FormData,
-): Promise<MembershipActionState> {
+export async function setMembershipStatusAction(_prev: MembershipActionState, formData: FormData): Promise<MembershipActionState> {
   const membershipId = String(formData.get("membership_id") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
   const organizationId = String(formData.get("organization_id") ?? "").trim();
@@ -205,10 +174,7 @@ export async function setMembershipStatusAction(
   const { supabase, user } = await requireUser();
 
   try {
-    await authorize(
-      { organizationId, permission: "membership.manage_status" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "membership.manage_status" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -245,10 +211,7 @@ export async function setMembershipStatusAction(
   return { error: null, success: `Membership marked ${status}.` };
 }
 
-export async function acceptInvitationAction(
-  _prev: MembershipActionState,
-  formData: FormData,
-): Promise<MembershipActionState> {
+export async function acceptInvitationAction(_prev: MembershipActionState, formData: FormData): Promise<MembershipActionState> {
   const token = String(formData.get("token") ?? "").trim();
   if (token.length < 32) {
     return { error: "Invitation token is missing or invalid.", success: null };
@@ -267,8 +230,7 @@ export async function acceptInvitationAction(
   if (error) {
     if (error.message?.includes("does not match")) {
       return {
-        error:
-          "Sign in with the email address this invitation was sent to, then try again.",
+        error: "Sign in with the email address this invitation was sent to, then try again.",
         success: null,
       };
     }

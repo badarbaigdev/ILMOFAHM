@@ -1,5 +1,4 @@
-export type AttendanceStatus =
-  "present" | "absent" | "late" | "excused" | "half_day" | "leave";
+export type AttendanceStatus = "present" | "absent" | "late" | "excused" | "half_day" | "leave";
 
 export type AttendanceMarkInput = {
   studentId: string;
@@ -19,27 +18,13 @@ export type CorrectAttendanceInput = {
   reason: string;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** All statuses accepted by validation / DB (includes legacy leave). */
-export const ATTENDANCE_STATUSES: readonly AttendanceStatus[] = [
-  "present",
-  "absent",
-  "late",
-  "excused",
-  "half_day",
-  "leave",
-];
+export const ATTENDANCE_STATUSES: readonly AttendanceStatus[] = ["present", "absent", "late", "excused", "half_day", "leave"];
 
 /** Primary statuses for quick marking UI. */
-export const PRIMARY_ATTENDANCE_STATUSES: readonly AttendanceStatus[] = [
-  "present",
-  "absent",
-  "late",
-  "excused",
-  "half_day",
-];
+export const PRIMARY_ATTENDANCE_STATUSES: readonly AttendanceStatus[] = ["present", "absent", "late", "excused", "half_day"];
 
 export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
   present: "Present",
@@ -50,8 +35,7 @@ export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
   leave: "Leave",
 };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function attendanceStatusLabel(status: string): string {
@@ -103,11 +87,7 @@ export function validateAttendanceMarksInput(
   return { ok: true, value: marks };
 }
 
-export function validateCorrectAttendanceInput(raw: {
-  markId: string;
-  status: string;
-  reason: string;
-}): ValidateResult<CorrectAttendanceInput> {
+export function validateCorrectAttendanceInput(raw: { markId: string; status: string; reason: string }): ValidateResult<CorrectAttendanceInput> {
   const markId = raw.markId.trim();
   if (!UUID_RE.test(markId)) {
     return { ok: false, error: "Mark is required." };

@@ -15,17 +15,11 @@ describe("school branding helpers", () => {
   });
 
   it("falls back to school name", () => {
-    assert.equal(
-      schoolBrandName({ name: "Legal School Name", brandDisplayName: null }),
-      "Legal School Name",
-    );
+    assert.equal(schoolBrandName({ name: "Legal School Name", brandDisplayName: null }), "Legal School Name");
   });
 
   it("returns trimmed logo URL or null", () => {
-    assert.equal(
-      schoolBrandLogoUrl({ brandLogoUrl: " https://cdn.example/logo.png " }),
-      "https://cdn.example/logo.png",
-    );
+    assert.equal(schoolBrandLogoUrl({ brandLogoUrl: " https://cdn.example/logo.png " }), "https://cdn.example/logo.png");
     assert.equal(schoolBrandLogoUrl({ brandLogoUrl: null }), null);
     assert.equal(schoolBrandLogoUrl({ brandLogoUrl: "   " }), null);
   });

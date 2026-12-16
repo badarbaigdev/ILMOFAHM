@@ -5,16 +5,7 @@ type ChartSlice = {
   color: string;
 };
 
-const DEFAULT_COLORS = [
-  "#0f766e",
-  "#0ea5e9",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#64748b",
-  "#14b8a6",
-  "#f97316",
-];
+const DEFAULT_COLORS = ["#0f766e", "#0ea5e9", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b", "#14b8a6", "#f97316"];
 
 export function StatCard({
   label,
@@ -40,41 +31,24 @@ export function StatCard({
 
   const inner = (
     <>
-      <p className="text-xs font-medium tracking-wide text-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-3 text-3xl font-semibold tracking-tight text-ink">
-        {value}
-      </p>
+      <p className="text-xs font-medium tracking-wide text-muted uppercase">{label}</p>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-ink">{value}</p>
       {hint ? <p className="mt-2 text-xs text-muted">{hint}</p> : null}
     </>
   );
 
   if (href) {
     return (
-      <a
-        href={href}
-        className={`card-interactive block rounded-2xl border p-4 no-underline ${toneClass}`}
-      >
+      <a href={href} className={`card-interactive block rounded-2xl border p-4 no-underline ${toneClass}`}>
         {inner}
       </a>
     );
   }
 
-  return (
-    <article className={`rounded-2xl border p-4 ${toneClass}`}>{inner}</article>
-  );
+  return <article className={`rounded-2xl border p-4 ${toneClass}`}>{inner}</article>;
 }
 
-export function HorizontalBarChart({
-  title,
-  slices,
-  emptyLabel = "No data yet",
-}: {
-  title: string;
-  slices: ChartSlice[];
-  emptyLabel?: string;
-}) {
+export function HorizontalBarChart({ title, slices, emptyLabel = "No data yet" }: { title: string; slices: ChartSlice[]; emptyLabel?: string }) {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
 
   return (
@@ -155,21 +129,8 @@ export function DonutChart({
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-6">
           <div className="relative mx-auto shrink-0">
-            <svg
-              width={size}
-              height={size}
-              viewBox={`0 0 ${size} ${size}`}
-              role="img"
-              aria-label={title}
-            >
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={radius}
-                fill="none"
-                stroke="#e8eef5"
-                strokeWidth={stroke}
-              />
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={title}>
+              <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e8eef5" strokeWidth={stroke} />
               {arcs.map((arc) => (
                 <circle
                   key={arc.id}
@@ -187,25 +148,15 @@ export function DonutChart({
               ))}
             </svg>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-2xl font-semibold tabular-nums text-ink">
-                {total}
-              </p>
-              <p className="text-[0.65rem] tracking-wide text-muted uppercase">
-                {centerLabel ?? "Total"}
-              </p>
+              <p className="text-2xl font-semibold tabular-nums text-ink">{total}</p>
+              <p className="text-[0.65rem] tracking-wide text-muted uppercase">{centerLabel ?? "Total"}</p>
             </div>
           </div>
           <ul className="min-w-[10rem] flex-1 space-y-2 text-sm">
             {slices.map((slice) => (
               <li key={slice.id} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: slice.color }}
-                />
-                <span className="min-w-0 flex-1 truncate text-ink">
-                  {slice.label}
-                </span>
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: slice.color }} />
+                <span className="min-w-0 flex-1 truncate text-ink">{slice.label}</span>
                 <span className="tabular-nums text-muted">{slice.value}</span>
               </li>
             ))}
@@ -220,9 +171,7 @@ export function colorForIndex(index: number): string {
   return DEFAULT_COLORS[index % DEFAULT_COLORS.length]!;
 }
 
-export function buildSlices(
-  entries: Array<{ id: string; label: string; value: number }>,
-): ChartSlice[] {
+export function buildSlices(entries: Array<{ id: string; label: string; value: number }>): ChartSlice[] {
   return entries.map((entry, index) => ({
     ...entry,
     color: colorForIndex(index),

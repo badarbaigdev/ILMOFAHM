@@ -26,10 +26,6 @@ export const demoPageContent = {
   },
   audience: {
     title: "Who should attend",
-    items: [
-      "School owner or principal",
-      "Admin / registrar",
-      "IT or operations lead (optional)",
-    ],
+    items: ["School owner or principal", "Admin / registrar", "IT or operations lead (optional)"],
   },
 } as const;

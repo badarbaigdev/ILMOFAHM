@@ -71,10 +71,7 @@ export function isValidSchoolSlug(value: string): boolean {
  * Resolve which product surface a request host maps to.
  * @param rootDomain e.g. "ilmofahm.com" or "localhost" — empty disables host routing
  */
-export function resolveHostSurface(
-  hostHeader: string,
-  rootDomain: string | undefined | null,
-): HostSurface {
+export function resolveHostSurface(hostHeader: string, rootDomain: string | undefined | null): HostSurface {
   const hostname = hostnameFromHostHeader(hostHeader);
   const root = rootDomain?.trim().toLowerCase() ?? "";
 
@@ -124,13 +121,7 @@ export function mapAdminPathname(pathname: string): string {
   if (pathname === "/platform" || pathname.startsWith("/platform/")) {
     return pathname;
   }
-  if (
-    pathname === "/auth" ||
-    pathname.startsWith("/auth/") ||
-    pathname === "/api" ||
-    pathname.startsWith("/api/") ||
-    pathname.startsWith("/_next")
-  ) {
+  if (pathname === "/auth" || pathname.startsWith("/auth/") || pathname === "/api" || pathname.startsWith("/api/") || pathname.startsWith("/_next")) {
     return pathname;
   }
   if (pathname === "/") {
