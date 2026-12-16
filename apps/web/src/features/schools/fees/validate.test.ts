@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateFeeChargeInput,
-  validateFeeHeadInput,
-  validateFeePaymentInput,
-} from "./validate";
+import { validateFeeChargeInput, validateFeeHeadInput, validateFeePaymentInput } from "./validate";
 
 describe("validateFeeHeadInput", () => {
   it("normalizes code and accepts amount", () => {

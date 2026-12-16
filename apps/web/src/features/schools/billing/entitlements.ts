@@ -1,7 +1,4 @@
-import {
-  PLAN_CATALOG,
-  type PlanModuleKey,
-} from "@/features/billing/plan-catalog";
+import { PLAN_CATALOG, type PlanModuleKey } from "@/features/billing/plan-catalog";
 
 export const PLAN_MODULE_LABELS: Record<PlanModuleKey, string> = {
   students: "Students",
@@ -49,11 +46,8 @@ export function defaultCustomModuleSelection(): Record<PlanModuleKey, boolean> {
   return out;
 }
 
-export function parseCustomModulesFormData(
-  formData: FormData,
-): Record<PlanModuleKey, boolean> {
+export function parseCustomModulesFormData(formData: FormData): Record<PlanModuleKey, boolean> {
   const selected = new Set(formData.getAll("custom_module").map(String));
-  const base = defaultCustomModuleSelection();
   const modules = {} as Record<PlanModuleKey, boolean>;
   for (const key of PLAN_MODULE_ORDER) {
     modules[key] = selected.has(key);
@@ -61,25 +55,14 @@ export function parseCustomModulesFormData(
   return modules;
 }
 
-export function mergePlanEntitlements(
-  base: Record<string, unknown>,
-  overrides: Record<string, unknown> | null | undefined,
-): Record<string, unknown> {
+export function mergePlanEntitlements(base: Record<string, unknown>, overrides: Record<string, unknown> | null | undefined): Record<string, unknown> {
   if (!overrides || Object.keys(overrides).length === 0) {
     return base;
   }
   const merged = { ...base };
-  if (
-    overrides.modules &&
-    typeof overrides.modules === "object" &&
-    !Array.isArray(overrides.modules)
-  ) {
+  if (overrides.modules && typeof overrides.modules === "object" && !Array.isArray(overrides.modules)) {
     const baseModules =
-      base.modules &&
-      typeof base.modules === "object" &&
-      !Array.isArray(base.modules)
-        ? (base.modules as Record<string, boolean>)
-        : {};
+      base.modules && typeof base.modules === "object" && !Array.isArray(base.modules) ? (base.modules as Record<string, boolean>) : {};
     merged.modules = {
       ...baseModules,
       ...(overrides.modules as Record<string, boolean>),
@@ -93,14 +76,10 @@ export function mergePlanEntitlements(
   return merged;
 }
 
-export function formatModuleEntitlementLines(
-  ent: Record<string, unknown>,
-): string[] {
+export function formatModuleEntitlementLines(ent: Record<string, unknown>): string[] {
   const modules = ent.modules;
   if (!modules || typeof modules !== "object" || Array.isArray(modules)) {
     return [];
   }
-  return PLAN_MODULE_ORDER.filter(
-    (key) => (modules as Record<string, boolean>)[key],
-  ).map((key) => PLAN_MODULE_LABELS[key]);
+  return PLAN_MODULE_ORDER.filter((key) => (modules as Record<string, boolean>)[key]).map((key) => PLAN_MODULE_LABELS[key]);
 }

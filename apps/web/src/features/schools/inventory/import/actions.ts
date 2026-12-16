@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-file";
 import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/simple-csv-import-panel";
 import { parseInventoryImportCsv } from "@/features/schools/inventory/import/parse-csv";
@@ -14,9 +11,7 @@ import { validateInventoryItemInput } from "@/features/schools/inventory/validat
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateInventory(schoolId: string) {
@@ -31,9 +26,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/inventory?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/inventory?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -45,10 +38,7 @@ const emptyState: SimpleCsvImportActionState = {
   failedRows: [],
 };
 
-export async function importSchoolInventoryCsvAction(
-  _prev: SimpleCsvImportActionState,
-  formData: FormData,
-): Promise<SimpleCsvImportActionState> {
+export async function importSchoolInventoryCsvAction(_prev: SimpleCsvImportActionState, formData: FormData): Promise<SimpleCsvImportActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { ...emptyState, error: "School is required." };
@@ -130,16 +120,11 @@ export async function importSchoolInventoryCsvAction(
   const success =
     importedCount > 0
       ? `Imported ${importedCount} item${importedCount === 1 ? "" : "s"}.` +
-        (failedRows.length > 0
-          ? ` ${failedRows.length} row${failedRows.length === 1 ? "" : "s"} could not be imported.`
-          : "")
+        (failedRows.length > 0 ? ` ${failedRows.length} row${failedRows.length === 1 ? "" : "s"} could not be imported.` : "")
       : null;
 
   return {
-    error:
-      importedCount === 0
-        ? "No inventory items were imported. Fix the issues below and try again."
-        : null,
+    error: importedCount === 0 ? "No inventory items were imported. Fix the issues below and try again." : null,
     success,
     importedCount,
     failedRows,

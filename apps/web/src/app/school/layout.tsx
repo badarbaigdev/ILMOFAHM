@@ -5,34 +5,17 @@ import { Suspense } from "react";
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import type { SchoolRole } from "@/features/schools/authorization";
 import { loadRequestSchoolContext } from "@/features/schools/cached-context";
-import {
-  schoolConsoleNavForProspect,
-  schoolConsoleNavForRole,
-} from "@/features/schools/school-console-nav";
+import { schoolConsoleNavForProspect, schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 import { isProspectSchoolPath } from "@/features/schools/prospect";
 import { signOutAction } from "@/features/auth/actions";
-import {
-  schoolBrandLogoUrl,
-  schoolBrandName,
-} from "@/features/schools/branding";
+import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { SchoolSupportBanner } from "@/features/platform/schools/support-banner";
 import { SchoolSetupGuideLoader } from "@/features/schools/setup-guide/setup-guide-loader";
 import { listOpenSupportSessionsForOperator } from "@/features/platform/schools/support";
-import {
-  getRequestProfileLabel,
-  getRequestSupabase,
-  getRequestUser,
-} from "@/lib/supabase/request-session";
-import {
-  getRequestSchoolScopeId,
-  getRequestSchoolSlug,
-} from "@/lib/tenancy/request";
+import { getRequestProfileLabel, getRequestSupabase, getRequestUser } from "@/lib/supabase/request-session";
+import { getRequestSchoolScopeId, getRequestSchoolSlug } from "@/lib/tenancy/request";
 
-export default async function SchoolLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function SchoolLayout({ children }: { children: React.ReactNode }) {
   let userLabel = "School user";
   let userRole = "Member";
   let navRole: SchoolRole = "staff";
@@ -45,15 +28,12 @@ export default async function SchoolLayout({
     expiresAt: string;
     reason: string;
   } | null = null;
-  let activeSchoolForGuide: Awaited<
-    ReturnType<typeof loadRequestSchoolContext>
-  >["active"] = null;
+  let activeSchoolForGuide: Awaited<ReturnType<typeof loadRequestSchoolContext>>["active"] = null;
 
   try {
     const user = await getRequestUser();
     if (user) {
-      userLabel =
-        (await getRequestProfileLabel(user.id)) || user.email || "School user";
+      userLabel = (await getRequestProfileLabel(user.id)) || user.email || "School user";
 
       const supabase = await getRequestSupabase();
       const scopeId = await getRequestSchoolScopeId();
@@ -61,15 +41,9 @@ export default async function SchoolLayout({
 
       let loaded = await loadRequestSchoolContext(scopeId, slug);
 
-      const sessions = await listOpenSupportSessionsForOperator(
-        supabase,
-        user.id,
-      ).catch(() => []);
+      const sessions = await listOpenSupportSessionsForOperator(supabase, user.id).catch(() => []);
       const open = sessions[0];
-      if (
-        open &&
-        (!loaded.active || loaded.active.school.id !== open.schoolId)
-      ) {
+      if (open && (!loaded.active || loaded.active.school.id !== open.schoolId)) {
         loaded = await loadRequestSchoolContext(open.schoolId, slug);
       }
 
@@ -123,17 +97,12 @@ export default async function SchoolLayout({
   }
 
   const headerStore = await headers();
-  const pathname =
-    headerStore.get("x-pathname")?.trim() ||
-    headerStore.get("x-invoke-path")?.trim() ||
-    "";
+  const pathname = headerStore.get("x-pathname")?.trim() || headerStore.get("x-invoke-path")?.trim() || "";
   if (isProspect && pathname && !isProspectSchoolPath(pathname)) {
     redirect("/school");
   }
 
-  const navGroups = isProspect
-    ? schoolConsoleNavForProspect()
-    : schoolConsoleNavForRole(navRole);
+  const navGroups = isProspect ? schoolConsoleNavForProspect() : schoolConsoleNavForRole(navRole);
 
   return (
     <ConsoleShell

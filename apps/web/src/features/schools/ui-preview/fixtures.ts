@@ -10,15 +10,8 @@ import type {
   SchoolSectionRow,
   SchoolSubjectRow,
 } from "@/features/schools/academic/queries";
-import type {
-  SchoolCampusRecord,
-  SchoolHolidayRecord,
-  SchoolRecord,
-} from "@/features/schools/context";
-import type {
-  SchoolMemberRow,
-  SchoolPendingInviteRow,
-} from "@/features/schools/members/queries";
+import type { SchoolCampusRecord, SchoolHolidayRecord, SchoolRecord } from "@/features/schools/context";
+import type { SchoolMemberRow, SchoolPendingInviteRow } from "@/features/schools/members/queries";
 
 export const PREVIEW_SCHOOL_ID = "aaaaaaaa-1111-4111-8111-111111111111";
 export const PREVIEW_OWNER_USER_ID = "bbbbbbbb-2222-4222-8222-222222222222";

@@ -1,24 +1,16 @@
 import "server-only";
 
+import { Suspense } from "react";
+
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
 import { loadSchoolSetupGuidePrefs } from "@/features/schools/setup-guide/queries";
 import { SchoolSetupGuideHost } from "@/features/schools/setup-guide/setup-guide-host";
 import type { SchoolContext } from "@/features/schools/context";
-import {
-  getRequestSupabase,
-  getRequestUser,
-} from "@/lib/supabase/request-session";
+import { getRequestSupabase, getRequestUser } from "@/lib/supabase/request-session";
 
-export async function SchoolSetupGuideLoader({
-  active,
-}: {
-  active: SchoolContext;
-}) {
-  if (
-    !active.canManage ||
-    !supportsSchoolWorkflows(active.school.institutionType)
-  ) {
+export async function SchoolSetupGuideLoader({ active }: { active: SchoolContext }) {
+  if (!active.canManage || !supportsSchoolWorkflows(active.school.institutionType)) {
     return null;
   }
 
@@ -36,11 +28,9 @@ export async function SchoolSetupGuideLoader({
     ]);
 
     return (
-      <SchoolSetupGuideHost
-        schoolId={active.school.id}
-        progress={progress}
-        prefs={prefs}
-      />
+      <Suspense fallback={null}>
+        <SchoolSetupGuideHost schoolId={active.school.id} progress={progress} prefs={prefs} />
+      </Suspense>
     );
   } catch {
     return (

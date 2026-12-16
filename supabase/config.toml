@@ -37,7 +37,7 @@ schema_paths = []
 [db.seed]
 enabled = true
 # Local-only synthetic seed data. Never point this at production exports.
-sql_paths = ["./seed.sql"]
+sql_paths = ["./seed.sql", "./fixtures/dev_platform.sql"]
 
 [realtime]
 enabled = true

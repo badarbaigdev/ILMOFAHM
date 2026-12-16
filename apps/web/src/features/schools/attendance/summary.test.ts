@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  countAttendanceStatuses,
-  summarizeSchoolAttendanceDay,
-} from "./summary";
+import { countAttendanceStatuses, summarizeSchoolAttendanceDay } from "./summary";
 
 describe("countAttendanceStatuses", () => {
   it("counts primary statuses including half_day", () => {
@@ -32,12 +29,7 @@ describe("summarizeSchoolAttendanceDay", () => {
         { status: "submitted", attendanceDate: "2026-10-26" },
         { status: "draft", attendanceDate: "2026-10-25" },
       ],
-      marks: [
-        { status: "present" },
-        { status: "late" },
-        { status: "absent" },
-        { status: "half_day" },
-      ],
+      marks: [{ status: "present" }, { status: "late" }, { status: "absent" }, { status: "half_day" }],
     });
     assert.equal(summary.draftSessions, 1);
     assert.equal(summary.submittedSessions, 1);

@@ -2,11 +2,7 @@
 
 import { useActionState, useMemo } from "react";
 
-import {
-  DialogField,
-  DialogTextarea,
-  FormDialog,
-} from "@/components/ui/dialog";
+import { DialogField, DialogTextarea, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   applySchoolStaffLeaveAction,
@@ -15,11 +11,7 @@ import {
   type SchoolLeaveActionState,
 } from "@/features/schools/leave/actions";
 import type { SchoolStaffLeaveRow } from "@/features/schools/leave/queries";
-import {
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: SchoolLeaveActionState = { error: null, success: null };
 
@@ -38,39 +30,19 @@ function formatRange(start: string, end: string): string {
   return `${formatListDate(start)} – ${formatListDate(end)}`;
 }
 
-export function SchoolLeavePanel({
-  schoolId,
-  requests,
-  currentMembershipId,
-  canApply,
-  canReview,
-}: Props) {
-  const [applyState, applyAction, applyPending] = useActionState(
-    applySchoolStaffLeaveAction,
-    initial,
-  );
-  const [decideState, decideAction, decidePending] = useActionState(
-    decideSchoolStaffLeaveAction,
-    initial,
-  );
-  const [cancelState, cancelAction, cancelPending] = useActionState(
-    cancelSchoolStaffLeaveAction,
-    initial,
-  );
+export function SchoolLeavePanel({ schoolId, requests, currentMembershipId, canApply, canReview }: Props) {
+  const [applyState, applyAction, applyPending] = useActionState(applySchoolStaffLeaveAction, initial);
+  const [decideState, decideAction, decidePending] = useActionState(decideSchoolStaffLeaveAction, initial);
+  const [cancelState, cancelAction, cancelPending] = useActionState(cancelSchoolStaffLeaveAction, initial);
 
   const applyDialog = useActionDialog(applyState);
 
   const myRequests = useMemo(() => {
     if (!currentMembershipId) return [];
-    return requests.filter(
-      (r) => r.applicantMembershipId === currentMembershipId,
-    );
+    return requests.filter((r) => r.applicantMembershipId === currentMembershipId);
   }, [requests, currentMembershipId]);
 
-  const pendingForReview = useMemo(
-    () => requests.filter((r) => r.status === "pending"),
-    [requests],
-  );
+  const pendingForReview = useMemo(() => requests.filter((r) => r.status === "pending"), [requests]);
 
   const visibleRows = canReview ? requests : myRequests;
 
@@ -78,16 +50,10 @@ export function SchoolLeavePanel({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {canApply
-            ? "Submit leave to school administrators for approval."
-            : "View leave requests for your school."}
+          {canApply ? "Send a leave request for your school to review." : "See who is away and which requests are pending."}
         </p>
         {canApply ? (
-          <button
-            type="button"
-            onClick={applyDialog.openDialog}
-            className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-          >
+          <button type="button" onClick={applyDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
             Apply for leave
           </button>
         ) : null}
@@ -106,23 +72,15 @@ export function SchoolLeavePanel({
 
       {canReview && pendingForReview.length > 0 ? (
         <section className="mt-8">
-          <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-            Pending approval
-          </h2>
+          <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Pending approval</h2>
           <ul className="mt-3 space-y-3">
             {pendingForReview.map((row) => (
-              <li
-                key={row.id}
-                className="rounded-2xl border border-line bg-paper-elevated px-4 py-3 text-sm"
-              >
+              <li key={row.id} className="rounded-2xl border border-line bg-paper-elevated px-4 py-3 text-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-ink">
-                      {row.applicantName}
-                    </p>
+                    <p className="font-semibold text-ink">{row.applicantName}</p>
                     <p className="text-xs text-muted capitalize">
-                      {row.applicantRole} ·{" "}
-                      {formatRange(row.startDate, row.endDate)}
+                      {row.applicantRole} · {formatRange(row.startDate, row.endDate)}
                     </p>
                     <p className="mt-2 text-ink">{row.reason}</p>
                   </div>
@@ -162,9 +120,7 @@ export function SchoolLeavePanel({
       ) : null}
 
       <section className="mt-8">
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          {canReview ? "All requests" : "My requests"}
-        </h2>
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">{canReview ? "All requests" : "My requests"}</h2>
         {visibleRows.length === 0 ? (
           <p className="mt-3 text-sm text-muted">No leave requests yet.</p>
         ) : (
@@ -176,32 +132,21 @@ export function SchoolLeavePanel({
                   id: "applicant",
                   header: canReview ? "Staff" : "Dates",
                   cell: (row) =>
-                    canReview ? (
-                      <span className="font-medium text-ink">
-                        {row.applicantName}
-                      </span>
-                    ) : (
-                      formatRange(row.startDate, row.endDate)
-                    ),
+                    canReview ? <span className="font-medium text-ink">{row.applicantName}</span> : formatRange(row.startDate, row.endDate),
                 },
                 ...(canReview
                   ? [
                       {
                         id: "dates",
                         header: "Dates",
-                        cell: (row: SchoolStaffLeaveRow) =>
-                          formatRange(row.startDate, row.endDate),
+                        cell: (row: SchoolStaffLeaveRow) => formatRange(row.startDate, row.endDate),
                       },
                     ]
                   : []),
                 {
                   id: "reason",
                   header: "Reason",
-                  cell: (row) => (
-                    <span className="line-clamp-2 text-muted">
-                      {row.reason}
-                    </span>
-                  ),
+                  cell: (row) => <span className="line-clamp-2 text-muted">{row.reason}</span>,
                 },
                 {
                   id: "status",
@@ -212,21 +157,11 @@ export function SchoolLeavePanel({
                   id: "actions",
                   header: "",
                   cell: (row) =>
-                    row.status === "pending" &&
-                    canApply &&
-                    row.applicantMembershipId === currentMembershipId ? (
+                    row.status === "pending" && canApply && row.applicantMembershipId === currentMembershipId ? (
                       <form action={cancelAction}>
-                        <input
-                          type="hidden"
-                          name="school_id"
-                          value={schoolId}
-                        />
+                        <input type="hidden" name="school_id" value={schoolId} />
                         <input type="hidden" name="request_id" value={row.id} />
-                        <button
-                          type="submit"
-                          disabled={cancelPending}
-                          className="text-xs font-medium text-muted hover:text-ink"
-                        >
+                        <button type="submit" disabled={cancelPending} className="text-xs font-medium text-muted hover:text-ink">
                           Cancel
                         </button>
                       </form>
@@ -245,7 +180,7 @@ export function SchoolLeavePanel({
           open={applyDialog.open}
           onClose={applyDialog.closeDialog}
           title="Apply for leave"
-          description="School administrators will review and approve or reject your request."
+          description="Your school will review this request and let you know the outcome."
           submitLabel="Submit request"
           formAction={applyAction}
           busy={applyPending}
@@ -254,26 +189,9 @@ export function SchoolLeavePanel({
           error={applyState.error}
         >
           <input type="hidden" name="school_id" value={schoolId} />
-          <DialogField
-            id="leave-start"
-            name="start_date"
-            label="Start date"
-            type="date"
-            required
-          />
-          <DialogField
-            id="leave-end"
-            name="end_date"
-            label="End date"
-            type="date"
-            required
-          />
-          <DialogTextarea
-            id="leave-reason"
-            name="reason"
-            label="Reason"
-            required
-          />
+          <DialogField id="leave-start" name="start_date" label="Start date" type="date" required />
+          <DialogField id="leave-end" name="end_date" label="End date" type="date" required />
+          <DialogTextarea id="leave-reason" name="reason" label="Reason" required />
         </FormDialog>
       ) : null}
     </div>

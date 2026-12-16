@@ -25,10 +25,7 @@ export type CohortRow = {
   status: string;
 };
 
-export async function listCourses(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<CourseRow[]> {
+export async function listCourses(supabase: SupabaseClient, organizationId: string): Promise<CourseRow[]> {
   const { data, error } = await supabase
     .from("courses")
     .select("id, organization_id, campus_id, name, code, description, status")
@@ -48,15 +45,10 @@ export async function listCourses(
   }));
 }
 
-export async function listCohorts(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<CohortRow[]> {
+export async function listCohorts(supabase: SupabaseClient, organizationId: string): Promise<CohortRow[]> {
   const { data, error } = await supabase
     .from("cohorts")
-    .select(
-      "id, organization_id, course_id, campus_id, academic_year_id, name, starts_on, ends_on, capacity, status",
-    )
+    .select("id, organization_id, course_id, campus_id, academic_year_id, name, starts_on, ends_on, capacity, status")
     .eq("organization_id", organizationId)
     .order("name", { ascending: true });
 

@@ -2,17 +2,8 @@
 
 import { useActionState } from "react";
 
-import {
-  type SchoolActionState,
-  createGradeAction,
-  createSectionAction,
-  createSubjectAction,
-} from "@/features/academic/school/actions";
-import type {
-  GradeRow,
-  SectionRow,
-  SubjectRow,
-} from "@/features/academic/school/queries";
+import { type SchoolActionState, createGradeAction, createSectionAction, createSubjectAction } from "@/features/academic/school/actions";
+import type { GradeRow, SectionRow, SubjectRow } from "@/features/academic/school/queries";
 
 const initialState: SchoolActionState = { error: null, success: null };
 
@@ -24,25 +15,10 @@ type SchoolPanelProps = {
   canManage: boolean;
 };
 
-export function SchoolPanel({
-  organizationId,
-  grades,
-  sections,
-  subjects,
-  canManage,
-}: SchoolPanelProps) {
-  const [gradeState, gradeAction, gradePending] = useActionState(
-    createGradeAction,
-    initialState,
-  );
-  const [sectionState, sectionAction, sectionPending] = useActionState(
-    createSectionAction,
-    initialState,
-  );
-  const [subjectState, subjectAction, subjectPending] = useActionState(
-    createSubjectAction,
-    initialState,
-  );
+export function SchoolPanel({ organizationId, grades, sections, subjects, canManage }: SchoolPanelProps) {
+  const [gradeState, gradeAction, gradePending] = useActionState(createGradeAction, initialState);
+  const [sectionState, sectionAction, sectionPending] = useActionState(createSectionAction, initialState);
+  const [subjectState, subjectAction, subjectPending] = useActionState(createSubjectAction, initialState);
 
   const sectionsByGrade = new Map<string, SectionRow[]>();
   for (const section of sections) {
@@ -53,20 +29,13 @@ export function SchoolPanel({
 
   return (
     <section aria-labelledby="school-structure-heading" className="mt-12">
-      <h2
-        id="school-structure-heading"
-        className="font-display text-2xl tracking-tight text-ink"
-      >
+      <h2 id="school-structure-heading" className="font-display text-2xl tracking-tight text-ink">
         School structure
       </h2>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        Grades, sections, and subjects for year-based school workflows.
-      </p>
+      <p className="mt-2 max-w-2xl text-sm text-muted">Grades, sections, and subjects for year-based school workflows.</p>
 
       <div className="mt-8">
-        <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Grades and sections
-        </h3>
+        <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Grades and sections</h3>
         {grades.length === 0 ? (
           <p className="mt-2 text-sm text-muted">No grades yet.</p>
         ) : (
@@ -75,29 +44,17 @@ export function SchoolPanel({
               <li key={grade.id} className="border-t border-line/60 pt-4">
                 <p className="font-medium text-ink">
                   {grade.name}
-                  {grade.code ? (
-                    <span className="ml-2 text-sm text-muted">
-                      ({grade.code})
-                    </span>
-                  ) : null}
-                  {grade.status === "archived" ? (
-                    <span className="ml-2 text-xs text-muted uppercase">
-                      Archived
-                    </span>
-                  ) : null}
+                  {grade.code ? <span className="ml-2 text-sm text-muted">({grade.code})</span> : null}
+                  {grade.status === "archived" ? <span className="ml-2 text-xs text-muted uppercase">Archived</span> : null}
                 </p>
                 <ul className="mt-2 space-y-1 text-sm text-muted">
                   {(sectionsByGrade.get(grade.id) ?? []).map((section) => (
                     <li key={section.id}>
                       Section {section.name}
-                      {section.capacity != null
-                        ? ` · capacity ${section.capacity}`
-                        : ""}
+                      {section.capacity != null ? ` · capacity ${section.capacity}` : ""}
                     </li>
                   ))}
-                  {(sectionsByGrade.get(grade.id) ?? []).length === 0 ? (
-                    <li>No sections yet.</li>
-                  ) : null}
+                  {(sectionsByGrade.get(grade.id) ?? []).length === 0 ? <li>No sections yet.</li> : null}
                 </ul>
               </li>
             ))}
@@ -108,19 +65,10 @@ export function SchoolPanel({
       {canManage ? (
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <form action={gradeAction} className="max-w-md space-y-3" noValidate>
-            <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Add grade
-            </h3>
-            <input
-              type="hidden"
-              name="organization_id"
-              value={organizationId}
-            />
+            <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Add grade</h3>
+            <input type="hidden" name="organization_id" value={organizationId} />
             <div className="space-y-1.5">
-              <label
-                htmlFor="grade-name"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="grade-name" className="block text-sm font-medium text-ink">
                 Name
               </label>
               <input
@@ -132,10 +80,7 @@ export function SchoolPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="grade-code"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="grade-code" className="block text-sm font-medium text-ink">
                 Code (optional)
               </label>
               <input
@@ -146,10 +91,7 @@ export function SchoolPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="grade-sort"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="grade-sort" className="block text-sm font-medium text-ink">
                 Sort order
               </label>
               <input
@@ -172,33 +114,16 @@ export function SchoolPanel({
                 {gradeState.success}
               </p>
             ) : null}
-            <button
-              type="submit"
-              disabled={gradePending}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={gradePending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
               {gradePending ? "Creating…" : "Create grade"}
             </button>
           </form>
 
-          <form
-            action={sectionAction}
-            className="max-w-md space-y-3"
-            noValidate
-          >
-            <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Add section
-            </h3>
-            <input
-              type="hidden"
-              name="organization_id"
-              value={organizationId}
-            />
+          <form action={sectionAction} className="max-w-md space-y-3" noValidate>
+            <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Add section</h3>
+            <input type="hidden" name="organization_id" value={organizationId} />
             <div className="space-y-1.5">
-              <label
-                htmlFor="section-grade"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="section-grade" className="block text-sm font-medium text-ink">
                 Grade
               </label>
               <select
@@ -219,10 +144,7 @@ export function SchoolPanel({
               </select>
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="section-name"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="section-name" className="block text-sm font-medium text-ink">
                 Name
               </label>
               <input
@@ -235,10 +157,7 @@ export function SchoolPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="section-capacity"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="section-capacity" className="block text-sm font-medium text-ink">
                 Capacity (optional)
               </label>
               <input
@@ -271,9 +190,7 @@ export function SchoolPanel({
       ) : null}
 
       <div className="mt-10">
-        <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Subjects
-        </h3>
+        <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Subjects</h3>
         {subjects.length === 0 ? (
           <p className="mt-2 text-sm text-muted">No subjects yet.</p>
         ) : (
@@ -289,21 +206,10 @@ export function SchoolPanel({
         )}
 
         {canManage ? (
-          <form
-            action={subjectAction}
-            className="mt-4 max-w-md space-y-3"
-            noValidate
-          >
-            <input
-              type="hidden"
-              name="organization_id"
-              value={organizationId}
-            />
+          <form action={subjectAction} className="mt-4 max-w-md space-y-3" noValidate>
+            <input type="hidden" name="organization_id" value={organizationId} />
             <div className="space-y-1.5">
-              <label
-                htmlFor="subject-name"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="subject-name" className="block text-sm font-medium text-ink">
                 Subject name
               </label>
               <input
@@ -315,10 +221,7 @@ export function SchoolPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="subject-code"
-                className="block text-sm font-medium text-ink"
-              >
+              <label htmlFor="subject-code" className="block text-sm font-medium text-ink">
                 Code (optional)
               </label>
               <input

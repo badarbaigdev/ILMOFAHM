@@ -4,11 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { validateCampusProfileInput } from "@/features/institution/campuses/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type CampusActionState = {
@@ -17,9 +13,7 @@ export type CampusActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -34,10 +28,7 @@ async function requireSignedIn() {
   return { supabase, user };
 }
 
-export async function createCampusAction(
-  _prev: CampusActionState,
-  formData: FormData,
-): Promise<CampusActionState> {
+export async function createCampusAction(_prev: CampusActionState, formData: FormData): Promise<CampusActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -58,10 +49,7 @@ export async function createCampusAction(
   const { supabase, user } = await requireSignedIn();
 
   try {
-    await authorize(
-      { organizationId, permission: "campus.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "campus.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -85,11 +73,7 @@ export async function createCampusAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("campuses_org_name_unique") ||
-      error.message?.includes("campuses_org_code_unique")
-    ) {
+    if (error.code === "23505" || error.message?.includes("campuses_org_name_unique") || error.message?.includes("campuses_org_code_unique")) {
       return {
         error: "A campus with that name or code already exists.",
         success: null,
@@ -122,10 +106,7 @@ export async function createCampusAction(
   return { error: null, success: "Campus created." };
 }
 
-export async function updateCampusAction(
-  _prev: CampusActionState,
-  formData: FormData,
-): Promise<CampusActionState> {
+export async function updateCampusAction(_prev: CampusActionState, formData: FormData): Promise<CampusActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const campusId = String(formData.get("campus_id") ?? "").trim();
 
@@ -149,10 +130,7 @@ export async function updateCampusAction(
 
   try {
     // Org membership + campus.manage; RPC re-checks manager on the campus org.
-    await authorize(
-      { organizationId, permission: "campus.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "campus.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -177,11 +155,7 @@ export async function updateCampusAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("campuses_org_name_unique") ||
-      error.message?.includes("campuses_org_code_unique")
-    ) {
+    if (error.code === "23505" || error.message?.includes("campuses_org_name_unique") || error.message?.includes("campuses_org_code_unique")) {
       return {
         error: "A campus with that name or code already exists.",
         success: null,

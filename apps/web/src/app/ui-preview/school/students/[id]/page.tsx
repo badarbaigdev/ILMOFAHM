@@ -26,9 +26,7 @@ const CODE_CLASS: Record<string, string> = {
   F: "text-violet-700",
 };
 
-export default async function StudentDetailsUiPreviewPage({
-  params,
-}: PageProps) {
+export default async function StudentDetailsUiPreviewPage({ params }: PageProps) {
   assertUiPreviewAllowed();
   const { id } = await params;
   const student = getPreviewStudent(id);
@@ -68,10 +66,7 @@ export default async function StudentDetailsUiPreviewPage({
       title="Student details"
       breadcrumbs={["Dashboard", "Student", "Student details"]}
       actions={
-        <button
-          type="button"
-          className="rounded-md border border-line px-3 py-2 text-sm text-ink"
-        >
+        <button type="button" className="rounded-md border border-line px-3 py-2 text-sm text-ink">
           Login details
         </button>
       }
@@ -79,10 +74,7 @@ export default async function StudentDetailsUiPreviewPage({
       <section className="rounded-xl border border-line bg-paper-elevated p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex gap-4">
-            <div
-              aria-hidden
-              className="flex h-20 w-20 items-center justify-center rounded-full bg-teal/15 text-xl font-semibold text-teal"
-            >
+            <div aria-hidden className="flex h-20 w-20 items-center justify-center rounded-full bg-teal/15 text-xl font-semibold text-teal">
               {student.firstName[0]}
               {student.lastName[0]}
             </div>
@@ -91,29 +83,20 @@ export default async function StudentDetailsUiPreviewPage({
                 {student.firstName} {student.lastName}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Admission no{" "}
-                <span className="text-teal">{student.admissionNo}</span>
+                Admission no <span className="text-teal">{student.admissionNo}</span>
               </p>
               <p className="text-sm text-muted">Roll number {student.rollNo}</p>
               <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700"
-                >
+                <button type="button" className="rounded-md border border-red-300 px-3 py-1.5 text-sm text-red-700">
                   Suspend
                 </button>
-                <button
-                  type="button"
-                  className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white"
-                >
+                <button type="button" className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white">
                   Edit
                 </button>
               </div>
             </div>
           </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
-            Active
-          </span>
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">Active</span>
         </div>
 
         <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
@@ -136,25 +119,11 @@ export default async function StudentDetailsUiPreviewPage({
         </dl>
       </section>
 
-      <nav
-        aria-label="Student sections"
-        className="mt-4 flex flex-wrap gap-1 border-b border-line"
-      >
-        {[
-          "Student details",
-          "Attendance",
-          "Leave",
-          "Fees",
-          "Exam",
-          "Library",
-        ].map((tab) => (
+      <nav aria-label="Student sections" className="mt-4 flex flex-wrap gap-1 border-b border-line">
+        {["Student details", "Attendance", "Leave", "Fees", "Exam", "Library"].map((tab) => (
           <span
             key={tab}
-            className={
-              tab === "Attendance"
-                ? "border-b-2 border-teal px-3 py-2 text-sm font-medium text-teal"
-                : "px-3 py-2 text-sm text-muted"
-            }
+            className={tab === "Attendance" ? "border-b-2 border-teal px-3 py-2 text-sm font-medium text-teal" : "px-3 py-2 text-sm text-muted"}
           >
             {tab}
           </span>
@@ -164,10 +133,7 @@ export default async function StudentDetailsUiPreviewPage({
       <section className="mt-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {summary.map((card) => (
-            <article
-              key={card.label}
-              className={`rounded-xl px-4 py-3 ${card.tone}`}
-            >
+            <article key={card.label} className={`rounded-xl px-4 py-3 ${card.tone}`}>
               <p className="text-xs font-medium">{card.label}</p>
               <p className="mt-1 text-2xl font-semibold">{card.value}</p>
             </article>
@@ -175,25 +141,17 @@ export default async function StudentDetailsUiPreviewPage({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <select
-            disabled
-            className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm"
-            defaultValue="2024/2025"
-          >
+          <select disabled className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm" defaultValue="2024/2025">
             <option>Year 2024/2025</option>
           </select>
-          <p className="text-xs text-muted">
-            P: Present · A: Absent · H: Holiday · L: Late · F: Half day
-          </p>
+          <p className="text-xs text-muted">P: Present · A: Absent · H: Holiday · L: Late · F: Half day</p>
         </div>
 
         <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-paper-elevated">
           <table className="min-w-full text-center text-[0.65rem]">
             <thead>
               <tr className="border-b border-line text-muted">
-                <th className="sticky left-0 bg-paper-elevated px-2 py-2 text-left">
-                  Month
-                </th>
+                <th className="sticky left-0 bg-paper-elevated px-2 py-2 text-left">Month</th>
                 {Array.from({ length: 31 }, (_, i) => (
                   <th key={i} className="px-1 py-2 font-medium">
                     {i + 1}
@@ -204,14 +162,9 @@ export default async function StudentDetailsUiPreviewPage({
             <tbody>
               {previewAttendanceMonths.map((month, mi) => (
                 <tr key={month} className="border-b border-line/60">
-                  <td className="sticky left-0 bg-paper-elevated px-2 py-1.5 text-left font-medium text-ink">
-                    {month}
-                  </td>
+                  <td className="sticky left-0 bg-paper-elevated px-2 py-1.5 text-left font-medium text-ink">{month}</td>
                   {(previewAttendanceGrid[mi] ?? []).map((code, di) => (
-                    <td
-                      key={`${month}-${di}`}
-                      className={`px-1 py-1.5 font-semibold ${CODE_CLASS[code] ?? "text-muted"}`}
-                    >
+                    <td key={`${month}-${di}`} className={`px-1 py-1.5 font-semibold ${CODE_CLASS[code] ?? "text-muted"}`}>
                       {code || "·"}
                     </td>
                   ))}
@@ -222,10 +175,7 @@ export default async function StudentDetailsUiPreviewPage({
         </div>
 
         <p className="mt-4 text-sm">
-          <Link
-            href="/ui-preview/school/students"
-            className="text-ink underline-offset-2 hover:underline"
-          >
+          <Link href="/ui-preview/school/students" className="text-ink underline-offset-2 hover:underline">
             ← Back to student list
           </Link>
         </p>

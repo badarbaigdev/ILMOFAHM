@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 
 import type { InstitutionType } from "@/features/institution/mode";
 import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
-import {
-  OWNER_ACTIVATION_URL_PLACEHOLDER,
-  recommendedOwnerLoginLabel,
-} from "@/features/school-applications/owner-login-email-candidates";
+import { OWNER_ACTIVATION_URL_PLACEHOLDER, recommendedOwnerLoginLabel } from "@/features/school-applications/owner-login-email-candidates";
 import { OwnerLoginEmailPicker } from "@/features/school-applications/owner-login-email-picker";
 import { SchoolActivationEmailDraft } from "@/features/school-applications/school-activation-email-draft";
 import {
@@ -39,13 +36,9 @@ export function ApproveProvisionFields({
   showWelcomePreview = true,
 }: Props) {
   const [schoolName, setSchoolName] = useState(defaultSchoolName);
-  const [slug, setSlug] = useState(
-    initialSlug?.trim() || slugifySchoolProvisionName(defaultSchoolName),
-  );
+  const [slug, setSlug] = useState(initialSlug?.trim() || slugifySchoolProvisionName(defaultSchoolName));
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug?.trim()));
-  const [selectedLabel, setSelectedLabel] = useState<OwnerLoginEmailLabel>(
-    recommendedOwnerLoginLabel(institutionType),
-  );
+  const [selectedLabel, setSelectedLabel] = useState<OwnerLoginEmailLabel>(recommendedOwnerLoginLabel(institutionType));
   const slugValid = isValidSchoolProvisionSlug(slug);
   const ownerLoginEmail = formatSchoolOwnerLoginEmail(slug, selectedLabel);
 
@@ -60,10 +53,7 @@ export function ApproveProvisionFields({
       <input type="hidden" name="owner_login_email" value={ownerLoginEmail} />
 
       <div className="space-y-1.5">
-        <label
-          className="block text-sm font-medium text-ink"
-          htmlFor={`${idPrefix}-school-name`}
-        >
+        <label className="block text-sm font-medium text-ink" htmlFor={`${idPrefix}-school-name`}>
           School name (on platform) <span className="text-red-700">*</span>
         </label>
         <input
@@ -79,16 +69,11 @@ export function ApproveProvisionFields({
           }}
           required
         />
-        <p className="text-xs text-muted">
-          Display name in the portal. Can differ from the application.
-        </p>
+        <p className="text-xs text-muted">Display name in the portal. Can differ from the application.</p>
       </div>
 
       <div className="space-y-1.5">
-        <label
-          className="block text-sm font-medium text-ink"
-          htmlFor={`${idPrefix}-slug`}
-        >
+        <label className="block text-sm font-medium text-ink" htmlFor={`${idPrefix}-slug`}>
           School slug (subdomain) <span className="text-red-700">*</span>
         </label>
         <input
@@ -103,15 +88,11 @@ export function ApproveProvisionFields({
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
         />
         <p className="text-xs text-muted">
-          Portal host:{" "}
-          <span className="font-mono text-ink">
-            {slug || "slug"}.ilmofahm.com
-          </span>
+          Portal host: <span className="font-mono text-ink">{slug || "slug"}.ilmofahm.com</span>
         </p>
         {!slugValid && slug.length > 0 ? (
           <p role="alert" className="text-sm text-red-700">
-            Use lowercase letters, numbers, and hyphens. Avoid reserved names
-            (admin, www, school, …).
+            Use lowercase letters, numbers, and hyphens. Avoid reserved names (admin, www, school, …).
           </p>
         ) : null}
       </div>
@@ -126,9 +107,7 @@ export function ApproveProvisionFields({
       />
 
       <p className="rounded-md border border-line bg-paper px-3 py-2 text-sm text-muted">
-        Welcome / activation email goes to{" "}
-        <span className="font-medium text-ink">{contactEmail}</span> (applicant
-        contact). They sign in later with{" "}
+        Welcome / activation email goes to <span className="font-medium text-ink">{contactEmail}</span> (applicant contact). They sign in later with{" "}
         <span className="font-mono text-ink">{ownerLoginEmail}</span>.
       </p>
 

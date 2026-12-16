@@ -12,19 +12,9 @@ import {
 } from "@/features/schools/fees/actions";
 import { FeeVoucherDialog } from "@/features/schools/fees/fee-voucher-dialog";
 import { PaymentReceiptDialog } from "@/features/schools/fees/payment-receipt-dialog";
-import type {
-  FeeCollectionSummary,
-  SchoolFeeChargeRow,
-  SchoolFeeHeadRow,
-  SchoolFeePaymentRow,
-} from "@/features/schools/fees/queries";
+import type { FeeCollectionSummary, SchoolFeeChargeRow, SchoolFeeHeadRow, SchoolFeePaymentRow } from "@/features/schools/fees/queries";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
-import {
-  PersonCell,
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import { PersonCell, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: SchoolFeeActionState = { error: null, success: null };
 
@@ -62,92 +52,48 @@ export function SchoolFeesPanel({
   summary,
   canManage,
 }: Props) {
-  const [headState, headAction, headPending] = useActionState(
-    createSchoolFeeHeadAction,
-    initial,
-  );
-  const [chargeState, chargeAction, chargePending] = useActionState(
-    createSchoolFeeChargeAction,
-    initial,
-  );
-  const [payState, payAction, payPending] = useActionState(
-    recordSchoolFeePaymentAction,
-    initial,
-  );
+  const [headState, headAction, headPending] = useActionState(createSchoolFeeHeadAction, initial);
+  const [chargeState, chargeAction, chargePending] = useActionState(createSchoolFeeChargeAction, initial);
+  const [payState, payAction, payPending] = useActionState(recordSchoolFeePaymentAction, initial);
 
   const headDialog = useActionDialog(headState);
   const chargeDialog = useActionDialog(chargeState);
   const payDialog = useActionDialog(payState);
 
-  const [voucherCharge, setVoucherCharge] = useState<SchoolFeeChargeRow | null>(
-    null,
-  );
-  const [receiptPayment, setReceiptPayment] =
-    useState<SchoolFeePaymentRow | null>(null);
+  const [voucherCharge, setVoucherCharge] = useState<SchoolFeeChargeRow | null>(null);
+  const [receiptPayment, setReceiptPayment] = useState<SchoolFeePaymentRow | null>(null);
 
-  const studentsById = useMemo(
-    () => new Map(students.map((s) => [s.id, s])),
-    [students],
-  );
-  const headsById = useMemo(
-    () => new Map(heads.map((h) => [h.id, h])),
-    [heads],
-  );
-  const chargesById = useMemo(
-    () => new Map(charges.map((c) => [c.id, c])),
-    [charges],
-  );
+  const studentsById = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
+  const headsById = useMemo(() => new Map(heads.map((h) => [h.id, h])), [heads]);
+  const chargesById = useMemo(() => new Map(charges.map((c) => [c.id, c])), [charges]);
 
-  const studentLabel = new Map(
-    students.map((s) => [
-      s.id,
-      `${s.studentNumber} · ${s.firstName} ${s.lastName}`,
-    ]),
-  );
+  const studentLabel = new Map(students.map((s) => [s.id, `${s.studentNumber} · ${s.firstName} ${s.lastName}`]));
   const headLabel = new Map(heads.map((h) => [h.id, `${h.code} · ${h.name}`]));
-  const openCharges = charges.filter(
-    (c) => c.status === "due" || c.status === "partial",
-  );
+  const openCharges = charges.filter((c) => c.status === "due" || c.status === "partial");
   const activeHeads = heads.filter((h) => h.status === "active");
   const activeStudents = students.filter((s) => s.status === "active");
 
-  const voucherStudent = voucherCharge
-    ? (studentsById.get(voucherCharge.studentId) ?? null)
-    : null;
-  const voucherHead = voucherCharge
-    ? (headsById.get(voucherCharge.feeHeadId) ?? null)
-    : null;
+  const voucherStudent = voucherCharge ? (studentsById.get(voucherCharge.studentId) ?? null) : null;
+  const voucherHead = voucherCharge ? (headsById.get(voucherCharge.feeHeadId) ?? null) : null;
 
-  const receiptCharge = receiptPayment
-    ? (chargesById.get(receiptPayment.chargeId) ?? null)
-    : null;
-  const receiptStudent = receiptCharge
-    ? (studentsById.get(receiptCharge.studentId) ?? null)
-    : null;
-  const receiptHead = receiptCharge
-    ? (headsById.get(receiptCharge.feeHeadId) ?? null)
-    : null;
+  const receiptCharge = receiptPayment ? (chargesById.get(receiptPayment.chargeId) ?? null) : null;
+  const receiptStudent = receiptCharge ? (studentsById.get(receiptCharge.studentId) ?? null) : null;
+  const receiptHead = receiptCharge ? (headsById.get(receiptCharge.feeHeadId) ?? null) : null;
 
   return (
     <div>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <article className="rounded-xl border border-line bg-paper-elevated p-4">
           <p className="text-xs text-muted uppercase">Collected</p>
-          <p className="mt-2 text-2xl font-semibold text-ink">
-            {formatPkr(summary.collected)}
-          </p>
+          <p className="mt-2 text-2xl font-semibold text-ink">{formatPkr(summary.collected)}</p>
         </article>
         <article className="rounded-xl border border-line bg-paper-elevated p-4">
           <p className="text-xs text-muted uppercase">Due</p>
-          <p className="mt-2 text-2xl font-semibold text-ink">
-            {formatPkr(summary.due)}
-          </p>
+          <p className="mt-2 text-2xl font-semibold text-ink">{formatPkr(summary.due)}</p>
         </article>
         <article className="rounded-xl border border-line bg-paper-elevated p-4">
           <p className="text-xs text-muted uppercase">Overdue</p>
-          <p className="mt-2 text-2xl font-semibold text-ink">
-            {formatPkr(summary.overdue)}
-          </p>
+          <p className="mt-2 text-2xl font-semibold text-ink">{formatPkr(summary.overdue)}</p>
         </article>
       </div>
 
@@ -167,11 +113,7 @@ export function SchoolFeesPanel({
           >
             Create charge
           </button>
-          <button
-            type="button"
-            onClick={payDialog.openDialog}
-            className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-          >
+          <button type="button" onClick={payDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
             Record payment
           </button>
         </div>
@@ -180,16 +122,10 @@ export function SchoolFeesPanel({
       <section aria-labelledby="charges-heading" className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2
-              id="charges-heading"
-              className="font-display text-2xl tracking-tight text-ink"
-            >
+            <h2 id="charges-heading" className="font-display text-2xl tracking-tight text-ink">
               Fee bills
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Pending and partial charges. Open a voucher to preview or print a
-              bill.
-            </p>
+            <p className="mt-1 text-sm text-muted">Pending and partial charges. Open a voucher to preview or print a bill.</p>
           </div>
         </div>
         <div className="mt-4">
@@ -197,14 +133,7 @@ export function SchoolFeesPanel({
             rows={charges}
             rowKey={(row) => row.id}
             searchPlaceholder="Search charges"
-            searchText={(row) =>
-              [
-                studentLabel.get(row.studentId) ?? "",
-                headLabel.get(row.feeHeadId) ?? "",
-                row.status,
-                row.dueDate,
-              ].join(" ")
-            }
+            searchText={(row) => [studentLabel.get(row.studentId) ?? "", headLabel.get(row.feeHeadId) ?? "", row.status, row.dueDate].join(" ")}
             filterOptions={[
               { value: "due", label: "Due" },
               { value: "partial", label: "Partial" },
@@ -220,19 +149,13 @@ export function SchoolFeesPanel({
                 header: "Student",
                 cell: (row) => {
                   const student = studentsById.get(row.studentId);
-                  const name = student
-                    ? `${student.firstName} ${student.lastName}`
-                    : "Student";
+                  const name = student ? `${student.firstName} ${student.lastName}` : "Student";
                   return (
                     <PersonCell
                       name={name}
                       secondary={student?.studentNumber ?? null}
                       photoUrl={student?.photoUrl}
-                      href={
-                        student
-                          ? `/school/students/${student.id}?school=${schoolId}`
-                          : undefined
-                      }
+                      href={student ? `/school/students/${student.id}?school=${schoolId}` : undefined}
                     />
                   );
                 },
@@ -283,15 +206,10 @@ export function SchoolFeesPanel({
       <section aria-labelledby="payments-heading" className="mt-10">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2
-              id="payments-heading"
-              className="font-display text-2xl tracking-tight text-ink"
-            >
+            <h2 id="payments-heading" className="font-display text-2xl tracking-tight text-ink">
               Payment receipts
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Completed collections. Print a receipt for any payment.
-            </p>
+            <p className="mt-1 text-sm text-muted">Completed collections. Print a receipt for any payment.</p>
           </div>
         </div>
         <div className="mt-4">
@@ -301,17 +219,13 @@ export function SchoolFeesPanel({
             searchPlaceholder="Search payments"
             searchText={(row) => {
               const charge = chargesById.get(row.chargeId);
-              const student = charge
-                ? studentsById.get(charge.studentId)
-                : null;
+              const student = charge ? studentsById.get(charge.studentId) : null;
               return [
                 row.receiptNumber,
                 row.method,
                 row.amount,
                 row.paidOn,
-                student
-                  ? `${student.firstName} ${student.lastName} ${student.studentNumber}`
-                  : "",
+                student ? `${student.firstName} ${student.lastName} ${student.studentNumber}` : "",
               ].join(" ");
             }}
             emptyMessage="No payments recorded yet."
@@ -321,27 +235,17 @@ export function SchoolFeesPanel({
               {
                 id: "receipt",
                 header: "Receipt",
-                cell: (row) => (
-                  <span className="font-medium text-teal">
-                    {row.receiptNumber}
-                  </span>
-                ),
+                cell: (row) => <span className="font-medium text-teal">{row.receiptNumber}</span>,
               },
               {
                 id: "student",
                 header: "Student",
                 cell: (row) => {
                   const charge = chargesById.get(row.chargeId);
-                  const student = charge
-                    ? studentsById.get(charge.studentId)
-                    : null;
+                  const student = charge ? studentsById.get(charge.studentId) : null;
                   if (!student) return "—";
                   return (
-                    <PersonCell
-                      name={`${student.firstName} ${student.lastName}`}
-                      secondary={student.studentNumber}
-                      photoUrl={student.photoUrl}
-                    />
+                    <PersonCell name={`${student.firstName} ${student.lastName}`} secondary={student.studentNumber} photoUrl={student.photoUrl} />
                   );
                 },
               },
@@ -353,11 +257,7 @@ export function SchoolFeesPanel({
               {
                 id: "method",
                 header: "Method",
-                cell: (row) => (
-                  <span className="capitalize">
-                    {row.method.replaceAll("_", " ")}
-                  </span>
-                ),
+                cell: (row) => <span className="capitalize">{row.method.replaceAll("_", " ")}</span>,
               },
               {
                 id: "paid",
@@ -424,13 +324,7 @@ export function SchoolFeesPanel({
         <input type="hidden" name="school_id" value={schoolId} />
         <DialogField id="fh-code" name="code" label="Code" required />
         <DialogField id="fh-name" name="name" label="Name" required />
-        <DialogField
-          id="fh-amount"
-          name="default_amount"
-          label="Default amount"
-          required
-          inputMode="decimal"
-        />
+        <DialogField id="fh-amount" name="default_amount" label="Default amount" required inputMode="decimal" />
       </FormDialog>
 
       <FormDialog
@@ -447,9 +341,7 @@ export function SchoolFeesPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         {activeStudents.length === 0 || activeHeads.length === 0 ? (
-          <p className="text-sm text-muted">
-            Add at least one active student and fee head first.
-          </p>
+          <p className="text-sm text-muted">Add at least one active student and fee head first.</p>
         ) : (
           <>
             <DialogSelect
@@ -472,20 +364,8 @@ export function SchoolFeesPanel({
                 label: `${h.code} · ${h.name} (${formatPkr(h.defaultAmount)})`,
               }))}
             />
-            <DialogField
-              id="fc-amount"
-              name="amount"
-              label="Amount"
-              required
-              inputMode="decimal"
-            />
-            <DialogField
-              id="fc-due"
-              name="due_date"
-              label="Due date"
-              type="date"
-              required
-            />
+            <DialogField id="fc-amount" name="amount" label="Amount" required inputMode="decimal" />
+            <DialogField id="fc-due" name="due_date" label="Due date" type="date" required />
           </>
         )}
       </FormDialog>
@@ -504,9 +384,7 @@ export function SchoolFeesPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         {openCharges.length === 0 ? (
-          <p className="text-sm text-muted">
-            No open charges to collect against.
-          </p>
+          <p className="text-sm text-muted">No open charges to collect against.</p>
         ) : (
           <>
             <DialogSelect
@@ -515,22 +393,14 @@ export function SchoolFeesPanel({
               label="Open charge"
               required
               options={openCharges.map((c) => {
-                const remaining = (
-                  Number(c.amount) - Number(c.amountPaid)
-                ).toFixed(2);
+                const remaining = (Number(c.amount) - Number(c.amountPaid)).toFixed(2);
                 return {
                   value: c.id,
                   label: `${studentLabel.get(c.studentId) ?? "Student"} · ${headLabel.get(c.feeHeadId) ?? "Fee"} · rem ${formatPkr(remaining)}`,
                 };
               })}
             />
-            <DialogField
-              id="fp-amount"
-              name="amount"
-              label="Amount"
-              required
-              inputMode="decimal"
-            />
+            <DialogField id="fp-amount" name="amount" label="Amount" required inputMode="decimal" />
             <DialogSelect
               id="fp-method"
               name="method"
@@ -543,23 +413,9 @@ export function SchoolFeesPanel({
                 { value: "other", label: "Other" },
               ]}
             />
-            <DialogField
-              id="fp-receipt"
-              name="receipt_number"
-              label="Receipt number"
-              required
-            />
-            <DialogField
-              id="fp-paid"
-              name="paid_on"
-              label="Paid on"
-              type="date"
-            />
-            <DialogField
-              id="fp-idem"
-              name="idempotency_key"
-              label="Idempotency key (optional)"
-            />
+            <DialogField id="fp-receipt" name="receipt_number" label="Receipt number" required />
+            <DialogField id="fp-paid" name="paid_on" label="Paid on" type="date" />
+            <DialogField id="fp-idem" name="idempotency_key" label="Idempotency key (optional)" />
             <DialogField id="fp-notes" name="notes" label="Notes (optional)" />
           </>
         )}

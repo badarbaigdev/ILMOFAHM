@@ -12,29 +12,13 @@ export default function AttendanceUiPreviewPage() {
   assertUiPreviewAllowed();
 
   return (
-    <SchoolAdminPreviewShell
-      pathname="/ui-preview/school/attendance"
-      title="Daily attendance"
-      breadcrumbs={["Dashboard", "Attendance"]}
-    >
+    <SchoolAdminPreviewShell pathname="/ui-preview/school/attendance" title="Daily attendance" breadcrumbs={["Dashboard", "Attendance"]}>
       <div className="mb-4 flex flex-wrap gap-3">
-        <select
-          disabled
-          className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm"
-          defaultValue="6A"
-        >
+        <select disabled className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm" defaultValue="6A">
           <option>Class 6 · Section A</option>
         </select>
-        <input
-          type="date"
-          readOnly
-          defaultValue="2026-10-22"
-          className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm"
-        />
-        <button
-          type="button"
-          className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-        >
+        <input type="date" readOnly defaultValue="2026-10-22" className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-sm" />
+        <button type="button" className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
           Submit (preview)
         </button>
       </div>
@@ -69,9 +53,7 @@ export default function AttendanceUiPreviewPage() {
                     ))}
                   </select>
                 </td>
-                <td className="px-4 py-3 text-muted">
-                  {index === 1 ? "Bus delay" : "—"}
-                </td>
+                <td className="px-4 py-3 text-muted">{index === 1 ? "Bus delay" : "—"}</td>
               </tr>
             ))}
           </tbody>

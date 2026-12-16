@@ -13,10 +13,7 @@ import {
   validateTrialForm,
 } from "@/features/marketing/validate";
 
-export async function submitContactLeadFromForm(
-  _prev: SubmitMarketingLeadState,
-  formData: FormData,
-): Promise<SubmitMarketingLeadState> {
+export async function submitContactLeadFromForm(_prev: SubmitMarketingLeadState, formData: FormData): Promise<SubmitMarketingLeadState> {
   const values: ContactFormValues = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -43,10 +40,7 @@ export async function submitContactLeadFromForm(
   });
 }
 
-export async function submitFreeTrialLeadFromForm(
-  _prev: SubmitMarketingLeadState,
-  formData: FormData,
-): Promise<SubmitMarketingLeadState> {
+export async function submitFreeTrialLeadFromForm(_prev: SubmitMarketingLeadState, formData: FormData): Promise<SubmitMarketingLeadState> {
   const values: TrialFormValues = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -58,8 +52,7 @@ export async function submitFreeTrialLeadFromForm(
     branchCount: String(formData.get("branchCount") ?? ""),
     existingSystem: String(formData.get("existingSystem") ?? ""),
     notes: String(formData.get("notes") ?? ""),
-    scheduleMode:
-      formData.get("scheduleMode") === "message" ? "message" : "schedule",
+    scheduleMode: formData.get("scheduleMode") === "message" ? "message" : "schedule",
     preferredWeekday: String(formData.get("preferredWeekday") ?? ""),
     preferredTime: String(formData.get("preferredTime") ?? ""),
   };
@@ -93,10 +86,7 @@ export async function submitFreeTrialLeadFromForm(
   });
 }
 
-export async function submitDemoBookingFromForm(
-  _prev: SubmitMarketingLeadState,
-  formData: FormData,
-): Promise<SubmitMarketingLeadState> {
+export async function submitDemoBookingFromForm(_prev: SubmitMarketingLeadState, formData: FormData): Promise<SubmitMarketingLeadState> {
   const values: DemoFormValues = {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),

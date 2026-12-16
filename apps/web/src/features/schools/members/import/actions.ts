@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
 import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-file";
 import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/simple-csv-import-panel";
@@ -15,9 +12,7 @@ import { isSchoolInviteRole } from "@/features/schools/permissions";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateMembers(schoolId: string) {
@@ -32,9 +27,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/members?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/members?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -46,10 +39,7 @@ const emptyState: SimpleCsvImportActionState = {
   failedRows: [],
 };
 
-export async function importSchoolStaffInvitesCsvAction(
-  _prev: SimpleCsvImportActionState,
-  formData: FormData,
-): Promise<SimpleCsvImportActionState> {
+export async function importSchoolStaffInvitesCsvAction(_prev: SimpleCsvImportActionState, formData: FormData): Promise<SimpleCsvImportActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { ...emptyState, error: "School is required." };
@@ -131,16 +121,11 @@ export async function importSchoolStaffInvitesCsvAction(
   const success =
     importedCount > 0
       ? `Created ${importedCount} invitation${importedCount === 1 ? "" : "s"}. Open Pending invitations to copy invite links.` +
-        (failedRows.length > 0
-          ? ` ${failedRows.length} row${failedRows.length === 1 ? "" : "s"} failed.`
-          : "")
+        (failedRows.length > 0 ? ` ${failedRows.length} row${failedRows.length === 1 ? "" : "s"} failed.` : "")
       : null;
 
   return {
-    error:
-      importedCount === 0
-        ? "No invitations were created. Fix the issues below and try again."
-        : null,
+    error: importedCount === 0 ? "No invitations were created. Fix the issues below and try again." : null,
     success,
     importedCount,
     failedRows,
@@ -151,10 +136,7 @@ function mapInviteRpcError(error: { message?: string; code?: string }): string {
   if (error.message?.includes("Not authorized")) {
     return "Not allowed to invite people.";
   }
-  if (
-    error.code === "23505" ||
-    error.message?.includes("school_invitations_pending_email_unique")
-  ) {
+  if (error.code === "23505" || error.message?.includes("school_invitations_pending_email_unique")) {
     return "A pending invitation already exists for that email.";
   }
   return "Could not create invitation.";

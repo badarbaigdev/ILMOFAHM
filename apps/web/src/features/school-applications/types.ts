@@ -8,11 +8,10 @@ export type SubmitSchoolApplicationState = {
   fieldErrors: Record<string, string>;
 };
 
-export const initialSubmitSchoolApplicationState: SubmitSchoolApplicationState =
-  {
-    error: null,
-    errorCode: null,
-    errorHint: null,
-    success: null,
-    fieldErrors: {},
-  };
+export const initialSubmitSchoolApplicationState: SubmitSchoolApplicationState = {
+  error: null,
+  errorCode: null,
+  errorHint: null,
+  success: null,
+  fieldErrors: {},
+};

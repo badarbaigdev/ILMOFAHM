@@ -3,14 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  countAttendanceStatuses,
-  type AttendanceStatusCounts,
-} from "@/features/schools/attendance/summary";
+import { authorizeSchool, isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
+import { countAttendanceStatuses, type AttendanceStatusCounts } from "@/features/schools/attendance/summary";
 import {
   type AttendanceMarkInput,
   validateAttendanceMarksInput,
@@ -30,24 +24,16 @@ export type SchoolAttendanceActionState = {
   } | null;
 };
 
-type ParsedAttendanceMarks =
-  | { ok: true; marks: AttendanceMarkInput[] }
-  | { ok: false; error: string }
-  | { ok: true; marks: null };
+type ParsedAttendanceMarks = { ok: true; marks: AttendanceMarkInput[] } | { ok: false; error: string } | { ok: true; marks: null };
 
-function parseAttendanceMarksFormData(
-  formData: FormData,
-): ParsedAttendanceMarks {
+function parseAttendanceMarksFormData(formData: FormData): ParsedAttendanceMarks {
   const studentIds = formData.getAll("student_id").map(String);
   const statuses = formData.getAll("status").map(String);
   const notes = formData.getAll("note").map(String);
   if (studentIds.length === 0) {
     return { ok: true, marks: null };
   }
-  if (
-    studentIds.length !== statuses.length ||
-    studentIds.length !== notes.length
-  ) {
+  if (studentIds.length !== statuses.length || studentIds.length !== notes.length) {
     return { error: "Attendance roster is incomplete.", ok: false };
   }
   const validated = validateAttendanceMarksInput(
@@ -83,9 +69,7 @@ async function persistSchoolAttendanceMarks(
 }
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateAttendance(schoolId: string) {
@@ -102,9 +86,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/attendance?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/attendance?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -151,10 +133,7 @@ export async function openSchoolAttendanceSessionAction(
   );
 }
 
-export async function saveSchoolAttendanceMarksAction(
-  _prev: SchoolAttendanceActionState,
-  formData: FormData,
-): Promise<SchoolAttendanceActionState> {
+export async function saveSchoolAttendanceMarksAction(_prev: SchoolAttendanceActionState, formData: FormData): Promise<SchoolAttendanceActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const sessionId = String(formData.get("session_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(sessionId)) {
@@ -179,11 +158,7 @@ export async function saveSchoolAttendanceMarksAction(
     throw error;
   }
 
-  const saveResult = await persistSchoolAttendanceMarks(
-    supabase,
-    sessionId,
-    parsed.marks,
-  );
+  const saveResult = await persistSchoolAttendanceMarks(supabase, sessionId, parsed.marks);
   if (saveResult.error) {
     return { error: saveResult.error, success: null };
   }
@@ -226,21 +201,14 @@ export async function submitSchoolAttendanceSessionAction(
   }
 
   const byStatus = countAttendanceStatuses(parsed.marks);
-  const saveResult = await persistSchoolAttendanceMarks(
-    supabase,
-    sessionId,
-    parsed.marks,
-  );
+  const saveResult = await persistSchoolAttendanceMarks(supabase, sessionId, parsed.marks);
   if (saveResult.error) {
     return { error: saveResult.error, success: null, confirmation: null };
   }
 
-  const { data: rows, error } = await supabase.rpc(
-    "submit_school_attendance_session",
-    {
-      p_session_id: sessionId,
-    },
-  );
+  const { data: rows, error } = await supabase.rpc("submit_school_attendance_session", {
+    p_session_id: sessionId,
+  });
   if (error) {
     return {
       error: error.message || "Could not submit attendance.",
@@ -252,8 +220,7 @@ export async function submitSchoolAttendanceSessionAction(
   revalidateAttendance(schoolId);
   const summaryRow = Array.isArray(rows) ? rows[0] : null;
   const detail =
-    (summaryRow as { activity_summary?: string } | null)?.activity_summary ??
-    "Attendance was submitted. School administrators are notified in Logs.";
+    (summaryRow as { activity_summary?: string } | null)?.activity_summary ?? "Attendance was submitted. A note was added under Activity.";
   return {
     error: null,
     success: null,
@@ -272,11 +239,7 @@ export async function requestSchoolAttendanceReminderAction(
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const sectionId = String(formData.get("section_id") ?? "").trim();
   const attendanceDate = String(formData.get("attendance_date") ?? "").trim();
-  if (
-    !isUuid(schoolId) ||
-    !isUuid(sectionId) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)
-  ) {
+  if (!isUuid(schoolId) || !isUuid(sectionId) || !/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)) {
     return {
       error: "Class and date are required.",
       success: null,
@@ -286,11 +249,11 @@ export async function requestSchoolAttendanceReminderAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "school.log.read");
+    await requireSchoolManager(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return {
-        error: "Only school admins can send attendance reminders.",
+        error: "You don't have permission to send attendance reminders.",
         success: null,
         confirmation: null,
       };
@@ -298,14 +261,11 @@ export async function requestSchoolAttendanceReminderAction(
     throw error;
   }
 
-  const { error } = await supabase.rpc(
-    "request_school_attendance_marking_reminder",
-    {
-      p_school_id: schoolId,
-      p_section_id: sectionId,
-      p_attendance_date: attendanceDate,
-    },
-  );
+  const { error } = await supabase.rpc("request_school_attendance_marking_reminder", {
+    p_school_id: schoolId,
+    p_section_id: sectionId,
+    p_attendance_date: attendanceDate,
+  });
   if (error) {
     return {
       error: error.message || "Could not send reminder.",

@@ -20,11 +20,7 @@ export type SchoolAttendanceMarkRow = {
   note: string | null;
 };
 
-export async function listSchoolAttendanceSessions(
-  supabase: SupabaseClient,
-  schoolId: string,
-  limit = 30,
-): Promise<SchoolAttendanceSessionRow[]> {
+export async function listSchoolAttendanceSessions(supabase: SupabaseClient, schoolId: string, limit = 30): Promise<SchoolAttendanceSessionRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")
     .select("id, school_id, section_id, attendance_date, status, submitted_at")
@@ -77,10 +73,7 @@ export async function getSchoolAttendanceSession(
   };
 }
 
-export async function listSchoolAttendanceMarks(
-  supabase: SupabaseClient,
-  sessionId: string,
-): Promise<SchoolAttendanceMarkRow[]> {
+export async function listSchoolAttendanceMarks(supabase: SupabaseClient, sessionId: string): Promise<SchoolAttendanceMarkRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_marks")
     .select("id, school_id, session_id, student_id, status, note")
@@ -134,9 +127,7 @@ export async function listSchoolAttendanceMarksForDate(
 ): Promise<SchoolAttendanceMarkRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_marks")
-    .select(
-      "id, school_id, session_id, student_id, status, note, school_attendance_sessions!inner(attendance_date)",
-    )
+    .select("id, school_id, session_id, student_id, status, note, school_attendance_sessions!inner(attendance_date)")
     .eq("school_id", schoolId)
     .eq("school_attendance_sessions.attendance_date", attendanceDate);
 

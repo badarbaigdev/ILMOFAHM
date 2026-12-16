@@ -1,8 +1,5 @@
 /** Auth destinations allowed as post-login `next` (path only, before `?`). */
-const ALLOWED_AUTH_NEXT_PATHS = new Set([
-  "/auth/update-password",
-  "/auth/accept-school-invite",
-]);
+const ALLOWED_AUTH_NEXT_PATHS = new Set(["/auth/update-password", "/auth/accept-school-invite"]);
 
 function pathOnly(candidate: string): string {
   const queryIndex = candidate.indexOf("?");
@@ -10,10 +7,7 @@ function pathOnly(candidate: string): string {
 }
 
 /** Safe internal redirect targets after Auth flows. */
-export function safeAuthNextPath(
-  candidate: string | null | undefined,
-  fallback = "/school",
-): string {
+export function safeAuthNextPath(candidate: string | null | undefined, fallback = "/school"): string {
   if (!candidate) {
     return fallback;
   }
@@ -34,18 +28,11 @@ export function safeAuthNextPath(
     return "/school";
   }
   // Legacy org-tenant platform routes.
-  if (
-    path === "/platform/organizations" ||
-    path.startsWith("/platform/organizations/")
-  ) {
+  if (path === "/platform/organizations" || path.startsWith("/platform/organizations/")) {
     return "/platform/schools";
   }
   // Allow marketing home, platform console, school portal.
-  if (!(
-    candidate === "/" ||
-    path.startsWith("/platform") ||
-    path.startsWith("/school")
-  )) {
+  if (!(candidate === "/" || path.startsWith("/platform") || path.startsWith("/school"))) {
     return fallback;
   }
   return candidate;
@@ -56,10 +43,7 @@ export function defaultPostAuthPath(isPlatformOperator: boolean): string {
   return isPlatformOperator ? "/platform" : "/school";
 }
 
-export function buildAuthCallbackUrl(
-  appUrl: string,
-  nextPath = "/school",
-): string {
+export function buildAuthCallbackUrl(appUrl: string, nextPath = "/school"): string {
   const url = new URL("/auth/callback", appUrl);
   url.searchParams.set("next", safeAuthNextPath(nextPath));
   return url.toString();
@@ -84,10 +68,7 @@ export function buildAuthConfirmUrl(
 }
 
 /** Build a shareable school invitation acceptance URL. */
-export function buildSchoolInviteAcceptUrl(
-  appUrl: string,
-  token: string,
-): string {
+export function buildSchoolInviteAcceptUrl(appUrl: string, token: string): string {
   const url = new URL("/auth/accept-school-invite", appUrl.replace(/\/$/, ""));
   url.searchParams.set("token", token);
   return url.toString();

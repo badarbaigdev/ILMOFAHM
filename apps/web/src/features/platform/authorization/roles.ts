@@ -1,12 +1,5 @@
 /** Organization-level roles stored on organization_memberships.role */
-export const ORG_ROLES = [
-  "owner",
-  "admin",
-  "staff",
-  "teacher",
-  "finance",
-  "guardian",
-] as const;
+export const ORG_ROLES = ["owner", "admin", "staff", "teacher", "finance", "guardian"] as const;
 
 export type OrgRole = (typeof ORG_ROLES)[number];
 

@@ -20,15 +20,10 @@ export type CampusRow = {
  * Lists campuses for an organization visible under RLS.
  * Includes archived rows so managers can reactivate them.
  */
-export async function listOrganizationCampuses(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<CampusRow[]> {
+export async function listOrganizationCampuses(supabase: SupabaseClient, organizationId: string): Promise<CampusRow[]> {
   const { data, error } = await supabase
     .from("campuses")
-    .select(
-      "id, organization_id, name, code, phone, email, address_line, status, brand_display_name, brand_primary_color, brand_logo_url",
-    )
+    .select("id, organization_id, name, code, phone, email, address_line, status, brand_display_name, brand_primary_color, brand_logo_url")
     .eq("organization_id", organizationId)
     .order("name", { ascending: true });
 

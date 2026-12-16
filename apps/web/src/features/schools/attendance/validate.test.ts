@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateAttendanceMarksInput,
-  validateCorrectAttendanceInput,
-  validateOpenAttendanceInput,
-} from "./validate";
+import { validateAttendanceMarksInput, validateCorrectAttendanceInput, validateOpenAttendanceInput } from "./validate";
 
 describe("validateOpenAttendanceInput", () => {
   it("accepts school, section, and ISO date", () => {

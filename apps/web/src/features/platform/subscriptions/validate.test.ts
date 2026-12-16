@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  validateAssignSubscriptionInput,
-  validatePaymentInput,
-} from "./validate";
+import { validateAssignSubscriptionInput, validatePaymentInput } from "./validate";
 
 const SCHOOL_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const SUB_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";

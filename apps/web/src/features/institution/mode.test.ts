@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  institutionTypeLabel,
-  isInstitutionType,
-  supportsAcademy,
-  supportsSchool,
-  supportsSchoolWorkflows,
-} from "./mode";
+import { institutionTypeLabel, isInstitutionType, supportsAcademy, supportsSchool, supportsSchoolWorkflows } from "./mode";
 
 describe("institution mode", () => {
   it("validates institution types", () => {

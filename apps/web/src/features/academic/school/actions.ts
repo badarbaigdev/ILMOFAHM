@@ -3,16 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  validateGradeInput,
-  validateSectionInput,
-  validateSubjectInput,
-} from "@/features/academic/school/validate";
-import {
-  authorize,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { validateGradeInput, validateSectionInput, validateSubjectInput } from "@/features/academic/school/validate";
+import { authorize, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolActionState = {
@@ -21,9 +13,7 @@ export type SchoolActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function requireSignedIn() {
@@ -43,10 +33,7 @@ function revalidateSetup() {
   revalidatePath("/app/audit");
 }
 
-export async function createGradeAction(
-  _prev: SchoolActionState,
-  formData: FormData,
-): Promise<SchoolActionState> {
+export async function createGradeAction(_prev: SchoolActionState, formData: FormData): Promise<SchoolActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -61,10 +48,7 @@ export async function createGradeAction(
 
   const { supabase, user } = await requireSignedIn();
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -99,10 +83,7 @@ export async function createGradeAction(
   return { error: null, success: "Grade created." };
 }
 
-export async function createSectionAction(
-  _prev: SchoolActionState,
-  formData: FormData,
-): Promise<SchoolActionState> {
+export async function createSectionAction(_prev: SchoolActionState, formData: FormData): Promise<SchoolActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   const gradeId = String(formData.get("grade_id") ?? "").trim();
   if (!isUuid(organizationId) || !isUuid(gradeId)) {
@@ -117,10 +98,7 @@ export async function createSectionAction(
 
   const { supabase, user } = await requireSignedIn();
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };
@@ -157,10 +135,7 @@ export async function createSectionAction(
   return { error: null, success: "Section created." };
 }
 
-export async function createSubjectAction(
-  _prev: SchoolActionState,
-  formData: FormData,
-): Promise<SchoolActionState> {
+export async function createSubjectAction(_prev: SchoolActionState, formData: FormData): Promise<SchoolActionState> {
   const organizationId = String(formData.get("organization_id") ?? "").trim();
   if (!isUuid(organizationId)) {
     return { error: "Organization is required.", success: null };
@@ -174,10 +149,7 @@ export async function createSubjectAction(
 
   const { supabase, user } = await requireSignedIn();
   try {
-    await authorize(
-      { organizationId, permission: "academic.manage" },
-      createSupabaseAuthorizationDeps(supabase, { user }),
-    );
+    await authorize({ organizationId, permission: "academic.manage" }, createSupabaseAuthorizationDeps(supabase, { user }));
   } catch (error) {
     if (isAuthorizationError(error)) {
       return { error: error.message, success: null };

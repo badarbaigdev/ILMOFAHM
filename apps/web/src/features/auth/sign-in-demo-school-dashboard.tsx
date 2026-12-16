@@ -1,16 +1,6 @@
-import {
-  DonutChart,
-  StatCard,
-  buildSlices,
-} from "@/features/platform/ui/dashboard-charts";
-import {
-  ATTENDANCE_STATUS_LABELS,
-  type AttendanceStatus,
-} from "@/features/schools/attendance/validate";
-import {
-  primaryStatusEntries,
-  type SchoolAttendanceDaySummary,
-} from "@/features/schools/attendance/summary";
+import { DonutChart, StatCard, buildSlices } from "@/features/platform/ui/dashboard-charts";
+import { ATTENDANCE_STATUS_LABELS, type AttendanceStatus } from "@/features/schools/attendance/validate";
+import { primaryStatusEntries, type SchoolAttendanceDaySummary } from "@/features/schools/attendance/summary";
 import { DashboardAbsentContactsPanel } from "@/features/schools/dashboard/dashboard-absent-contacts-panel";
 import { DashboardInsightPanels } from "@/features/schools/dashboard/dashboard-insight-panels";
 import type {
@@ -127,25 +117,16 @@ export function SignInDemoSchoolDashboard({
       })),
   );
 
-  const presentCount =
-    attendanceDay.byStatus.present +
-    attendanceDay.byStatus.late +
-    attendanceDay.byStatus.half_day;
+  const presentCount = attendanceDay.byStatus.present + attendanceDay.byStatus.late + attendanceDay.byStatus.half_day;
 
   return (
-    <div
-      className={`p-0.5 ${compact ? "space-y-2.5 min-w-[36rem]" : "min-w-[42rem] space-y-4"}`}
-    >
+    <div className={`p-0.5 ${compact ? "space-y-2.5 min-w-[36rem]" : "min-w-[42rem] space-y-4"}`}>
       <section
         aria-hidden
         className="rounded-2xl border border-line bg-gradient-to-br from-paper-elevated via-paper-elevated to-teal/5 px-4 py-4 shadow-sm sm:px-5"
       >
-        <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal uppercase">
-          Good afternoon
-        </p>
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">
-          Welcome, Hamza
-        </h2>
+        <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal uppercase">Good afternoon</p>
+        <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">Welcome, Hamza</h2>
         <p className="mt-1 text-sm text-muted">
           {SCHOOL_NAME}
           <span className="mx-2 text-line">·</span>
@@ -155,12 +136,8 @@ export function SignInDemoSchoolDashboard({
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-            Dashboard
-          </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">
-            {SCHOOL_NAME}
-          </h2>
+          <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Dashboard</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">{SCHOOL_NAME}</h2>
           <p className="mt-1 text-sm text-muted">
             <StatusBadge status="active" />
             <span className="mx-2 text-line">·</span>
@@ -169,77 +146,43 @@ export function SignInDemoSchoolDashboard({
             {todayLabel}
           </p>
         </div>
-        <span className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white">
-          Take attendance
-        </span>
+        <span className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white">Take attendance</span>
       </div>
 
-      <section
-        aria-label="Key metrics"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <StatCard
-          label="Students"
-          value={486}
-          hint="472 enrolled"
-          tone="info"
-        />
-        <StatCard
-          label="Present today"
-          value={presentCount}
-          hint="94% of marked"
-          tone="ok"
-        />
+      <section aria-label="Key metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Students" value={486} hint="472 enrolled" tone="info" />
+        <StatCard label="Present today" value={presentCount} hint="94% of marked" tone="ok" />
         <StatCard
           label="Absent today"
           value={attendanceDay.byStatus.absent + attendanceDay.byStatus.excused}
           hint="18 absent · 6 excused"
           tone="warn"
         />
-        <StatCard
-          label="Draft registers"
-          value={1}
-          hint="Sessions to submit"
-          tone="warn"
-        />
+        <StatCard label="Draft registers" value={1} hint="Sessions to submit" tone="warn" />
       </section>
 
-      <section
-        aria-label="Today attendance summary"
-        className="rounded-2xl border border-line bg-paper-elevated p-5"
-      >
+      <section aria-label="Today attendance summary" className="rounded-2xl border border-line bg-paper-elevated p-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-ink">Attendance today</h3>
-            <p className="mt-1 text-sm text-muted">
-              468 students marked · 1 draft · 14 submitted
-            </p>
+            <p className="mt-1 text-sm text-muted">468 students marked · 1 draft · 14 submitted</p>
           </div>
           <span className="text-sm text-teal">Open attendance</span>
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-5">
-          {primaryStatusEntries(attendanceDay.byStatus).map(
-            ({ status, value }) => (
-              <div
-                key={status}
-                className="rounded-xl border border-line bg-paper px-3 py-3"
-              >
-                <p className="text-[0.65rem] font-semibold tracking-wide text-muted uppercase">
-                  {ATTENDANCE_STATUS_LABELS[status as AttendanceStatus]}
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-ink">{value}</p>
-              </div>
-            ),
-          )}
+          {primaryStatusEntries(attendanceDay.byStatus).map(({ status, value }) => (
+            <div key={status} className="rounded-xl border border-line bg-paper px-3 py-3">
+              <p className="text-[0.65rem] font-semibold tracking-wide text-muted uppercase">
+                {ATTENDANCE_STATUS_LABELS[status as AttendanceStatus]}
+              </p>
+              <p className="mt-1 text-2xl font-semibold text-ink">{value}</p>
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <DonutChart
-          title="Attendance mix"
-          slices={attendanceSlices}
-          centerLabel="Today"
-        />
+        <DonutChart title="Attendance mix" slices={attendanceSlices} centerLabel="Today" />
         <DonutChart
           title="Student status"
           slices={buildSlices(
@@ -260,42 +203,25 @@ export function SignInDemoSchoolDashboard({
               { label: "Teachers", hint: "38" },
               { label: "Fees", hint: formatMoney("285000") },
             ].map((card) => (
-              <div
-                key={card.label}
-                className="rounded-xl border border-line bg-paper px-3 py-3"
-              >
+              <div key={card.label} className="rounded-xl border border-line bg-paper px-3 py-3">
                 <p className="text-sm font-medium text-ink">{card.label}</p>
                 <p className="mt-1 text-xs text-muted">{card.hint}</p>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-muted">
-            Fees due {formatMoney("412000")} · Teachers 38
-          </p>
+          <p className="mt-4 text-xs text-muted">Fees due {formatMoney("412000")} · Teachers 38</p>
         </section>
       </section>
 
-      <DashboardInsightPanels
-        facultyOnLeave={facultyOnLeave}
-        upcomingEvents={upcomingEvents}
-        notices={notices}
-      />
+      <DashboardInsightPanels facultyOnLeave={facultyOnLeave} upcomingEvents={upcomingEvents} notices={notices} />
 
       {compact ? (
         <section className="rounded-2xl border border-line bg-paper-elevated p-4">
-          <h3 className="text-sm font-semibold text-ink">
-            Absent & late — parent contacts
-          </h3>
-          <p className="mt-1 text-xs text-muted">
-            2 students · guardian numbers ready for outreach
-          </p>
+          <h3 className="text-sm font-semibold text-ink">Absent & late — parent contacts</h3>
+          <p className="mt-1 text-xs text-muted">2 students · guardian numbers ready for outreach</p>
         </section>
       ) : (
-        <DashboardAbsentContactsPanel
-          schoolId={DEMO_SCHOOL_ID}
-          dateLabel={todayLabel}
-          rows={absentParentContacts}
-        />
+        <DashboardAbsentContactsPanel schoolId={DEMO_SCHOOL_ID} dateLabel={todayLabel} rows={absentParentContacts} />
       )}
     </div>
   );

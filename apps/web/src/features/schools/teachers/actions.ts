@@ -3,14 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateTeacherId,
-  validateTeacherInput,
-} from "@/features/schools/teachers/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateTeacherId, validateTeacherInput } from "@/features/schools/teachers/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolTeacherActionState = {
@@ -19,9 +13,7 @@ export type SchoolTeacherActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateTeachers(schoolId: string) {
@@ -36,17 +28,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/teachers?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/teachers?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolTeacherAction(
-  _prev: SchoolTeacherActionState,
-  formData: FormData,
-): Promise<SchoolTeacherActionState> {
+export async function createSchoolTeacherAction(_prev: SchoolTeacherActionState, formData: FormData): Promise<SchoolTeacherActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -107,18 +94,13 @@ export async function createSchoolTeacherAction(
   return { error: null, success: "Teacher created." };
 }
 
-export async function archiveSchoolTeacherAction(
-  _prev: SchoolTeacherActionState,
-  formData: FormData,
-): Promise<SchoolTeacherActionState> {
+export async function archiveSchoolTeacherAction(_prev: SchoolTeacherActionState, formData: FormData): Promise<SchoolTeacherActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
   }
 
-  const teacherValidated = validateTeacherId(
-    String(formData.get("teacher_id") ?? ""),
-  );
+  const teacherValidated = validateTeacherId(String(formData.get("teacher_id") ?? ""));
   if (!teacherValidated.ok) {
     return { error: teacherValidated.error, success: null };
   }
@@ -154,10 +136,7 @@ export async function archiveSchoolTeacherAction(
   return { error: null, success: "Teacher archived." };
 }
 
-export async function updateSchoolTeacherAction(
-  _prev: SchoolTeacherActionState,
-  formData: FormData,
-): Promise<SchoolTeacherActionState> {
+export async function updateSchoolTeacherAction(_prev: SchoolTeacherActionState, formData: FormData): Promise<SchoolTeacherActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const teacherId = String(formData.get("teacher_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(teacherId)) {
@@ -186,16 +165,14 @@ export async function updateSchoolTeacherAction(
     throw error;
   }
 
-  const { resolvePhotoUrlFromForm } =
-    await import("@/features/schools/media/file");
+  const { resolvePhotoUrlFromForm } = await import("@/features/schools/media/file");
   const photoResolved = resolvePhotoUrlFromForm(formData);
   if (!photoResolved.ok) {
     return { error: photoResolved.error, success: null };
   }
   let photoUrl = photoResolved.photoUrl;
   if (photoResolved.file) {
-    const { uploadSchoolMedia } =
-      await import("@/features/schools/media/upload");
+    const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
     const uploaded = await uploadSchoolMedia({
       supabase,
       schoolId,

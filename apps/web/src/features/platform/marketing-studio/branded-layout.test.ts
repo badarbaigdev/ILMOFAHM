@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  escapeHtml,
-  renderBrandedEmailDocument,
-  renderBrandedHandoutDocument,
-} from "./branded-layout";
-import {
-  defaultEmailStudioConfig,
-  defaultHandoutPrintConfig,
-} from "./studio-defaults";
+import { escapeHtml, renderBrandedEmailDocument, renderBrandedHandoutDocument } from "./branded-layout";
+import { defaultEmailStudioConfig, defaultHandoutPrintConfig } from "./studio-defaults";
 
 describe("branded-layout", () => {
   it("escapes html in contact fields", () => {

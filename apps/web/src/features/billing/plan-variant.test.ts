@@ -15,9 +15,6 @@ describe("resolveSchoolPlanVariant", () => {
   });
 
   it("returns null for unknown plan ids", () => {
-    assert.equal(
-      resolveSchoolPlanVariant({ planId: "enterprise", planName: "X" }),
-      null,
-    );
+    assert.equal(resolveSchoolPlanVariant({ planId: "enterprise", planName: "X" }), null);
   });
 });

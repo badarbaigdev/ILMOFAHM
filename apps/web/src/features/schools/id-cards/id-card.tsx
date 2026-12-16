@@ -64,17 +64,10 @@ export function SchoolIdCard({
       `}</style>
 
       <div className="school-id-card-chrome print:hidden mb-6 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-        >
+        <button type="button" onClick={() => window.print()} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
           Print
         </button>
-        <p className="text-sm text-muted">
-          Use your browser print dialog. Landscape is optional for a single
-          card.
-        </p>
+        <p className="text-sm text-muted">Use your browser print dialog. Landscape is optional for a single card.</p>
       </div>
 
       <article
@@ -84,53 +77,30 @@ export function SchoolIdCard({
       >
         <div className="flex h-full flex-col">
           <header className="flex items-center gap-2.5 border-b border-line bg-[#f4f7f8] px-3 py-2">
-            <SchoolLogo
-              schoolName={schoolName}
-              logoUrl={schoolLogoUrl}
-              size="sm"
-            />
+            <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
             <div className="min-w-0">
-              <p className="truncate text-[0.7rem] font-semibold tracking-wide text-ink uppercase">
-                {schoolName}
-              </p>
-              <p className="text-[0.65rem] text-muted">
-                {roleLabel} identity card
-              </p>
+              <p className="truncate text-[0.7rem] font-semibold tracking-wide text-ink uppercase">{schoolName}</p>
+              <p className="text-[0.65rem] text-muted">{roleLabel} identity card</p>
             </div>
           </header>
 
           <div className="flex flex-1 items-stretch gap-3 px-3 py-2.5">
             <div className="flex shrink-0 items-center">
-              <PersonAvatar
-                name={personName}
-                photoUrl={personPhotoUrl}
-                size="lg"
-                className="!h-[22mm] !w-[18mm] !rounded-md border border-line"
-              />
+              <PersonAvatar name={personName} photoUrl={personPhotoUrl} size="lg" className="!h-[22mm] !w-[18mm] !rounded-md border border-line" />
             </div>
 
             <div className="min-w-0 flex-1 space-y-1.5 self-center">
               <div>
-                <p className="text-[0.6rem] tracking-wide text-muted uppercase">
-                  Name
-                </p>
-                <p className="truncate text-sm font-semibold text-ink">
-                  {personName}
-                </p>
+                <p className="text-[0.6rem] tracking-wide text-muted uppercase">Name</p>
+                <p className="truncate text-sm font-semibold text-ink">{personName}</p>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-[0.6rem] tracking-wide text-muted uppercase">
-                    {idLabel}
-                  </p>
-                  <p className="truncate text-xs font-medium text-teal">
-                    {idValue}
-                  </p>
+                  <p className="text-[0.6rem] tracking-wide text-muted uppercase">{idLabel}</p>
+                  <p className="truncate text-xs font-medium text-teal">{idValue}</p>
                 </div>
                 <div>
-                  <p className="text-[0.6rem] tracking-wide text-muted uppercase">
-                    {detailLabel}
-                  </p>
+                  <p className="text-[0.6rem] tracking-wide text-muted uppercase">{detailLabel}</p>
                   <p className="truncate text-xs text-ink">{detailValue}</p>
                 </div>
               </div>
@@ -142,9 +112,7 @@ export function SchoolIdCard({
 
           {schoolContact ? (
             <footer className="border-t border-line px-3 py-1.5">
-              <p className="truncate text-[0.6rem] text-muted">
-                {schoolContact}
-              </p>
+              <p className="truncate text-[0.6rem] text-muted">{schoolContact}</p>
             </footer>
           ) : null}
         </div>

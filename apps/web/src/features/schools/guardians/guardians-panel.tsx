@@ -10,17 +10,9 @@ import {
   linkSchoolStudentGuardianAction,
   unlinkSchoolStudentGuardianAction,
 } from "@/features/schools/guardians/actions";
-import type {
-  SchoolGuardianRow,
-  SchoolStudentGuardianRow,
-} from "@/features/schools/guardians/queries";
+import type { SchoolGuardianRow, SchoolStudentGuardianRow } from "@/features/schools/guardians/queries";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
-import {
-  PersonCell,
-  RowActionsMenu,
-  SchoolDataTable,
-  StatusBadge,
-} from "@/features/schools/ui/data-table";
+import { PersonCell, RowActionsMenu, SchoolDataTable, StatusBadge } from "@/features/schools/ui/data-table";
 
 const initial: SchoolGuardianActionState = { error: null, success: null };
 
@@ -32,58 +24,28 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolGuardiansPanel({
-  schoolId,
-  guardians,
-  links,
-  students,
-  canManage,
-}: Props) {
-  const [createState, createAction, createPending] = useActionState(
-    createSchoolGuardianAction,
-    initial,
-  );
-  const [linkState, linkAction, linkPending] = useActionState(
-    linkSchoolStudentGuardianAction,
-    initial,
-  );
-  const [unlinkState, unlinkAction, unlinkPending] = useActionState(
-    unlinkSchoolStudentGuardianAction,
-    initial,
-  );
+export function SchoolGuardiansPanel({ schoolId, guardians, links, students, canManage }: Props) {
+  const [createState, createAction, createPending] = useActionState(createSchoolGuardianAction, initial);
+  const [linkState, linkAction, linkPending] = useActionState(linkSchoolStudentGuardianAction, initial);
+  const [unlinkState, unlinkAction, unlinkPending] = useActionState(unlinkSchoolStudentGuardianAction, initial);
 
   const createDialog = useActionDialog(createState);
   const linkDialog = useActionDialog(linkState);
   const unlinkDialog = useActionDialog(unlinkState);
-  const [unlinkTarget, setUnlinkTarget] =
-    useState<SchoolStudentGuardianRow | null>(null);
+  const [unlinkTarget, setUnlinkTarget] = useState<SchoolStudentGuardianRow | null>(null);
 
-  const studentLabel = new Map(
-    students.map((s) => [
-      s.id,
-      `${s.studentNumber} · ${s.firstName} ${s.lastName}`,
-    ]),
-  );
-  const guardianLabel = new Map(
-    guardians.map((g) => [g.id, `${g.firstName} ${g.lastName}`]),
-  );
+  const studentLabel = new Map(students.map((s) => [s.id, `${s.studentNumber} · ${s.firstName} ${s.lastName}`]));
+  const guardianLabel = new Map(guardians.map((g) => [g.id, `${g.firstName} ${g.lastName}`]));
 
   const activeGuardians = guardians.filter((g) => g.status === "active");
   const activeStudents = students.filter((s) => s.status === "active");
   const activeLinks = links.filter((l) => l.status === "active");
 
   const guardianRows = useMemo(() => {
-    const labels = new Map(
-      students.map((s) => [
-        s.id,
-        `${s.studentNumber} · ${s.firstName} ${s.lastName}`,
-      ]),
-    );
+    const labels = new Map(students.map((s) => [s.id, `${s.studentNumber} · ${s.firstName} ${s.lastName}`]));
     return guardians.map((guardian) => {
       const linked = activeLinks.filter((l) => l.guardianId === guardian.id);
-      const linkedStudents = linked
-        .map((l) => labels.get(l.studentId) ?? "Student")
-        .join(", ");
+      const linkedStudents = linked.map((l) => labels.get(l.studentId) ?? "Student").join(", ");
       return {
         ...guardian,
         linkedStudents: linkedStudents || "—",
@@ -108,11 +70,7 @@ export function SchoolGuardiansPanel({
               >
                 Link guardian
               </button>
-              <button
-                type="button"
-                onClick={createDialog.openDialog}
-                className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-              >
+              <button type="button" onClick={createDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
                 + Add guardian
               </button>
             </>
@@ -123,16 +81,7 @@ export function SchoolGuardiansPanel({
           rows={guardianRows}
           rowKey={(row) => row.id}
           searchPlaceholder="Search guardians"
-          searchText={(row) =>
-            [
-              row.firstName,
-              row.lastName,
-              row.email ?? "",
-              row.phone ?? "",
-              row.linkedStudents,
-              row.status,
-            ].join(" ")
-          }
+          searchText={(row) => [row.firstName, row.lastName, row.email ?? "", row.phone ?? "", row.linkedStudents, row.status].join(" ")}
           filterOptions={[
             { value: "active", label: "Active" },
             { value: "inactive", label: "Inactive" },
@@ -174,16 +123,10 @@ export function SchoolGuardiansPanel({
       </section>
 
       <section aria-labelledby="links-heading" className="mt-12">
-        <h2
-          id="links-heading"
-          className="font-display text-2xl tracking-tight text-ink"
-        >
+        <h2 id="links-heading" className="font-display text-2xl tracking-tight text-ink">
           Student links
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Connect guardians to students with a relationship. One primary contact
-          per student.
-        </p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">Connect guardians to students with a relationship. One primary contact per student.</p>
 
         <div className="mt-6">
           <SchoolDataTable
@@ -191,12 +134,9 @@ export function SchoolGuardiansPanel({
             rowKey={(row) => row.id}
             searchPlaceholder="Search links"
             searchText={(row) =>
-              [
-                studentLabel.get(row.studentId) ?? "",
-                guardianLabel.get(row.guardianId) ?? "",
-                row.relationship,
-                row.isPrimary ? "primary" : "",
-              ].join(" ")
+              [studentLabel.get(row.studentId) ?? "", guardianLabel.get(row.guardianId) ?? "", row.relationship, row.isPrimary ? "primary" : ""].join(
+                " ",
+              )
             }
             emptyMessage="No active links yet."
             exportFileName="guardian-links"
@@ -223,16 +163,10 @@ export function SchoolGuardiansPanel({
                 id: "guardian",
                 header: "Guardian",
                 cell: (row) => {
-                  const guardian = guardians.find(
-                    (g) => g.id === row.guardianId,
-                  );
+                  const guardian = guardians.find((g) => g.id === row.guardianId);
                   return (
                     <PersonCell
-                      name={
-                        guardian
-                          ? `${guardian.firstName} ${guardian.lastName}`
-                          : (guardianLabel.get(row.guardianId) ?? "Guardian")
-                      }
+                      name={guardian ? `${guardian.firstName} ${guardian.lastName}` : (guardianLabel.get(row.guardianId) ?? "Guardian")}
                       href={`/school/guardians/${row.guardianId}?school=${schoolId}`}
                       photoUrl={guardian?.photoUrl}
                     />
@@ -277,9 +211,7 @@ export function SchoolGuardiansPanel({
       </section>
 
       {!canManage ? (
-        <p className="mt-8 text-sm text-muted">
-          You can view guardians. Only owners and admins can manage them.
-        </p>
+        <p className="mt-8 text-sm text-muted">You can view parents and guardians. Editing isn&apos;t available on your account.</p>
       ) : null}
 
       <FormDialog
@@ -296,25 +228,10 @@ export function SchoolGuardiansPanel({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField
-            id="g-first"
-            name="first_name"
-            label="First name"
-            required
-          />
-          <DialogField
-            id="g-last"
-            name="last_name"
-            label="Last name"
-            required
-          />
+          <DialogField id="g-first" name="first_name" label="First name" required />
+          <DialogField id="g-last" name="last_name" label="Last name" required />
         </div>
-        <DialogField
-          id="g-email"
-          name="email"
-          label="Email (optional)"
-          type="email"
-        />
+        <DialogField id="g-email" name="email" label="Email (optional)" type="email" />
         <DialogField id="g-phone" name="phone" label="Phone (optional)" />
       </FormDialog>
 
@@ -368,18 +285,10 @@ export function SchoolGuardiansPanel({
           ]}
         />
         <label className="flex items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            name="is_primary"
-            className="rounded border-line"
-          />
+          <input type="checkbox" name="is_primary" className="rounded border-line" />
           Primary contact for this student
         </label>
-        {activeStudents.length === 0 ? (
-          <p className="text-xs text-muted">
-            Add a student first under Students.
-          </p>
-        ) : null}
+        {activeStudents.length === 0 ? <p className="text-xs text-muted">Add a student first under Students.</p> : null}
       </FormDialog>
 
       <FormDialog
@@ -400,8 +309,7 @@ export function SchoolGuardiansPanel({
         <input type="hidden" name="link_id" value={unlinkTarget?.id ?? ""} />
         {unlinkTarget ? (
           <p className="text-sm text-muted">
-            {guardianLabel.get(unlinkTarget.guardianId) ?? "Guardian"} ·{" "}
-            {studentLabel.get(unlinkTarget.studentId) ?? "Student"} ·{" "}
+            {guardianLabel.get(unlinkTarget.guardianId) ?? "Guardian"} · {studentLabel.get(unlinkTarget.studentId) ?? "Student"} ·{" "}
             <span className="capitalize">{unlinkTarget.relationship}</span>
           </p>
         ) : null}

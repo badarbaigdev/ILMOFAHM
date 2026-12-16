@@ -9,10 +9,7 @@ import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { brand } from "@/lib/brand";
 
 function navLinkClass(active: boolean) {
-  return [
-    "rounded-sm px-1 py-0.5 text-sm transition",
-    active ? "font-semibold text-ink" : "text-muted hover:text-ink",
-  ].join(" ");
+  return ["rounded-sm px-1 py-0.5 text-sm transition", active ? "font-semibold text-ink" : "text-muted hover:text-ink"].join(" ");
 }
 
 export function SiteHeader() {
@@ -25,14 +22,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper-elevated/90 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:px-10">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-            {brand.institutionalLabel}
-          </p>
-          <Link
-            href="/"
-            className="font-display text-2xl tracking-tight text-ink no-underline hover:text-ink-soft"
-            onClick={() => setOpen(false)}
-          >
+          <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{brand.institutionalLabel}</p>
+          <Link href="/" className="font-display text-2xl tracking-tight text-ink no-underline hover:text-ink-soft" onClick={() => setOpen(false)}>
             {brand.productName}
           </Link>
         </div>
@@ -48,10 +39,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href={marketingCta.signIn.href}
-            className="hidden text-sm text-muted underline-offset-2 hover:text-ink hover:underline xl:inline"
-          >
+          <Link href={marketingCta.signIn.href} className="hidden text-sm text-muted underline-offset-2 hover:text-ink hover:underline xl:inline">
             {marketingCta.signIn.label}
           </Link>
           <a
@@ -82,11 +70,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <nav
-          id={menuId}
-          aria-label="Mobile primary"
-          className="border-t border-line/70 px-6 py-4 lg:hidden sm:px-10"
-        >
+        <nav id={menuId} aria-label="Mobile primary" className="border-t border-line/70 px-6 py-4 lg:hidden sm:px-10">
           <ul className="flex flex-col gap-3">
             {marketingNav.map((item) => (
               <li key={item.href}>
@@ -101,11 +85,7 @@ export function SiteHeader() {
               </li>
             ))}
             <li>
-              <Link
-                href={marketingCta.signIn.href}
-                className="text-sm text-muted"
-                onClick={() => setOpen(false)}
-              >
+              <Link href={marketingCta.signIn.href} className="text-sm text-muted" onClick={() => setOpen(false)}>
                 {marketingCta.signIn.label}
               </Link>
             </li>

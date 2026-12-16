@@ -15,9 +15,7 @@ export type SetupGuideActionState = {
 const okState: SetupGuideActionState = { error: null, ok: true };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateSchoolPaths(schoolId: string) {
@@ -40,9 +38,7 @@ async function requireManagerSchool(schoolId: string) {
   return { supabase, user, school: loaded.active.school };
 }
 
-export async function syncSchoolSetupGuideSnapshotAction(
-  schoolId: string,
-): Promise<SetupGuideActionState> {
+export async function syncSchoolSetupGuideSnapshotAction(schoolId: string): Promise<SetupGuideActionState> {
   if (!isUuid(schoolId)) {
     return { error: "School is required.", ok: false };
   }
@@ -70,9 +66,7 @@ export async function syncSchoolSetupGuideSnapshotAction(
   }
 }
 
-export async function dismissSchoolSetupGuideAction(
-  schoolId: string,
-): Promise<SetupGuideActionState> {
+export async function dismissSchoolSetupGuideAction(schoolId: string): Promise<SetupGuideActionState> {
   if (!isUuid(schoolId)) {
     return { error: "School is required.", ok: false };
   }
@@ -99,9 +93,7 @@ export async function dismissSchoolSetupGuideAction(
   }
 }
 
-export async function acknowledgeSchoolSetupGuideCompleteAction(
-  schoolId: string,
-): Promise<SetupGuideActionState> {
+export async function acknowledgeSchoolSetupGuideCompleteAction(schoolId: string): Promise<SetupGuideActionState> {
   if (!isUuid(schoolId)) {
     return { error: "School is required.", ok: false };
   }
@@ -125,8 +117,7 @@ export async function acknowledgeSchoolSetupGuideCompleteAction(
     return okState;
   } catch (e) {
     return {
-      error:
-        e instanceof Error ? e.message : "Could not acknowledge completion.",
+      error: e instanceof Error ? e.message : "Could not acknowledge completion.",
       ok: false,
     };
   }

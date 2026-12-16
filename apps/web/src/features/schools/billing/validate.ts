@@ -1,8 +1,5 @@
 import { classifyPlanChange, isPlanId } from "../../billing/plan-catalog";
-import {
-  PLAN_MODULE_ORDER,
-  defaultCustomModuleSelection,
-} from "@/features/schools/billing/entitlements";
+import { PLAN_MODULE_ORDER, defaultCustomModuleSelection } from "@/features/schools/billing/entitlements";
 import type { PlanModuleKey } from "@/features/billing/plan-catalog";
 
 export type PlanChangeRequestInput = {
@@ -27,12 +24,9 @@ export type PlanChangeValidationResult =
     }
   | { ok: false; error: string };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function validatePlanChangeRequestInput(
-  raw: PlanChangeRequestInput,
-): PlanChangeValidationResult {
+export function validatePlanChangeRequestInput(raw: PlanChangeRequestInput): PlanChangeValidationResult {
   const schoolId = raw.schoolId.trim();
   const requestType = raw.requestType.trim().toLowerCase();
   const targetPlanId = raw.targetPlanId.trim();

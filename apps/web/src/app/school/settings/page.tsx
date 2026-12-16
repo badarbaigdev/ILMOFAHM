@@ -2,22 +2,11 @@ import { redirect } from "next/navigation";
 
 import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { schoolUserMessages } from "@/features/schools/ui/user-messages";
-import {
-  listSchoolHolidays,
-  type SchoolHolidayRecord,
-} from "@/features/schools/context";
-import {
-  SchoolBrandingPanel,
-  SchoolCampusesPanel,
-  SchoolLocalePanel,
-  SchoolProfilePanel,
-} from "@/features/schools/setup/setup-panels";
+import { listSchoolHolidays, type SchoolHolidayRecord } from "@/features/schools/context";
+import { SchoolBrandingPanel, SchoolCampusesPanel, SchoolLocalePanel, SchoolProfilePanel } from "@/features/schools/setup/setup-panels";
 import { loadSchoolPublicListingDefaults } from "@/features/schools/public-listing/queries";
 import { SchoolPublicListingPanel } from "@/features/schools/public-listing/panel";
 
@@ -41,24 +30,14 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "profile";
-  const activeSection = SETTINGS_SECTIONS.some((s) => s.id === sectionParam)
-    ? sectionParam
-    : "profile";
-  const signInNext = requestedSchoolId
-    ? `/school/settings?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/settings";
+  const activeSection = SETTINGS_SECTIONS.some((s) => s.id === sectionParam) ? sectionParam : "profile";
+  const signInNext = requestedSchoolId ? `/school/settings?school=${encodeURIComponent(requestedSchoolId)}` : "/school/settings";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="font-display text-3xl tracking-tight text-ink">
-          School settings
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="font-display text-3xl tracking-tight text-ink">School settings</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load school settings.
         </p>
@@ -74,23 +53,12 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   const { active } = loaded;
 
   try {
-    await authorizeSchool(
-      supabase,
-      user.id,
-      active.school.id,
-      "school.settings.manage",
-    );
+    await authorizeSchool(supabase, user.id, active.school.id, "school.settings.manage");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
-          <h1 className="font-display text-3xl tracking-tight text-ink">
-            School settings
-          </h1>
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+          <h1 className="font-display text-3xl tracking-tight text-ink">School settings</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             {error.message}
           </p>
@@ -112,35 +80,18 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   }
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
-  const activeMeta =
-    SETTINGS_SECTIONS.find((s) => s.id === activeSection) ??
-    SETTINGS_SECTIONS[0];
+  const activeMeta = SETTINGS_SECTIONS.find((s) => s.id === activeSection) ?? SETTINGS_SECTIONS[0];
 
   let publicListingDefaults = null;
   if (activeSection === "public-listing" && active.canManage) {
-    publicListingDefaults = await loadSchoolPublicListingDefaults(
-      supabase,
-      active.school,
-    );
+    publicListingDefaults = await loadSchoolPublicListingDefaults(supabase, active.school);
   }
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <SchoolConsoleBreadcrumbs
-        schoolId={active.school.id}
-        schoolName={active.school.name}
-        segments={[{ label: "Settings" }]}
-      />
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-        Settings
-      </h1>
-      <p className="mt-2 text-sm text-muted">
-        Update school profile, branding, locale, and campuses after setup.
-      </p>
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Settings" }]} />
+      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">Settings</h1>
+      <p className="mt-2 text-sm text-muted">Update school profile, branding, locale, and campuses after setup.</p>
 
       <PageSectionNav
         label="Settings sections"
@@ -155,45 +106,21 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
 
       <div className="mt-8">
         <h2 className="text-lg font-semibold text-ink">{activeMeta.label}</h2>
-        {activeSection === "profile" ? (
-          <SchoolProfilePanel
-            school={active.school}
-            canManage={active.canManage}
-          />
-        ) : null}
-        {activeSection === "branding" ? (
-          <SchoolBrandingPanel
-            school={active.school}
-            canManage={active.canManage}
-          />
-        ) : null}
-        {activeSection === "locale" ? (
-          <SchoolLocalePanel
-            school={active.school}
-            holidays={holidays}
-            canManage={active.canManage}
-          />
-        ) : null}
+        {activeSection === "profile" ? <SchoolProfilePanel school={active.school} canManage={active.canManage} /> : null}
+        {activeSection === "branding" ? <SchoolBrandingPanel school={active.school} canManage={active.canManage} /> : null}
+        {activeSection === "locale" ? <SchoolLocalePanel school={active.school} holidays={holidays} canManage={active.canManage} /> : null}
         {activeSection === "campuses" ? (
-          <SchoolCampusesPanel
-            schoolId={active.school.id}
-            campuses={active.campuses}
-            canManage={active.canManage}
-          />
+          <SchoolCampusesPanel schoolId={active.school.id} campuses={active.campuses} canManage={active.canManage} />
         ) : null}
         {activeSection === "public-listing" ? (
           active.canManage ? (
             publicListingDefaults ? (
               <SchoolPublicListingPanel defaults={publicListingDefaults} />
             ) : (
-              <p className="mt-4 text-sm text-muted">
-                {schoolUserMessages.publicListingUnavailable}
-              </p>
+              <p className="mt-4 text-sm text-muted">{schoolUserMessages.publicListingUnavailable}</p>
             )
           ) : (
-            <p className="mt-4 text-sm text-muted">
-              Only school administrators can submit a public website listing.
-            </p>
+            <p className="mt-4 text-sm text-muted">Publishing your school on the public website isn&apos;t available on your account.</p>
           )
         ) : null}
       </div>

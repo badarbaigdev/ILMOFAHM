@@ -6,13 +6,9 @@ import type { MarketingLeadStatus } from "@/features/marketing-inbound/types";
 import { authorizePlatform } from "@/features/platform/operator/authorize-platform";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export async function updateMarketingLeadStatusAction(
-  formData: FormData,
-): Promise<void> {
+export async function updateMarketingLeadStatusAction(formData: FormData): Promise<void> {
   const leadId = String(formData.get("leadId") ?? "").trim();
-  const status = String(
-    formData.get("status") ?? "",
-  ).trim() as MarketingLeadStatus;
+  const status = String(formData.get("status") ?? "").trim() as MarketingLeadStatus;
   const notes = String(formData.get("operatorNotes") ?? "").trim();
 
   if (!leadId) {

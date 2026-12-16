@@ -24,16 +24,23 @@ export type SchoolStudentImportRow = {
   studentNumber: string | null;
   firstName: string | null;
   lastName: string | null;
+  dateOfBirth: string | null;
+  gender: string | null;
+  academicYearName: string | null;
+  gradeName: string | null;
+  sectionName: string | null;
+  guardianFirstName: string | null;
+  guardianLastName: string | null;
+  guardianRelationship: string | null;
+  guardianPhone: string | null;
+  guardianEmail: string | null;
+  guardianIsPrimary: boolean;
   guardianLabel: string | null;
   validationStatus: string;
   errorMessage: string | null;
 };
 
-export async function listSchoolStudentImportBatches(
-  supabase: SupabaseClient,
-  schoolId: string,
-  limit = 10,
-): Promise<SchoolStudentImportBatchRow[]> {
+export async function listSchoolStudentImportBatches(supabase: SupabaseClient, schoolId: string, limit = 10): Promise<SchoolStudentImportBatchRow[]> {
   const { data, error } = await supabase
     .from("school_student_import_batches")
     .select(
@@ -64,9 +71,9 @@ export async function listSchoolStudentImportBatches(
 }
 
 const IMPORT_ROW_SELECT_BASE =
-  "id, batch_id, row_number, student_number, first_name, last_name, validation_status, error_message";
+  "id, batch_id, row_number, student_number, first_name, last_name, date_of_birth, gender, academic_year_name, grade_name, section_name, validation_status, error_message";
 
-const IMPORT_ROW_SELECT_WITH_GUARDIAN = `${IMPORT_ROW_SELECT_BASE}, guardian_first_name, guardian_last_name, guardian_phone, guardian_email`;
+const IMPORT_ROW_SELECT_WITH_GUARDIAN = `${IMPORT_ROW_SELECT_BASE}, guardian_first_name, guardian_last_name, guardian_phone, guardian_email, guardian_relationship, guardian_is_primary`;
 
 type ImportRowDb = {
   id: string;
@@ -75,29 +82,26 @@ type ImportRowDb = {
   student_number: string | null;
   first_name: string | null;
   last_name: string | null;
+  date_of_birth: string | null;
+  gender: string | null;
+  academic_year_name: string | null;
+  grade_name: string | null;
+  section_name: string | null;
   guardian_first_name?: string | null;
   guardian_last_name?: string | null;
   guardian_phone?: string | null;
   guardian_email?: string | null;
+  guardian_relationship?: string | null;
+  guardian_is_primary?: boolean | null;
   validation_status: string;
   error_message: string | null;
 };
 
-function isMissingGuardianColumnError(error: {
-  code?: string;
-  message?: string;
-}): boolean {
-  return (
-    error.code === "42703" ||
-    (error.message?.includes("guardian_") ?? false) ||
-    (error.message?.includes("schema cache") ?? false)
-  );
+function isMissingGuardianColumnError(error: { code?: string; message?: string }): boolean {
+  return error.code === "42703" || (error.message?.includes("guardian_") ?? false) || (error.message?.includes("schema cache") ?? false);
 }
 
-export async function listSchoolStudentImportRows(
-  supabase: SupabaseClient,
-  batchId: string,
-): Promise<SchoolStudentImportRow[]> {
+export async function listSchoolStudentImportRows(supabase: SupabaseClient, batchId: string): Promise<SchoolStudentImportRow[]> {
   let data: ImportRowDb[] | null = null;
   let error: { code?: string; message?: string } | null = null;
 
@@ -125,17 +129,10 @@ export async function listSchoolStudentImportRows(
   }
 
   return (data ?? []).map((row) => {
-    const guardianName = [row.guardian_first_name, row.guardian_last_name]
-      .filter(Boolean)
-      .join(" ")
-      .trim();
+    const guardianName = [row.guardian_first_name, row.guardian_last_name].filter(Boolean).join(" ").trim();
     const guardianContact = row.guardian_phone ?? row.guardian_email ?? null;
     const guardianLabel =
-      guardianName || guardianContact
-        ? [guardianName ? `Guardian: ${guardianName}` : null, guardianContact]
-            .filter(Boolean)
-            .join(" · ")
-        : null;
+      guardianName || guardianContact ? [guardianName ? `Guardian: ${guardianName}` : null, guardianContact].filter(Boolean).join(" · ") : null;
 
     return {
       id: row.id,
@@ -144,6 +141,17 @@ export async function listSchoolStudentImportRows(
       studentNumber: row.student_number,
       firstName: row.first_name,
       lastName: row.last_name,
+      dateOfBirth: row.date_of_birth,
+      gender: row.gender,
+      academicYearName: row.academic_year_name,
+      gradeName: row.grade_name,
+      sectionName: row.section_name,
+      guardianFirstName: row.guardian_first_name ?? null,
+      guardianLastName: row.guardian_last_name ?? null,
+      guardianRelationship: row.guardian_relationship ?? null,
+      guardianPhone: row.guardian_phone ?? null,
+      guardianEmail: row.guardian_email ?? null,
+      guardianIsPrimary: row.guardian_is_primary ?? false,
       guardianLabel,
       validationStatus: row.validation_status,
       errorMessage: row.error_message,

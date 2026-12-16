@@ -13,10 +13,7 @@ export function supabaseAuthCookieOptions(): {
 } {
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || undefined;
   const onVercel = Boolean(process.env.VERCEL);
-  const secure =
-    process.env.NODE_ENV === "production" ||
-    onVercel ||
-    process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") === true;
+  const secure = process.env.NODE_ENV === "production" || onVercel || process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") === true;
 
   const options: {
     path: string;

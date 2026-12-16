@@ -9,14 +9,10 @@ type PageProps = {
   searchParams: Promise<{ status?: string }>;
 };
 
-export default async function PlatformPasswordRecoveryPage({
-  searchParams,
-}: PageProps) {
+export default async function PlatformPasswordRecoveryPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const statusParam = params.status?.trim() || "pending";
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.schools.manage_members",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.schools.manage_members");
 
   let requests;
   try {
@@ -25,14 +21,8 @@ export default async function PlatformPasswordRecoveryPage({
     });
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
-          Password recovery
-        </h1>
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Password recovery</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load recovery requests.
         </p>
@@ -47,27 +37,16 @@ export default async function PlatformPasswordRecoveryPage({
     { id: "all", label: "All" },
   ] as const;
 
-  const activeId = tabs.some((t) => t.id === statusParam)
-    ? statusParam
-    : "pending";
+  const activeId = tabs.some((t) => t.id === statusParam) ? statusParam : "pending";
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Superadmin
-      </p>
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Superadmin</p>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            Password recovery
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Password recovery</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Review school admin recovery requests, verify identity, then issue a
-            one-time reset link through an approved channel.
+            Review school admin recovery requests, verify identity, then issue a one-time reset link through an approved channel.
           </p>
         </div>
         <Link

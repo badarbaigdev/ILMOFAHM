@@ -16,17 +16,8 @@ import {
   startSchoolSupportSessionAction,
 } from "@/features/platform/schools/actions";
 import type { SchoolSupportSessionRow } from "@/features/platform/schools/support";
-import type {
-  SchoolMemberRow,
-  SchoolPendingInviteRow,
-} from "@/features/schools/members/queries";
-import {
-  PersonCell,
-  RowActionsMenu,
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import type { SchoolMemberRow, SchoolPendingInviteRow } from "@/features/schools/members/queries";
+import { PersonCell, RowActionsMenu, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: PlatformSchoolAdminActionState = {
   error: null,
@@ -48,38 +39,14 @@ export function PlatformSchoolAdminPanel({
   invitations: SchoolPendingInviteRow[];
   activeSupport: SchoolSupportSessionRow | null;
 }) {
-  const [inviteState, inviteAction, invitePending] = useActionState(
-    platformInviteSchoolAdminAction,
-    initial,
-  );
-  const [statusState, statusAction, statusPending] = useActionState(
-    platformSetMembershipStatusAction,
-    initial,
-  );
-  const [roleState, roleAction, rolePending] = useActionState(
-    platformSetMembershipRoleAction,
-    initial,
-  );
-  const [revokeState, revokeAction, revokePending] = useActionState(
-    platformRevokeInvitationAction,
-    initial,
-  );
-  const [profileState, profileAction, profilePending] = useActionState(
-    platformResetMemberProfileAction,
-    initial,
-  );
-  const [passwordState, passwordAction, passwordPending] = useActionState(
-    platformResetMemberPasswordAction,
-    initial,
-  );
-  const [supportState, supportAction, supportPending] = useActionState(
-    startSchoolSupportSessionAction,
-    initial,
-  );
-  const [endSupportState, endSupportAction, endSupportPending] = useActionState(
-    endSchoolSupportSessionAction,
-    initial,
-  );
+  const [inviteState, inviteAction, invitePending] = useActionState(platformInviteSchoolAdminAction, initial);
+  const [statusState, statusAction, statusPending] = useActionState(platformSetMembershipStatusAction, initial);
+  const [roleState, roleAction, rolePending] = useActionState(platformSetMembershipRoleAction, initial);
+  const [revokeState, revokeAction, revokePending] = useActionState(platformRevokeInvitationAction, initial);
+  const [profileState, profileAction, profilePending] = useActionState(platformResetMemberProfileAction, initial);
+  const [passwordState, passwordAction, passwordPending] = useActionState(platformResetMemberPasswordAction, initial);
+  const [supportState, supportAction, supportPending] = useActionState(startSchoolSupportSessionAction, initial);
+  const [endSupportState, endSupportAction, endSupportPending] = useActionState(endSchoolSupportSessionAction, initial);
 
   const inviteDialog = useActionDialog(inviteState);
   const supportDialog = useActionDialog(supportState);
@@ -88,9 +55,7 @@ export function PlatformSchoolAdminPanel({
   const roleDialog = useActionDialog(roleState);
   const statusDialog = useActionDialog(statusState);
 
-  const [targetMember, setTargetMember] = useState<MemberWithEmail | null>(
-    null,
-  );
+  const [targetMember, setTargetMember] = useState<MemberWithEmail | null>(null);
   const [statusTarget, setStatusTarget] = useState<{
     member: MemberWithEmail;
     status: string;
@@ -130,19 +95,14 @@ export function PlatformSchoolAdminPanel({
       <section className="rounded-2xl border border-line bg-paper-elevated p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Login to school as superadmin
-            </h2>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Login to school as superadmin</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted">
-              Opens a time-limited support session so you can review{" "}
-              {schoolName} in the school console. Access is audited and must
-              include a reason (ILM-PLT-011).
+              Opens a time-limited support session so you can review {schoolName} in the school console. Access is audited and must include a reason
+              (ILM-PLT-011).
             </p>
             {activeSupport ? (
               <p className="mt-2 text-sm text-teal">
-                Active until{" "}
-                {new Date(activeSupport.expiresAt).toLocaleString()} ·{" "}
-                {activeSupport.reason}
+                Active until {new Date(activeSupport.expiresAt).toLocaleString()} · {activeSupport.reason}
               </p>
             ) : null}
           </div>
@@ -169,11 +129,7 @@ export function PlatformSchoolAdminPanel({
                 </form>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={supportDialog.openDialog}
-                className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-              >
+              <button type="button" onClick={supportDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
                 Start support access
               </button>
             )}
@@ -184,19 +140,10 @@ export function PlatformSchoolAdminPanel({
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              School admins & staff
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Invite admins, change roles/status, and reset profiles or
-              passwords.
-            </p>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">School admins & staff</h2>
+            <p className="mt-1 text-sm text-muted">Invite admins, change roles/status, and reset profiles or passwords.</p>
           </div>
-          <button
-            type="button"
-            onClick={inviteDialog.openDialog}
-            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated"
-          >
+          <button type="button" onClick={inviteDialog.openDialog} className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated">
             + Invite member
           </button>
         </div>
@@ -212,9 +159,7 @@ export function PlatformSchoolAdminPanel({
           </p>
         ) : null}
         {inviteState.inviteUrl ? (
-          <p className="mb-3 break-all rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink">
-            Invite link: {inviteState.inviteUrl}
-          </p>
+          <p className="mb-3 break-all rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink">Invite link: {inviteState.inviteUrl}</p>
         ) : null}
         {passwordState.recoveryUrl ? (
           <p className="mb-3 break-all rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
@@ -226,11 +171,7 @@ export function PlatformSchoolAdminPanel({
           rows={members}
           rowKey={(row) => row.id}
           searchPlaceholder="Search members"
-          searchText={(row) =>
-            [row.fullName ?? "", row.email ?? "", row.role, row.status].join(
-              " ",
-            )
-          }
+          searchText={(row) => [row.fullName ?? "", row.email ?? "", row.role, row.status].join(" ")}
           filterOptions={[
             { value: "active", label: "Active" },
             { value: "suspended", label: "Suspended" },
@@ -245,12 +186,7 @@ export function PlatformSchoolAdminPanel({
             {
               id: "person",
               header: "Member",
-              cell: (row) => (
-                <PersonCell
-                  name={row.fullName || row.email || "Member"}
-                  secondary={row.email}
-                />
-              ),
+              cell: (row) => <PersonCell name={row.fullName || row.email || "Member"} secondary={row.email} />,
             },
             {
               id: "role",
@@ -349,23 +285,17 @@ export function PlatformSchoolAdminPanel({
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Pending invitations
-        </h2>
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Pending invitations</h2>
         {invitations.length === 0 ? (
           <p className="mt-3 text-sm text-muted">No pending invitations.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
             {invitations.map((invite) => (
-              <li
-                key={invite.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
-              >
+              <li key={invite.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div>
                   <p className="font-medium text-ink">{invite.email}</p>
                   <p className="text-xs text-muted">
-                    {invite.role} · expires{" "}
-                    {formatListDate(invite.expiresAt.slice(0, 10))}
+                    {invite.role} · expires {formatListDate(invite.expiresAt.slice(0, 10))}
                   </p>
                 </div>
                 <form action={revokeAction}>
@@ -398,13 +328,7 @@ export function PlatformSchoolAdminPanel({
         error={inviteState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField
-          id="platform-invite-email"
-          name="email"
-          label="Email"
-          type="email"
-          required
-        />
+        <DialogField id="platform-invite-email" name="email" label="Email" type="email" required />
         <DialogSelect
           id="platform-invite-role"
           name="role"
@@ -471,18 +395,8 @@ export function PlatformSchoolAdminPanel({
         error={profileState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="user_id"
-          value={targetMember?.userId ?? ""}
-        />
-        <DialogField
-          id="profile-full-name"
-          name="full_name"
-          label="Display name"
-          required
-          defaultValue={targetMember?.fullName ?? ""}
-        />
+        <input type="hidden" name="user_id" value={targetMember?.userId ?? ""} />
+        <DialogField id="profile-full-name" name="full_name" label="Display name" required defaultValue={targetMember?.fullName ?? ""} />
       </FormDialog>
 
       <FormDialog
@@ -499,14 +413,8 @@ export function PlatformSchoolAdminPanel({
         error={passwordState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="user_id"
-          value={targetMember?.userId ?? ""}
-        />
-        <p className="text-sm text-muted">
-          Member: {targetMember?.fullName || targetMember?.email || "—"}
-        </p>
+        <input type="hidden" name="user_id" value={targetMember?.userId ?? ""} />
+        <p className="text-sm text-muted">Member: {targetMember?.fullName || targetMember?.email || "—"}</p>
       </FormDialog>
 
       <FormDialog
@@ -525,21 +433,13 @@ export function PlatformSchoolAdminPanel({
         error={roleState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="membership_id"
-          value={targetMember?.id ?? ""}
-        />
+        <input type="hidden" name="membership_id" value={targetMember?.id ?? ""} />
         <DialogSelect
           id="member-role"
           name="role"
           label="Role"
           required
-          defaultValue={
-            targetMember?.role === "owner"
-              ? "admin"
-              : (targetMember?.role ?? "admin")
-          }
+          defaultValue={targetMember?.role === "owner" ? "admin" : (targetMember?.role ?? "admin")}
           options={[
             { value: "admin", label: "Admin" },
             { value: "teacher", label: "Teacher" },
@@ -555,17 +455,9 @@ export function PlatformSchoolAdminPanel({
           statusDialog.closeDialog();
           setStatusTarget(null);
         }}
-        title={
-          statusTarget?.status === "active"
-            ? "Reactivate member"
-            : statusTarget?.status === "suspended"
-              ? "Suspend member"
-              : "Revoke access"
-        }
+        title={statusTarget?.status === "active" ? "Reactivate member" : statusTarget?.status === "suspended" ? "Suspend member" : "Revoke access"}
         description={
-          statusTarget
-            ? `Set ${statusTarget.member.fullName || statusTarget.member.email || "member"} to ${statusTarget.status}.`
-            : undefined
+          statusTarget ? `Set ${statusTarget.member.fullName || statusTarget.member.email || "member"} to ${statusTarget.status}.` : undefined
         }
         submitLabel="Confirm"
         formAction={statusAction}
@@ -574,11 +466,7 @@ export function PlatformSchoolAdminPanel({
         tone={statusTarget?.status === "revoked" ? "danger" : "default"}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="membership_id"
-          value={statusTarget?.member.id ?? ""}
-        />
+        <input type="hidden" name="membership_id" value={statusTarget?.member.id ?? ""} />
         <input type="hidden" name="status" value={statusTarget?.status ?? ""} />
       </FormDialog>
     </div>

@@ -1,14 +1,6 @@
 /** Curated allowlists — must stay aligned with SQL helpers in ORG-003 migration. */
 
-export const ORGANIZATION_TIMEZONES = [
-  "Asia/Karachi",
-  "Asia/Dubai",
-  "Asia/Kolkata",
-  "Asia/Dhaka",
-  "Asia/Riyadh",
-  "UTC",
-  "Europe/London",
-] as const;
+export const ORGANIZATION_TIMEZONES = ["Asia/Karachi", "Asia/Dubai", "Asia/Kolkata", "Asia/Dhaka", "Asia/Riyadh", "UTC", "Europe/London"] as const;
 
 export type OrganizationTimezone = (typeof ORGANIZATION_TIMEZONES)[number];
 
@@ -27,15 +19,11 @@ export const WEEKDAY_OPTIONS = [
   { value: 7, label: "Sunday" },
 ] as const;
 
-export function isOrganizationTimezone(
-  value: string,
-): value is OrganizationTimezone {
+export function isOrganizationTimezone(value: string): value is OrganizationTimezone {
   return (ORGANIZATION_TIMEZONES as readonly string[]).includes(value);
 }
 
-export function isOrganizationLocale(
-  value: string,
-): value is OrganizationLocale {
+export function isOrganizationLocale(value: string): value is OrganizationLocale {
   return (ORGANIZATION_LOCALES as readonly string[]).includes(value);
 }
 

@@ -26,14 +26,8 @@ export const metadata = {
 export default function SchoolAcademicUiPreviewPage() {
   assertUiPreviewAllowed();
   return (
-    <SchoolAdminPreviewShell
-      pathname="/ui-preview/school/academic"
-      title="Classes"
-      breadcrumbs={["Dashboard", "Classes"]}
-    >
-      <p className="mb-2 max-w-2xl text-sm text-muted">
-        Years, grades, sections, and subjects for {previewSchool.name}.
-      </p>
+    <SchoolAdminPreviewShell pathname="/ui-preview/school/academic" title="Classes" breadcrumbs={["Dashboard", "Classes"]}>
+      <p className="mb-2 max-w-2xl text-sm text-muted">Years, grades, sections, and subjects for {previewSchool.name}.</p>
       <SubTabs
         label="Classes sections"
         activeId="grades"

@@ -18,24 +18,13 @@ export type EffectiveBranding = {
 
 export function resolveEffectiveBranding(
   organization: BrandingSource,
-  campus?: Pick<
-    BrandingSource,
-    "brandDisplayName" | "brandPrimaryColor" | "brandLogoUrl"
-  > | null,
+  campus?: Pick<BrandingSource, "brandDisplayName" | "brandPrimaryColor" | "brandLogoUrl"> | null,
 ): EffectiveBranding {
-  const displayName =
-    campus?.brandDisplayName ??
-    organization.brandDisplayName ??
-    organization.name;
-  const primaryColor =
-    campus?.brandPrimaryColor ?? organization.brandPrimaryColor ?? null;
+  const displayName = campus?.brandDisplayName ?? organization.brandDisplayName ?? organization.name;
+  const primaryColor = campus?.brandPrimaryColor ?? organization.brandPrimaryColor ?? null;
   const logoUrl = campus?.brandLogoUrl ?? organization.brandLogoUrl ?? null;
 
-  const inheritedFromOrganization = !(
-    Boolean(campus?.brandDisplayName) ||
-    Boolean(campus?.brandPrimaryColor) ||
-    Boolean(campus?.brandLogoUrl)
-  );
+  const inheritedFromOrganization = !(Boolean(campus?.brandDisplayName) || Boolean(campus?.brandPrimaryColor) || Boolean(campus?.brandLogoUrl));
 
   return {
     displayName,

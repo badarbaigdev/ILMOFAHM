@@ -1,5 +1,4 @@
-export type GuardianRelationship =
-  "mother" | "father" | "guardian" | "grandparent" | "sibling" | "other";
+export type GuardianRelationship = "mother" | "father" | "guardian" | "grandparent" | "sibling" | "other";
 
 export type GuardianInput = {
   firstName: string;
@@ -15,28 +14,14 @@ export type GuardianLinkInput = {
   isPrimary: boolean;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const RELATIONSHIPS: readonly GuardianRelationship[] = [
-  "mother",
-  "father",
-  "guardian",
-  "grandparent",
-  "sibling",
-  "other",
-];
+const RELATIONSHIPS: readonly GuardianRelationship[] = ["mother", "father", "guardian", "grandparent", "sibling", "other"];
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateGuardianInput(raw: {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-}): ValidateResult<GuardianInput> {
+export function validateGuardianInput(raw: { firstName: string; lastName: string; email: string; phone: string }): ValidateResult<GuardianInput> {
   const firstName = raw.firstName.trim();
   const lastName = raw.lastName.trim();
   if (!firstName || !lastName) {

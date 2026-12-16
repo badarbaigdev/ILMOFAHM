@@ -41,9 +41,7 @@ export type CsvTable = {
   rows: string[][];
 };
 
-export function parseCsvTable(
-  text: string,
-): { ok: true; table: CsvTable } | { ok: false; error: string } {
+export function parseCsvTable(text: string): { ok: true; table: CsvTable } | { ok: false; error: string } {
   const normalized = text
     .replace(/^\uFEFF/, "")
     .replace(/\r\n/g, "\n")

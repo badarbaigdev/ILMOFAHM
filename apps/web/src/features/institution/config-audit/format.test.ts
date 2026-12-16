@@ -33,13 +33,7 @@ describe("extractConfigChangeSnapshot", () => {
 describe("summarizeConfigFields", () => {
   it("formats empty and array values", () => {
     assert.equal(summarizeConfigFields(null), "—");
-    assert.match(
-      summarizeConfigFields({ working_days: [1, 2, 3], phone: null }),
-      /working_days: \[1, 2, 3\]/,
-    );
-    assert.match(
-      summarizeConfigFields({ working_days: [1, 2, 3], phone: null }),
-      /phone: \(empty\)/,
-    );
+    assert.match(summarizeConfigFields({ working_days: [1, 2, 3], phone: null }), /working_days: \[1, 2, 3\]/);
+    assert.match(summarizeConfigFields({ working_days: [1, 2, 3], phone: null }), /phone: \(empty\)/);
   });
 });

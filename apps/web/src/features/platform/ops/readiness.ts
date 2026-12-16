@@ -28,12 +28,7 @@ function supabaseHost(url: string): string {
 
 export async function gatherBackendReadiness(): Promise<BackendReadinessReport> {
   const checks: ReadinessCheck[] = [];
-  const push = (
-    id: string,
-    label: string,
-    status: ReadinessCheckStatus,
-    detail: string,
-  ) => {
+  const push = (id: string, label: string, status: ReadinessCheckStatus, detail: string) => {
     checks.push({ id, label, status, detail });
   };
 
@@ -46,20 +41,10 @@ export async function gatherBackendReadiness(): Promise<BackendReadinessReport> 
     supabaseUrl = env.supabaseUrl;
     appUrl = env.appUrl;
     hasSecret = Boolean(env.supabaseSecretKey?.trim());
-    push(
-      "env_public",
-      "Public Supabase env",
-      "pass",
-      `URL host ${supabaseHost(env.supabaseUrl)} · APP ${env.appUrl}`,
-    );
+    push("env_public", "Public Supabase env", "pass", `URL host ${supabaseHost(env.supabaseUrl)} · APP ${env.appUrl}`);
   } catch (err) {
     if (isEnvValidationError(err)) {
-      push(
-        "env_public",
-        "Public Supabase env",
-        "fail",
-        `Missing: ${err.missing.join(", ")}. Forms cannot save until set on this deployment.`,
-      );
+      push("env_public", "Public Supabase env", "fail", `Missing: ${err.missing.join(", ")}. Forms cannot save until set on this deployment.`);
     } else {
       push("env_public", "Public Supabase env", "fail", "Could not read env.");
     }
@@ -75,16 +60,8 @@ export async function gatherBackendReadiness(): Promise<BackendReadinessReport> 
       : "Optional for forms; set for media uploads and row-count diagnostics.",
   );
 
-  if (
-    appUrl?.includes("localhost") &&
-    process.env.VERCEL_ENV === "production"
-  ) {
-    push(
-      "env_app_url",
-      "Production APP URL",
-      "fail",
-      "NEXT_PUBLIC_APP_URL looks like localhost on a production deployment.",
-    );
+  if (appUrl?.includes("localhost") && process.env.VERCEL_ENV === "production") {
+    push("env_app_url", "Production APP URL", "fail", "NEXT_PUBLIC_APP_URL looks like localhost on a production deployment.");
   } else {
     push("env_app_url", "Production APP URL", "pass", appUrl ?? "—");
   }
@@ -112,10 +89,7 @@ export async function gatherBackendReadiness(): Promise<BackendReadinessReport> 
         "pass",
         "submit_marketing_inbound_lead is installed (honeypot probe rejected as expected).",
       );
-    } else if (
-      error?.code === "PGRST202" ||
-      /could not find the function/i.test(error?.message ?? "")
-    ) {
+    } else if (error?.code === "PGRST202" || /could not find the function/i.test(error?.message ?? "")) {
       push(
         "marketing_rpc",
         "Marketing submit RPC (anon)",
@@ -127,90 +101,45 @@ export async function gatherBackendReadiness(): Promise<BackendReadinessReport> 
         "marketing_rpc",
         "Marketing submit RPC (anon)",
         "warn",
-        `Unexpected probe response: ${error?.code ?? "—"} ${error?.message ?? ""}`.slice(
-          0,
-          200,
-        ),
+        `Unexpected probe response: ${error?.code ?? "—"} ${error?.message ?? ""}`.slice(0, 200),
       );
     }
   } catch (err) {
-    push(
-      "marketing_rpc",
-      "Marketing submit RPC (anon)",
-      "fail",
-      err instanceof Error ? err.message : "Probe failed.",
-    );
+    push("marketing_rpc", "Marketing submit RPC (anon)", "fail", err instanceof Error ? err.message : "Probe failed.");
   }
 
   if (hasSecret) {
     try {
       const admin = createServiceSupabaseClient();
-      const marketing = await admin
-        .from("marketing_inbound_leads")
-        .select("id", { count: "exact", head: true });
+      const marketing = await admin.from("marketing_inbound_leads").select("id", { count: "exact", head: true });
       if (marketing.error) {
-        push(
-          "table_marketing",
-          "marketing_inbound_leads table",
-          "fail",
-          marketing.error.message,
-        );
+        push("table_marketing", "marketing_inbound_leads table", "fail", marketing.error.message);
       } else {
-        push(
-          "table_marketing",
-          "marketing_inbound_leads table",
-          "pass",
-          `Reachable · ${marketing.count ?? 0} row(s) total.`,
-        );
+        push("table_marketing", "marketing_inbound_leads table", "pass", `Reachable · ${marketing.count ?? 0} row(s) total.`);
       }
 
-      const apps = await admin
-        .from("school_applications")
-        .select("id", { count: "exact", head: true });
+      const apps = await admin.from("school_applications").select("id", { count: "exact", head: true });
       if (apps.error) {
-        push(
-          "table_applications",
-          "school_applications table",
-          "fail",
-          apps.error.message,
-        );
+        push("table_applications", "school_applications table", "fail", apps.error.message);
       } else {
-        push(
-          "table_applications",
-          "school_applications table",
-          "pass",
-          `Reachable · ${apps.count ?? 0} row(s) total.`,
-        );
+        push("table_applications", "school_applications table", "pass", `Reachable · ${apps.count ?? 0} row(s) total.`);
       }
     } catch (err) {
-      push(
-        "table_marketing",
-        "Database tables (service role)",
-        "fail",
-        err instanceof Error ? err.message : "Admin client failed.",
-      );
+      push("table_marketing", "Database tables (service role)", "fail", err instanceof Error ? err.message : "Admin client failed.");
     }
   } else {
-    push(
-      "table_marketing",
-      "Row counts (service role)",
-      "skip",
-      "Set SUPABASE_SECRET_KEY to verify tables and totals from this page.",
-    );
+    push("table_marketing", "Row counts (service role)", "skip", "Set SUPABASE_SECRET_KEY to verify tables and totals from this page.");
   }
 
   try {
     const supabase = await createServerSupabaseClient();
-    const { count, error } = await supabase
-      .from("marketing_inbound_leads")
-      .select("id", { count: "exact", head: true });
+    const { count, error } = await supabase.from("marketing_inbound_leads").select("id", { count: "exact", head: true });
     if (error) {
       push(
         "operator_marketing_rls",
         "Operator can list marketing leads",
         "fail",
-        "Sign in as platform operator, or RLS/policies block select: " +
-          error.message,
+        "Sign in as platform operator, or RLS/policies block select: " + error.message,
       );
     } else {
       push(
@@ -221,12 +150,7 @@ export async function gatherBackendReadiness(): Promise<BackendReadinessReport> 
       );
     }
   } catch {
-    push(
-      "operator_marketing_rls",
-      "Operator can list marketing leads",
-      "warn",
-      "Could not run operator session check.",
-    );
+    push("operator_marketing_rls", "Operator can list marketing leads", "warn", "Could not run operator session check.");
   }
 
   void supabaseUrl;

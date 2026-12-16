@@ -5,10 +5,7 @@ import { parseTeacherImportCsv } from "@/features/schools/teachers/import/parse-
 
 describe("parseTeacherImportCsv", () => {
   it("parses valid rows", () => {
-    const csv = [
-      "staff_number,first_name,last_name,email",
-      "TCH-1,Amina,Hussain,amina@example.com",
-    ].join("\n");
+    const csv = ["staff_number,first_name,last_name,email", "TCH-1,Amina,Hussain,amina@example.com"].join("\n");
     const result = parseTeacherImportCsv(csv);
     assert.equal(result.ok, true);
     if (!result.ok) return;

@@ -1,9 +1,6 @@
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import type { SchoolRole } from "@/features/schools/authorization";
-import {
-  schoolRoleHasPermission,
-  type SchoolPermission,
-} from "@/features/schools/permissions";
+import { schoolRoleHasPermission, type SchoolPermission } from "@/features/schools/permissions";
 
 type SchoolNavItemDef = {
   href: string;
@@ -111,7 +108,7 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
       },
       {
         href: "/school/logs",
-        label: "Logs",
+        label: "Activity",
         permission: "school.log.read",
       },
     ],
@@ -127,22 +124,21 @@ export function schoolConsoleNavForRole(role: SchoolRole): ConsoleNavGroup[] {
   return SCHOOL_CONSOLE_NAV_DEF.map((group) => ({
     label: group.label,
     defaultOpen: SCHOOL_GROUP_DEFAULT_OPEN[group.label],
-    items: group.items
-      .filter((item) => schoolRoleHasPermission(role, item.permission))
-      .map(({ href, label, exact }) => ({ href, label, exact })),
+    items: group.items.filter((item) => schoolRoleHasPermission(role, item.permission)).map(({ href, label, exact }) => ({ href, label, exact })),
   })).filter((group) => group.items.length > 0);
 }
 
-/**
- * Signed-in users without a school membership: show the full module list
- * disabled so the console layout matches post-provision navigation.
- */
+/** Applicants without a school membership: only show routes they can use (no disabled placeholders). */
 export function schoolConsoleNavForProspect(): ConsoleNavGroup[] {
-  return schoolConsoleNavForRole("owner").map((group) => ({
-    label: group.label,
-    items: group.items.map((item) => ({
-      ...item,
-      disabled: item.href !== "/school/account",
-    })),
-  }));
+  return [
+    {
+      label: "Overview",
+      defaultOpen: true,
+      items: [{ href: "/school", label: "Dashboard", exact: true }],
+    },
+    {
+      label: "Account",
+      items: [{ href: "/school/account", label: "My account" }],
+    },
+  ];
 }

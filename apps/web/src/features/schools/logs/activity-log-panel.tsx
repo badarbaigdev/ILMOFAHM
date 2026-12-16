@@ -15,16 +15,11 @@ function formatLogWhen(iso: string): string {
   });
 }
 
-export function SchoolActivityLogPanel({
-  entries,
-}: {
-  entries: SchoolActivityLogRow[];
-}) {
+export function SchoolActivityLogPanel({ entries }: { entries: SchoolActivityLogRow[] }) {
   if (entries.length === 0) {
     return (
       <p className="text-sm text-muted">
-        No school activity recorded yet. Attendance submissions and reminders
-        appear here.
+        Nothing here yet. When attendance is submitted or messages go out to teachers, you&apos;ll see them listed.
       </p>
     );
   }
@@ -34,9 +29,7 @@ export function SchoolActivityLogPanel({
       {entries.map((entry) => (
         <li key={entry.id} className="px-4 py-4 sm:px-5">
           <p className="text-sm leading-relaxed text-ink">{entry.summary}</p>
-          <p className="mt-1 text-xs text-muted">
-            {formatLogWhen(entry.createdAt)}
-          </p>
+          <p className="mt-1 text-xs text-muted">{formatLogWhen(entry.createdAt)}</p>
         </li>
       ))}
     </ul>

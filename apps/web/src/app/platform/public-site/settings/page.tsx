@@ -3,12 +3,9 @@ import { getPublicSiteSettingsRow } from "@/features/platform/public-site/querie
 import { SettingsPanel } from "@/features/platform/public-site/ui/sections-settings-panels";
 
 export default async function PublicSiteSettingsPage() {
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.public_site.manage",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.public_site.manage");
 
-  let settings: Awaited<ReturnType<typeof getPublicSiteSettingsRow>> | null =
-    null;
+  let settings: Awaited<ReturnType<typeof getPublicSiteSettingsRow>> | null = null;
   try {
     settings = await getPublicSiteSettingsRow(supabase);
   } catch {
@@ -22,8 +19,7 @@ export default async function PublicSiteSettingsPage() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        When public reviews are globally disabled, no review appears on the
-        marketing site even if individually approved and published.
+        When public reviews are globally disabled, no review appears on the marketing site even if individually approved and published.
       </p>
       <SettingsPanel settings={settings} />
     </div>

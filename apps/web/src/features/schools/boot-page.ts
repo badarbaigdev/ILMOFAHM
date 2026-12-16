@@ -6,14 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { loadRequestSchoolContext } from "@/features/schools/cached-context";
 import type { loadSchoolContext } from "@/features/schools/context";
-import {
-  getRequestSupabase,
-  getRequestUser,
-} from "@/lib/supabase/request-session";
-import {
-  getRequestSchoolScopeId,
-  getRequestSchoolSlug,
-} from "@/lib/tenancy/request";
+import { getRequestSupabase, getRequestUser } from "@/lib/supabase/request-session";
+import { getRequestSchoolScopeId, getRequestSchoolSlug } from "@/lib/tenancy/request";
 
 export type SchoolPageBoot = {
   supabase: SupabaseClient;
@@ -27,10 +21,7 @@ export type SchoolPageBoot = {
  * Auth + tenant scope for school console pages. Uses request-level caches so
  * layout and page share one `getUser()` and one `loadSchoolContext()`.
  */
-export async function bootSchoolPage(
-  searchParamsSchool: string | undefined,
-  signInNextPath: string,
-): Promise<SchoolPageBoot> {
+export async function bootSchoolPage(searchParamsSchool: string | undefined, signInNextPath: string): Promise<SchoolPageBoot> {
   const user = await getRequestUser();
   if (!user) {
     redirect(`/auth/sign-in?next=${encodeURIComponent(signInNextPath)}`);
@@ -50,10 +41,7 @@ export async function bootSchoolPage(
 }
 
 /** Same as {@link bootSchoolPage} but returns null when context load fails (not on redirect). */
-export async function bootSchoolPageOrError(
-  searchParamsSchool: string | undefined,
-  signInNextPath: string,
-): Promise<SchoolPageBoot | null> {
+export async function bootSchoolPageOrError(searchParamsSchool: string | undefined, signInNextPath: string): Promise<SchoolPageBoot | null> {
   const user = await getRequestUser();
   if (!user) {
     redirect(`/auth/sign-in?next=${encodeURIComponent(signInNextPath)}`);

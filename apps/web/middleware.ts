@@ -1,10 +1,7 @@
 import { type NextRequest } from "next/server";
 
 import { updateSession } from "@/lib/supabase/middleware";
-import {
-  buildHostContinueResponse,
-  planHostRouting,
-} from "@/lib/tenancy/host-routing";
+import { buildHostContinueResponse, planHostRouting } from "@/lib/tenancy/host-routing";
 
 export async function middleware(request: NextRequest) {
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || undefined;

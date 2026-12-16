@@ -11,18 +11,13 @@ type SearchProps = {
 export function ConsoleHeaderSearch({ variant, schoolScopeId }: SearchProps) {
   const router = useRouter();
   const inputId = useId();
-  const placeholder =
-    variant === "platform"
-      ? "Search schools, requests…"
-      : "Search students, teachers…";
+  const placeholder = variant === "platform" ? "Search schools, requests…" : "Search students, teachers…";
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const q = new FormData(form).get("q")?.toString().trim() ?? "";
-    const schoolQ = schoolScopeId
-      ? `school=${encodeURIComponent(schoolScopeId)}`
-      : "";
+    const schoolQ = schoolScopeId ? `school=${encodeURIComponent(schoolScopeId)}` : "";
     if (variant === "platform") {
       const base = "/platform/schools";
       router.push(q ? `${base}?q=${encodeURIComponent(q)}` : base);
@@ -33,10 +28,7 @@ export function ConsoleHeaderSearch({ variant, schoolScopeId }: SearchProps) {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="min-w-0 flex-1 sm:max-w-[14rem] sm:flex-none md:max-w-xs"
-    >
+    <form onSubmit={onSubmit} className="min-w-0 flex-1 sm:max-w-[14rem] sm:flex-none md:max-w-xs">
       <label htmlFor={inputId} className="sr-only">
         {placeholder}
       </label>
@@ -95,12 +87,7 @@ export function ConsoleNotificationsBell() {
 function BellIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M18 16v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
+      <path d="M18 16v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
       <path d="M10 20a2 2 0 004 0" stroke="currentColor" strokeWidth="1.75" />
     </svg>
   );

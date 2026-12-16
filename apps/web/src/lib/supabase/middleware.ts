@@ -23,10 +23,7 @@ type CookieToSet = {
  * Without this, TOKEN_REFRESHED Set-Cookie headers are dropped and the browser
  * keeps a rotated-out refresh token → intermittent live logouts.
  */
-function redirectWithSessionCookies(
-  url: URL,
-  cookiesToSet: readonly CookieToSet[],
-) {
+function redirectWithSessionCookies(url: URL, cookiesToSet: readonly CookieToSet[]) {
   const response = NextResponse.redirect(url);
   for (const { name, value, options } of cookiesToSet) {
     response.cookies.set(name, value, options);
@@ -41,19 +38,14 @@ function redirectWithSessionCookies(
  * sessions fail closed. Platform console (except bootstrap/unauthorized)
  * requires an active platform_operators row — signup alone never grants it.
  */
-export async function updateSession(
-  request: NextRequest,
-  options: SessionMiddlewareOptions = {},
-) {
+export async function updateSession(request: NextRequest, options: SessionMiddlewareOptions = {}) {
   const pathname = options.pathname ?? request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
   const schoolQuery = request.nextUrl.searchParams.get("school")?.trim() ?? "";
   if (
     schoolQuery &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      schoolQuery,
-    ) &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(schoolQuery) &&
     (pathname === "/school" || pathname.startsWith("/school/"))
   ) {
     requestHeaders.set("x-school-scope-id", schoolQuery);
@@ -69,11 +61,7 @@ export async function updateSession(
   let sessionCookies: CookieToSet[] = [];
 
   // Supabase email links sometimes land on /?code=... when Site URL omits /auth/callback.
-  if (
-    pathname === "/" &&
-    request.nextUrl.searchParams.has("code") &&
-    !request.nextUrl.searchParams.has("error")
-  ) {
+  if (pathname === "/" && request.nextUrl.searchParams.has("code") && !request.nextUrl.searchParams.has("error")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/auth/callback";
     return NextResponse.redirect(redirectUrl);
@@ -86,10 +74,7 @@ export async function updateSession(
     redirectUrl.search = "";
     return NextResponse.redirect(redirectUrl);
   }
-  if (
-    pathname === "/platform/organizations" ||
-    pathname.startsWith("/platform/organizations/")
-  ) {
+  if (pathname === "/platform/organizations" || pathname.startsWith("/platform/organizations/")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/platform/schools";
     redirectUrl.search = "";
@@ -102,10 +87,8 @@ export async function updateSession(
     return NextResponse.redirect(redirectUrl);
   }
 
-  const isSchoolRoute =
-    pathname === "/school" || pathname.startsWith("/school/");
-  const isPlatformRoute =
-    pathname === "/platform" || pathname.startsWith("/platform/");
+  const isSchoolRoute = pathname === "/school" || pathname.startsWith("/school/");
+  const isPlatformRoute = pathname === "/platform" || pathname.startsWith("/platform/");
   const isPlatformBootstrap = pathname === "/platform/bootstrap";
   const isPlatformUnauthorized = pathname === "/platform/unauthorized";
   const isProtectedRoute = isPlatformRoute || isSchoolRoute;
@@ -185,12 +168,7 @@ export async function updateSession(
     return redirectWithSessionCookies(redirectUrl, sessionCookies);
   }
 
-  if (
-    user &&
-    isPlatformRoute &&
-    !isPlatformBootstrap &&
-    !isPlatformUnauthorized
-  ) {
+  if (user && isPlatformRoute && !isPlatformBootstrap && !isPlatformUnauthorized) {
     const { data: operator } = await supabase
       .from("platform_operators")
       .select("user_id")

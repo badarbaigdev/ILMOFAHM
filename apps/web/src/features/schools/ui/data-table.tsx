@@ -3,6 +3,9 @@
 import { type ReactNode, useId, useMemo, useState } from "react";
 
 import { ConsoleEmptyPlaceholder } from "@/components/ui/console-empty-placeholder";
+import { formatSerial } from "@/features/schools/ui/format";
+
+export { formatListDate, formatSerial } from "@/features/schools/ui/format";
 
 export const STATUS_BADGE_CLASS: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-800",
@@ -53,10 +56,8 @@ export function PersonAvatar({
   className?: string;
 }) {
   const [broken, setBroken] = useState(false);
-  const dim =
-    size === "sm" ? "h-7 w-7" : size === "lg" ? "h-16 w-16" : "h-8 w-8";
-  const text =
-    size === "sm" ? "text-[0.6rem]" : size === "lg" ? "text-lg" : "text-xs";
+  const dim = size === "sm" ? "h-7 w-7" : size === "lg" ? "h-16 w-16" : "h-8 w-8";
+  const text = size === "sm" ? "text-[0.6rem]" : size === "lg" ? "text-lg" : "text-xs";
   const initials =
     name
       .split(/\s+/)
@@ -69,12 +70,7 @@ export function PersonAvatar({
   if (photoUrl && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={photoUrl}
-        alt=""
-        className={`${dim} shrink-0 rounded-full object-cover ${className}`}
-        onError={() => setBroken(true)}
-      />
+      <img src={photoUrl} alt="" className={`${dim} shrink-0 rounded-full object-cover ${className}`} onError={() => setBroken(true)} />
     );
   }
 
@@ -84,11 +80,7 @@ export function PersonAvatar({
       title="Profile photo placeholder"
       className={`relative ${dim} inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#dce8e6] ${text} font-semibold text-teal ${className}`}
     >
-      <svg
-        viewBox="0 0 40 40"
-        className="absolute inset-0 h-full w-full text-teal/25"
-        aria-hidden
-      >
+      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full text-teal/25" aria-hidden>
         <circle cx="20" cy="15" r="7" fill="currentColor" />
         <path d="M6 36c2-10 26-10 28 0" fill="currentColor" />
       </svg>
@@ -112,14 +104,8 @@ export function PersonCell({
     <div className="flex items-center gap-2.5">
       <PersonAvatar name={name} photoUrl={photoUrl} />
       <div className="min-w-0">
-        <p
-          className={`truncate font-medium ${href ? "text-teal" : "text-ink"}`}
-        >
-          {name}
-        </p>
-        {secondary ? (
-          <p className="truncate text-xs text-muted">{secondary}</p>
-        ) : null}
+        <p className={`truncate font-medium ${href ? "text-teal" : "text-ink"}`}>{name}</p>
+        {secondary ? <p className="truncate text-xs text-muted">{secondary}</p> : null}
       </div>
     </div>
   );
@@ -130,21 +116,6 @@ export function PersonCell({
       {body}
     </a>
   );
-}
-
-export function formatListDate(value: string | null | undefined): string {
-  if (!value) return "—";
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-export function formatSerial(index: number): string {
-  return String(index + 1).padStart(2, "0");
 }
 
 export type SchoolDataColumn<T> = {
@@ -205,11 +176,9 @@ export function SchoolDataTable<T>({
   const safePage = Math.min(page, pageCount - 1);
   const start = safePage * pageSize;
   const pageRows = filtered.slice(start, start + pageSize);
-  const end =
-    filtered.length === 0 ? 0 : Math.min(start + pageSize, filtered.length);
+  const end = filtered.length === 0 ? 0 : Math.min(start + pageSize, filtered.length);
 
-  const allPageSelected =
-    pageRows.length > 0 && pageRows.every((row) => selected.has(rowKey(row)));
+  const allPageSelected = pageRows.length > 0 && pageRows.every((row) => selected.has(rowKey(row)));
 
   function toggleAllPage() {
     setSelected((prev) => {
@@ -240,10 +209,7 @@ export function SchoolDataTable<T>({
         columns
           .map((col) => {
             const raw = col.cell(row, start + index);
-            const text =
-              typeof raw === "string" || typeof raw === "number"
-                ? String(raw)
-                : extractText(raw);
+            const text = typeof raw === "string" || typeof raw === "number" ? String(raw) : extractText(raw);
             return csvEscape(text);
           })
           .join(","),
@@ -312,8 +278,8 @@ export function SchoolDataTable<T>({
           </div>
         ) : null}
         {toolbarEnd}
-        <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted">
-          <label htmlFor={rowsId} className="inline-flex items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-3 text-sm text-muted">
+          <label htmlFor={rowsId} className="inline-flex items-center gap-2">
             Rows per page:
             <select
               id={rowsId}
@@ -322,36 +288,34 @@ export function SchoolDataTable<T>({
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="rounded border border-line bg-paper px-1.5 py-1 text-ink"
+              className="rounded-md border border-line bg-paper px-2 py-1.5 text-sm text-ink"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
               <option value={25}>25</option>
             </select>
           </label>
-          <span>
-            {filtered.length === 0
-              ? "0–0 of 0"
-              : `${start + 1}–${end} of ${filtered.length}`}
-          </span>
-          <div className="flex items-center">
+          <span className="tabular-nums">{filtered.length === 0 ? "0–0 of 0" : `${start + 1}–${end} of ${filtered.length}`}</span>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               aria-label="Previous page"
               disabled={safePage <= 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded p-1 hover:bg-paper disabled:opacity-40"
+              className={PAGE_NAV_BUTTON_CLASS}
             >
-              ‹
+              <PaginationChevronIcon direction="left" />
+              <span className="hidden sm:inline">Back</span>
             </button>
             <button
               type="button"
               aria-label="Next page"
               disabled={safePage >= pageCount - 1}
               onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-              className="rounded p-1 hover:bg-paper disabled:opacity-40"
+              className={PAGE_NAV_BUTTON_CLASS}
             >
-              ›
+              <span className="hidden sm:inline">Next</span>
+              <PaginationChevronIcon direction="right" />
             </button>
           </div>
         </div>
@@ -359,11 +323,7 @@ export function SchoolDataTable<T>({
 
       {filtered.length === 0 ? (
         <div className="p-6">
-          <ConsoleEmptyPlaceholder
-            title={emptyMessage}
-            description="Items will appear here when available."
-            minHeight="10rem"
-          />
+          <ConsoleEmptyPlaceholder title={emptyMessage} description="Items will appear here when available." minHeight="10rem" />
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -383,10 +343,7 @@ export function SchoolDataTable<T>({
                 ) : null}
                 <th className="px-3 py-3 font-medium">SL</th>
                 {columns.map((col) => (
-                  <th
-                    key={col.id}
-                    className={`px-4 py-3 font-medium ${col.headerClassName ?? ""}`}
-                  >
+                  <th key={col.id} className={`px-4 py-3 font-medium ${col.headerClassName ?? ""}`}>
                     {col.header}
                   </th>
                 ))}
@@ -408,14 +365,9 @@ export function SchoolDataTable<T>({
                         />
                       </td>
                     ) : null}
-                    <td className="px-3 py-3 text-muted">
-                      {formatSerial(start + index)}
-                    </td>
+                    <td className="px-3 py-3 text-muted">{formatSerial(start + index)}</td>
                     {columns.map((col) => (
-                      <td
-                        key={col.id}
-                        className={`px-4 py-3 align-middle ${col.className ?? ""}`}
-                      >
+                      <td key={col.id} className={`px-4 py-3 align-middle ${col.className ?? ""}`}>
                         {col.cell(row, start + index)}
                       </td>
                     ))}
@@ -430,17 +382,31 @@ export function SchoolDataTable<T>({
   );
 }
 
-function ExportIcon() {
+const PAGE_NAV_BUTTON_CLASS =
+  "inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-md border border-line bg-paper-elevated px-2.5 text-sm font-medium text-ink transition hover:border-teal/60 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line disabled:hover:bg-paper-elevated sm:min-w-[5.5rem]";
+
+function PaginationChevronIcon({ direction }: { direction: "left" | "right" }) {
   return (
     <svg
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden
+      className="shrink-0"
     >
+      {direction === "left" ? <path d="M15 18l-6-6 6-6" /> : <path d="M9 18l6-6-6-6" />}
+    </svg>
+  );
+}
+
+function ExportIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <path d="M14 2v6h6" />
       <path d="M12 18v-6" />
@@ -486,12 +452,7 @@ export function RowActionsMenu({ children }: { children: ReactNode }) {
       </button>
       {open ? (
         <>
-          <button
-            type="button"
-            aria-label="Close actions"
-            className="fixed inset-0 z-10 cursor-default"
-            onClick={() => setOpen(false)}
-          />
+          <button type="button" aria-label="Close actions" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
           <div
             id={menuId}
             role="menu"

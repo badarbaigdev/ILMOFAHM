@@ -12,10 +12,7 @@ const GENERIC_SUCCESS =
  * School admins request password recovery via platform review (not self-service email).
  * Uses service role only to resolve Auth user + membership; response avoids enumeration.
  */
-export async function requestSchoolAdminPasswordRecoveryAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
+export async function requestSchoolAdminPasswordRecoveryAction(_prev: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
@@ -48,9 +45,7 @@ export async function requestSchoolAdminPasswordRecoveryAction(
           success: null,
         };
       }
-      const match = (listed.data.users ?? []).find(
-        (u) => u.email?.toLowerCase() === email,
-      );
+      const match = (listed.data.users ?? []).find((u) => u.email?.toLowerCase() === email);
       if (match) {
         authUserId = match.id;
         break;
@@ -86,9 +81,7 @@ export async function requestSchoolAdminPasswordRecoveryAction(
     let selected = rows[0];
     if (hint) {
       const matched = rows.find((row) => {
-        const school = Array.isArray(row.schools)
-          ? row.schools[0]
-          : row.schools;
+        const school = Array.isArray(row.schools) ? row.schools[0] : row.schools;
         const name = String(school?.name ?? "").toLowerCase();
         const slug = String(school?.slug ?? "").toLowerCase();
         const id = String(row.school_id);
@@ -101,17 +94,14 @@ export async function requestSchoolAdminPasswordRecoveryAction(
       return { error: null, success: GENERIC_SUCCESS };
     }
 
-    const { error: rpcError } = await admin.rpc(
-      "create_school_password_recovery_request",
-      {
-        p_school_id: selected.school_id,
-        p_membership_id: selected.id,
-        p_requester_user_id: authUserId,
-        p_requester_email: email,
-        p_requester_role: selected.role,
-        p_reason: reason,
-      },
-    );
+    const { error: rpcError } = await admin.rpc("create_school_password_recovery_request", {
+      p_school_id: selected.school_id,
+      p_membership_id: selected.id,
+      p_requester_user_id: authUserId,
+      p_requester_email: email,
+      p_requester_role: selected.role,
+      p_reason: reason,
+    });
 
     if (rpcError) {
       return {

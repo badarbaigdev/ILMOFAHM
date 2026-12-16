@@ -25,45 +25,30 @@ export function mapSupabaseSubmitError(
       code,
       userMessage: "Submission was rejected. Please try again.",
       hint:
-        context === "marketing_rpc"
-          ? "Honeypot rejected or RPC permission denied."
-          : "Insert denied by RLS — check school_applications policies.",
+        context === "marketing_rpc" ? "Honeypot rejected or RPC permission denied." : "Insert denied by RLS — check school_applications policies.",
     };
   }
 
   if (code === "23505") {
     return {
       code,
-      userMessage:
-        "An open application for this school and email already exists. You do not need to submit again.",
+      userMessage: "An open application for this school and email already exists. You do not need to submit again.",
       hint: "Unique constraint on pending school_applications.",
     };
   }
 
-  if (
-    code === "PGRST202" ||
-    /could not find the function/i.test(message) ||
-    /function .* does not exist/i.test(message)
-  ) {
+  if (code === "PGRST202" || /could not find the function/i.test(message) || /function .* does not exist/i.test(message)) {
     return {
       code: code === "unknown" ? "PGRST202" : code,
-      userMessage:
-        "Could not save your request. The server database is missing a required migration.",
-      hint:
-        "Apply Supabase migrations (e.g. supabase db push on the linked project). " +
-        "Marketing needs submit_marketing_inbound_lead.",
+      userMessage: "Could not save your request. The server database is missing a required migration.",
+      hint: "Apply Supabase migrations (e.g. supabase db push on the linked project). " + "Marketing needs submit_marketing_inbound_lead.",
     };
   }
 
-  if (
-    code === "PGRST205" ||
-    /relation .* does not exist/i.test(message) ||
-    /schema cache/i.test(message)
-  ) {
+  if (code === "PGRST205" || /relation .* does not exist/i.test(message) || /schema cache/i.test(message)) {
     return {
       code: code === "unknown" ? "PGRST205" : code,
-      userMessage:
-        "Could not save your request. The server database schema is not up to date.",
+      userMessage: "Could not save your request. The server database schema is not up to date.",
       hint: "Run pending SQL migrations on the Supabase project this deployment uses.",
     };
   }
@@ -78,19 +63,15 @@ export function mapSupabaseSubmitError(
 
   return {
     code,
-    userMessage:
-      "Could not save your request. Please try again in a few minutes.",
+    userMessage: "Could not save your request. Please try again in a few minutes.",
     hint: message.slice(0, 240) || "Unmapped PostgREST or Postgres error.",
   };
 }
 
-export function mapEnvSubmitError(
-  missing: readonly string[],
-): MappedSubmitError {
+export function mapEnvSubmitError(missing: readonly string[]): MappedSubmitError {
   return {
     code: "env_missing",
-    userMessage:
-      "Registration is temporarily unavailable. Please try again later.",
+    userMessage: "Registration is temporarily unavailable. Please try again later.",
     hint: `Server missing: ${missing.join(", ")}. Set on Vercel Production and redeploy.`,
   };
 }
@@ -98,8 +79,7 @@ export function mapEnvSubmitError(
 export function mapUnknownSubmitError(): MappedSubmitError {
   return {
     code: "unknown",
-    userMessage:
-      "Could not save your request. Please try again in a few minutes.",
+    userMessage: "Could not save your request. Please try again in a few minutes.",
     hint: "Unexpected server error. Check deployment logs.",
   };
 }

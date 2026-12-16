@@ -242,47 +242,18 @@ export const previewStudentAttendanceSummary = {
   holiday: 12,
 } as const;
 
-export const previewAttendanceMonths = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+export const previewAttendanceMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 function patternForMonth(monthIndex: number): string[] {
   if (monthIndex >= 5) return Array.from({ length: 31 }, () => "");
-  const cycle = [
-    "P",
-    "P",
-    "P",
-    "P",
-    "A",
-    "P",
-    "L",
-    "P",
-    "P",
-    "H",
-    "P",
-    "F",
-    "P",
-  ];
+  const cycle = ["P", "P", "P", "P", "A", "P", "L", "P", "P", "H", "P", "F", "P"];
   return Array.from({ length: 31 }, (_, day) => {
     if (day >= 28 && monthIndex === 1) return "";
     return cycle[day % cycle.length] ?? "P";
   });
 }
 
-export const previewAttendanceGrid = previewAttendanceMonths.map((_, i) =>
-  patternForMonth(i),
-);
+export const previewAttendanceGrid = previewAttendanceMonths.map((_, i) => patternForMonth(i));
 
 export type PreviewTeacher = {
   id: string;

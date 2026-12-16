@@ -29,10 +29,7 @@ function normalizeTime(value: unknown): string {
   return value.slice(0, 5);
 }
 
-export async function listSchoolRooms(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolRoomRow[]> {
+export async function listSchoolRooms(supabase: SupabaseClient, schoolId: string): Promise<SchoolRoomRow[]> {
   const { data, error } = await supabase
     .from("school_rooms")
     .select("id, school_id, name, status")
@@ -51,15 +48,10 @@ export async function listSchoolRooms(
   }));
 }
 
-export async function listSchoolTimetableEntries(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolTimetableEntryRow[]> {
+export async function listSchoolTimetableEntries(supabase: SupabaseClient, schoolId: string): Promise<SchoolTimetableEntryRow[]> {
   const { data, error } = await supabase
     .from("school_timetable_entries")
-    .select(
-      "id, school_id, section_id, subject_id, teacher_id, room_id, day_of_week, starts_at, ends_at, notes, status",
-    )
+    .select("id, school_id, section_id, subject_id, teacher_id, room_id, day_of_week, starts_at, ends_at, notes, status")
     .eq("school_id", schoolId)
     .eq("status", "active")
     .order("day_of_week", { ascending: true })

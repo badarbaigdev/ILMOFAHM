@@ -1,30 +1,15 @@
-export const MARKETING_LEAD_KINDS = [
-  "demo_booking",
-  "free_trial",
-  "contact",
-  "demo_request",
-] as const;
+export const MARKETING_LEAD_KINDS = ["demo_booking", "free_trial", "contact", "demo_request"] as const;
 
 export type MarketingLeadKind = (typeof MARKETING_LEAD_KINDS)[number];
 
-export const MARKETING_LEAD_STATUSES = [
-  "new",
-  "in_progress",
-  "closed",
-  "spam",
-] as const;
+export const MARKETING_LEAD_STATUSES = ["new", "in_progress", "closed", "spam"] as const;
 
 export type MarketingLeadStatus = (typeof MARKETING_LEAD_STATUSES)[number];
 
 export type MarketingFormSuccessDetails = {
   contactName: string;
   schoolName: string | null;
-  kind:
-    | "contact"
-    | "free_trial"
-    | "demo_booking"
-    | "demo_request"
-    | "school_registration";
+  kind: "contact" | "free_trial" | "demo_booking" | "demo_request" | "school_registration";
 };
 
 export type SubmitMarketingLeadState = {

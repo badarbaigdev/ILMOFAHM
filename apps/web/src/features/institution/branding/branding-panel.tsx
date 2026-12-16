@@ -43,19 +43,13 @@ function OrganizationBrandingForm({
   brandPrimaryColor: string | null;
   brandLogoUrl: string | null;
 }) {
-  const [state, formAction, pending] = useActionState(
-    updateOrganizationBrandingAction,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(updateOrganizationBrandingAction, initialState);
 
   return (
     <form action={formAction} className="mt-4 max-w-md space-y-3" noValidate>
       <input type="hidden" name="organization_id" value={organizationId} />
       <div className="space-y-1.5">
-        <label
-          htmlFor="contact-email"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="contact-email" className="block text-sm font-medium text-ink">
           Contact email
         </label>
         <input
@@ -67,10 +61,7 @@ function OrganizationBrandingForm({
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="contact-phone"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="contact-phone" className="block text-sm font-medium text-ink">
           Contact phone
         </label>
         <input
@@ -82,10 +73,7 @@ function OrganizationBrandingForm({
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="website-url"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="website-url" className="block text-sm font-medium text-ink">
           Website
         </label>
         <input
@@ -98,10 +86,7 @@ function OrganizationBrandingForm({
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="brand-display-name"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="brand-display-name" className="block text-sm font-medium text-ink">
           Brand display name
         </label>
         <input
@@ -113,10 +98,7 @@ function OrganizationBrandingForm({
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="brand-primary-color"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="brand-primary-color" className="block text-sm font-medium text-ink">
           Brand color (#RRGGBB)
         </label>
         <input
@@ -129,10 +111,7 @@ function OrganizationBrandingForm({
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="brand-logo-url"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="brand-logo-url" className="block text-sm font-medium text-ink">
           Logo URL (https)
         </label>
         <input
@@ -143,10 +122,7 @@ function OrganizationBrandingForm({
           defaultValue={brandLogoUrl ?? ""}
           className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal"
         />
-        <p className="text-xs text-muted">
-          URL only for now. Private logo uploads arrive later. Receipt templates
-          are out of scope.
-        </p>
+        <p className="text-xs text-muted">URL only for now. Private logo uploads arrive later. Receipt templates are out of scope.</p>
       </div>
       {state.error ? (
         <p role="alert" className="text-sm text-red-700">
@@ -169,32 +145,18 @@ function OrganizationBrandingForm({
   );
 }
 
-function CampusOverrideForm({
-  organizationId,
-  campus,
-}: {
-  organizationId: string;
-  campus: CampusRow;
-}) {
-  const [state, formAction, pending] = useActionState(
-    updateCampusBrandingOverridesAction,
-    initialState,
-  );
+function CampusOverrideForm({ organizationId, campus }: { organizationId: string; campus: CampusRow }) {
+  const [state, formAction, pending] = useActionState(updateCampusBrandingOverridesAction, initialState);
 
   return (
     <li className="border-t border-line pt-6 first:border-t-0 first:pt-0">
       <h3 className="font-medium text-ink">{campus.name}</h3>
-      <p className="mt-1 text-xs text-muted">
-        Leave fields blank to inherit organization branding.
-      </p>
+      <p className="mt-1 text-xs text-muted">Leave fields blank to inherit organization branding.</p>
       <form action={formAction} className="mt-3 max-w-md space-y-3" noValidate>
         <input type="hidden" name="organization_id" value={organizationId} />
         <input type="hidden" name="campus_id" value={campus.id} />
         <div className="space-y-1.5">
-          <label
-            htmlFor={`campus-brand-name-${campus.id}`}
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor={`campus-brand-name-${campus.id}`} className="block text-sm font-medium text-ink">
             Display name override
           </label>
           <input
@@ -206,10 +168,7 @@ function CampusOverrideForm({
           />
         </div>
         <div className="space-y-1.5">
-          <label
-            htmlFor={`campus-brand-color-${campus.id}`}
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor={`campus-brand-color-${campus.id}`} className="block text-sm font-medium text-ink">
             Color override
           </label>
           <input
@@ -222,10 +181,7 @@ function CampusOverrideForm({
           />
         </div>
         <div className="space-y-1.5">
-          <label
-            htmlFor={`campus-brand-logo-${campus.id}`}
-            className="block text-sm font-medium text-ink"
-          >
+          <label htmlFor={`campus-brand-logo-${campus.id}`} className="block text-sm font-medium text-ink">
             Logo URL override
           </label>
           <input
@@ -280,21 +236,14 @@ export function BrandingPanel({
 
   return (
     <section aria-labelledby="branding-heading" className="mt-14">
-      <h2
-        id="branding-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+      <h2 id="branding-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
         Branding and contact
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Institution contact details and brand presentation. Campuses may
-        override branding; blank campus fields inherit the organization.
+        Institution contact details and brand presentation. Campuses may override branding; blank campus fields inherit the organization.
       </p>
 
-      <div
-        className="mt-4 flex items-center gap-3 text-sm text-ink-soft"
-        role="status"
-      >
+      <div className="mt-4 flex items-center gap-3 text-sm text-ink-soft" role="status">
         <span
           aria-hidden
           className="inline-block h-8 w-8 rounded-md border border-line"
@@ -303,11 +252,8 @@ export function BrandingPanel({
           }}
         />
         <span>
-          Preview:{" "}
-          <span className="font-medium text-ink">{preview.displayName}</span>
-          {preview.logoUrl ? (
-            <span className="text-muted"> · logo set</span>
-          ) : null}
+          Preview: <span className="font-medium text-ink">{preview.displayName}</span>
+          {preview.logoUrl ? <span className="text-muted"> · logo set</span> : null}
         </span>
       </div>
 
@@ -324,21 +270,15 @@ export function BrandingPanel({
       ) : (
         <dl className="mt-4 grid gap-2 text-sm text-ink-soft sm:grid-cols-2">
           <div>
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Email
-            </dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">Email</dt>
             <dd className="text-ink">{contactEmail ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Phone
-            </dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">Phone</dt>
             <dd className="text-ink">{contactPhone ?? "—"}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs tracking-wide text-muted uppercase">
-              Website
-            </dt>
+            <dt className="text-xs tracking-wide text-muted uppercase">Website</dt>
             <dd className="text-ink">{websiteUrl ?? "—"}</dd>
           </div>
         </dl>
@@ -346,16 +286,10 @@ export function BrandingPanel({
 
       {canManageCampuses && campuses.length > 0 ? (
         <div className="mt-10">
-          <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">
-            Campus branding overrides
-          </h3>
+          <h3 className="text-sm font-semibold tracking-wide text-ink uppercase">Campus branding overrides</h3>
           <ul className="mt-4 space-y-6">
             {campuses.map((campus) => (
-              <CampusOverrideForm
-                key={campus.id}
-                organizationId={organizationId}
-                campus={campus}
-              />
+              <CampusOverrideForm key={campus.id} organizationId={organizationId} campus={campus} />
             ))}
           </ul>
         </div>

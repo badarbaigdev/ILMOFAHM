@@ -29,9 +29,7 @@ export async function saveMarketingStudioSettingsFormAction(
   return saveMarketingStudioSettingsAction(snapshot);
 }
 
-async function saveMarketingStudioSettingsAction(
-  snapshot: MarketingStudioSettingsSnapshot,
-): Promise<SaveMarketingStudioSettingsState> {
+async function saveMarketingStudioSettingsAction(snapshot: MarketingStudioSettingsSnapshot): Promise<SaveMarketingStudioSettingsState> {
   const supabase = await createServerSupabaseClient();
   try {
     await authorizePlatform("platform.marketing.manage", supabase);
@@ -42,16 +40,13 @@ async function saveMarketingStudioSettingsAction(
     };
   }
 
-  const { error } = await supabase.rpc(
-    "update_platform_marketing_studio_settings",
-    {
-      p_document_contact: snapshot.document.contact,
-      p_document_typography: snapshot.document.typography,
-      p_email_config: snapshot.email,
-      p_handout_config: snapshot.handout,
-      p_business_card_config: snapshot.businessCard,
-    },
-  );
+  const { error } = await supabase.rpc("update_platform_marketing_studio_settings", {
+    p_document_contact: snapshot.document.contact,
+    p_document_typography: snapshot.document.typography,
+    p_email_config: snapshot.email,
+    p_handout_config: snapshot.handout,
+    p_business_card_config: snapshot.businessCard,
+  });
 
   if (error) {
     return {
@@ -69,7 +64,6 @@ async function saveMarketingStudioSettingsAction(
 
   return {
     error: null,
-    success:
-      "Design studio settings saved. All operator email previews now use this layout.",
+    success: "Design studio settings saved. All operator email previews now use this layout.",
   };
 }

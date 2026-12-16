@@ -10,8 +10,7 @@ export function ConsolePoweredByFooter() {
     >
       <PlatformLogo size="sm" className="!h-6 !w-6 !text-[0.55rem]" />
       <span>
-        Powered by{" "}
-        <span className="font-semibold text-ink">{brand.productName}</span>
+        Powered by <span className="font-semibold text-ink">{brand.productName}</span>
         <span className="hidden sm:inline"> — {brand.tagline}</span>
       </span>
     </footer>

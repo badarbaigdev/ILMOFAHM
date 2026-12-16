@@ -4,14 +4,13 @@ export type SchoolActivityLogRow = {
   id: string;
   schoolId: string;
   actorUserId: string | null;
-  eventType: "attendance_submitted" | "attendance_reminder";
+  eventType: "attendance_submitted" | "attendance_reminder" | "staff_notice";
   summary: string;
   metadata: Record<string, unknown>;
   createdAt: string;
 };
 
-const LOG_SELECT =
-  "id, school_id, actor_user_id, event_type, summary, metadata, created_at";
+const LOG_SELECT = "id, school_id, actor_user_id, event_type, summary, metadata, created_at";
 
 function mapLogRow(raw: {
   id: string;
@@ -23,10 +22,7 @@ function mapLogRow(raw: {
   created_at: string;
 }): SchoolActivityLogRow {
   const eventType = raw.event_type;
-  if (
-    eventType !== "attendance_submitted" &&
-    eventType !== "attendance_reminder"
-  ) {
+  if (eventType !== "attendance_submitted" && eventType !== "attendance_reminder" && eventType !== "staff_notice") {
     throw new Error(`Unexpected school activity event type: ${eventType}`);
   }
   return {
@@ -57,9 +53,7 @@ export async function listSchoolActivityLogs(
     throw error;
   }
 
-  return (data ?? []).map((row) =>
-    mapLogRow(row as Parameters<typeof mapLogRow>[0]),
-  );
+  return (data ?? []).map((row) => mapLogRow(row as Parameters<typeof mapLogRow>[0]));
 }
 
 export async function listSchoolAttendanceRemindersForTeacher(
@@ -72,7 +66,7 @@ export async function listSchoolAttendanceRemindersForTeacher(
     .from("school_activity_log")
     .select(LOG_SELECT)
     .eq("school_id", schoolId)
-    .eq("event_type", "attendance_reminder")
+    .in("event_type", ["attendance_reminder", "staff_notice"])
     .gte("created_at", `${attendanceDate}T00:00:00.000Z`)
     .order("created_at", { ascending: false })
     .limit(20);

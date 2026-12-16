@@ -3,17 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import {
-  type ConsoleNavGroup,
-  type ConsoleNavItem,
-  hrefWithSchoolScope,
-  isConsoleNavActive,
-} from "@/components/shell/console-nav-model";
+import { type ConsoleNavGroup, type ConsoleNavItem, hrefWithSchoolScope, isConsoleNavActive } from "@/components/shell/console-nav-model";
 
 function groupHasActive(pathname: string, group: ConsoleNavGroup): boolean {
-  return group.items.some(
-    (item) => !item.disabled && isConsoleNavActive(pathname, item),
-  );
+  return group.items.some((item) => !item.disabled && isConsoleNavActive(pathname, item));
 }
 
 function NavItemLink({
@@ -30,10 +23,7 @@ function NavItemLink({
   const active = !item.disabled && isConsoleNavActive(pathname, item);
   if (item.disabled) {
     return (
-      <span
-        className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-white/35"
-        aria-disabled="true"
-      >
+      <span className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-white/35" aria-disabled="true">
         {item.label}
       </span>
     );
@@ -84,12 +74,7 @@ function CollapsibleGroup({
       <div className="mb-3">
         <ul>
           <li>
-            <NavItemLink
-              item={group.items[0]!}
-              pathname={pathname}
-              schoolScopeId={schoolScopeId}
-              onNavigate={onNavigate}
-            />
+            <NavItemLink item={group.items[0]!} pathname={pathname} schoolScopeId={schoolScopeId} onNavigate={onNavigate} />
           </li>
         </ul>
       </div>
@@ -108,10 +93,7 @@ function CollapsibleGroup({
         className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-[0.65rem] font-semibold tracking-[0.14em] text-white/50 uppercase hover:bg-white/5 hover:text-white/70"
       >
         <span>{group.label}</span>
-        <span
-          aria-hidden
-          className={`text-[0.6rem] transition-transform ${open ? "rotate-180" : ""}`}
-        >
+        <span aria-hidden className={`text-[0.6rem] transition-transform ${open ? "rotate-180" : ""}`}>
           ▾
         </span>
       </button>
@@ -119,12 +101,7 @@ function CollapsibleGroup({
         <ul id={panelId} className="mt-1 space-y-0.5">
           {group.items.map((item) => (
             <li key={item.href}>
-              <NavItemLink
-                item={item}
-                pathname={pathname}
-                schoolScopeId={schoolScopeId}
-                onNavigate={onNavigate}
-              />
+              <NavItemLink item={item} pathname={pathname} schoolScopeId={schoolScopeId} onNavigate={onNavigate} />
             </li>
           ))}
         </ul>
@@ -147,13 +124,7 @@ export function ConsoleNavGroups({
   return (
     <>
       {groups.map((group) => (
-        <CollapsibleGroup
-          key={group.label}
-          group={group}
-          pathname={pathname}
-          schoolScopeId={schoolScopeId}
-          onNavigate={onNavigate}
-        />
+        <CollapsibleGroup key={group.label} group={group} pathname={pathname} schoolScopeId={schoolScopeId} onNavigate={onNavigate} />
       ))}
     </>
   );

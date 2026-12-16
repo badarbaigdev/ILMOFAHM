@@ -2,10 +2,7 @@
 
 import { useActionState } from "react";
 
-import {
-  bootstrapFirstPlatformOperatorAction,
-  type PlatformBootstrapActionState,
-} from "@/features/platform/operator/actions";
+import { bootstrapFirstPlatformOperatorAction, type PlatformBootstrapActionState } from "@/features/platform/operator/actions";
 
 const initial: PlatformBootstrapActionState = {
   error: null,
@@ -18,10 +15,7 @@ export function BootstrapPlatformOperatorForm({
   /** Optional prefilled key from a one-time operator setup URL (not advertised publicly). */
   presetKey?: string;
 }) {
-  const [state, formAction, pending] = useActionState(
-    bootstrapFirstPlatformOperatorAction,
-    initial,
-  );
+  const [state, formAction, pending] = useActionState(bootstrapFirstPlatformOperatorAction, initial);
 
   return (
     <form action={formAction} className="mt-8 max-w-lg space-y-4">
@@ -31,15 +25,11 @@ export function BootstrapPlatformOperatorForm({
         </p>
       ) : null}
       <p className="text-sm text-muted">
-        This promotes your signed-in account to the first platform operator. You
-        must enter the server bootstrap secret. After any active operator
+        This promotes your signed-in account to the first platform operator. You must enter the server bootstrap secret. After any active operator
         exists, bootstrap is permanently disabled in the database.
       </p>
       <div className="space-y-1.5">
-        <label
-          htmlFor="bootstrap-secret"
-          className="block text-sm font-medium text-ink"
-        >
+        <label htmlFor="bootstrap-secret" className="block text-sm font-medium text-ink">
           Bootstrap secret
         </label>
         <input

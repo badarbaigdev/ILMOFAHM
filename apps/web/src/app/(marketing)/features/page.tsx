@@ -7,8 +7,7 @@ import { featuresContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Features",
-  description:
-    "School administration, academics, attendance, fees, reporting, and multi-school SaaS architecture planned for ILMOFAHM.",
+  description: "School administration, academics, attendance, fees, reporting, and multi-school SaaS architecture planned for ILMOFAHM.",
 };
 
 export default function FeaturesPage() {
@@ -26,35 +25,19 @@ export default function FeaturesPage() {
         <div className="mx-auto w-full max-w-6xl px-6 sm:px-10">
           <ul className="grid gap-4 sm:grid-cols-2">
             {featuresContent.groups.map((group) => (
-              <li
-                key={group.title}
-                className="rounded-3xl border border-line bg-paper-elevated p-5"
-              >
-                <h2 className="font-display text-xl tracking-tight text-ink">
-                  {group.title}
-                </h2>
+              <li key={group.title} className="rounded-3xl border border-line bg-paper-elevated p-5">
+                <h2 className="font-display text-xl tracking-tight text-ink">{group.title}</h2>
                 <ul className="mt-4 space-y-3">
                   {group.items.map((item) => (
                     <li key={item.title} className="flex gap-3 text-sm">
-                      <span
-                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent"
-                        aria-hidden
-                      />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
                       <p>
-                        <span className="font-medium text-ink">
-                          {item.title}
-                        </span>
+                        <span className="font-medium text-ink">{item.title}</span>
                         <span className="mx-2 text-muted">·</span>
                         <span className="text-xs font-semibold tracking-wide text-teal uppercase">
-                          {
-                            featuresContent.availabilityLabels[
-                              item.availability
-                            ]
-                          }
+                          {featuresContent.availabilityLabels[item.availability]}
                         </span>
-                        <span className="mt-1 block text-muted">
-                          {item.body}
-                        </span>
+                        <span className="mt-1 block text-muted">{item.body}</span>
                       </p>
                     </li>
                   ))}

@@ -1,22 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  buildAuthConfirmUrl,
-  buildSchoolInviteAcceptUrl,
-  defaultPostAuthPath,
-  safeAuthNextPath,
-} from "./paths";
+import { buildAuthConfirmUrl, buildSchoolInviteAcceptUrl, defaultPostAuthPath, safeAuthNextPath } from "./paths";
 
 describe("safeAuthNextPath", () => {
   it("allows platform and school paths; remaps legacy /app", () => {
     assert.equal(safeAuthNextPath("/app"), "/school");
     assert.equal(safeAuthNextPath("/app/settings"), "/school");
     assert.equal(safeAuthNextPath("/platform"), "/platform");
-    assert.equal(
-      safeAuthNextPath("/platform/organizations"),
-      "/platform/schools",
-    );
+    assert.equal(safeAuthNextPath("/platform/organizations"), "/platform/schools");
     assert.equal(safeAuthNextPath("/school"), "/school");
     assert.equal(safeAuthNextPath("/school?school=abc"), "/school?school=abc");
   });
@@ -30,14 +22,8 @@ describe("safeAuthNextPath", () => {
   });
 
   it("allows password-update and invitation accept paths", () => {
-    assert.equal(
-      safeAuthNextPath("/auth/update-password"),
-      "/auth/update-password",
-    );
-    assert.equal(
-      safeAuthNextPath("/auth/accept-school-invite?token=xyz"),
-      "/auth/accept-school-invite?token=xyz",
-    );
+    assert.equal(safeAuthNextPath("/auth/update-password"), "/auth/update-password");
+    assert.equal(safeAuthNextPath("/auth/accept-school-invite?token=xyz"), "/auth/accept-school-invite?token=xyz");
   });
 });
 
@@ -60,12 +46,7 @@ describe("buildSchoolInviteAcceptUrl", () => {
 describe("buildAuthConfirmUrl", () => {
   it("builds a confirm URL with token_hash, type, and safe next", () => {
     assert.equal(
-      buildAuthConfirmUrl(
-        "http://localhost:3000",
-        "abc123hash",
-        "recovery",
-        "/auth/update-password",
-      ),
+      buildAuthConfirmUrl("http://localhost:3000", "abc123hash", "recovery", "/auth/update-password"),
       "http://localhost:3000/auth/confirm?token_hash=abc123hash&type=recovery&next=%2Fauth%2Fupdate-password",
     );
   });

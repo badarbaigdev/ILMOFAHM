@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  PLAN_CATALOG,
-  classifyPlanChange,
-  formatStudentCap,
-  getCatalogPlan,
-  isPlanId,
-} from "./plan-catalog";
+import { PLAN_CATALOG, classifyPlanChange, formatStudentCap, getCatalogPlan, isPlanId } from "./plan-catalog";
 
 describe("plan catalog", () => {
   it("defines demo, basic, premium, and custom with expected caps", () => {

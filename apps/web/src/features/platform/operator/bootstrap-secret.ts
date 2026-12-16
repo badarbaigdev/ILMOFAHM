@@ -13,9 +13,7 @@ export function isWebBootstrapConfigured(): boolean {
   return Boolean(getServerEnv().platformBootstrapSecret);
 }
 
-export function bootstrapSecretsMatch(
-  candidate: string | null | undefined,
-): boolean {
+export function bootstrapSecretsMatch(candidate: string | null | undefined): boolean {
   const expected = getServerEnv().platformBootstrapSecret;
   if (!expected) {
     return false;

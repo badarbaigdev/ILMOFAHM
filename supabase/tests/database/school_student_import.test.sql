@@ -203,6 +203,39 @@ select results_eq(
   'commit creates enrolment when year/grade provided'
 );
 
+select lives_ok(
+  $$
+    select public.create_school_student_import_dry_run(
+      '11111111-1111-1111-1111-111111111111',
+      'class-name-only.csv',
+      jsonb_build_array(
+        jsonb_build_object(
+          'row_number', 1,
+          'student_number', 'IMP-CLS-1',
+          'first_name', 'Test',
+          'last_name', 'ClassName',
+          'academic_year_name', '2026-27',
+          'class_name', 'Grade 1',
+          'section_name', 'A'
+        )
+      )
+    )
+  $$,
+  'dry-run accepts class_name without grade_name'
+);
+
+select results_eq(
+  $$
+    select status, error_message, grade_name
+    from public.school_student_import_rows
+    where student_number = 'IMP-CLS-1'
+    order by created_at desc
+    limit 1
+  $$,
+  $$ values ('valid'::text, null::text, 'Grade 1'::text) $$,
+  'class_name maps to grade_name on import row'
+);
+
 select set_config(
   'request.jwt.claim.sub',
   'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',

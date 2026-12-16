@@ -3,9 +3,7 @@ import { listPublicSiteSections } from "@/features/platform/public-site/queries"
 import { SectionsPanel } from "@/features/platform/public-site/ui/sections-settings-panels";
 
 export default async function PublicSiteSectionsPage() {
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.public_site.manage",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.public_site.manage");
 
   let sections: Awaited<ReturnType<typeof listPublicSiteSections>> = [];
   try {
@@ -21,9 +19,8 @@ export default async function PublicSiteSectionsPage() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        Disabling a section hides it on the public homepage without deleting
-        underlying content. Global display settings can still override
-        individual items.
+        Disabling a section hides it on the public homepage without deleting underlying content. Global display settings can still override individual
+        items.
       </p>
       <SectionsPanel sections={sections} />
     </div>

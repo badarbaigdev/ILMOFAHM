@@ -3,9 +3,7 @@ import { describe, it } from "node:test";
 
 import { summarizeFeeCharges, type FeeChargeAmounts } from "./summary";
 
-function charge(
-  partial: Partial<FeeChargeAmounts> & Pick<FeeChargeAmounts, "amount">,
-): FeeChargeAmounts {
+function charge(partial: Partial<FeeChargeAmounts> & Pick<FeeChargeAmounts, "amount">): FeeChargeAmounts {
   return {
     amountPaid: "0.00",
     dueDate: "2026-12-01",

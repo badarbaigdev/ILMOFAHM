@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { useNavigationLoading } from "@/components/ui/navigation-loading";
 
 export type SubTabItem = {
   id: string;
@@ -14,7 +18,7 @@ type SubTabsProps = {
   activeId: string;
   label?: string;
   /** Visual style: underline (GitHub-like) or pill (settings-like). */
-  variant?: "underline" | "pill";
+  variant?: "underline" | "pill" | "prominent";
   trailing?: ReactNode;
 };
 
@@ -29,16 +33,13 @@ function formatCount(count: number | string): string {
 
 /**
  * Horizontal sub-navigation for page sections / filters.
- * Matches the GitHub underline + settings pill patterns while staying on-brand.
  */
-export function SubTabs({
-  items,
-  activeId,
-  label = "Sections",
-  variant = "underline",
-  trailing,
-}: SubTabsProps) {
+export function SubTabs({ items, activeId, label = "Sections", variant = "underline", trailing }: SubTabsProps) {
+  const { startNavigation } = useNavigationLoading();
+
   if (items.length === 0) return null;
+
+  const isSegmented = variant === "pill" || variant === "prominent";
 
   return (
     <div
@@ -53,7 +54,9 @@ export function SubTabs({
           className={
             variant === "underline"
               ? "flex flex-wrap gap-1"
-              : "flex flex-wrap gap-1 rounded-xl border border-line bg-paper-elevated p-1"
+              : variant === "prominent"
+                ? "flex flex-wrap gap-2 rounded-2xl border border-line bg-paper-elevated p-2 shadow-sm"
+                : "flex flex-wrap gap-1 rounded-xl border border-line bg-paper-elevated p-1"
           }
         >
           {items.map((item) => {
@@ -62,6 +65,8 @@ export function SubTabs({
               <li key={item.id}>
                 <Link
                   href={item.href}
+                  prefetch={false}
+                  onClick={() => startNavigation("Loading…")}
                   aria-current={active ? "page" : undefined}
                   className={tabClassName(variant, active)}
                 >
@@ -74,8 +79,10 @@ export function SubTabs({
                   {item.count != null ? (
                     <span
                       className={
-                        active && variant === "pill"
-                          ? "rounded-full bg-teal/15 px-1.5 py-0.5 text-[0.65rem] font-medium text-teal"
+                        active && isSegmented
+                          ? variant === "prominent"
+                            ? "rounded-full bg-teal px-2 py-0.5 text-xs font-semibold text-white tabular-nums"
+                            : "rounded-full bg-teal/15 px-1.5 py-0.5 text-[0.65rem] font-medium text-teal"
                           : "rounded-full bg-stone-100 px-1.5 py-0.5 text-[0.65rem] font-medium text-muted"
                       }
                     >
@@ -93,7 +100,12 @@ export function SubTabs({
   );
 }
 
-function tabClassName(variant: "underline" | "pill", active: boolean): string {
+function tabClassName(variant: "underline" | "pill" | "prominent", active: boolean): string {
+  if (variant === "prominent") {
+    return active
+      ? "inline-flex items-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-sm font-semibold text-white no-underline shadow-sm"
+      : "inline-flex items-center gap-2 rounded-xl border border-transparent px-4 py-2.5 text-sm font-medium text-ink no-underline hover:border-line hover:bg-paper";
+  }
   if (variant === "pill") {
     return active
       ? "inline-flex items-center gap-1.5 rounded-lg bg-teal/10 px-3 py-2 text-sm font-medium text-teal no-underline"

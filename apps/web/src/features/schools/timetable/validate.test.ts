@@ -24,10 +24,7 @@ describe("hourly timetable slots", () => {
     assert.equal(TIMETABLE_HOUR_SLOTS.length, 8);
     assert.equal(TIMETABLE_HOUR_SLOTS[0].startsAt, "08:00");
     assert.equal(TIMETABLE_HOUR_SLOTS.at(-1)?.endsAt, "16:00");
-    assert.equal(
-      formatTimetableSlotLabel(TIMETABLE_HOUR_SLOTS[0]),
-      "08:00–09:00",
-    );
+    assert.equal(formatTimetableSlotLabel(TIMETABLE_HOUR_SLOTS[0]), "08:00–09:00");
     const lunch = TIMETABLE_HOUR_SLOTS.find((s) => s.startsAt === "12:00");
     assert.ok(lunch);
     assert.equal(isTimetableBreakSlot(lunch!), true);
@@ -35,27 +32,9 @@ describe("hourly timetable slots", () => {
   });
 
   it("maps lessons into overlapping hour cells", () => {
-    assert.equal(
-      entryOverlapsHourSlot(
-        { startsAt: "08:00", endsAt: "08:45" },
-        TIMETABLE_HOUR_SLOTS[0],
-      ),
-      true,
-    );
-    assert.equal(
-      entryOverlapsHourSlot(
-        { startsAt: "08:00", endsAt: "08:45" },
-        TIMETABLE_HOUR_SLOTS[1],
-      ),
-      false,
-    );
-    assert.equal(
-      entryOverlapsHourSlot(
-        { startsAt: "09:30", endsAt: "10:30" },
-        TIMETABLE_HOUR_SLOTS[1],
-      ),
-      true,
-    );
+    assert.equal(entryOverlapsHourSlot({ startsAt: "08:00", endsAt: "08:45" }, TIMETABLE_HOUR_SLOTS[0]), true);
+    assert.equal(entryOverlapsHourSlot({ startsAt: "08:00", endsAt: "08:45" }, TIMETABLE_HOUR_SLOTS[1]), false);
+    assert.equal(entryOverlapsHourSlot({ startsAt: "09:30", endsAt: "10:30" }, TIMETABLE_HOUR_SLOTS[1]), true);
   });
 });
 

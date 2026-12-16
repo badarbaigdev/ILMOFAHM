@@ -57,6 +57,11 @@ supabase/**/start-secrets/
 # Local CLI dump files if created outside .temp
 supabase/.gitignore.local
 
+# SQL dumps (real tenant data — keep under ~/backups/ilmofahm, never commit)
+/backup.sql
+/ilmofahm-*.sql
+**/*-backup-*.sql
+
 # Logs and test outputs
 *.log
 npm-debug.log*

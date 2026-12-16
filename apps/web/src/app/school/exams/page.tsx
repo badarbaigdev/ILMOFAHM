@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
@@ -15,36 +14,19 @@ import {
   isSchoolManagerRole,
   requireSchoolMembership,
 } from "@/features/schools/authorization";
-import {
-  schoolBrandLogoUrl,
-  schoolBrandName,
-} from "@/features/schools/branding";
+import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolExamsPanel } from "@/features/schools/exams/exams-panel";
 import type { AttendanceSummary } from "@/features/schools/exams/report-card";
-import {
-  listSchoolExamMarks,
-  listSchoolExamPapers,
-  listSchoolExaminations,
-  listSchoolGradingBands,
-} from "@/features/schools/exams/queries";
-import {
-  listSchoolEnrolments,
-  listSchoolStudents,
-} from "@/features/schools/students/queries";
+import { listSchoolExamMarks, listSchoolExamPapers, listSchoolExaminations, listSchoolGradingBands } from "@/features/schools/exams/queries";
+import { listSchoolEnrolments, listSchoolStudents } from "@/features/schools/students/queries";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
 };
 
-async function loadAttendanceSummaries(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<Record<string, AttendanceSummary>> {
-  const { data, error } = await supabase
-    .from("school_attendance_marks")
-    .select("student_id, status")
-    .eq("school_id", schoolId);
+async function loadAttendanceSummaries(supabase: SupabaseClient, schoolId: string): Promise<Record<string, AttendanceSummary>> {
+  const { data, error } = await supabase.from("school_attendance_marks").select("student_id, status").eq("school_id", schoolId);
 
   if (error || !data) return {};
 
@@ -69,18 +51,12 @@ async function loadAttendanceSummaries(
 export default async function SchoolExamsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
-  const signInNext = requestedSchoolId
-    ? `/school/exams?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/exams";
+  const signInNext = requestedSchoolId ? `/school/exams?school=${encodeURIComponent(requestedSchoolId)}` : "/school/exams";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load examinations.
@@ -92,15 +68,9 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
 
   if (!loaded.active) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
-        <p className="mt-4 text-sm text-muted">
-          You need an active school membership to view examinations.
-        </p>
+        <p className="mt-4 text-sm text-muted">You need an active school membership to view examinations.</p>
       </main>
     );
   }
@@ -112,14 +82,10 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-        >
+        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view examinations for this school.
+            You don&apos;t have access to Exams for this school.
           </p>
         </main>
       );
@@ -141,81 +107,45 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
   let attendanceByStudent: Record<string, AttendanceSummary>;
 
   try {
-    [
-      years,
-      terms,
-      grades,
-      sections,
-      subjects,
-      students,
-      enrolments,
-      examinations,
-      papers,
-      marks,
-      gradingBands,
-      attendanceByStudent,
-    ] = await Promise.all([
-      listSchoolAcademicYears(supabase, active.school.id),
-      listSchoolAcademicTerms(supabase, active.school.id),
-      listSchoolGrades(supabase, active.school.id),
-      listSchoolSections(supabase, active.school.id),
-      listSchoolSubjects(supabase, active.school.id),
-      listSchoolStudents(supabase, active.school.id),
-      listSchoolEnrolments(supabase, active.school.id),
-      listSchoolExaminations(supabase, active.school.id),
-      listSchoolExamPapers(supabase, active.school.id),
-      listSchoolExamMarks(supabase, active.school.id),
-      listSchoolGradingBands(supabase, active.school.id),
-      loadAttendanceSummaries(supabase, active.school.id),
-    ]);
+    [years, terms, grades, sections, subjects, students, enrolments, examinations, papers, marks, gradingBands, attendanceByStudent] =
+      await Promise.all([
+        listSchoolAcademicYears(supabase, active.school.id),
+        listSchoolAcademicTerms(supabase, active.school.id),
+        listSchoolGrades(supabase, active.school.id),
+        listSchoolSections(supabase, active.school.id),
+        listSchoolSubjects(supabase, active.school.id),
+        listSchoolStudents(supabase, active.school.id),
+        listSchoolEnrolments(supabase, active.school.id),
+        listSchoolExaminations(supabase, active.school.id),
+        listSchoolExamPapers(supabase, active.school.id),
+        listSchoolExamMarks(supabase, active.school.id),
+        listSchoolGradingBands(supabase, active.school.id),
+        loadAttendanceSummaries(supabase, active.school.id),
+      ]);
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
-          We couldn&apos;t load examinations right now. Please try again in a
-          moment.
+          We couldn&apos;t load examinations right now. Please try again in a moment.
         </p>
       </main>
     );
   }
 
-  const canManageMarks = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "exam.manage",
-  );
+  const canManageMarks = await canSchool(supabase, user.id, active.school.id, "exam.manage");
   let canAdminister = false;
   try {
-    const membership = await requireSchoolMembership(
-      supabase,
-      user.id,
-      active.school.id,
-    );
+    const membership = await requireSchoolMembership(supabase, user.id, active.school.id);
     canAdminister = isSchoolManagerRole(membership.role) && canManageMarks;
   } catch {
     canAdminister = false;
   }
 
-  const address = [
-    active.school.addressLine1,
-    active.school.city,
-    active.school.region,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const address = [active.school.addressLine1, active.school.city, active.school.region].filter(Boolean).join(", ");
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <SchoolExamsPanel
         schoolId={active.school.id}
         schoolName={schoolBrandName(active.school)}

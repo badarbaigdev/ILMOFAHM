@@ -46,34 +46,22 @@ function SchoolPreviewCard({ row }: { row: SchoolDisplayAdminRow }) {
   );
 }
 
-export function SchoolsDisplayPanel({
-  rows,
-}: {
-  rows: SchoolDisplayAdminRow[];
-}) {
+export function SchoolsDisplayPanel({ rows }: { rows: SchoolDisplayAdminRow[] }) {
   const [query, setQuery] = useState("");
-  const [visibility, setVisibility] = useState<
-    "all" | "visible" | "hidden" | "pending_review"
-  >("all");
+  const [visibility, setVisibility] = useState<"all" | "visible" | "hidden" | "pending_review">("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [previewId, setPreviewId] = useState<string | null>(null);
 
-  const [bulkState, bulkAction] = useFormState(
-    bulkSchoolDisplayAction,
-    initial,
-  );
+  const [bulkState, bulkAction] = useFormState(bulkSchoolDisplayAction, initial);
 
   const filtered = useMemo(() => {
     return rows.filter((row) => {
-      const matchesQuery =
-        !query.trim() ||
-        row.name.toLowerCase().includes(query.trim().toLowerCase());
+      const matchesQuery = !query.trim() || row.name.toLowerCase().includes(query.trim().toLowerCase());
       const matchesVisibility =
         visibility === "all" ||
         (visibility === "visible" && row.isPublicVisible) ||
         (visibility === "hidden" && !row.isPublicVisible) ||
-        (visibility === "pending_review" &&
-          row.listingStatus === "pending_review");
+        (visibility === "pending_review" && row.listingStatus === "pending_review");
       return matchesQuery && matchesVisibility;
     });
   }, [rows, query, visibility]);
@@ -113,9 +101,7 @@ export function SchoolsDisplayPanel({
           <span className="font-medium text-ink">Visibility</span>
           <select
             value={visibility}
-            onChange={(e) =>
-              setVisibility(e.target.value as "all" | "visible" | "hidden")
-            }
+            onChange={(e) => setVisibility(e.target.value as "all" | "visible" | "hidden")}
             className="rounded-md border border-line px-3 py-2"
           >
             <option value="all">All</option>
@@ -127,11 +113,7 @@ export function SchoolsDisplayPanel({
       </div>
 
       <form action={bulkAction} className="flex flex-wrap items-center gap-2">
-        <input
-          type="hidden"
-          name="school_ids"
-          value={[...selected].join(",")}
-        />
+        <input type="hidden" name="school_ids" value={[...selected].join(",")} />
         <button
           type="submit"
           name="is_public_visible"
@@ -186,11 +168,7 @@ export function SchoolsDisplayPanel({
                 row={row}
                 checked={selected.has(row.schoolId)}
                 onToggle={() => toggleSelected(row.schoolId)}
-                onPreview={() =>
-                  setPreviewId((id) =>
-                    id === row.schoolId ? null : row.schoolId,
-                  )
-                }
+                onPreview={() => setPreviewId((id) => (id === row.schoolId ? null : row.schoolId))}
               />
             ))}
           </tbody>
@@ -221,20 +199,12 @@ function SchoolRow({
   onPreview: () => void;
 }) {
   const [state, action] = useFormState(updateSchoolDisplayAction, initial);
-  const [reviewState, reviewAction] = useFormState(
-    reviewSchoolListingAction,
-    initial,
-  );
+  const [reviewState, reviewAction] = useFormState(reviewSchoolListingAction, initial);
 
   return (
     <tr>
       <td className="px-3 py-2">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={onToggle}
-          aria-label={`Select ${row.name}`}
-        />
+        <input type="checkbox" checked={checked} onChange={onToggle} aria-label={`Select ${row.name}`} />
       </td>
       <td className="px-3 py-2">
         <div className="flex items-center gap-2">
@@ -246,26 +216,15 @@ function SchoolRow({
       <td className="px-3 py-2 text-muted">{locationLabel(row)}</td>
       <td className="px-3 py-2 text-muted">{row.status}</td>
       <td className="px-3 py-2 text-muted">
-        <span className="capitalize">
-          {row.listingStatus.replaceAll("_", " ")}
-        </span>
-        {row.submittedAdminReview ? (
-          <p className="mt-1 max-w-xs truncate text-xs text-ink-soft">
-            “{row.submittedAdminReview}”
-          </p>
-        ) : null}
-        <span className="sr-only">
-          {reviewState.success ?? reviewState.error}
-        </span>
+        <span className="capitalize">{row.listingStatus.replaceAll("_", " ")}</span>
+        {row.submittedAdminReview ? <p className="mt-1 max-w-xs truncate text-xs text-ink-soft">“{row.submittedAdminReview}”</p> : null}
+        <span className="sr-only">{reviewState.success ?? reviewState.error}</span>
         {row.listingStatus === "pending_review" ? (
           <div className="mt-2 flex flex-wrap gap-2">
             <form action={reviewAction}>
               <input type="hidden" name="school_id" value={row.schoolId} />
               <input type="hidden" name="decision" value="approve" />
-              <button
-                type="submit"
-                className="text-xs font-semibold text-teal underline"
-              >
+              <button type="submit" className="text-xs font-semibold text-teal underline">
                 Approve
               </button>
             </form>
@@ -279,26 +238,16 @@ function SchoolRow({
           </div>
         ) : null}
       </td>
-      <td className="px-3 py-2 text-muted">
-        {row.averageRating != null
-          ? `${row.averageRating.toFixed(1)} (${row.publishedReviewCount})`
-          : "—"}
-      </td>
+      <td className="px-3 py-2 text-muted">{row.averageRating != null ? `${row.averageRating.toFixed(1)} (${row.publishedReviewCount})` : "—"}</td>
       <td className="px-3 py-2">
         {row.listingStatus === "approved" ? (
           <form action={action} className="inline">
             <input type="hidden" name="school_id" value={row.schoolId} />
-            <input
-              type="hidden"
-              name="is_public_visible"
-              value={row.isPublicVisible ? "false" : "true"}
-            />
+            <input type="hidden" name="is_public_visible" value={row.isPublicVisible ? "false" : "true"} />
             <button
               type="submit"
               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                row.isPublicVisible
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-slate-100 text-slate-600"
+                row.isPublicVisible ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
               }`}
             >
               {row.isPublicVisible ? "Visible" : "Hidden"}
@@ -311,11 +260,7 @@ function SchoolRow({
       <td className="px-3 py-2">
         <form action={action} className="inline">
           <input type="hidden" name="school_id" value={row.schoolId} />
-          <input
-            type="hidden"
-            name="include_in_showcase"
-            value={row.includeInShowcase ? "false" : "true"}
-          />
+          <input type="hidden" name="include_in_showcase" value={row.includeInShowcase ? "false" : "true"} />
           <button type="submit" className="text-xs text-teal underline">
             {row.includeInShowcase ? "In slider" : "Excluded"}
           </button>
@@ -340,20 +285,12 @@ function SchoolRow({
         <div className="flex flex-col gap-1">
           <form action={action}>
             <input type="hidden" name="school_id" value={row.schoolId} />
-            <input
-              type="hidden"
-              name="show_logo"
-              value={row.showLogo ? "false" : "true"}
-            />
+            <input type="hidden" name="show_logo" value={row.showLogo ? "false" : "true"} />
             <button type="submit" className="text-xs text-ink underline">
               {row.showLogo ? "Hide logo" : "Show logo"}
             </button>
           </form>
-          <button
-            type="button"
-            onClick={onPreview}
-            className="text-left text-xs text-teal underline"
-          >
+          <button type="button" onClick={onPreview} className="text-left text-xs text-teal underline">
             Preview card
           </button>
         </div>

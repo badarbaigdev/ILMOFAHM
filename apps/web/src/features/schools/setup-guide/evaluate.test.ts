@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  isSchoolProfileStepComplete,
-  isSetupGuideComplete,
-  type SetupGuideStepProgress,
-} from "./steps";
+import { isSchoolProfileStepComplete, isSetupGuideComplete } from "./steps";
 import { evaluateSetupGuideProgressFromCounts } from "./evaluate";
 
 describe("setup guide step completion", () => {
@@ -33,10 +29,7 @@ describe("setup guide step completion", () => {
       brandLogoUrl: "https://cdn/logo.png",
     } as Parameters<typeof isSchoolProfileStepComplete>[0];
     assert.equal(isSchoolProfileStepComplete(base), true);
-    assert.equal(
-      isSchoolProfileStepComplete({ ...base, brandLogoUrl: null }),
-      false,
-    );
+    assert.equal(isSchoolProfileStepComplete({ ...base, brandLogoUrl: null }), false);
   });
 
   it("derives all seven steps from counts", () => {

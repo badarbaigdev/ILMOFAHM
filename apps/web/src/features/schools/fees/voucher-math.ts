@@ -28,16 +28,11 @@ export function formatFeeMoney(amount: number): string {
 
 /** Sum of included line amounts (decimal-safe to 2 places). */
 export function sumIncludedLines(lines: FeeVoucherLine[]): number {
-  const total = lines
-    .filter((line) => line.included)
-    .reduce((sum, line) => sum + line.amount, 0);
+  const total = lines.filter((line) => line.included).reduce((sum, line) => sum + line.amount, 0);
   return Math.round(total * 100) / 100;
 }
 
-export function remainingChargeAmount(
-  amount: string,
-  amountPaid: string,
-): number {
+export function remainingChargeAmount(amount: string, amountPaid: string): number {
   const rem = parseMoney(amount) - parseMoney(amountPaid);
   return Math.max(0, Math.round(rem * 100) / 100);
 }

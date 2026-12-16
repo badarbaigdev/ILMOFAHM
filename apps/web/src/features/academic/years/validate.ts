@@ -15,14 +15,9 @@ export type AcademicTermInput = {
   sortOrder: number;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const STATUSES: readonly AcademicYearStatus[] = [
-  "planned",
-  "active",
-  "archived",
-];
+const STATUSES: readonly AcademicYearStatus[] = ["planned", "active", "archived"];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -107,10 +102,7 @@ export function validateAcademicTermInput(raw: {
     return { ok: false, error: "End date must be on or after the start date." };
   }
 
-  const sortOrder =
-    typeof raw.sortOrder === "number"
-      ? raw.sortOrder
-      : Number.parseInt(String(raw.sortOrder).trim(), 10);
+  const sortOrder = typeof raw.sortOrder === "number" ? raw.sortOrder : Number.parseInt(String(raw.sortOrder).trim(), 10);
   if (!Number.isInteger(sortOrder) || sortOrder < 1) {
     return { ok: false, error: "Sort order must be a positive whole number." };
   }

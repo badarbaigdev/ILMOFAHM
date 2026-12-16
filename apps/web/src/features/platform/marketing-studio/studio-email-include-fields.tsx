@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  EmailIncludeId,
-  EmailStudioConfig,
-} from "@/features/platform/marketing-studio/studio-types";
+import type { EmailIncludeId, EmailStudioConfig } from "@/features/platform/marketing-studio/studio-types";
 
 const EMAIL_INCLUDE_LABELS: Record<EmailIncludeId, string> = {
   brand_header: "ILMOFAHM branded header",
@@ -22,11 +19,7 @@ type StudioEmailIncludeFieldsProps = {
   idPrefix: string;
 };
 
-export function StudioEmailIncludeFields({
-  config,
-  onChange,
-  idPrefix,
-}: StudioEmailIncludeFieldsProps) {
+export function StudioEmailIncludeFields({ config, onChange, idPrefix }: StudioEmailIncludeFieldsProps) {
   const toggle = (id: EmailIncludeId, enabled: boolean) => {
     onChange({
       ...config,
@@ -36,20 +29,10 @@ export function StudioEmailIncludeFields({
 
   return (
     <fieldset className="space-y-2 rounded-xl border border-line p-4">
-      <legend className="px-1 text-sm font-semibold text-ink">
-        Include in email
-      </legend>
+      <legend className="px-1 text-sm font-semibold text-ink">Include in email</legend>
       {(Object.keys(EMAIL_INCLUDE_LABELS) as EmailIncludeId[]).map((id) => (
-        <label
-          key={id}
-          className="flex cursor-pointer items-start gap-2 text-sm"
-        >
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={config.includes[id]}
-            onChange={(e) => toggle(id, e.target.checked)}
-          />
+        <label key={id} className="flex cursor-pointer items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={config.includes[id]} onChange={(e) => toggle(id, e.target.checked)} />
           <span>{EMAIL_INCLUDE_LABELS[id]}</span>
         </label>
       ))}
@@ -62,9 +45,7 @@ export function StudioEmailIncludeFields({
             placeholder="https://…/logo.png"
             className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
             value={config.schoolLogoUrl}
-            onChange={(e) =>
-              onChange({ ...config, schoolLogoUrl: e.target.value })
-            }
+            onChange={(e) => onChange({ ...config, schoolLogoUrl: e.target.value })}
           />
         </label>
       ) : null}

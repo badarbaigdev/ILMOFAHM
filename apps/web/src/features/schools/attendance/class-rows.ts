@@ -1,7 +1,4 @@
-import type {
-  SchoolGradeRow,
-  SchoolSectionRow,
-} from "@/features/schools/academic/queries";
+import type { SchoolGradeRow, SchoolSectionRow } from "@/features/schools/academic/queries";
 import type { SchoolEnrolmentRow } from "@/features/schools/students/queries";
 import type { SchoolAttendanceSessionRow } from "@/features/schools/attendance/queries";
 
@@ -27,9 +24,7 @@ export function buildAttendanceClassRows(input: {
   daySessions: SchoolAttendanceSessionRow[];
 }): AttendanceClassRow[] {
   const gradeById = new Map(input.grades.map((g) => [g.id, g]));
-  const sessionBySection = new Map(
-    input.daySessions.map((s) => [s.sectionId, s]),
-  );
+  const sessionBySection = new Map(input.daySessions.map((s) => [s.sectionId, s]));
 
   const counts = new Map<string, number>();
   for (const enrolment of input.enrolments) {
@@ -57,9 +52,7 @@ export function buildAttendanceClassRows(input: {
     const gradeA = gradeById.get(a.gradeId);
     const gradeB = gradeById.get(b.gradeId);
     return (
-      (gradeA?.sortOrder ?? 0) - (gradeB?.sortOrder ?? 0) ||
-      a.gradeName.localeCompare(b.gradeName) ||
-      a.sectionName.localeCompare(b.sectionName)
+      (gradeA?.sortOrder ?? 0) - (gradeB?.sortOrder ?? 0) || a.gradeName.localeCompare(b.gradeName) || a.sectionName.localeCompare(b.sectionName)
     );
   });
 

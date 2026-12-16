@@ -18,9 +18,6 @@ describe("brand", () => {
   });
 
   it("exposes the approved product descriptor", () => {
-    assert.equal(
-      brand.descriptor,
-      "Centralized school and academy management, designed for complete institutional visibility.",
-    );
+    assert.equal(brand.descriptor, "Centralized school and academy management, designed for complete institutional visibility.");
   });
 });

@@ -11,12 +11,7 @@ import { ConfigChangesPanel } from "@/features/institution/config-audit/config-c
 import { OrganizationProfileForm } from "@/features/institution/profile/profile-form";
 import { getOrganizationProfile } from "@/features/institution/profile/queries";
 import { listOrganizationAuditEvents } from "@/features/platform/audit/queries";
-import {
-  authorize,
-  can,
-  createSupabaseAuthorizationDeps,
-  isAuthorizationError,
-} from "@/features/platform/authorization";
+import { authorize, can, createSupabaseAuthorizationDeps, isAuthorizationError } from "@/features/platform/authorization";
 import { ContextSelector } from "@/features/platform/context";
 import { loadWorkspaceContext } from "@/features/platform/context/load";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -33,9 +28,7 @@ type SettingsPageProps = {
   searchParams: Promise<{ organization?: string; campus?: string }>;
 };
 
-export default async function SettingsPage({
-  searchParams,
-}: SettingsPageProps) {
+export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const params = await searchParams;
   const supabase = await createServerSupabaseClient();
   const {
@@ -55,14 +48,8 @@ export default async function SettingsPage({
     });
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Settings
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Settings</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load organization settings.
         </p>
@@ -87,14 +74,8 @@ export default async function SettingsPage({
   } catch (authError) {
     if (isAuthorizationError(authError)) {
       return (
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-        >
-          <h1 className="font-display text-4xl tracking-tight text-ink">
-            Settings
-          </h1>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+          <h1 className="font-display text-4xl tracking-tight text-ink">Settings</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             {authError.message}
           </p>
@@ -131,8 +112,7 @@ export default async function SettingsPage({
   let profile;
   let campuses;
   let holidays;
-  let configEvents: Awaited<ReturnType<typeof listOrganizationAuditEvents>> =
-    [];
+  let configEvents: Awaited<ReturnType<typeof listOrganizationAuditEvents>> = [];
   try {
     [profile, campuses, holidays] = await Promise.all([
       getOrganizationProfile(supabase, context.organization.id),
@@ -140,22 +120,12 @@ export default async function SettingsPage({
       listOrganizationHolidays(supabase, context.organization.id),
     ]);
     if (canReadAudit) {
-      configEvents = await listOrganizationAuditEvents(
-        supabase,
-        context.organization.id,
-        { limit: 15, actions: CONFIG_AUDIT_ACTIONS },
-      );
+      configEvents = await listOrganizationAuditEvents(supabase, context.organization.id, { limit: 15, actions: CONFIG_AUDIT_ACTIONS });
     }
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Settings
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Settings</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load organization settings.
         </p>
@@ -165,14 +135,8 @@ export default async function SettingsPage({
 
   if (!profile) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Settings
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Settings</h1>
         <p role="status" className="mt-4 text-sm text-muted">
           No organization profile is available for this context.
         </p>
@@ -181,20 +145,11 @@ export default async function SettingsPage({
   }
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-5xl px-6 py-12 outline-none sm:px-10 sm:py-16"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Organization
-      </p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">
-        Settings
-      </h1>
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-6 py-12 outline-none sm:px-10 sm:py-16">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Organization</p>
+      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">Settings</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        Institution profile, branding, locale, calendar, and campuses for{" "}
-        <span className="font-medium text-ink">{profile.name}</span>.
+        Institution profile, branding, locale, calendar, and campuses for <span className="font-medium text-ink">{profile.name}</span>.
       </p>
 
       <div className="mt-8">
@@ -241,17 +196,9 @@ export default async function SettingsPage({
         canUpdate={canUpdate}
       />
 
-      <CampusesPanel
-        organizationId={profile.id}
-        campuses={campuses}
-        canManage={canManageCampuses}
-      />
+      <CampusesPanel organizationId={profile.id} campuses={campuses} canManage={canManageCampuses} />
 
-      <ConfigChangesPanel
-        organizationId={profile.id}
-        events={configEvents}
-        canReadAudit={canReadAudit}
-      />
+      <ConfigChangesPanel organizationId={profile.id} events={configEvents} canReadAudit={canReadAudit} />
     </main>
   );
 }

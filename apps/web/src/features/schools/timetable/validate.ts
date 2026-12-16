@@ -27,25 +27,16 @@ export const TIMETABLE_HOUR_SLOTS = [
 export type TimetableHourSlot = (typeof TIMETABLE_HOUR_SLOTS)[number];
 
 /** Fixed lunch break — not assignable in the weekly grid. */
-export function isTimetableBreakSlot(slot: {
-  startsAt: string;
-  endsAt: string;
-}): boolean {
+export function isTimetableBreakSlot(slot: { startsAt: string; endsAt: string }): boolean {
   return slot.startsAt === "12:00" && slot.endsAt === "13:00";
 }
 
-export function formatTimetableSlotLabel(slot: {
-  startsAt: string;
-  endsAt: string;
-}): string {
+export function formatTimetableSlotLabel(slot: { startsAt: string; endsAt: string }): string {
   return `${slot.startsAt}–${slot.endsAt}`;
 }
 
 /** True when a lesson overlaps a fixed hourly slot window. */
-export function entryOverlapsHourSlot(
-  entry: { startsAt: string; endsAt: string },
-  slot: { startsAt: string; endsAt: string },
-): boolean {
+export function entryOverlapsHourSlot(entry: { startsAt: string; endsAt: string }, slot: { startsAt: string; endsAt: string }): boolean {
   return timesOverlap(entry.startsAt, entry.endsAt, slot.startsAt, slot.endsAt);
 }
 
@@ -60,11 +51,9 @@ export type TimetableEntryInput = {
   notes: string | null;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 
 function normalizeTime(raw: string): string | null {
@@ -79,16 +68,8 @@ function timeToMinutes(value: string): number {
   return h * 60 + m;
 }
 
-export function timesOverlap(
-  startsA: string,
-  endsA: string,
-  startsB: string,
-  endsB: string,
-): boolean {
-  return (
-    timeToMinutes(startsA) < timeToMinutes(endsB) &&
-    timeToMinutes(endsA) > timeToMinutes(startsB)
-  );
+export function timesOverlap(startsA: string, endsA: string, startsB: string, endsB: string): boolean {
+  return timeToMinutes(startsA) < timeToMinutes(endsB) && timeToMinutes(endsA) > timeToMinutes(startsB);
 }
 
 export function validateTimetableEntryInput(raw: {
@@ -184,14 +165,7 @@ export function findTimetableConflict(
     if (entry.status !== "active") continue;
     if (candidate.id && entry.id === candidate.id) continue;
     if (entry.dayOfWeek !== candidate.dayOfWeek) continue;
-    if (
-      !timesOverlap(
-        entry.startsAt,
-        entry.endsAt,
-        candidate.startsAt,
-        candidate.endsAt,
-      )
-    ) {
+    if (!timesOverlap(entry.startsAt, entry.endsAt, candidate.startsAt, candidate.endsAt)) {
       continue;
     }
     if (entry.sectionId === candidate.sectionId) return "section";

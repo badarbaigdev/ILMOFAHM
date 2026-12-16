@@ -58,13 +58,7 @@ export type StudioRenderContext = {
   email?: Partial<EmailStudioConfig>;
 };
 
-export type HandoutSectionId =
-  | "tagline"
-  | "descriptor"
-  | "voice"
-  | "feature_bullets"
-  | "playbook_cards"
-  | "contact_footer";
+export type HandoutSectionId = "tagline" | "descriptor" | "voice" | "feature_bullets" | "playbook_cards" | "contact_footer";
 
 export type HandoutPrintConfig = {
   sections: Record<HandoutSectionId, boolean>;

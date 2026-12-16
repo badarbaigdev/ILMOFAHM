@@ -9,10 +9,7 @@ export type OrganizationHolidayRow = {
   holidayDate: string;
 };
 
-export async function listOrganizationHolidays(
-  supabase: SupabaseClient,
-  organizationId: string,
-): Promise<OrganizationHolidayRow[]> {
+export async function listOrganizationHolidays(supabase: SupabaseClient, organizationId: string): Promise<OrganizationHolidayRow[]> {
   const { data, error } = await supabase
     .from("organization_holidays")
     .select("id, organization_id, name, holiday_date")

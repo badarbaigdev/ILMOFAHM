@@ -14,14 +14,7 @@ type Props = {
   submitLabel: string;
 };
 
-export function PlanUpgradeRequestForm({
-  schoolId,
-  currentPlanId,
-  plans,
-  formAction,
-  pending,
-  submitLabel,
-}: Props) {
+export function PlanUpgradeRequestForm({ schoolId, currentPlanId, plans, formAction, pending, submitLabel }: Props) {
   const [targetPlanId, setTargetPlanId] = useState("");
 
   return (
@@ -53,17 +46,9 @@ export function PlanUpgradeRequestForm({
         <span className="font-medium text-ink">
           Note <span className="font-normal text-muted">(optional)</span>
         </span>
-        <textarea
-          name="message"
-          rows={3}
-          className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink"
-        />
+        <textarea name="message" rows={3} className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink" />
       </label>
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
         {pending ? "Submitting…" : submitLabel}
       </button>
     </form>

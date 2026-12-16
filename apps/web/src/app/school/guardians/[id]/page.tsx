@@ -1,17 +1,8 @@
-import { redirect } from "next/navigation";
-
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
-import {
-  authorizeSchool,
-  canSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
+import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
-import {
-  getSchoolGuardian,
-  listSchoolStudentGuardians,
-} from "@/features/schools/guardians/queries";
+import { getSchoolGuardian, listSchoolStudentGuardians } from "@/features/schools/guardians/queries";
 import { SchoolGuardianProfilePanel } from "@/features/schools/guardians/guardian-profile-panel";
 import { listSchoolStudents } from "@/features/schools/students/queries";
 
@@ -20,16 +11,11 @@ type PageProps = {
   searchParams: Promise<{ school?: string }>;
 };
 
-export default async function SchoolGuardianProfilePage({
-  params,
-  searchParams,
-}: PageProps) {
+export default async function SchoolGuardianProfilePage({ params, searchParams }: PageProps) {
   const { id: guardianId } = await params;
   const query = await searchParams;
   const requestedSchoolId = query.school?.trim() ?? "";
-  const signInNext = requestedSchoolId
-    ? `/school/guardians/[id]?school=${encodeURIComponent(requestedSchoolId)}`
-    : "/school/guardians/[id]";
+  const signInNext = requestedSchoolId ? `/school/guardians/[id]?school=${encodeURIComponent(requestedSchoolId)}` : "/school/guardians/[id]";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
@@ -39,13 +25,7 @@ export default async function SchoolGuardianProfilePage({
   const { supabase, user, loaded } = boot;
 
   if (!loaded.active) {
-    return (
-      <ProfileError
-        title="Guardian"
-        message="You need an active school membership to view guardians."
-        muted
-      />
-    );
+    return <ProfileError title="Guardian" message="You need an active school membership to view guardians." muted />;
   }
 
   const { active } = loaded;
@@ -54,22 +34,12 @@ export default async function SchoolGuardianProfilePage({
     await authorizeSchool(supabase, user.id, active.school.id, "guardian.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return (
-        <ProfileError
-          title="Guardian"
-          message="You do not have permission to view guardians for this school."
-        />
-      );
+      return <ProfileError title="Guardian" message="You don't have access to Guardians for this school." />;
     }
     throw error;
   }
 
-  const canManage = await canSchool(
-    supabase,
-    user.id,
-    active.school.id,
-    "guardian.manage",
-  );
+  const canManage = await canSchool(supabase, user.id, active.school.id, "guardian.manage");
 
   let guardian;
   let links;
@@ -86,11 +56,7 @@ export default async function SchoolGuardianProfilePage({
 
   if (!guardian) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-      >
+      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
         <SchoolConsoleBreadcrumbs
           schoolId={active.school.id}
           schoolName={active.school.name}
@@ -102,12 +68,8 @@ export default async function SchoolGuardianProfilePage({
             { label: "Not found" },
           ]}
         />
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-          Guardian not found
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          This guardian is not in {active.school.name}, or the link is invalid.
-        </p>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">Guardian not found</h1>
+        <p className="mt-2 text-sm text-muted">This guardian is not in {active.school.name}, or the link is invalid.</p>
       </main>
     );
   }
@@ -128,11 +90,7 @@ export default async function SchoolGuardianProfilePage({
     });
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <SchoolConsoleBreadcrumbs
         schoolId={active.school.id}
         schoolName={active.school.name}
@@ -145,39 +103,17 @@ export default async function SchoolGuardianProfilePage({
         ]}
       />
       <div className="mt-4">
-        <SchoolGuardianProfilePanel
-          schoolId={active.school.id}
-          guardian={guardian}
-          students={linkedStudents}
-          canManage={canManage}
-        />
+        <SchoolGuardianProfilePanel schoolId={active.school.id} guardian={guardian} students={linkedStudents} canManage={canManage} />
       </div>
     </main>
   );
 }
 
-function ProfileError({
-  title,
-  message,
-  muted = false,
-}: {
-  title: string;
-  message: string;
-  muted?: boolean;
-}) {
+function ProfileError({ title, message, muted = false }: { title: string; message: string; muted?: boolean }) {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5"
-    >
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">
-        {title}
-      </h1>
-      <p
-        role={muted ? undefined : "alert"}
-        className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}
-      >
+    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+      <p role={muted ? undefined : "alert"} className={`mt-4 text-sm ${muted ? "text-muted" : "text-red-700"}`}>
         {message}
       </p>
     </main>

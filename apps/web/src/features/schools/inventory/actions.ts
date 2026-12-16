@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateInventoryItemId,
-  validateInventoryItemInput,
-  validateInventoryMovementInput,
-} from "@/features/schools/inventory/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateInventoryItemId, validateInventoryItemInput, validateInventoryMovementInput } from "@/features/schools/inventory/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolInventoryActionState = {
@@ -20,9 +13,7 @@ export type SchoolInventoryActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateInventory(schoolId: string) {
@@ -37,9 +28,7 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/inventory?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/inventory?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
@@ -58,10 +47,7 @@ function mapError(message: string | undefined, fallback: string): string {
   return message;
 }
 
-export async function createSchoolInventoryItemAction(
-  _prev: SchoolInventoryActionState,
-  formData: FormData,
-): Promise<SchoolInventoryActionState> {
+export async function createSchoolInventoryItemAction(_prev: SchoolInventoryActionState, formData: FormData): Promise<SchoolInventoryActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -115,10 +101,7 @@ export async function createSchoolInventoryItemAction(
   return { error: null, success: "Inventory item added." };
 }
 
-export async function updateSchoolInventoryItemAction(
-  _prev: SchoolInventoryActionState,
-  formData: FormData,
-): Promise<SchoolInventoryActionState> {
+export async function updateSchoolInventoryItemAction(_prev: SchoolInventoryActionState, formData: FormData): Promise<SchoolInventoryActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const itemIdRaw = String(formData.get("item_id") ?? "");
   if (!isUuid(schoolId)) {
@@ -174,14 +157,9 @@ export async function updateSchoolInventoryItemAction(
   return { error: null, success: "Inventory item updated." };
 }
 
-export async function archiveSchoolInventoryItemAction(
-  _prev: SchoolInventoryActionState,
-  formData: FormData,
-): Promise<SchoolInventoryActionState> {
+export async function archiveSchoolInventoryItemAction(_prev: SchoolInventoryActionState, formData: FormData): Promise<SchoolInventoryActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
-  const idCheck = validateInventoryItemId(
-    String(formData.get("item_id") ?? ""),
-  );
+  const idCheck = validateInventoryItemId(String(formData.get("item_id") ?? ""));
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
   }
@@ -258,9 +236,6 @@ export async function recordSchoolInventoryMovementAction(
   revalidateInventory(schoolId);
   return {
     error: null,
-    success:
-      validated.value.movementType === "stock_in"
-        ? "Stock recorded."
-        : "Issue recorded.",
+    success: validated.value.movementType === "stock_in" ? "Stock recorded." : "Issue recorded.",
   };
 }

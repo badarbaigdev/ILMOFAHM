@@ -1,7 +1,4 @@
-import {
-  normalizeCsvHeader,
-  splitCsvLine,
-} from "@/features/schools/bulk-import/csv";
+import { normalizeCsvHeader, splitCsvLine } from "@/features/schools/bulk-import/csv";
 
 export type TeacherImportCsvRow = {
   rowNumber: number;
@@ -13,13 +10,9 @@ export type TeacherImportCsvRow = {
   primarySubject: string;
 };
 
-export type ParseTeacherCsvResult =
-  { ok: true; rows: TeacherImportCsvRow[] } | { ok: false; error: string };
+export type ParseTeacherCsvResult = { ok: true; rows: TeacherImportCsvRow[] } | { ok: false; error: string };
 
-const HEADER_ALIASES: Record<
-  string,
-  keyof Omit<TeacherImportCsvRow, "rowNumber">
-> = {
+const HEADER_ALIASES: Record<string, keyof Omit<TeacherImportCsvRow, "rowNumber">> = {
   staff_number: "staffNumber",
   staffnumber: "staffNumber",
   first_name: "firstName",
@@ -53,15 +46,15 @@ export function parseTeacherImportCsv(text: string): ParseTeacherCsvResult {
   }
 
   const headerCells = splitCsvLine(lines[0] ?? "");
-  const columnMap: Array<keyof Omit<TeacherImportCsvRow, "rowNumber"> | null> =
-    headerCells.map((cell) => HEADER_ALIASES[normalizeCsvHeader(cell)] ?? null);
+  const columnMap: Array<keyof Omit<TeacherImportCsvRow, "rowNumber"> | null> = headerCells.map(
+    (cell) => HEADER_ALIASES[normalizeCsvHeader(cell)] ?? null,
+  );
 
   for (const required of REQUIRED_HEADERS) {
     if (!columnMap.includes(required)) {
       return {
         ok: false,
-        error:
-          "CSV header must include staff_number, first_name, and last_name.",
+        error: "CSV header must include staff_number, first_name, and last_name.",
       };
     }
   }

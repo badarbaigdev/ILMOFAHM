@@ -1,7 +1,5 @@
-import {
-  normalizeCsvHeader,
-  splitCsvLine,
-} from "@/features/schools/bulk-import/csv";
+import { normalizeCsvHeader, splitCsvLine } from "@/features/schools/bulk-import/csv";
+import { normalizeAcademicYearImportValue } from "@/features/schools/students/import/resolve-academic-year-name";
 import { getBulkImportTemplate } from "@/features/schools/bulk-import/templates";
 
 export { splitCsvLine };
@@ -24,13 +22,9 @@ export type StudentImportCsvRow = {
   guardianIsPrimary: string;
 };
 
-export type ParseCsvResult =
-  { ok: true; rows: StudentImportCsvRow[] } | { ok: false; error: string };
+export type ParseCsvResult = { ok: true; rows: StudentImportCsvRow[] } | { ok: false; error: string };
 
-const HEADER_ALIASES: Record<
-  string,
-  keyof Omit<StudentImportCsvRow, "rowNumber">
-> = {
+const HEADER_ALIASES: Record<string, keyof Omit<StudentImportCsvRow, "rowNumber">> = {
   student_number: "studentNumber",
   studentnumber: "studentNumber",
   first_name: "firstName",
@@ -46,6 +40,8 @@ const HEADER_ALIASES: Record<
   academicyear: "academicYearName",
   grade_name: "gradeName",
   grade: "gradeName",
+  class_name: "gradeName",
+  class: "gradeName",
   section_name: "sectionName",
   section: "sectionName",
   guardian_first_name: "guardianFirstName",
@@ -65,6 +61,30 @@ const HEADER_ALIASES: Record<
 
 const REQUIRED_HEADERS = ["studentNumber", "firstName", "lastName"] as const;
 
+/** When any placement column is set, academic year and class are both required. */
+export function validateStudentImportPlacement(rows: StudentImportCsvRow[]): string | null {
+  for (const row of rows) {
+    const year = normalizeAcademicYearImportValue(row.academicYearName);
+    const grade = row.gradeName.trim();
+    const section = row.sectionName.trim();
+    const hasPlacement = Boolean(year || grade || section);
+    if (!hasPlacement) continue;
+    if (!year || !grade) {
+      return `Row ${row.rowNumber}: class placement needs academic_year_name and class_name (section alone is not enough). In Excel use File → Save As → CSV UTF-8 and check those columns are filled.`;
+    }
+  }
+  return null;
+}
+
+function detectWrongCsvDelimiter(headerLine: string): string | null {
+  const semicolons = (headerLine.match(/;/g) ?? []).length;
+  const commas = (headerLine.match(/,/g) ?? []).length;
+  if (semicolons > 0 && semicolons >= commas) {
+    return "This file looks semicolon-separated. Save as comma-separated CSV (UTF-8): " + "Excel → File → Save As → CSV UTF-8 (comma delimited).";
+  }
+  return null;
+}
+
 export function parseStudentImportCsv(text: string): ParseCsvResult {
   const normalized = text
     .replace(/^\uFEFF/, "")
@@ -82,19 +102,23 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
     };
   }
 
-  const headerCells = splitCsvLine(lines[0] ?? "");
-  const columnMap: Array<keyof Omit<StudentImportCsvRow, "rowNumber"> | null> =
-    headerCells.map((cell) => {
-      const alias = HEADER_ALIASES[normalizeCsvHeader(cell)];
-      return alias ?? null;
-    });
+  const headerLine = lines[0] ?? "";
+  const delimiterError = detectWrongCsvDelimiter(headerLine);
+  if (delimiterError) {
+    return { ok: false, error: delimiterError };
+  }
+
+  const headerCells = splitCsvLine(headerLine);
+  const columnMap: Array<keyof Omit<StudentImportCsvRow, "rowNumber"> | null> = headerCells.map((cell) => {
+    const alias = HEADER_ALIASES[normalizeCsvHeader(cell)];
+    return alias ?? null;
+  });
 
   for (const required of REQUIRED_HEADERS) {
     if (!columnMap.includes(required)) {
       return {
         ok: false,
-        error:
-          "CSV header must include student_number, first_name, and last_name.",
+        error: "CSV header must include student_number, first_name, and last_name.",
       };
     }
   }
@@ -125,13 +149,18 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
     };
     columnMap.forEach((field, index) => {
       if (!field) return;
-      row[field] = cells[index] ?? "";
+      const cell = cells[index] ?? "";
+      row[field] = field === "academicYearName" ? normalizeAcademicYearImportValue(cell) : cell.trim();
     });
     rows.push(row);
+  }
+
+  const placementError = validateStudentImportPlacement(rows);
+  if (placementError) {
+    return { ok: false, error: placementError };
   }
 
   return { ok: true, rows };
 }
 
-export const STUDENT_IMPORT_TEMPLATE_CSV =
-  getBulkImportTemplate("students").csv;
+export const STUDENT_IMPORT_TEMPLATE_CSV = getBulkImportTemplate("students").csv;

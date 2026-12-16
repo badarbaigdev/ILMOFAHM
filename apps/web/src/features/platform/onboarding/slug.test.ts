@@ -5,17 +5,11 @@ import { isValidOrganizationSlug, slugifyOrganizationName } from "./slug";
 
 describe("slugifyOrganizationName", () => {
   it("produces a lowercase hyphenated slug", () => {
-    assert.equal(
-      slugifyOrganizationName("Green Valley School"),
-      "green-valley-school",
-    );
+    assert.equal(slugifyOrganizationName("Green Valley School"), "green-valley-school");
   });
 
   it("strips punctuation and collapses separators", () => {
-    assert.equal(
-      slugifyOrganizationName("  Al-Noor!! Academy  "),
-      "al-noor-academy",
-    );
+    assert.equal(slugifyOrganizationName("  Al-Noor!! Academy  "), "al-noor-academy");
   });
 });
 

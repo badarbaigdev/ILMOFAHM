@@ -19,8 +19,7 @@
 
 .marketing-grid {
   background-image:
-    linear-gradient(rgba(11, 31, 51, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(11, 31, 51, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(11, 31, 51, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 31, 51, 0.045) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 75%);
 }
@@ -59,16 +58,8 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   background:
-    radial-gradient(
-      1200px 600px at 12% -10%,
-      rgba(20, 184, 166, 0.16),
-      transparent 55%
-    ),
-    radial-gradient(
-      900px 500px at 90% 0%,
-      rgba(11, 31, 51, 0.1),
-      transparent 50%
-    ),
+    radial-gradient(1200px 600px at 12% -10%, rgba(20, 184, 166, 0.16), transparent 55%),
+    radial-gradient(900px 500px at 90% 0%, rgba(11, 31, 51, 0.1), transparent 50%),
     linear-gradient(180deg, #eef3f8 0%, var(--paper) 42%, #e8eef5 100%);
 }
 

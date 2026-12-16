@@ -62,10 +62,7 @@ function num(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export async function listSchoolGradingScales(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolGradingScaleRow[]> {
+export async function listSchoolGradingScales(supabase: SupabaseClient, schoolId: string): Promise<SchoolGradingScaleRow[]> {
   const { data, error } = await supabase
     .from("school_grading_scales")
     .select("id, school_id, name, is_default, status")
@@ -84,15 +81,10 @@ export async function listSchoolGradingScales(
   }));
 }
 
-export async function listSchoolGradingBands(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolGradingBandRow[]> {
+export async function listSchoolGradingBands(supabase: SupabaseClient, schoolId: string): Promise<SchoolGradingBandRow[]> {
   const { data, error } = await supabase
     .from("school_grading_bands")
-    .select(
-      "id, school_id, scale_id, min_percent, max_percent, grade_label, is_pass, sort_order",
-    )
+    .select("id, school_id, scale_id, min_percent, max_percent, grade_label, is_pass, sort_order")
     .eq("school_id", schoolId)
     .order("sort_order", { ascending: true });
 
@@ -110,10 +102,7 @@ export async function listSchoolGradingBands(
   }));
 }
 
-export async function listSchoolExaminations(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolExaminationRow[]> {
+export async function listSchoolExaminations(supabase: SupabaseClient, schoolId: string): Promise<SchoolExaminationRow[]> {
   const { data, error } = await supabase
     .from("school_examinations")
     .select(
@@ -141,15 +130,10 @@ export async function listSchoolExaminations(
   }));
 }
 
-export async function listSchoolExamPapers(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolExamPaperRow[]> {
+export async function listSchoolExamPapers(supabase: SupabaseClient, schoolId: string): Promise<SchoolExamPaperRow[]> {
   const { data, error } = await supabase
     .from("school_exam_papers")
-    .select(
-      "id, school_id, examination_id, grade_id, section_id, subject_id, max_marks, pass_marks",
-    )
+    .select("id, school_id, examination_id, grade_id, section_id, subject_id, max_marks, pass_marks")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: true });
 
@@ -167,15 +151,10 @@ export async function listSchoolExamPapers(
   }));
 }
 
-export async function listSchoolExamMarks(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolExamMarkRow[]> {
+export async function listSchoolExamMarks(supabase: SupabaseClient, schoolId: string): Promise<SchoolExamMarkRow[]> {
   const { data, error } = await supabase
     .from("school_exam_marks")
-    .select(
-      "id, school_id, paper_id, student_id, marks_obtained, attendance_status, remarks",
-    )
+    .select("id, school_id, paper_id, student_id, marks_obtained, attendance_status, remarks")
     .eq("school_id", schoolId);
 
   if (error) throw new Error("Could not load exam marks.");

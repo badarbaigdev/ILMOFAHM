@@ -28,19 +28,12 @@ export function RegistrationEmailDraft({
       <h2 className="font-semibold text-ink">Reply email</h2>
       <p className="mt-1 text-sm text-muted">
         Subject: {template.subject}. Layout and includes follow{" "}
-        <Link
-          href="/platform/design-studio"
-          className="font-medium text-ink underline-offset-2 hover:underline"
-        >
+        <Link href="/platform/design-studio" className="font-medium text-ink underline-offset-2 hover:underline">
           Design studio → Email
         </Link>{" "}
         (save settings there to update this preview).
       </p>
-      <EmailHtmlPreview
-        title="Registration acknowledgement email"
-        html={html}
-        className="mt-3 w-full"
-      />
+      <EmailHtmlPreview title="Registration acknowledgement email" html={html} className="mt-3 w-full" />
     </section>
   );
 }

@@ -15,9 +15,7 @@ const QUICK_LINKS = [
 ] as const;
 
 export default async function PublicSiteOverviewPage() {
-  const { supabase } = await requirePlatformOperatorPage(
-    "platform.public_site.read",
-  );
+  const { supabase } = await requirePlatformOperatorPage("platform.public_site.read");
 
   let stats: Awaited<ReturnType<typeof fetchPublicSiteOverview>> | null = null;
   try {
@@ -25,29 +23,21 @@ export default async function PublicSiteOverviewPage() {
   } catch {
     return (
       <p role="alert" className="text-sm text-red-700">
-        Could not load public site overview. Apply database migrations if this
-        module was just added.
+        Could not load public site overview. Apply database migrations if this module was just added.
       </p>
     );
   }
 
   return (
     <div className="space-y-6">
-      <section
-        aria-label="Public site metrics"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      >
+      <section aria-label="Public site metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Registered schools"
           value={stats.totalSchools}
           hint={`${stats.publicVisibleSchools} visible publicly`}
           href="/platform/public-site/schools"
         />
-        <StatCard
-          label="Hidden schools"
-          value={stats.hiddenSchools}
-          href="/platform/public-site/schools"
-        />
+        <StatCard label="Hidden schools" value={stats.hiddenSchools} href="/platform/public-site/schools" />
         <StatCard
           label="Reviews"
           value={stats.totalReviews}
@@ -67,10 +57,7 @@ export default async function PublicSiteOverviewPage() {
         <p className="mt-2 text-sm text-muted">
           {stats.enabledSections} enabled · {stats.disabledSections} disabled
         </p>
-        <Link
-          href="/platform/public-site/sections"
-          className="mt-3 inline-block text-sm text-teal no-underline hover:underline"
-        >
+        <Link href="/platform/public-site/sections" className="mt-3 inline-block text-sm text-teal no-underline hover:underline">
           Manage sections
         </Link>
       </section>

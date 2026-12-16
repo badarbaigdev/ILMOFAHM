@@ -38,10 +38,7 @@ export function roundPercent(value: number, decimals = 2): number {
   return Math.round(value * factor) / factor;
 }
 
-export function gradeForPercent(
-  percent: number | null,
-  bands: GradingBand[],
-): { gradeLabel: string; isPass: boolean } | null {
+export function gradeForPercent(percent: number | null, bands: GradingBand[]): { gradeLabel: string; isPass: boolean } | null {
   if (percent == null || !Number.isFinite(percent)) return null;
   const ordered = [...bands].sort((a, b) => a.sortOrder - b.sortOrder);
   for (const band of ordered) {
@@ -55,10 +52,7 @@ export function gradeForPercent(
   return { gradeLabel: last.gradeLabel, isPass: last.isPass };
 }
 
-export function evaluateSubject(
-  input: SubjectMarkInput,
-  bands: GradingBand[],
-): SubjectResult {
+export function evaluateSubject(input: SubjectMarkInput, bands: GradingBand[]): SubjectResult {
   if (input.attendanceStatus === "absent") {
     return {
       ...input,
@@ -84,13 +78,9 @@ export function evaluateSubject(
     };
   }
 
-  const percent =
-    input.maxMarks > 0
-      ? roundPercent((input.marksObtained / input.maxMarks) * 100)
-      : null;
+  const percent = input.maxMarks > 0 ? roundPercent((input.marksObtained / input.maxMarks) * 100) : null;
   const graded = gradeForPercent(percent, bands);
-  const passed =
-    input.marksObtained >= input.passMarks && (graded?.isPass ?? true);
+  const passed = input.marksObtained >= input.passMarks && (graded?.isPass ?? true);
 
   return {
     ...input,
@@ -121,13 +111,8 @@ export function buildStudentExamResult(input: {
   }
 
   const counted = subjects.filter((s) => s.attendanceStatus !== "exempt");
-  const allAbsent =
-    counted.length > 0 && counted.every((s) => s.attendanceStatus === "absent");
-  const incomplete = subjects.some(
-    (s) =>
-      s.attendanceStatus === "missing" ||
-      (s.attendanceStatus === "present" && s.marksObtained == null),
-  );
+  const allAbsent = counted.length > 0 && counted.every((s) => s.attendanceStatus === "absent");
+  const incomplete = subjects.some((s) => s.attendanceStatus === "missing" || (s.attendanceStatus === "present" && s.marksObtained == null));
 
   let totalObtained = 0;
   let totalMax = 0;
@@ -138,8 +123,7 @@ export function buildStudentExamResult(input: {
     }
   }
 
-  const percent =
-    totalMax > 0 ? roundPercent((totalObtained / totalMax) * 100) : null;
+  const percent = totalMax > 0 ? roundPercent((totalObtained / totalMax) * 100) : null;
   const graded = gradeForPercent(percent, input.bands);
 
   let overallStatus: StudentExamResult["overallStatus"] = "pass";
@@ -147,10 +131,7 @@ export function buildStudentExamResult(input: {
     overallStatus = "absent";
   } else if (incomplete) {
     overallStatus = "incomplete";
-  } else if (
-    subjects.some((s) => s.passed === false) ||
-    graded?.isPass === false
-  ) {
+  } else if (subjects.some((s) => s.passed === false) || graded?.isPass === false) {
     overallStatus = "fail";
   } else {
     overallStatus = "pass";
@@ -168,21 +149,13 @@ export function buildStudentExamResult(input: {
 }
 
 /** Assign dense ranks by percent (desc). Ties share rank; next skips. */
-export function assignRanks(
-  results: Array<Omit<StudentExamResult, "rank">>,
-  enabled: boolean,
-): StudentExamResult[] {
+export function assignRanks(results: Array<Omit<StudentExamResult, "rank">>, enabled: boolean): StudentExamResult[] {
   if (!enabled) {
     return results.map((r) => ({ ...r, rank: null }));
   }
 
   const eligible = results
-    .filter(
-      (r) =>
-        r.overallStatus === "pass" ||
-        r.overallStatus === "fail" ||
-        r.overallStatus === "incomplete",
-    )
+    .filter((r) => r.overallStatus === "pass" || r.overallStatus === "fail" || r.overallStatus === "incomplete")
     .filter((r) => r.percent != null)
     .sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0));
 

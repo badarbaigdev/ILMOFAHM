@@ -3,10 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
-import {
-  isValidOrganizationSlug,
-  slugifyOrganizationName,
-} from "@/features/platform/onboarding/slug";
+import { isValidOrganizationSlug, slugifyOrganizationName } from "@/features/platform/onboarding/slug";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type OnboardingActionState = {
@@ -23,14 +20,10 @@ type ProvisionRow = {
   already_provisioned: boolean;
 };
 
-export async function provisionOrganizationAction(
-  _prev: OnboardingActionState,
-  formData: FormData,
-): Promise<OnboardingActionState> {
+export async function provisionOrganizationAction(_prev: OnboardingActionState, formData: FormData): Promise<OnboardingActionState> {
   const name = String(formData.get("name") ?? "").trim();
   const institutionType = String(formData.get("institution_type") ?? "").trim();
-  const campusName =
-    String(formData.get("campus_name") ?? "").trim() || "Main campus";
+  const campusName = String(formData.get("campus_name") ?? "").trim() || "Main campus";
   const idempotencyKey = String(formData.get("idempotency_key") ?? "").trim();
   const slugInput = String(formData.get("slug") ?? "").trim();
   const slug = slugInput || slugifyOrganizationName(name);
@@ -47,11 +40,7 @@ export async function provisionOrganizationAction(
       success: null,
     };
   }
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      idempotencyKey,
-    )
-  ) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
     return {
       error: "Missing provisioning key. Reload the page and try again.",
       success: null,
@@ -59,8 +48,7 @@ export async function provisionOrganizationAction(
   }
   if (!isValidOrganizationSlug(slug)) {
     return {
-      error:
-        "Slug must be lowercase letters, numbers, and hyphens (e.g. green-valley).",
+      error: "Slug must be lowercase letters, numbers, and hyphens (e.g. green-valley).",
       success: null,
     };
   }
@@ -94,11 +82,7 @@ export async function provisionOrganizationAction(
 
   if (error) {
     const message = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`;
-    if (
-      error.code === "23505" ||
-      message.includes("organizations_slug_unique") ||
-      message.includes("duplicate key")
-    ) {
+    if (error.code === "23505" || message.includes("organizations_slug_unique") || message.includes("duplicate key")) {
       return {
         error: "That slug is already taken. Choose a different one.",
         success: null,
@@ -106,8 +90,7 @@ export async function provisionOrganizationAction(
     }
     if (message.includes("Invalid organization slug")) {
       return {
-        error:
-          "Slug must be lowercase letters, numbers, and hyphens (e.g. green-valley).",
+        error: "Slug must be lowercase letters, numbers, and hyphens (e.g. green-valley).",
         success: null,
       };
     }
@@ -125,16 +108,11 @@ export async function provisionOrganizationAction(
     };
   }
 
-  const { writeContextCookies } =
-    await import("@/features/platform/context/cookies");
+  const { writeContextCookies } = await import("@/features/platform/context/cookies");
   await writeContextCookies({
     organizationId: row.organization_id,
     campusId: row.campus_id ?? null,
   });
 
-  redirect(
-    `/app?organization=${row.organization_id}${
-      row.campus_id ? `&campus=${row.campus_id}` : ""
-    }`,
-  );
+  redirect(`/app?organization=${row.organization_id}${row.campus_id ? `&campus=${row.campus_id}` : ""}`);
 }

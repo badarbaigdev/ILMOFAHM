@@ -1,8 +1,5 @@
 import { isInstitutionType } from "../../institution/mode";
-import {
-  isValidOrganizationSlug,
-  slugifyOrganizationName,
-} from "../onboarding/slug";
+import { isValidOrganizationSlug, slugifyOrganizationName } from "../onboarding/slug";
 
 export type PlatformCreateOrganizationInput = {
   name: string;
@@ -14,8 +11,7 @@ export type PlatformCreateOrganizationInput = {
   adminPassword: string | null;
 };
 
-export type ValidateResult<T> =
-  { ok: true; value: T } | { ok: false; error: string };
+export type ValidateResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export function validatePlatformCreateOrganizationInput(raw: {
   name: string;
@@ -90,8 +86,7 @@ export function validatePlatformCreateOrganizationInput(raw: {
     ok: true,
     value: {
       name,
-      institutionType: raw.institutionType.trim() as
-        "school" | "academy" | "both",
+      institutionType: raw.institutionType.trim() as "school" | "academy" | "both",
       slug,
       campusName,
       adminEmail,

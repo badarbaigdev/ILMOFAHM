@@ -2,10 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  isSchoolApplicationStatus,
-  type SchoolApplicationStatus,
-} from "@/features/school-applications/transitions";
+import { isSchoolApplicationStatus, type SchoolApplicationStatus } from "@/features/school-applications/transitions";
 
 export type SchoolApplicationListItem = {
   id: string;
@@ -47,9 +44,7 @@ export async function listSchoolApplications(
 ): Promise<SchoolApplicationListItem[]> {
   let query = supabase
     .from("school_applications")
-    .select(
-      "id, school_name, applicant_name, applicant_email, city, institution_type, status, created_at, reviewed_at, provisioned_school_id",
-    )
+    .select("id, school_name, applicant_name, applicant_email, city, institution_type, status, created_at, reviewed_at, provisioned_school_id")
     .order("created_at", { ascending: false });
 
   if (options?.status && options.status !== "all") {
@@ -75,10 +70,7 @@ export async function listSchoolApplications(
   }));
 }
 
-export async function getSchoolApplication(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<SchoolApplicationDetail | null> {
+export async function getSchoolApplication(supabase: SupabaseClient, id: string): Promise<SchoolApplicationDetail | null> {
   const { data, error } = await supabase
     .from("school_applications")
     .select(
@@ -119,9 +111,7 @@ export async function getSchoolApplication(
   };
 }
 
-export async function countPendingSchoolApplications(
-  supabase: SupabaseClient,
-): Promise<number> {
+export async function countPendingSchoolApplications(supabase: SupabaseClient): Promise<number> {
   const { count, error } = await supabase
     .from("school_applications")
     .select("id", { count: "exact", head: true })

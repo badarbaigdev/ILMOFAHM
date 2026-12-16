@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateFeeChargeInput,
-  validateFeeHeadInput,
-  validateFeePaymentInput,
-} from "@/features/schools/fees/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateFeeChargeInput, validateFeeHeadInput, validateFeePaymentInput } from "@/features/schools/fees/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolFeeActionState = {
@@ -20,9 +13,7 @@ export type SchoolFeeActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateFees(schoolId: string) {
@@ -37,17 +28,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/fees?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/fees?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolFeeHeadAction(
-  _prev: SchoolFeeActionState,
-  formData: FormData,
-): Promise<SchoolFeeActionState> {
+export async function createSchoolFeeHeadAction(_prev: SchoolFeeActionState, formData: FormData): Promise<SchoolFeeActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -99,10 +85,7 @@ export async function createSchoolFeeHeadAction(
   return { error: null, success: "Fee head created." };
 }
 
-export async function createSchoolFeeChargeAction(
-  _prev: SchoolFeeActionState,
-  formData: FormData,
-): Promise<SchoolFeeActionState> {
+export async function createSchoolFeeChargeAction(_prev: SchoolFeeActionState, formData: FormData): Promise<SchoolFeeActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -150,10 +133,7 @@ export async function createSchoolFeeChargeAction(
   return { error: null, success: "Charge created." };
 }
 
-export async function recordSchoolFeePaymentAction(
-  _prev: SchoolFeeActionState,
-  formData: FormData,
-): Promise<SchoolFeeActionState> {
+export async function recordSchoolFeePaymentAction(_prev: SchoolFeeActionState, formData: FormData): Promise<SchoolFeeActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };

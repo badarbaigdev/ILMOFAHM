@@ -7,9 +7,7 @@ import { getHealthPayload } from "./health";
 
 describe("getHealthPayload", () => {
   it("returns only non-sensitive operational fields", () => {
-    const payload = getHealthPayload(
-      () => new Date("2026-10-20T12:00:00.000Z"),
-    );
+    const payload = getHealthPayload(() => new Date("2026-10-20T12:00:00.000Z"));
 
     assert.deepEqual(payload, {
       status: "ok",
@@ -27,10 +25,7 @@ describe("getHealthPayload", () => {
 
 describe("health route source", () => {
   it("does not read privileged environment variables", () => {
-    const source = readFileSync(
-      join(process.cwd(), "src/app/api/health/route.ts"),
-      "utf8",
-    );
+    const source = readFileSync(join(process.cwd(), "src/app/api/health/route.ts"), "utf8");
 
     assert.match(source, /getHealthPayload/);
     assert.doesNotMatch(source, /process\.env/);

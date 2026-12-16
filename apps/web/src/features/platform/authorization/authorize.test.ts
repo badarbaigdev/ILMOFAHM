@@ -13,9 +13,7 @@ const USER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const CLASS_ID = "55555555-5555-4555-8555-555555555555";
 const STUDENT_ID = "66666666-6666-4666-8666-666666666666";
 
-function membership(
-  overrides: Partial<TrustedMembership> = {},
-): TrustedMembership {
+function membership(overrides: Partial<TrustedMembership> = {}): TrustedMembership {
   return {
     id: "77777777-7777-4777-8777-777777777777",
     organizationId: ORG_A,
@@ -32,8 +30,7 @@ function deps(
   } = {},
 ): AuthorizationDeps {
   const { membership: membershipOverride, ...rest } = overrides;
-  const resolvedMembership =
-    membershipOverride === undefined ? membership() : membershipOverride;
+  const resolvedMembership = membershipOverride === undefined ? membership() : membershipOverride;
 
   return {
     getUserId: async () => USER,
@@ -55,23 +52,15 @@ function deps(
 
 describe("authorize", () => {
   it("allows an active owner with the required permission", async () => {
-    const ctx = await authorize(
-      { organizationId: ORG_A, permission: "membership.invite" },
-      deps(),
-    );
+    const ctx = await authorize({ organizationId: ORG_A, permission: "membership.invite" }, deps());
     assert.equal(ctx.userId, USER);
     assert.equal(ctx.membership.role, "owner");
   });
 
   it("denies unauthenticated callers", async () => {
     await assert.rejects(
-      () =>
-        authorize(
-          { organizationId: ORG_A, permission: "organization.read" },
-          deps({ getUserId: async () => null }),
-        ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "unauthenticated",
+      () => authorize({ organizationId: ORG_A, permission: "organization.read" }, deps({ getUserId: async () => null })),
+      (error: unknown) => error instanceof AuthorizationError && error.code === "unauthenticated",
     );
   });
 
@@ -85,34 +74,22 @@ describe("authorize", () => {
             getActiveMembership: async () => null,
           }),
         ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "not_a_member",
+      (error: unknown) => error instanceof AuthorizationError && error.code === "not_a_member",
     );
   });
 
   it("denies teachers inviting members even with a forged organization id", async () => {
     await assert.rejects(
-      () =>
-        authorize(
-          { organizationId: ORG_A, permission: "membership.invite" },
-          deps({ membership: membership({ role: "teacher" }) }),
-        ),
-      (error: unknown) =>
-        error instanceof AuthorizationError &&
-        error.code === "missing_permission",
+      () => authorize({ organizationId: ORG_A, permission: "membership.invite" }, deps({ membership: membership({ role: "teacher" }) })),
+      (error: unknown) => error instanceof AuthorizationError && error.code === "missing_permission",
     );
   });
 
   it("denies suspended memberships", async () => {
     // Active-membership loader returns null for suspended rows.
     await assert.rejects(
-      () =>
-        authorize(
-          { organizationId: ORG_A, permission: "organization.read" },
-          deps({ membership: null }),
-        ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "not_a_member",
+      () => authorize({ organizationId: ORG_A, permission: "organization.read" }, deps({ membership: null })),
+      (error: unknown) => error instanceof AuthorizationError && error.code === "not_a_member",
     );
   });
 
@@ -139,9 +116,7 @@ describe("authorize", () => {
           },
           deps(),
         ),
-      (error: unknown) =>
-        error instanceof AuthorizationError &&
-        error.code === "cross_tenant_scope",
+      (error: unknown) => error instanceof AuthorizationError && error.code === "cross_tenant_scope",
     );
   });
 
@@ -162,8 +137,7 @@ describe("authorize", () => {
             }),
           }),
         ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "invalid_scope",
+      (error: unknown) => error instanceof AuthorizationError && error.code === "invalid_scope",
     );
   });
 
@@ -178,8 +152,7 @@ describe("authorize", () => {
           },
           deps(),
         ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "invalid_scope",
+      (error: unknown) => error instanceof AuthorizationError && error.code === "invalid_scope",
     );
   });
 
@@ -194,8 +167,7 @@ describe("authorize", () => {
           },
           deps({ membership: membership({ role: "guardian" }) }),
         ),
-      (error: unknown) =>
-        error instanceof AuthorizationError && error.code === "invalid_scope",
+      (error: unknown) => error instanceof AuthorizationError && error.code === "invalid_scope",
     );
   });
 
@@ -215,12 +187,6 @@ describe("authorize", () => {
   });
 
   it("can() is false on denial and does not throw", async () => {
-    assert.equal(
-      await can(
-        { organizationId: ORG_A, permission: "membership.invite" },
-        deps({ membership: membership({ role: "teacher" }) }),
-      ),
-      false,
-    );
+    assert.equal(await can({ organizationId: ORG_A, permission: "membership.invite" }, deps({ membership: membership({ role: "teacher" }) })), false);
   });
 });

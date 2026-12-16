@@ -16,6 +16,7 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="$BACKUP_DIR/ilmofahm-linked-$STAMP.sql"
 
 echo "Writing backup to $OUT"
-supabase db dump --linked -f "$OUT"
+echo "(Uses the CLI-linked hosted project. For live with explicit ref, use ./scripts/supabase-backup-live.sh)"
+supabase db dump --remote -f "$OUT"
 echo "ok: $(wc -c <"$OUT") bytes"
 echo "Store off-machine; never commit dumps to git."

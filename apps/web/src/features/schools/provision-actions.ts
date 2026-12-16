@@ -55,9 +55,7 @@ export async function provisionSchoolFromApplicationAction(
   const campusName = String(formData.get("campus_name") ?? "").trim();
   const schoolName = String(formData.get("school_name") ?? "").trim();
   const schoolSlug = String(formData.get("school_slug") ?? "").trim();
-  const ownerLoginEmail = String(
-    formData.get("owner_login_email") ?? "",
-  ).trim();
+  const ownerLoginEmail = String(formData.get("owner_login_email") ?? "").trim();
 
   if (!applicationId) {
     return {
@@ -94,16 +92,13 @@ export async function provisionSchoolFromApplicationAction(
     throw error;
   }
 
-  const { data, error } = await supabase.rpc(
-    "provision_school_from_application",
-    {
-      p_application_id: applicationId,
-      p_campus_name: campusName || "Main campus",
-      p_school_name: schoolName || null,
-      p_school_slug: schoolSlug || null,
-      p_owner_login_email: ownerLoginEmail || null,
-    },
-  );
+  const { data, error } = await supabase.rpc("provision_school_from_application", {
+    p_application_id: applicationId,
+    p_campus_name: campusName || "Main campus",
+    p_school_name: schoolName || null,
+    p_school_slug: schoolSlug || null,
+    p_owner_login_email: ownerLoginEmail || null,
+  });
 
   if (error) {
     return {
@@ -120,11 +115,9 @@ export async function provisionSchoolFromApplicationAction(
 
   const row = Array.isArray(data) ? data[0] : data;
   const schoolId = (row?.school_id as string | undefined) ?? null;
-  const invitationToken =
-    (row?.invitation_token as string | null | undefined) ?? null;
+  const invitationToken = (row?.invitation_token as string | null | undefined) ?? null;
   const schoolSlugResult = (row?.school_slug as string | undefined) ?? null;
-  const ownerLoginEmailResult =
-    (row?.owner_login_email as string | undefined) ?? null;
+  const ownerLoginEmailResult = (row?.owner_login_email as string | undefined) ?? null;
   const alreadyProvisioned = Boolean(row?.already_provisioned);
   const healed = Boolean(row?.healed);
 
@@ -139,8 +132,7 @@ export async function provisionSchoolFromApplicationAction(
   } else if (alreadyProvisioned) {
     success = "School was already fully provisioned.";
   } else {
-    success =
-      "School, default campus, and owner invitation created successfully.";
+    success = "School, default campus, and owner invitation created successfully.";
   }
 
   return {

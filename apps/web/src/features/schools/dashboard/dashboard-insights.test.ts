@@ -35,10 +35,7 @@ describe("dashboard insights", () => {
         ],
         "2026-12-14",
       ),
-      pickUpcomingHolidays(
-        [{ id: "h", name: "Sports day", holidayDate: "2026-12-18" }],
-        "2026-12-14",
-      ),
+      pickUpcomingHolidays([{ id: "h", name: "Sports day", holidayDate: "2026-12-18" }], "2026-12-14"),
     );
     assert.equal(merged[0]?.title, "Sports day");
     assert.equal(merged[1]?.title, "Midterm");

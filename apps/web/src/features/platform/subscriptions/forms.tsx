@@ -11,38 +11,18 @@ import {
   type SubscriptionActionState,
   voidSubscriptionPaymentAction,
 } from "@/features/platform/subscriptions/actions";
-import type {
-  SubscriptionPaymentRow,
-  SubscriptionPlanRow,
-} from "@/features/platform/subscriptions/queries";
-import {
-  SchoolDataTable,
-  StatusBadge,
-  formatListDate,
-} from "@/features/schools/ui/data-table";
+import type { SubscriptionPaymentRow, SubscriptionPlanRow } from "@/features/platform/subscriptions/queries";
+import { SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: SubscriptionActionState = { error: null, success: null };
 
-export function AssignSubscriptionForm({
-  schools,
-  plans,
-}: {
-  schools: Array<{ id: string; name: string }>;
-  plans: SubscriptionPlanRow[];
-}) {
-  const [state, action, pending] = useActionState(
-    assignSchoolSubscriptionAction,
-    initial,
-  );
+export function AssignSubscriptionForm({ schools, plans }: { schools: Array<{ id: string; name: string }>; plans: SubscriptionPlanRow[] }) {
+  const [state, action, pending] = useActionState(assignSchoolSubscriptionAction, initial);
   const dialog = useActionDialog(state);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-      >
+      <button type="button" onClick={dialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
         + Assign subscription
       </button>
       <FormDialog
@@ -70,9 +50,7 @@ export function AssignSubscriptionForm({
           name="plan_id"
           label="Plan"
           required
-          options={plans
-            .filter((p) => p.isActive)
-            .map((p) => ({ value: p.id, label: p.name }))}
+          options={plans.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name }))}
         />
         <DialogSelect
           id="status"
@@ -90,34 +68,16 @@ export function AssignSubscriptionForm({
             { value: "expired", label: "Expired" },
           ]}
         />
-        <DialogField
-          id="billing_contact_name"
-          name="billing_contact_name"
-          label="Billing contact name"
-        />
-        <DialogField
-          id="billing_contact_email"
-          name="billing_contact_email"
-          label="Billing contact email"
-          type="email"
-        />
+        <DialogField id="billing_contact_name" name="billing_contact_name" label="Billing contact name" />
+        <DialogField id="billing_contact_email" name="billing_contact_email" label="Billing contact email" type="email" />
         <DialogField id="notes" name="notes" label="Notes" />
       </FormDialog>
     </>
   );
 }
 
-export function SetSubscriptionStatusForm({
-  subscriptionId,
-  currentStatus,
-}: {
-  subscriptionId: string;
-  currentStatus: string;
-}) {
-  const [state, action, pending] = useActionState(
-    setSubscriptionStatusAction,
-    initial,
-  );
+export function SetSubscriptionStatusForm({ subscriptionId, currentStatus }: { subscriptionId: string; currentStatus: string }) {
+  const [state, action, pending] = useActionState(setSubscriptionStatusAction, initial);
   const dialog = useActionDialog(state);
 
   return (
@@ -164,24 +124,13 @@ export function SetSubscriptionStatusForm({
   );
 }
 
-export function RecordPaymentForm({
-  subscriptionId,
-}: {
-  subscriptionId: string;
-}) {
-  const [state, action, pending] = useActionState(
-    recordSubscriptionPaymentAction,
-    initial,
-  );
+export function RecordPaymentForm({ subscriptionId }: { subscriptionId: string }) {
+  const [state, action, pending] = useActionState(recordSubscriptionPaymentAction, initial);
   const dialog = useActionDialog(state);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-      >
+      <button type="button" onClick={dialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
         + Record payment
       </button>
       <FormDialog
@@ -198,12 +147,7 @@ export function RecordPaymentForm({
       >
         <input type="hidden" name="subscription_id" value={subscriptionId} />
         <DialogField id="amount" name="amount" label="Amount" required />
-        <DialogField
-          id="currency_code"
-          name="currency_code"
-          label="Currency"
-          defaultValue="PKR"
-        />
+        <DialogField id="currency_code" name="currency_code" label="Currency" defaultValue="PKR" />
         <DialogSelect
           id="method"
           name="method"
@@ -219,24 +163,10 @@ export function RecordPaymentForm({
         />
         <DialogField id="reference" name="reference" label="Reference" />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField
-            id="period_start"
-            name="period_start"
-            label="Period start"
-            type="date"
-          />
-          <DialogField
-            id="period_end"
-            name="period_end"
-            label="Period end"
-            type="date"
-          />
+          <DialogField id="period_start" name="period_start" label="Period start" type="date" />
+          <DialogField id="period_end" name="period_end" label="Period end" type="date" />
         </div>
-        <DialogField
-          id="idempotency_key"
-          name="idempotency_key"
-          label="Idempotency key"
-        />
+        <DialogField id="idempotency_key" name="idempotency_key" label="Idempotency key" />
         <DialogField id="notes" name="notes" label="Notes" />
         <label className="inline-flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" name="confirm" defaultChecked />
@@ -247,34 +177,17 @@ export function RecordPaymentForm({
   );
 }
 
-export function VoidPaymentForm({
-  payment,
-  subscriptionId,
-}: {
-  payment: SubscriptionPaymentRow;
-  subscriptionId: string;
-}) {
-  const [state, action, pending] = useActionState(
-    voidSubscriptionPaymentAction,
-    initial,
-  );
+export function VoidPaymentForm({ payment, subscriptionId }: { payment: SubscriptionPaymentRow; subscriptionId: string }) {
+  const [state, action, pending] = useActionState(voidSubscriptionPaymentAction, initial);
   const dialog = useActionDialog(state);
 
   if (payment.status === "voided") {
-    return (
-      <span className="text-xs text-muted">
-        Voided{payment.voidReason ? `: ${payment.voidReason}` : ""}
-      </span>
-    );
+    return <span className="text-xs text-muted">Voided{payment.voidReason ? `: ${payment.voidReason}` : ""}</span>;
   }
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="text-sm text-red-700 underline-offset-2 hover:underline"
-      >
+      <button type="button" onClick={dialog.openDialog} className="text-sm text-red-700 underline-offset-2 hover:underline">
         Void
       </button>
       <FormDialog
@@ -292,38 +205,19 @@ export function VoidPaymentForm({
       >
         <input type="hidden" name="payment_id" value={payment.id} />
         <input type="hidden" name="subscription_id" value={subscriptionId} />
-        <DialogField
-          id={`void-reason-${payment.id}`}
-          name="void_reason"
-          label="Void reason"
-          required
-        />
+        <DialogField id={`void-reason-${payment.id}`} name="void_reason" label="Void reason" required />
       </FormDialog>
     </>
   );
 }
 
-export function SubscriptionPaymentsTable({
-  payments,
-  subscriptionId,
-}: {
-  payments: SubscriptionPaymentRow[];
-  subscriptionId: string;
-}) {
+export function SubscriptionPaymentsTable({ payments, subscriptionId }: { payments: SubscriptionPaymentRow[]; subscriptionId: string }) {
   return (
     <SchoolDataTable
       rows={payments}
       rowKey={(row) => row.id}
       searchPlaceholder="Search payments"
-      searchText={(row) =>
-        [
-          row.amount,
-          row.currencyCode,
-          row.method,
-          row.reference ?? "",
-          row.status,
-        ].join(" ")
-      }
+      searchText={(row) => [row.amount, row.currencyCode, row.method, row.reference ?? "", row.status].join(" ")}
       emptyMessage="No payments recorded yet."
       exportFileName="subscription-payments"
       selectable={false}
@@ -340,11 +234,7 @@ export function SubscriptionPaymentsTable({
         {
           id: "method",
           header: "Method",
-          cell: (row) => (
-            <span className="capitalize">
-              {row.method.replaceAll("_", " ")}
-            </span>
-          ),
+          cell: (row) => <span className="capitalize">{row.method.replaceAll("_", " ")}</span>,
         },
         {
           id: "reference",
@@ -364,9 +254,7 @@ export function SubscriptionPaymentsTable({
         {
           id: "action",
           header: "Action",
-          cell: (row) => (
-            <VoidPaymentForm payment={row} subscriptionId={subscriptionId} />
-          ),
+          cell: (row) => <VoidPaymentForm payment={row} subscriptionId={subscriptionId} />,
         },
       ]}
     />

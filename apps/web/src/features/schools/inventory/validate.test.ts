@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  isLowStock,
-  validateInventoryItemInput,
-  validateInventoryMovementInput,
-} from "./validate";
+import { isLowStock, validateInventoryItemInput, validateInventoryMovementInput } from "./validate";
 
 describe("isLowStock", () => {
   it("flags quantity at or below reorder level", () => {

@@ -1,10 +1,6 @@
 import { MarketingInboundListPage } from "@/features/platform/marketing-inbound/list-page";
 
-export default function PlatformDemoBookingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default function PlatformDemoBookingsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   return (
     <MarketingInboundListPage
       title="Demo & calendar bookings"

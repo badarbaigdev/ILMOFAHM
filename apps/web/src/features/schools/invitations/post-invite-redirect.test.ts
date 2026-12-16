@@ -11,10 +11,7 @@ describe("buildPostSchoolInviteRedirect", () => {
       schoolStatus: "pending_setup",
       setupCompletedAt: null,
     });
-    assert.equal(
-      path,
-      "/school/setup?school=11111111-1111-1111-1111-111111111111",
-    );
+    assert.equal(path, "/school/setup?school=11111111-1111-1111-1111-111111111111");
   });
 
   it("sends teachers to the school home even when setup is incomplete", () => {
@@ -45,9 +42,6 @@ describe("buildPostSchoolInviteRedirect", () => {
       setupCompletedAt: "2026-01-01T00:00:00.000Z",
       mustSetPassword: true,
     });
-    assert.equal(
-      path,
-      "/school?school=11111111-1111-1111-1111-111111111111&setPassword=1",
-    );
+    assert.equal(path, "/school?school=11111111-1111-1111-1111-111111111111&setPassword=1");
   });
 });

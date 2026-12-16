@@ -30,11 +30,7 @@ export default function GuardiansUiPreviewPage() {
   assertUiPreviewAllowed();
 
   return (
-    <SchoolAdminPreviewShell
-      pathname="/ui-preview/school/guardians"
-      title="Guardians"
-      breadcrumbs={["Dashboard", "Guardians"]}
-    >
+    <SchoolAdminPreviewShell pathname="/ui-preview/school/guardians" title="Guardians" breadcrumbs={["Dashboard", "Guardians"]}>
       <div className="overflow-x-auto rounded-xl border border-line bg-paper-elevated">
         <table className="min-w-full text-left text-sm">
           <thead className="bg-paper text-xs tracking-wide text-muted uppercase">

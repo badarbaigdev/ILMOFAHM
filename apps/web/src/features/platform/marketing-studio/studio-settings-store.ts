@@ -32,19 +32,10 @@ type SettingsRow = {
   business_card_config: unknown;
 };
 
-function mergeDocumentOptions(
-  contact: unknown,
-  typography: unknown,
-): StudioDocumentOptions {
+function mergeDocumentOptions(contact: unknown, typography: unknown): StudioDocumentOptions {
   const base = defaultStudioDocumentOptions();
-  const contactObj =
-    contact && typeof contact === "object"
-      ? (contact as Partial<StudioDocumentOptions["contact"]>)
-      : {};
-  const typographyObj =
-    typography && typeof typography === "object"
-      ? (typography as Partial<StudioDocumentOptions["typography"]>)
-      : {};
+  const contactObj = contact && typeof contact === "object" ? (contact as Partial<StudioDocumentOptions["contact"]>) : {};
+  const typographyObj = typography && typeof typography === "object" ? (typography as Partial<StudioDocumentOptions["typography"]>) : {};
   return {
     contact: { ...base.contact, ...contactObj },
     typography: { ...base.typography, ...typographyObj },
@@ -58,15 +49,10 @@ function mergeEmailConfig(raw: unknown): EmailStudioConfig {
   }
   const partial = raw as Partial<EmailStudioConfig>;
   return {
-    schoolLogoUrl:
-      typeof partial.schoolLogoUrl === "string"
-        ? partial.schoolLogoUrl
-        : base.schoolLogoUrl,
+    schoolLogoUrl: typeof partial.schoolLogoUrl === "string" ? partial.schoolLogoUrl : base.schoolLogoUrl,
     includes: {
       ...base.includes,
-      ...(partial.includes && typeof partial.includes === "object"
-        ? (partial.includes as EmailStudioConfig["includes"])
-        : {}),
+      ...(partial.includes && typeof partial.includes === "object" ? (partial.includes as EmailStudioConfig["includes"]) : {}),
     },
   };
 }
@@ -80,17 +66,11 @@ function mergeHandoutConfig(raw: unknown): HandoutPrintConfig {
   return {
     sections: {
       ...base.sections,
-      ...(partial.sections && typeof partial.sections === "object"
-        ? partial.sections
-        : {}),
+      ...(partial.sections && typeof partial.sections === "object" ? partial.sections : {}),
     },
-    bulletLines: Array.isArray(partial.bulletLines)
-      ? partial.bulletLines.map((line) => String(line))
-      : base.bulletLines,
+    bulletLines: Array.isArray(partial.bulletLines) ? partial.bulletLines.map((line) => String(line)) : base.bulletLines,
     playbookCardIndices: Array.isArray(partial.playbookCardIndices)
-      ? partial.playbookCardIndices
-          .map((n) => Number(n))
-          .filter((n) => Number.isInteger(n) && n >= 0)
+      ? partial.playbookCardIndices.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n >= 0)
       : base.playbookCardIndices,
   };
 }
@@ -102,34 +82,19 @@ function mergeBusinessCardConfig(raw: unknown): BusinessCardConfig {
   }
   const partial = raw as Partial<BusinessCardConfig>;
   return {
-    orientation:
-      partial.orientation === "portrait" ? "portrait" : base.orientation,
-    personName:
-      typeof partial.personName === "string"
-        ? partial.personName
-        : base.personName,
-    jobTitle:
-      typeof partial.jobTitle === "string" ? partial.jobTitle : base.jobTitle,
-    organization:
-      typeof partial.organization === "string"
-        ? partial.organization
-        : base.organization,
-    websiteUrl:
-      typeof partial.websiteUrl === "string"
-        ? partial.websiteUrl
-        : base.websiteUrl,
+    orientation: partial.orientation === "portrait" ? "portrait" : base.orientation,
+    personName: typeof partial.personName === "string" ? partial.personName : base.personName,
+    jobTitle: typeof partial.jobTitle === "string" ? partial.jobTitle : base.jobTitle,
+    organization: typeof partial.organization === "string" ? partial.organization : base.organization,
+    websiteUrl: typeof partial.websiteUrl === "string" ? partial.websiteUrl : base.websiteUrl,
     includes: {
       ...base.includes,
-      ...(partial.includes && typeof partial.includes === "object"
-        ? partial.includes
-        : {}),
+      ...(partial.includes && typeof partial.includes === "object" ? partial.includes : {}),
     },
   };
 }
 
-export function marketingStudioSettingsFromRow(
-  row: SettingsRow | null | undefined,
-): MarketingStudioSettingsSnapshot {
+export function marketingStudioSettingsFromRow(row: SettingsRow | null | undefined): MarketingStudioSettingsSnapshot {
   if (!row) {
     return {
       document: defaultStudioDocumentOptions(),
@@ -139,19 +104,14 @@ export function marketingStudioSettingsFromRow(
     };
   }
   return {
-    document: mergeDocumentOptions(
-      row.document_contact,
-      row.document_typography,
-    ),
+    document: mergeDocumentOptions(row.document_contact, row.document_typography),
     email: mergeEmailConfig(row.email_config),
     handout: mergeHandoutConfig(row.handout_config),
     businessCard: mergeBusinessCardConfig(row.business_card_config),
   };
 }
 
-export function toStudioRenderContext(
-  snapshot: MarketingStudioSettingsSnapshot,
-): StudioRenderContext {
+export function toStudioRenderContext(snapshot: MarketingStudioSettingsSnapshot): StudioRenderContext {
   return normalizeStudioRenderContext({
     document: snapshot.document,
     email: snapshot.email,
@@ -159,14 +119,10 @@ export function toStudioRenderContext(
 }
 
 /** Saved design-studio settings used by all branded operator email previews. */
-export async function loadMarketingStudioSettings(
-  supabase: SupabaseClient,
-): Promise<MarketingStudioSettingsSnapshot> {
+export async function loadMarketingStudioSettings(supabase: SupabaseClient): Promise<MarketingStudioSettingsSnapshot> {
   const { data, error } = await supabase
     .from("platform_marketing_studio_settings")
-    .select(
-      "document_contact, document_typography, email_config, handout_config, business_card_config",
-    )
+    .select("document_contact, document_typography, email_config, handout_config, business_card_config")
     .eq("id", 1)
     .maybeSingle();
 
@@ -176,9 +132,7 @@ export async function loadMarketingStudioSettings(
   return marketingStudioSettingsFromRow(data as SettingsRow);
 }
 
-export async function loadMarketingStudioRenderContext(
-  supabase: SupabaseClient,
-): Promise<StudioRenderContext> {
+export async function loadMarketingStudioRenderContext(supabase: SupabaseClient): Promise<StudioRenderContext> {
   const snapshot = await loadMarketingStudioSettings(supabase);
   return toStudioRenderContext(snapshot);
 }

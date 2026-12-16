@@ -16,24 +16,16 @@ function asObject(value: unknown): Record<string, unknown> | null {
   return null;
 }
 
-export function extractConfigChangeSnapshot(
-  metadata: Record<string, unknown>,
-  createdAt: string,
-): ConfigChangeSnapshot {
+export function extractConfigChangeSnapshot(metadata: Record<string, unknown>, createdAt: string): ConfigChangeSnapshot {
   const before = asObject(metadata.before);
   const after = asObject(metadata.after);
   const effectiveRaw = metadata.effective_at;
-  const effectiveAt =
-    typeof effectiveRaw === "string" && effectiveRaw.length > 0
-      ? effectiveRaw
-      : createdAt;
+  const effectiveAt = typeof effectiveRaw === "string" && effectiveRaw.length > 0 ? effectiveRaw : createdAt;
 
   return { before, after, effectiveAt };
 }
 
-export function summarizeConfigFields(
-  snapshot: Record<string, unknown> | null,
-): string {
+export function summarizeConfigFields(snapshot: Record<string, unknown> | null): string {
   if (!snapshot) {
     return "—";
   }

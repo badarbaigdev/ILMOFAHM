@@ -3,16 +3,9 @@
  * Approval must go through approve_school_application RPC, not review RPC.
  */
 
-export const SCHOOL_APPLICATION_STATUSES = [
-  "pending",
-  "under_review",
-  "information_requested",
-  "approved",
-  "rejected",
-] as const;
+export const SCHOOL_APPLICATION_STATUSES = ["pending", "under_review", "information_requested", "approved", "rejected"] as const;
 
-export type SchoolApplicationStatus =
-  (typeof SCHOOL_APPLICATION_STATUSES)[number];
+export type SchoolApplicationStatus = (typeof SCHOOL_APPLICATION_STATUSES)[number];
 
 const ALLOWED: Record<SchoolApplicationStatus, SchoolApplicationStatus[]> = {
   pending: ["under_review", "information_requested", "rejected", "approved"],
@@ -22,16 +15,11 @@ const ALLOWED: Record<SchoolApplicationStatus, SchoolApplicationStatus[]> = {
   rejected: ["under_review"],
 };
 
-export function isSchoolApplicationStatus(
-  value: string,
-): value is SchoolApplicationStatus {
+export function isSchoolApplicationStatus(value: string): value is SchoolApplicationStatus {
   return (SCHOOL_APPLICATION_STATUSES as readonly string[]).includes(value);
 }
 
-export function schoolApplicationTransitionAllowed(
-  from: SchoolApplicationStatus,
-  to: SchoolApplicationStatus,
-): boolean {
+export function schoolApplicationTransitionAllowed(from: SchoolApplicationStatus, to: SchoolApplicationStatus): boolean {
   if (from === to) {
     return false;
   }
@@ -39,9 +27,7 @@ export function schoolApplicationTransitionAllowed(
 }
 
 /** Non-approval targets the review RPC can apply from the current status. */
-export function reviewTargetsFor(
-  from: SchoolApplicationStatus,
-): SchoolApplicationStatus[] {
+export function reviewTargetsFor(from: SchoolApplicationStatus): SchoolApplicationStatus[] {
   return ALLOWED[from].filter((to) => to !== "approved");
 }
 
@@ -49,9 +35,7 @@ export function canApproveApplication(from: SchoolApplicationStatus): boolean {
   return schoolApplicationTransitionAllowed(from, "approved");
 }
 
-export function schoolApplicationStatusLabel(
-  status: SchoolApplicationStatus,
-): string {
+export function schoolApplicationStatusLabel(status: SchoolApplicationStatus): string {
   switch (status) {
     case "pending":
       return "Pending";

@@ -4,10 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { SchoolImagePicker } from "@/features/schools/media/image-picker";
-import {
-  type SchoolTeacherActionState,
-  updateSchoolTeacherAction,
-} from "@/features/schools/teachers/actions";
+import { type SchoolTeacherActionState, updateSchoolTeacherAction } from "@/features/schools/teachers/actions";
 import type { SchoolTeacherRow } from "@/features/schools/teachers/queries";
 import { PersonAvatar, StatusBadge } from "@/features/schools/ui/data-table";
 
@@ -19,15 +16,8 @@ type Props = {
   canManage: boolean;
 };
 
-export function SchoolTeacherProfilePanel({
-  schoolId,
-  teacher,
-  canManage,
-}: Props) {
-  const [state, action, pending] = useActionState(
-    updateSchoolTeacherAction,
-    initial,
-  );
+export function SchoolTeacherProfilePanel({ schoolId, teacher, canManage }: Props) {
+  const [state, action, pending] = useActionState(updateSchoolTeacherAction, initial);
   const fullName = `${teacher.firstName} ${teacher.lastName}`;
   const schoolQuery = `school=${encodeURIComponent(schoolId)}`;
 
@@ -35,24 +25,14 @@ export function SchoolTeacherProfilePanel({
     <div className="space-y-8">
       <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
         <div className="flex flex-wrap items-start gap-4">
-          <PersonAvatar
-            name={fullName}
-            photoUrl={teacher.photoUrl}
-            size="lg"
-            className="!h-20 !w-20 !rounded-2xl"
-          />
+          <PersonAvatar name={fullName} photoUrl={teacher.photoUrl} size="lg" className="!h-20 !w-20 !rounded-2xl" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">
-                {fullName}
-              </h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink">{fullName}</h1>
               <StatusBadge status={teacher.status} />
             </div>
             <p className="mt-1 text-sm text-muted">
-              Staff{" "}
-              <span className="font-medium text-teal">
-                {teacher.staffNumber}
-              </span>
+              Staff <span className="font-medium text-teal">{teacher.staffNumber}</span>
               {teacher.primarySubject ? (
                 <>
                   <span className="mx-1.5 text-line">·</span>
@@ -61,10 +41,7 @@ export function SchoolTeacherProfilePanel({
               ) : null}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href={`/school/teachers?${schoolQuery}`}
-                className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink"
-              >
+              <Link href={`/school/teachers?${schoolQuery}`} className="rounded-md px-3 py-1.5 text-sm text-muted no-underline hover:text-ink">
                 Back to teachers
               </Link>
             </div>
@@ -77,36 +54,22 @@ export function SchoolTeacherProfilePanel({
           <DlRow label="First name" value={teacher.firstName} />
           <DlRow label="Last name" value={teacher.lastName} />
           <DlRow label="Staff number" value={teacher.staffNumber} />
-          <DlRow
-            label="Status"
-            value={<StatusBadge status={teacher.status} />}
-          />
+          <DlRow label="Status" value={<StatusBadge status={teacher.status} />} />
         </ProfileSection>
 
         <ProfileSection title="Contact & subject">
           <DlRow label="Email" value={teacher.email ?? "—"} />
           <DlRow label="Phone" value={teacher.phone ?? "—"} />
-          <DlRow
-            label="Primary subject"
-            value={teacher.primarySubject ?? "—"}
-          />
+          <DlRow label="Primary subject" value={teacher.primarySubject ?? "—"} />
         </ProfileSection>
       </div>
 
       {canManage ? (
-        <section
-          aria-labelledby="edit-teacher-heading"
-          className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6"
-        >
-          <h2
-            id="edit-teacher-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+        <section aria-labelledby="edit-teacher-heading" className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
+          <h2 id="edit-teacher-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Edit profile
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Update teacher details and optional photo.
-          </p>
+          <p className="mt-1 text-sm text-muted">Update teacher details and optional photo.</p>
           <form action={action} className="mt-6 max-w-xl space-y-4" noValidate>
             <input type="hidden" name="school_id" value={schoolId} />
             <input type="hidden" name="teacher_id" value={teacher.id} />
@@ -119,40 +82,12 @@ export function SchoolTeacherProfilePanel({
               label="Profile photo"
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Staff number"
-                name="staff_number"
-                defaultValue={teacher.staffNumber}
-                required
-              />
-              <Field
-                label="Primary subject"
-                name="primary_subject"
-                defaultValue={teacher.primarySubject ?? ""}
-              />
-              <Field
-                label="First name"
-                name="first_name"
-                defaultValue={teacher.firstName}
-                required
-              />
-              <Field
-                label="Last name"
-                name="last_name"
-                defaultValue={teacher.lastName}
-                required
-              />
-              <Field
-                label="Email"
-                name="email"
-                type="email"
-                defaultValue={teacher.email ?? ""}
-              />
-              <Field
-                label="Phone"
-                name="phone"
-                defaultValue={teacher.phone ?? ""}
-              />
+              <Field label="Staff number" name="staff_number" defaultValue={teacher.staffNumber} required />
+              <Field label="Primary subject" name="primary_subject" defaultValue={teacher.primarySubject ?? ""} />
+              <Field label="First name" name="first_name" defaultValue={teacher.firstName} required />
+              <Field label="Last name" name="last_name" defaultValue={teacher.lastName} required />
+              <Field label="Email" name="email" type="email" defaultValue={teacher.email ?? ""} />
+              <Field label="Phone" name="phone" defaultValue={teacher.phone ?? ""} />
             </div>
             {state.error ? (
               <p role="alert" className="text-sm text-red-700">
@@ -164,11 +99,7 @@ export function SchoolTeacherProfilePanel({
                 {state.success}
               </p>
             ) : null}
-            <button
-              type="submit"
-              disabled={pending}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={pending} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
               {pending ? "Saving…" : "Save profile"}
             </button>
           </form>
@@ -178,18 +109,10 @@ export function SchoolTeacherProfilePanel({
   );
 }
 
-function ProfileSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function ProfileSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
-      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">{title}</h2>
       <div className="mt-4 space-y-3">{children}</div>
     </section>
   );

@@ -4,16 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { readContextCookies } from "@/features/platform/context/cookies";
 import { resolveWorkspaceContext } from "@/features/platform/context/resolve";
-import type {
-  ContextCampus,
-  ContextOrganization,
-  WorkspaceContext,
-} from "@/features/platform/context/types";
+import type { ContextCampus, ContextOrganization, WorkspaceContext } from "@/features/platform/context/types";
 import { listActiveMemberships } from "@/features/platform/onboarding/memberships";
 
-async function listVisibleCampuses(
-  supabase: SupabaseClient,
-): Promise<ContextCampus[]> {
+async function listVisibleCampuses(supabase: SupabaseClient): Promise<ContextCampus[]> {
   const { data, error } = await supabase
     .from("campuses")
     .select("id, organization_id, name, status")
@@ -63,8 +57,7 @@ export async function loadWorkspaceContext(
   return resolveWorkspaceContext({
     organizations,
     campuses,
-    requestedOrganizationId:
-      hints?.organizationId ?? cookie.organizationId ?? null,
+    requestedOrganizationId: hints?.organizationId ?? cookie.organizationId ?? null,
     requestedCampusId: hints?.campusId ?? cookie.campusId ?? null,
   });
 }

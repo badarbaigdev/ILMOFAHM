@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  buildRegistrationRateLimitKey,
-  checkRateLimit,
-  resetRateLimitBucketsForTests,
-} from "./rate-limit";
+import { buildRegistrationRateLimitKey, checkRateLimit, resetRateLimitBucketsForTests } from "./rate-limit";
 
 describe("checkRateLimit", () => {
   it("allows traffic under the limit and blocks after", () => {
@@ -13,14 +9,8 @@ describe("checkRateLimit", () => {
     const key = "test-key";
     const now = 1_000_000;
 
-    assert.equal(
-      checkRateLimit(key, { limit: 2, windowMs: 60_000, now }).allowed,
-      true,
-    );
-    assert.equal(
-      checkRateLimit(key, { limit: 2, windowMs: 60_000, now: now + 1 }).allowed,
-      true,
-    );
+    assert.equal(checkRateLimit(key, { limit: 2, windowMs: 60_000, now }).allowed, true);
+    assert.equal(checkRateLimit(key, { limit: 2, windowMs: 60_000, now: now + 1 }).allowed, true);
     const blocked = checkRateLimit(key, {
       limit: 2,
       windowMs: 60_000,

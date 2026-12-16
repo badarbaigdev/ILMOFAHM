@@ -30,9 +30,7 @@ export type SchoolProvisioningSnapshot = {
   complete: boolean;
 };
 
-export async function listPlatformSchools(
-  supabase: SupabaseClient,
-): Promise<PlatformSchoolRow[]> {
+export async function listPlatformSchools(supabase: SupabaseClient): Promise<PlatformSchoolRow[]> {
   const { data: schools, error } = await supabase
     .from("schools")
     .select("id, name, slug, status, institution_type, city, email, created_at")
@@ -50,15 +48,8 @@ export async function listPlatformSchools(
   const schoolIds = rows.map((s) => s.id as string);
 
   const [appsRes, campusesRes, invitesRes] = await Promise.all([
-    supabase
-      .from("school_applications")
-      .select("id, provisioned_school_id")
-      .in("provisioned_school_id", schoolIds),
-    supabase
-      .from("school_campuses")
-      .select("school_id, name")
-      .in("school_id", schoolIds)
-      .eq("is_default", true),
+    supabase.from("school_applications").select("id, provisioned_school_id").in("provisioned_school_id", schoolIds),
+    supabase.from("school_campuses").select("school_id, name").in("school_id", schoolIds).eq("is_default", true),
     supabase
       .from("school_invitations")
       .select("school_id, status, role, created_at")
@@ -106,12 +97,8 @@ export async function listPlatformSchools(
   }));
 }
 
-export async function countPlatformSchools(
-  supabase: SupabaseClient,
-): Promise<number> {
-  const { count, error } = await supabase
-    .from("schools")
-    .select("id", { count: "exact", head: true });
+export async function countPlatformSchools(supabase: SupabaseClient): Promise<number> {
+  const { count, error } = await supabase.from("schools").select("id", { count: "exact", head: true });
 
   if (error) {
     throw new Error(error.message || "Could not count schools.");
@@ -119,15 +106,8 @@ export async function countPlatformSchools(
   return count ?? 0;
 }
 
-export async function getSchoolProvisioningSnapshot(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolProvisioningSnapshot | null> {
-  const { data: school, error } = await supabase
-    .from("schools")
-    .select("id, name, slug, status, institution_type")
-    .eq("id", schoolId)
-    .maybeSingle();
+export async function getSchoolProvisioningSnapshot(supabase: SupabaseClient, schoolId: string): Promise<SchoolProvisioningSnapshot | null> {
+  const { data: school, error } = await supabase.from("schools").select("id, name, slug, status, institution_type").eq("id", schoolId).maybeSingle();
 
   if (error) {
     throw new Error(error.message || "Could not load school.");
@@ -137,12 +117,7 @@ export async function getSchoolProvisioningSnapshot(
   }
 
   const [{ data: campus }, { data: invite }] = await Promise.all([
-    supabase
-      .from("school_campuses")
-      .select("id, name")
-      .eq("school_id", schoolId)
-      .eq("is_default", true)
-      .maybeSingle(),
+    supabase.from("school_campuses").select("id, name").eq("school_id", schoolId).eq("is_default", true).maybeSingle(),
     supabase
       .from("school_invitations")
       .select("id, status, email")

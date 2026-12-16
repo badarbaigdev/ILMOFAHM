@@ -2,27 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
+
+import { NavigationLoadingProvider, useNavigationLoading } from "@/components/ui/navigation-loading";
 
 import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
 import { hrefWithSchoolScope } from "@/components/shell/console-nav-model";
-import {
-  ConsoleHeaderSearch,
-  ConsoleNotificationsBell,
-} from "@/components/shell/console-header-actions";
+import { ConsoleHeaderSearch, ConsoleNotificationsBell } from "@/components/shell/console-header-actions";
 import { ConsolePoweredByFooter } from "@/components/shell/console-powered-by-footer";
 import { ToastHost } from "@/components/ui/toast";
-import {
-  ConsolePlatformBrand,
-  ConsolePlatformBrandSidebarFooter,
-} from "@/components/shell/platform-brand";
+import { ConsolePlatformBrand, ConsolePlatformBrandSidebarFooter } from "@/components/shell/platform-brand";
 import { SchoolLogo } from "@/features/schools/ui/school-logo";
 
-export type {
-  ConsoleNavGroup,
-  ConsoleNavItem,
-} from "@/components/shell/console-nav-model";
+export type { ConsoleNavGroup, ConsoleNavItem } from "@/components/shell/console-nav-model";
 export { isConsoleNavActive } from "@/components/shell/console-nav-model";
 
 type Props = {
@@ -42,7 +35,17 @@ type Props = {
 /**
  * Shared EduDash-style console chrome for school and platform portals.
  */
-export function ConsoleShell({
+export function ConsoleShell(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <NavigationLoadingProvider>
+        <ConsoleShellInner {...props} />
+      </NavigationLoadingProvider>
+    </Suspense>
+  );
+}
+
+function ConsoleShellInner({
   variant,
   navGroups,
   userLabel,
@@ -54,22 +57,16 @@ export function ConsoleShell({
   accountHref,
   schoolScopeId,
 }: Props) {
-  const pathname =
-    usePathname() ?? (variant === "platform" ? "/platform" : "/school");
-  const homeHref = hrefWithSchoolScope(
-    variant === "platform" ? "/platform" : "/school",
-    schoolScopeId,
-  );
-  const scopedAccountHref = accountHref
-    ? hrefWithSchoolScope(accountHref, schoolScopeId)
-    : undefined;
+  const { startNavigation } = useNavigationLoading();
+  const pathname = usePathname() ?? (variant === "platform" ? "/platform" : "/school");
+  const homeHref = hrefWithSchoolScope(variant === "platform" ? "/platform" : "/school", schoolScopeId);
+  const scopedAccountHref = accountHref ? hrefWithSchoolScope(accountHref, schoolScopeId) : undefined;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     setMobileNavOpen(false);
   }, [pathname]);
-  const schoolBrand =
-    variant === "school" ? brandLabel?.trim() || "School" : null;
+  const schoolBrand = variant === "school" ? brandLabel?.trim() || "School" : null;
   const userInitials =
     userLabel
       .split(/\s+/)
@@ -91,19 +88,12 @@ export function ConsoleShell({
               href={homeHref}
               className="flex items-center gap-3 no-underline"
               aria-label={schoolBrand ?? "School home"}
+              onClick={() => startNavigation()}
             >
-              <SchoolLogo
-                schoolName={schoolBrand ?? "School"}
-                logoUrl={brandLogoUrl}
-                size="lg"
-              />
+              <SchoolLogo schoolName={schoolBrand ?? "School"} logoUrl={brandLogoUrl} size="lg" />
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold leading-tight text-white">
-                  {schoolBrand}
-                </p>
-                <p className="mt-1 text-[0.65rem] text-white/55">
-                  School console
-                </p>
+                <p className="truncate text-base font-semibold leading-tight text-white">{schoolBrand}</p>
+                <p className="mt-1 text-[0.65rem] text-white/55">School console</p>
               </div>
             </Link>
           ) : (
@@ -115,11 +105,7 @@ export function ConsoleShell({
           aria-label={variant === "platform" ? "Platform" : "School"}
           className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
         >
-          <ConsoleNavGroups
-            groups={navGroups}
-            pathname={pathname}
-            schoolScopeId={schoolScopeId}
-          />
+          <ConsoleNavGroups groups={navGroups} pathname={pathname} schoolScopeId={schoolScopeId} onNavigate={() => startNavigation()} />
         </nav>
 
         <ConsolePlatformBrandSidebarFooter />
@@ -137,16 +123,10 @@ export function ConsoleShell({
           </button>
 
           <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-            <ConsoleHeaderSearch
-              variant={variant}
-              schoolScopeId={schoolScopeId}
-            />
+            <ConsoleHeaderSearch variant={variant} schoolScopeId={schoolScopeId} />
             <ConsoleNotificationsBell />
             {variant === "platform" ? (
-              <Link
-                href="/"
-                className="hidden text-sm text-white/65 no-underline hover:text-white xl:inline"
-              >
+              <Link href="/" className="hidden text-sm text-white/65 no-underline hover:text-white xl:inline">
                 Public site
               </Link>
             ) : null}
@@ -174,9 +154,7 @@ export function ConsoleShell({
           />
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
-          {children}
-        </div>
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">{children}</div>
         <ConsolePoweredByFooter />
         <ToastHost />
       </div>
@@ -201,45 +179,34 @@ function MobileNavDrawer({
   schoolScopeId?: string;
   onClose: () => void;
 }) {
+  const { startNavigation } = useNavigationLoading();
+
+  function handleNavigate() {
+    startNavigation();
+    onClose();
+  }
+
   return (
     <div className="lg:hidden">
-      <button
-        type="button"
-        aria-label="Close menu"
-        className="fixed inset-0 z-40 bg-ink/40"
-        onClick={onClose}
-      />
+      <button type="button" aria-label="Close menu" className="fixed inset-0 z-40 bg-ink/40" onClick={onClose} />
       <div className="fixed inset-x-0 top-0 z-50 flex max-h-[min(85dvh,32rem)] flex-col rounded-b-xl border-b border-white/10 bg-[#1a222b] text-white shadow-lg">
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
           {variant === "school" ? (
             <Link
               href={hrefWithSchoolScope("/school", schoolScopeId)}
               className="flex min-w-0 flex-1 items-center gap-2.5 no-underline"
-              onClick={onClose}
+              onClick={handleNavigate}
             >
-              <SchoolLogo
-                schoolName={schoolBrand ?? "School"}
-                logoUrl={brandLogoUrl}
-                size="sm"
-              />
+              <SchoolLogo schoolName={schoolBrand ?? "School"} logoUrl={brandLogoUrl} size="sm" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
-                  {schoolBrand}
-                </p>
+                <p className="truncate text-sm font-semibold text-white">{schoolBrand}</p>
                 <p className="text-[0.65rem] text-white/55">School console</p>
               </div>
             </Link>
           ) : (
-            <ConsolePlatformBrand
-              href="/platform"
-              subtitle="Platform console"
-            />
+            <ConsolePlatformBrand href="/platform" subtitle="Platform console" />
           )}
-          <button
-            type="button"
-            className="shrink-0 rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white"
-            onClick={onClose}
-          >
+          <button type="button" className="shrink-0 rounded-md px-2 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white" onClick={onClose}>
             Close
           </button>
         </div>
@@ -247,12 +214,7 @@ function MobileNavDrawer({
           aria-label={variant === "platform" ? "Platform" : "School"}
           className="console-nav-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3"
         >
-          <ConsoleNavGroups
-            groups={navGroups}
-            pathname={pathname}
-            schoolScopeId={schoolScopeId}
-            onNavigate={onClose}
-          />
+          <ConsoleNavGroups groups={navGroups} pathname={pathname} schoolScopeId={schoolScopeId} onNavigate={handleNavigate} />
         </nav>
         <ConsolePlatformBrandSidebarFooter />
       </div>
@@ -284,8 +246,7 @@ function AccountMenu({
     : tone === "dark"
       ? "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1 pr-2.5 text-left text-sm text-white shadow-sm transition hover:border-teal-bright/40 hover:bg-white/10 sm:max-w-[18rem] sm:gap-2.5 sm:pr-3"
       : "inline-flex max-w-[min(100%,15rem)] items-center gap-2 rounded-full border border-line/80 bg-paper py-1 pl-1 pr-2.5 text-left text-sm text-ink shadow-sm transition hover:border-teal/35 hover:shadow-md sm:max-w-[18rem] sm:gap-2.5 sm:pr-3";
-  const ringClass =
-    tone === "dark" ? "ring-2 ring-[#1a222b]" : "ring-2 ring-paper-elevated";
+  const ringClass = tone === "dark" ? "ring-2 ring-[#1a222b]" : "ring-2 ring-paper-elevated";
   const roleTextClass = tone === "dark" ? "text-white/55" : "text-muted";
   const chevronClass = tone === "dark" ? "text-white/50" : "text-muted";
   const [open, setOpen] = useState(false);
@@ -330,19 +291,10 @@ function AccountMenu({
         {compact ? null : (
           <>
             <span className="hidden min-w-0 flex-1 sm:block">
-              <span className="block truncate text-sm font-medium leading-tight">
-                {userLabel}
-              </span>
-              <span
-                className={`block truncate text-[0.65rem] leading-tight capitalize ${roleTextClass}`}
-              >
-                {userRole}
-              </span>
+              <span className="block truncate text-sm font-medium leading-tight">{userLabel}</span>
+              <span className={`block truncate text-[0.65rem] leading-tight capitalize ${roleTextClass}`}>{userRole}</span>
             </span>
-            <span
-              aria-hidden
-              className={`hidden shrink-0 text-[0.6rem] transition sm:inline ${chevronClass} ${open ? "rotate-180" : ""}`}
-            >
+            <span aria-hidden className={`hidden shrink-0 text-[0.6rem] transition sm:inline ${chevronClass} ${open ? "rotate-180" : ""}`}>
               ▾
             </span>
           </>
@@ -363,12 +315,8 @@ function AccountMenu({
                 {initials}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink">
-                  {userLabel}
-                </p>
-                <p className="truncate text-xs text-muted capitalize">
-                  {userRole}
-                </p>
+                <p className="truncate text-sm font-semibold text-ink">{userLabel}</p>
+                <p className="truncate text-xs text-muted capitalize">{userRole}</p>
               </div>
             </div>
           </div>
@@ -384,11 +332,7 @@ function AccountMenu({
               </Link>
             ) : null}
             <form action={signOutAction}>
-              <button
-                type="submit"
-                role="menuitem"
-                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-paper"
-              >
+              <button type="submit" role="menuitem" className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-paper">
                 Sign out
               </button>
             </form>

@@ -1,12 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import {
-  institutionTypeLabel,
-  isInstitutionType,
-  supportsAcademy,
-  supportsSchool,
-} from "@/features/institution/mode";
+import { institutionTypeLabel, isInstitutionType, supportsAcademy, supportsSchool } from "@/features/institution/mode";
 import { ContextSelector } from "@/features/platform/context";
 import { loadWorkspaceContext } from "@/features/platform/context/load";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -53,11 +48,7 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
     redirect("/auth/sign-in?next=/app");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
 
   let context;
   try {
@@ -67,14 +58,8 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
     });
   } catch {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-6 py-16 outline-none sm:px-10"
-      >
-        <h1 className="font-display text-4xl tracking-tight text-ink">
-          Workspace
-        </h1>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 py-16 outline-none sm:px-10">
+        <h1 className="font-display text-4xl tracking-tight text-ink">Workspace</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load your workspace context. Please try again shortly.
         </p>
@@ -91,17 +76,9 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
   const institutionType = isInstitutionType(rawType) ? rawType : "school";
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 outline-none sm:px-10 sm:py-16"
-    >
-      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">
-        Workspace
-      </p>
-      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink sm:text-5xl">
-        {context.organization.name}
-      </h1>
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 outline-none sm:px-10 sm:py-16">
+      <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Workspace</p>
+      <h1 className="mt-2 font-display text-4xl tracking-tight text-ink sm:text-5xl">{context.organization.name}</h1>
       <p className="mt-3 max-w-2xl text-muted">
         Signed in
         {profile?.full_name ? ` as ${profile.full_name}` : ""}
@@ -113,10 +90,7 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
       </p>
 
       <section aria-labelledby="context-heading" className="mt-10">
-        <h2
-          id="context-heading"
-          className="text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <h2 id="context-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
           Active context
         </h2>
         <div className="mt-4">
@@ -128,11 +102,7 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
             returnTo="/app"
           />
         </div>
-        {context.ignoredInvalidSelection ? (
-          <p className="mt-2 text-sm text-muted">
-            An invalid organization or campus selection was ignored.
-          </p>
-        ) : null}
+        {context.ignoredInvalidSelection ? <p className="mt-2 text-sm text-muted">An invalid organization or campus selection was ignored.</p> : null}
         <p className="mt-3 text-sm text-muted">
           {supportsSchool(institutionType) && supportsAcademy(institutionType)
             ? "School and academy setup panels are both available."
@@ -143,10 +113,7 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
       </section>
 
       <section aria-labelledby="areas-heading" className="mt-12">
-        <h2
-          id="areas-heading"
-          className="text-sm font-semibold tracking-wide text-ink uppercase"
-        >
+        <h2 id="areas-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
           Go to
         </h2>
         <ul className="mt-4 divide-y divide-line/70 border-y border-line/70">
@@ -156,21 +123,14 @@ export default async function AppHomePage({ searchParams }: AppHomePageProps) {
                 href={`${area.href}?organization=${orgId}`}
                 className="group flex flex-col gap-1 py-5 no-underline sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
               >
-                <span className="font-display text-xl text-ink group-hover:text-teal">
-                  {area.title}
-                </span>
-                <span className="max-w-md text-sm text-muted sm:text-right">
-                  {area.body}
-                </span>
+                <span className="font-display text-xl text-ink group-hover:text-teal">{area.title}</span>
+                <span className="max-w-md text-sm text-muted sm:text-right">{area.body}</span>
               </Link>
             </li>
           ))}
         </ul>
         <p className="mt-6 text-sm text-muted">
-          <Link
-            href="/app/onboarding"
-            className="text-ink-soft underline-offset-2 hover:underline"
-          >
+          <Link href="/app/onboarding" className="text-ink-soft underline-offset-2 hover:underline">
             Create another organization
           </Link>
         </p>

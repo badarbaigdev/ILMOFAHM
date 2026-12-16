@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  SCHOOL_MEDIA_MAX_BYTES,
-  inferImageMimeType,
-  validateSchoolImageFile,
-} from "@/features/schools/media/file";
+import { SCHOOL_MEDIA_MAX_BYTES, inferImageMimeType, validateSchoolImageFile } from "@/features/schools/media/file";
 
 describe("validateSchoolImageFile", () => {
   it("accepts allowed types under size limit", () => {

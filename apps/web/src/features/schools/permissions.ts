@@ -89,25 +89,15 @@ const ROLE_PERMISSIONS: Record<SchoolRole, readonly SchoolPermission[]> = {
   accountant: ["school.read", "student.read", "fee.read", "fee.manage"],
 };
 
-export function schoolPermissionsForRole(
-  role: SchoolRole,
-): readonly SchoolPermission[] {
+export function schoolPermissionsForRole(role: SchoolRole): readonly SchoolPermission[] {
   return ROLE_PERMISSIONS[role];
 }
 
-export function schoolRoleHasPermission(
-  role: SchoolRole,
-  permission: SchoolPermission,
-): boolean {
+export function schoolRoleHasPermission(role: SchoolRole, permission: SchoolPermission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
 
-export const SCHOOL_INVITE_ROLES = [
-  "admin",
-  "teacher",
-  "accountant",
-  "staff",
-] as const;
+export const SCHOOL_INVITE_ROLES = ["admin", "teacher", "accountant", "staff"] as const;
 
 export type SchoolInviteRole = (typeof SCHOOL_INVITE_ROLES)[number];
 

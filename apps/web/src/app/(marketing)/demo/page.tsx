@@ -41,10 +41,7 @@ export default function DemoPage() {
       <section className="border-b border-line/80 bg-paper py-6">
         <ul className="mx-auto grid w-full max-w-6xl gap-3 px-6 sm:grid-cols-3 sm:px-10">
           {demoFacts.map((item) => (
-            <li
-              key={item.title}
-              className="rounded-2xl border border-line bg-paper-elevated px-4 py-3"
-            >
+            <li key={item.title} className="rounded-2xl border border-line bg-paper-elevated px-4 py-3">
               <p className="text-sm font-semibold text-ink">{item.title}</p>
               <p className="mt-1 text-xs text-muted">{item.body}</p>
             </li>
@@ -54,11 +51,7 @@ export default function DemoPage() {
 
       <section className="bg-paper py-10 sm:py-12">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 sm:px-10 lg:grid-cols-[1.15fr_0.85fr]">
-          <MarketingFormCard
-            title="Book an hour"
-            description={demoPageContent.lead}
-            dark
-          >
+          <MarketingFormCard title="Book an hour" description={demoPageContent.lead} dark>
             <DemoBookingPanel />
           </MarketingFormCard>
           <MarketingLeadSidebar variant="demo" />

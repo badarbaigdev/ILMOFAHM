@@ -3,14 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateEnrolmentInput,
-  validateStudentInput,
-} from "@/features/schools/students/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateEnrolmentInput, validateStudentInput } from "@/features/schools/students/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolStudentActionState = {
@@ -19,9 +13,7 @@ export type SchoolStudentActionState = {
 };
 
 function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function revalidateStudents(schoolId: string) {
@@ -36,17 +28,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/students?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/students?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function createSchoolStudentAction(
-  _prev: SchoolStudentActionState,
-  formData: FormData,
-): Promise<SchoolStudentActionState> {
+export async function createSchoolStudentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -105,10 +92,7 @@ export async function createSchoolStudentAction(
   return { error: null, success: "Student created." };
 }
 
-export async function createSchoolEnrolmentAction(
-  _prev: SchoolStudentActionState,
-  formData: FormData,
-): Promise<SchoolStudentActionState> {
+export async function createSchoolEnrolmentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
     return { error: "School is required.", success: null };
@@ -150,10 +134,7 @@ export async function createSchoolEnrolmentAction(
         success: null,
       };
     }
-    if (
-      error.code === "23505" ||
-      error.message?.includes("already has an active enrolment")
-    ) {
+    if (error.code === "23505" || error.message?.includes("already has an active enrolment")) {
       return {
         error: "This student already has an active enrolment for that year.",
         success: null,
@@ -169,10 +150,7 @@ export async function createSchoolEnrolmentAction(
   return { error: null, success: "Student enrolled." };
 }
 
-export async function withdrawSchoolEnrolmentAction(
-  _prev: SchoolStudentActionState,
-  formData: FormData,
-): Promise<SchoolStudentActionState> {
+export async function withdrawSchoolEnrolmentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const enrolmentId = String(formData.get("enrolment_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(enrolmentId)) {
@@ -210,10 +188,7 @@ export async function withdrawSchoolEnrolmentAction(
   return { error: null, success: "Enrolment withdrawn." };
 }
 
-export async function updateSchoolStudentAction(
-  _prev: SchoolStudentActionState,
-  formData: FormData,
-): Promise<SchoolStudentActionState> {
+export async function updateSchoolStudentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const studentId = String(formData.get("student_id") ?? "").trim();
   if (!isUuid(schoolId) || !isUuid(studentId)) {
@@ -241,16 +216,14 @@ export async function updateSchoolStudentAction(
     throw error;
   }
 
-  const { resolvePhotoUrlFromForm } =
-    await import("@/features/schools/media/file");
+  const { resolvePhotoUrlFromForm } = await import("@/features/schools/media/file");
   const photoResolved = resolvePhotoUrlFromForm(formData);
   if (!photoResolved.ok) {
     return { error: photoResolved.error, success: null };
   }
   let photoUrl = photoResolved.photoUrl;
   if (photoResolved.file) {
-    const { uploadSchoolMedia } =
-      await import("@/features/schools/media/upload");
+    const { uploadSchoolMedia } = await import("@/features/schools/media/upload");
     const uploaded = await uploadSchoolMedia({
       supabase,
       schoolId,

@@ -70,9 +70,7 @@ export function buildAbsentStudentParentContacts(input: {
   const studentById = new Map(input.students.map((s) => [s.id, s]));
   const sectionById = new Map(input.sections.map((s) => [s.id, s]));
   const gradeName = new Map(input.grades.map((g) => [g.id, g.name]));
-  const guardianById = new Map(
-    input.guardians.filter((g) => g.status === "active").map((g) => [g.id, g]),
-  );
+  const guardianById = new Map(input.guardians.filter((g) => g.status === "active").map((g) => [g.id, g]));
 
   const linksByStudent = new Map<string, typeof input.links>();
   for (const link of input.links) {
@@ -91,9 +89,7 @@ export function buildAbsentStudentParentContacts(input: {
 
   function contactsForStudent(studentId: string): GuardianContact[] {
     const links = linksByStudent.get(studentId) ?? [];
-    const sorted = [...links].sort(
-      (a, b) => Number(b.isPrimary) - Number(a.isPrimary),
-    );
+    const sorted = [...links].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
     const out: GuardianContact[] = [];
     for (const link of sorted) {
       const g = guardianById.get(link.guardianId);
@@ -124,9 +120,7 @@ export function buildAbsentStudentParentContacts(input: {
     seen.add(key);
 
     const contacts = contactsForStudent(mark.studentId);
-    const phones = contacts
-      .map((c) => c.phone)
-      .filter((p): p is string => Boolean(p));
+    const phones = contacts.map((c) => c.phone).filter((p): p is string => Boolean(p));
     const primary = contacts[0];
 
     rows.push({
@@ -197,10 +191,7 @@ export function pickUpcomingExams(
     .map((exam) => {
       const start = exam.startsOn?.slice(0, 10) ?? todayIso;
       const end = exam.endsOn?.slice(0, 10);
-      const range =
-        end && end !== start
-          ? `${formatDashboardDateLabel(start)} – ${formatDashboardDateLabel(end)}`
-          : formatDashboardDateLabel(start);
+      const range = end && end !== start ? `${formatDashboardDateLabel(start)} – ${formatDashboardDateLabel(end)}` : formatDashboardDateLabel(start);
       return {
         id: `exam-${exam.id}`,
         title: exam.name,
@@ -211,12 +202,6 @@ export function pickUpcomingExams(
     });
 }
 
-export function mergeUpcomingEvents(
-  exams: DashboardEventRow[],
-  holidays: DashboardEventRow[],
-  limit = UPCOMING_LIMIT,
-): DashboardEventRow[] {
-  return [...exams, ...holidays]
-    .sort((a, b) => a.dateIso.localeCompare(b.dateIso))
-    .slice(0, limit);
+export function mergeUpcomingEvents(exams: DashboardEventRow[], holidays: DashboardEventRow[], limit = UPCOMING_LIMIT): DashboardEventRow[] {
+  return [...exams, ...holidays].sort((a, b) => a.dateIso.localeCompare(b.dateIso)).slice(0, limit);
 }

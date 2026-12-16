@@ -19,41 +19,20 @@ import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/ty
 
 export function ContactForm({ panel = false }: { panel?: boolean }) {
   const formId = useId();
-  const [state, formAction, pending] = useActionState(
-    submitContactLeadFromForm,
-    initialSubmitMarketingLeadState,
-  );
+  const [state, formAction, pending] = useActionState(submitContactLeadFromForm, initialSubmitMarketingLeadState);
   const errors = state.fieldErrors ?? {};
   const successDialog = useMarketingSuccessDialog(state);
 
   return (
     <>
-      <form
-        noValidate
-        action={formAction}
-        className={["w-full space-y-5", panel ? "" : "mx-auto max-w-xl"].join(
-          " ",
-        )}
-      >
+      <form noValidate action={formAction} className={["w-full space-y-5", panel ? "" : "mx-auto max-w-xl"].join(" ")}>
         <div className="hidden" aria-hidden>
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        {state.error ? (
-          <FormSubmitErrorAlert
-            error={state.error}
-            errorCode={state.errorCode}
-            errorHint={state.errorHint}
-          />
-        ) : null}
+        {state.error ? <FormSubmitErrorAlert error={state.error} errorCode={state.errorCode} errorHint={state.errorHint} /> : null}
 
-        <div
-          className={
-            panel
-              ? marketingFormGridClass
-              : "flex flex-col gap-5 [&>div]:w-full"
-          }
-        >
+        <div className={panel ? marketingFormGridClass : "flex flex-col gap-5 [&>div]:w-full"}>
           <div>
             <label className={fieldLabelClass} htmlFor={`${formId}-name`}>
               Name
@@ -66,9 +45,7 @@ export function ContactForm({ panel = false }: { panel?: boolean }) {
               aria-invalid={Boolean(errors.name)}
               disabled={pending}
             />
-            {errors.name ? (
-              <p className={fieldErrorClass}>{errors.name}</p>
-            ) : null}
+            {errors.name ? <p className={fieldErrorClass}>{errors.name}</p> : null}
           </div>
           <div>
             <label className={fieldLabelClass} htmlFor={`${formId}-email`}>
@@ -83,24 +60,14 @@ export function ContactForm({ panel = false }: { panel?: boolean }) {
               aria-invalid={Boolean(errors.email)}
               disabled={pending}
             />
-            {errors.email ? (
-              <p className={fieldErrorClass}>{errors.email}</p>
-            ) : null}
+            {errors.email ? <p className={fieldErrorClass}>{errors.email}</p> : null}
           </div>
           <div>
             <label className={fieldLabelClass} htmlFor={`${formId}-subject`}>
               Subject
             </label>
-            <input
-              id={`${formId}-subject`}
-              name="subject"
-              className={fieldInputClass}
-              aria-invalid={Boolean(errors.subject)}
-              disabled={pending}
-            />
-            {errors.subject ? (
-              <p className={fieldErrorClass}>{errors.subject}</p>
-            ) : null}
+            <input id={`${formId}-subject`} name="subject" className={fieldInputClass} aria-invalid={Boolean(errors.subject)} disabled={pending} />
+            {errors.subject ? <p className={fieldErrorClass}>{errors.subject}</p> : null}
           </div>
           <div className={panel ? "sm:col-span-2" : ""}>
             <label className={fieldLabelClass} htmlFor={`${formId}-message`}>
@@ -113,27 +80,15 @@ export function ContactForm({ panel = false }: { panel?: boolean }) {
               aria-invalid={Boolean(errors.message)}
               disabled={pending}
             />
-            {errors.message ? (
-              <p className={fieldErrorClass}>{errors.message}</p>
-            ) : (
-              <p className={fieldHintClass}>At least 10 characters.</p>
-            )}
+            {errors.message ? <p className={fieldErrorClass}>{errors.message}</p> : <p className={fieldHintClass}>At least 10 characters.</p>}
           </div>
         </div>
 
-        <button
-          type="submit"
-          className={marketingFormSubmitClass}
-          disabled={pending}
-        >
+        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
           {pending ? "Sending…" : "Send message"}
         </button>
       </form>
-      <MarketingSuccessDialog
-        open={successDialog.open}
-        onClose={successDialog.close}
-        details={successDialog.details}
-      />
+      <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>
   );
 }

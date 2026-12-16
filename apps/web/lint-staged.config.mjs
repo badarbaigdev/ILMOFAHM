@@ -2,11 +2,7 @@
 export default {
   "*": (filenames) => {
     const webRoot = "apps/web/";
-    const targets = filenames.filter(
-      (file) =>
-        file.startsWith(webRoot) &&
-        /\.(js|mjs|cjs|ts|tsx|json|css|md|mdx)$/i.test(file),
-    );
+    const targets = filenames.filter((file) => file.startsWith(webRoot) && /\.(js|mjs|cjs|ts|tsx|json|css|md|mdx)$/i.test(file));
     if (targets.length === 0) {
       return [];
     }

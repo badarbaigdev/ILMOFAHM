@@ -48,10 +48,7 @@ export type SchoolSubjectRow = {
   status: string;
 };
 
-export async function listSchoolAcademicYears(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolAcademicYearRow[]> {
+export async function listSchoolAcademicYears(supabase: SupabaseClient, schoolId: string): Promise<SchoolAcademicYearRow[]> {
   const { data, error } = await supabase
     .from("school_academic_years")
     .select("id, school_id, name, starts_on, ends_on, status, is_current")
@@ -73,15 +70,10 @@ export async function listSchoolAcademicYears(
   }));
 }
 
-export async function listSchoolAcademicTerms(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolAcademicTermRow[]> {
+export async function listSchoolAcademicTerms(supabase: SupabaseClient, schoolId: string): Promise<SchoolAcademicTermRow[]> {
   const { data, error } = await supabase
     .from("school_academic_terms")
-    .select(
-      "id, school_id, academic_year_id, name, starts_on, ends_on, sort_order",
-    )
+    .select("id, school_id, academic_year_id, name, starts_on, ends_on, sort_order")
     .eq("school_id", schoolId)
     .order("sort_order", { ascending: true });
 
@@ -100,10 +92,7 @@ export async function listSchoolAcademicTerms(
   }));
 }
 
-export async function listSchoolGrades(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolGradeRow[]> {
+export async function listSchoolGrades(supabase: SupabaseClient, schoolId: string): Promise<SchoolGradeRow[]> {
   const { data, error } = await supabase
     .from("school_grades")
     .select("id, school_id, name, code, sort_order, status")
@@ -124,10 +113,7 @@ export async function listSchoolGrades(
   }));
 }
 
-export async function listSchoolSections(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolSectionRow[]> {
+export async function listSchoolSections(supabase: SupabaseClient, schoolId: string): Promise<SchoolSectionRow[]> {
   const { data, error } = await supabase
     .from("school_sections")
     .select("id, school_id, grade_id, name, capacity, status")
@@ -148,10 +134,7 @@ export async function listSchoolSections(
   }));
 }
 
-export async function listSchoolSubjects(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolSubjectRow[]> {
+export async function listSchoolSubjects(supabase: SupabaseClient, schoolId: string): Promise<SchoolSubjectRow[]> {
   const { data, error } = await supabase
     .from("school_subjects")
     .select("id, school_id, name, code, status")

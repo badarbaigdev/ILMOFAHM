@@ -1,10 +1,7 @@
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import { PLATFORM_CONSOLE_NAV } from "@/components/shell/console-nav";
 import { signOutAction } from "@/features/auth/actions";
-import {
-  getRequestProfileLabel,
-  getRequestUser,
-} from "@/lib/supabase/request-session";
+import { getRequestProfileLabel, getRequestUser } from "@/lib/supabase/request-session";
 
 export default async function PlatformLayout({
   children,
@@ -17,10 +14,7 @@ export default async function PlatformLayout({
   try {
     const user = await getRequestUser();
     if (user) {
-      userLabel =
-        (await getRequestProfileLabel(user.id)) ||
-        user.email ||
-        "Platform operator";
+      userLabel = (await getRequestProfileLabel(user.id)) || user.email || "Platform operator";
       userRole = "Superadmin";
     }
   } catch {
@@ -28,13 +22,7 @@ export default async function PlatformLayout({
   }
 
   return (
-    <ConsoleShell
-      variant="platform"
-      navGroups={PLATFORM_CONSOLE_NAV}
-      userLabel={userLabel}
-      userRole={userRole}
-      signOutAction={signOutAction}
-    >
+    <ConsoleShell variant="platform" navGroups={PLATFORM_CONSOLE_NAV} userLabel={userLabel} userRole={userRole} signOutAction={signOutAction}>
       {children}
     </ConsoleShell>
   );

@@ -1,7 +1,4 @@
-import {
-  isInstitutionType,
-  type InstitutionType,
-} from "../../institution/mode";
+import { isInstitutionType, type InstitutionType } from "../../institution/mode";
 import { validateOrganizationProfileInput } from "../../institution/profile/validate";
 
 export type SchoolProfileInput = {

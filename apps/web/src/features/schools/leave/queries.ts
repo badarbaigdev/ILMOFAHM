@@ -30,38 +30,24 @@ type LeaveRequestDbRow = {
   created_at: string;
 };
 
-async function loadApplicantNames(
-  supabase: SupabaseClient,
-  membershipIds: string[],
-): Promise<Map<string, { name: string; role: string }>> {
+async function loadApplicantNames(supabase: SupabaseClient, membershipIds: string[]): Promise<Map<string, { name: string; role: string }>> {
   if (membershipIds.length === 0) {
     return new Map();
   }
-  const { data, error } = await supabase
-    .from("school_memberships")
-    .select("id, role, profiles(full_name)")
-    .in("id", membershipIds);
+  const { data, error } = await supabase.from("school_memberships").select("id, role, profiles(full_name)").in("id", membershipIds);
   if (error) {
     throw error;
   }
   const map = new Map<string, { name: string; role: string }>();
   for (const row of data ?? []) {
-    const profile = Array.isArray(row.profiles)
-      ? row.profiles[0]
-      : row.profiles;
-    const name =
-      typeof profile?.full_name === "string" && profile.full_name.trim()
-        ? profile.full_name.trim()
-        : "Staff member";
+    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    const name = typeof profile?.full_name === "string" && profile.full_name.trim() ? profile.full_name.trim() : "Staff member";
     map.set(String(row.id), { name, role: String(row.role) });
   }
   return map;
 }
 
-function mapLeaveRow(
-  row: LeaveRequestDbRow,
-  applicants: Map<string, { name: string; role: string }>,
-): SchoolStaffLeaveRow {
+function mapLeaveRow(row: LeaveRequestDbRow, applicants: Map<string, { name: string; role: string }>): SchoolStaffLeaveRow {
   const applicant = applicants.get(row.applicant_membership_id);
   return {
     id: row.id,
@@ -79,15 +65,10 @@ function mapLeaveRow(
   };
 }
 
-export async function listSchoolStaffLeaveRequests(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolStaffLeaveRow[]> {
+export async function listSchoolStaffLeaveRequests(supabase: SupabaseClient, schoolId: string): Promise<SchoolStaffLeaveRow[]> {
   const { data, error } = await supabase
     .from("school_staff_leave_requests")
-    .select(
-      "id, school_id, applicant_membership_id, start_date, end_date, reason, status, review_note, reviewed_at, created_at",
-    )
+    .select("id, school_id, applicant_membership_id, start_date, end_date, reason, status, review_note, reviewed_at, created_at")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: false });
 
@@ -96,22 +77,14 @@ export async function listSchoolStaffLeaveRequests(
   }
 
   const rows = (data ?? []) as LeaveRequestDbRow[];
-  const applicants = await loadApplicantNames(supabase, [
-    ...new Set(rows.map((r) => r.applicant_membership_id)),
-  ]);
+  const applicants = await loadApplicantNames(supabase, [...new Set(rows.map((r) => r.applicant_membership_id))]);
   return rows.map((row) => mapLeaveRow(row, applicants));
 }
 
-export async function listApprovedStaffLeaveOverlapping(
-  supabase: SupabaseClient,
-  schoolId: string,
-  dateIso: string,
-): Promise<SchoolStaffLeaveRow[]> {
+export async function listApprovedStaffLeaveOverlapping(supabase: SupabaseClient, schoolId: string, dateIso: string): Promise<SchoolStaffLeaveRow[]> {
   const { data, error } = await supabase
     .from("school_staff_leave_requests")
-    .select(
-      "id, school_id, applicant_membership_id, start_date, end_date, reason, status, review_note, reviewed_at, created_at",
-    )
+    .select("id, school_id, applicant_membership_id, start_date, end_date, reason, status, review_note, reviewed_at, created_at")
     .eq("school_id", schoolId)
     .eq("status", "approved")
     .lte("start_date", dateIso)
@@ -122,8 +95,6 @@ export async function listApprovedStaffLeaveOverlapping(
   }
 
   const rows = (data ?? []) as LeaveRequestDbRow[];
-  const applicants = await loadApplicantNames(supabase, [
-    ...new Set(rows.map((r) => r.applicant_membership_id)),
-  ]);
+  const applicants = await loadApplicantNames(supabase, [...new Set(rows.map((r) => r.applicant_membership_id))]);
   return rows.map((row) => mapLeaveRow(row, applicants));
 }

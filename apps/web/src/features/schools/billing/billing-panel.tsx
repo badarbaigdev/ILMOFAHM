@@ -2,16 +2,8 @@
 
 import { useActionState } from "react";
 
-import {
-  requestSchoolPlanChangeAction,
-  withdrawSchoolPlanChangeAction,
-  type SchoolBillingActionState,
-} from "@/features/schools/billing/actions";
-import type {
-  PublicPlanOption,
-  SchoolPlanChangeRequestRow,
-  SchoolPlanSnapshot,
-} from "@/features/schools/billing/queries";
+import { requestSchoolPlanChangeAction, withdrawSchoolPlanChangeAction, type SchoolBillingActionState } from "@/features/schools/billing/actions";
+import type { PublicPlanOption, SchoolPlanChangeRequestRow, SchoolPlanSnapshot } from "@/features/schools/billing/queries";
 import { StatusBadge } from "@/features/schools/ui/data-table";
 import { classifyPlanChange, isPlanId } from "@/features/billing/plan-catalog";
 import { formatModuleEntitlementLines } from "@/features/schools/billing/entitlements";
@@ -35,10 +27,7 @@ function entitlementLines(ent: Record<string, unknown>): string[] {
   const maxStaff = ent.max_staff;
   const campusLimit = ent.campus_limit;
   if (maxStudents == null) lines.push("Students: negotiated");
-  else
-    lines.push(
-      `Students: up to ${Number(maxStudents).toLocaleString("en-US")}`,
-    );
+  else lines.push(`Students: up to ${Number(maxStudents).toLocaleString("en-US")}`);
   if (maxStaff == null) lines.push("Staff: negotiated");
   else lines.push(`Staff: up to ${Number(maxStaff).toLocaleString("en-US")}`);
   if (campusLimit == null) lines.push("Campuses: negotiated");
@@ -46,28 +35,13 @@ function entitlementLines(ent: Record<string, unknown>): string[] {
   return lines;
 }
 
-export function SchoolBillingPanel({
-  schoolId,
-  schoolName,
-  canManage,
-  current,
-  plans,
-  requests,
-}: Props) {
-  const [requestState, requestAction, requestPending] = useActionState(
-    requestSchoolPlanChangeAction,
-    initial,
-  );
-  const [withdrawState, withdrawAction, withdrawPending] = useActionState(
-    withdrawSchoolPlanChangeAction,
-    initial,
-  );
+export function SchoolBillingPanel({ schoolId, schoolName, canManage, current, plans, requests }: Props) {
+  const [requestState, requestAction, requestPending] = useActionState(requestSchoolPlanChangeAction, initial);
+  const [withdrawState, withdrawAction, withdrawPending] = useActionState(withdrawSchoolPlanChangeAction, initial);
 
   const pending = requests.find((r) => r.status === "pending") ?? null;
   const currentPlanId = current?.planId ?? "";
-  const canRequestChanges = Boolean(
-    canManage && current?.subscriptionId && !pending,
-  );
+  const canRequestChanges = Boolean(canManage && current?.subscriptionId && !pending);
 
   const upgradePlans = plans.filter((p) => {
     if (!currentPlanId) return p.id !== "demo";
@@ -86,16 +60,12 @@ export function SchoolBillingPanel({
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-line bg-paper-elevated p-5">
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Current plan
-        </h2>
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Current plan</h2>
         <p className="mt-1 text-sm text-muted">{schoolName}</p>
         {current ? (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-2xl font-semibold tracking-tight text-ink">
-                {current.planName}
-              </p>
+              <p className="text-2xl font-semibold tracking-tight text-ink">{current.planName}</p>
               <StatusBadge status={current.status} />
             </div>
             <ul className="space-y-1 text-sm text-ink-soft">
@@ -105,28 +75,18 @@ export function SchoolBillingPanel({
             </ul>
             {formatModuleEntitlementLines(current.entitlements).length > 0 ? (
               <div className="mt-3">
-                <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                  Enabled modules
-                </p>
+                <p className="text-xs font-semibold tracking-wide text-muted uppercase">Enabled modules</p>
                 <ul className="mt-1 flex flex-wrap gap-1.5">
-                  {formatModuleEntitlementLines(current.entitlements).map(
-                    (label) => (
-                      <li
-                        key={label}
-                        className="rounded-full border border-line bg-paper px-2 py-0.5 text-xs text-ink"
-                      >
-                        {label}
-                      </li>
-                    ),
-                  )}
+                  {formatModuleEntitlementLines(current.entitlements).map((label) => (
+                    <li key={label} className="rounded-full border border-line bg-paper px-2 py-0.5 text-xs text-ink">
+                      {label}
+                    </li>
+                  ))}
                 </ul>
               </div>
             ) : null}
             {current.isDefaultAssigned ? (
-              <p className="mt-2 text-xs text-muted">
-                New schools start on {current.planName}. You can request an
-                upgrade when you are ready.
-              </p>
+              <p className="mt-2 text-xs text-muted">New schools start on {current.planName}. You can request an upgrade when you are ready.</p>
             ) : null}
             {current.highlights.length > 0 ? (
               <ul className="mt-3 space-y-1 text-sm text-muted">
@@ -137,18 +97,13 @@ export function SchoolBillingPanel({
             ) : null}
             <p className="text-xs text-muted">
               Started {new Date(current.startsAt).toLocaleDateString()}
-              {current.trialEndsAt
-                ? ` · trial ends ${new Date(current.trialEndsAt).toLocaleDateString()}`
-                : ""}
-              {current.renewalAt
-                ? ` · renewal ${new Date(current.renewalAt).toLocaleDateString()}`
-                : ""}
+              {current.trialEndsAt ? ` · trial ends ${new Date(current.trialEndsAt).toLocaleDateString()}` : ""}
+              {current.renewalAt ? ` · renewal ${new Date(current.renewalAt).toLocaleDateString()}` : ""}
             </p>
           </div>
         ) : (
           <p className="mt-4 text-sm text-muted">
-            We could not find an active plan for your school yet. Refresh this
-            page, or contact ILMOFAHM support if it continues.
+            We could not find an active plan for your school yet. Refresh this page, or contact ILMOFAHM support if it continues.
           </p>
         )}
       </section>
@@ -166,17 +121,11 @@ export function SchoolBillingPanel({
 
       {pending ? (
         <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-          <h2 className="text-sm font-semibold tracking-wide text-amber-950 uppercase">
-            Pending request
-          </h2>
+          <h2 className="text-sm font-semibold tracking-wide text-amber-950 uppercase">Pending request</h2>
           <p className="mt-2 text-sm text-amber-950">
-            {pending.requestType}{" "}
-            {pending.targetPlanId ? `→ ${pending.targetPlanId}` : ""} ·
-            submitted {new Date(pending.createdAt).toLocaleString()}
+            {pending.requestType} {pending.targetPlanId ? `→ ${pending.targetPlanId}` : ""} · submitted {new Date(pending.createdAt).toLocaleString()}
           </p>
-          {pending.message ? (
-            <p className="mt-2 text-sm text-amber-900/80">{pending.message}</p>
-          ) : null}
+          {pending.message ? <p className="mt-2 text-sm text-amber-900/80">{pending.message}</p> : null}
           {canManage ? (
             <form action={withdrawAction} className="mt-4">
               <input type="hidden" name="school_id" value={schoolId} />
@@ -196,18 +145,10 @@ export function SchoolBillingPanel({
       {canRequestChanges ? (
         <section className="space-y-6">
           <div className="rounded-2xl border border-line bg-paper-elevated p-5">
-            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Request upgrade
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Our team reviews plan changes manually. Your plan stays the same
-              until approved.
-            </p>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Request upgrade</h2>
+            <p className="mt-1 text-sm text-muted">Our team reviews plan changes manually. Your plan stays the same until approved.</p>
             {upgradePlans.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">
-                You are already on the highest public tier (or Custom). Contact
-                sales for further options.
-              </p>
+              <p className="mt-4 text-sm text-muted">You are already on the highest public tier (or Custom). Contact sales for further options.</p>
             ) : (
               <PlanUpgradeRequestForm
                 schoolId={schoolId}
@@ -221,21 +162,13 @@ export function SchoolBillingPanel({
           </div>
 
           <div className="rounded-2xl border border-line bg-paper-elevated p-5">
-            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Request downgrade
-            </h2>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Request downgrade</h2>
             {downgradePlans.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">
-                No lower public plans are available from your current tier.
-              </p>
+              <p className="mt-4 text-sm text-muted">No lower public plans are available from your current tier.</p>
             ) : (
               <form action={requestAction} className="mt-4 space-y-3">
                 <input type="hidden" name="school_id" value={schoolId} />
-                <input
-                  type="hidden"
-                  name="current_plan_id"
-                  value={currentPlanId}
-                />
+                <input type="hidden" name="current_plan_id" value={currentPlanId} />
                 <input type="hidden" name="request_type" value="downgrade" />
                 <label className="block text-sm">
                   <span className="font-medium text-ink">Target plan</span>
@@ -257,14 +190,9 @@ export function SchoolBillingPanel({
                 </label>
                 <label className="block text-sm">
                   <span className="font-medium text-ink">
-                    Note{" "}
-                    <span className="font-normal text-muted">(optional)</span>
+                    Note <span className="font-normal text-muted">(optional)</span>
                   </span>
-                  <textarea
-                    name="message"
-                    rows={3}
-                    className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink"
-                  />
+                  <textarea name="message" rows={3} className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink" />
                 </label>
                 <button
                   type="submit"
@@ -278,32 +206,20 @@ export function SchoolBillingPanel({
           </div>
 
           <div className="rounded-2xl border border-line bg-paper-elevated p-5">
-            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Request cancellation
-            </h2>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Request cancellation</h2>
             <p className="mt-1 text-sm text-muted">
-              Requests cancellation of your ILMOFAHM school plan. Student fee
-              records inside the school are separate.
+              Requests cancellation of your ILMOFAHM school plan. Student fee records inside the school are separate.
             </p>
             <form action={requestAction} className="mt-4 space-y-3">
               <input type="hidden" name="school_id" value={schoolId} />
-              <input
-                type="hidden"
-                name="current_plan_id"
-                value={currentPlanId}
-              />
+              <input type="hidden" name="current_plan_id" value={currentPlanId} />
               <input type="hidden" name="request_type" value="cancel" />
               <input type="hidden" name="target_plan_id" value="" />
               <label className="block text-sm">
                 <span className="font-medium text-ink">
-                  Reason{" "}
-                  <span className="font-normal text-muted">(optional)</span>
+                  Reason <span className="font-normal text-muted">(optional)</span>
                 </span>
-                <textarea
-                  name="message"
-                  rows={3}
-                  className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink"
-                />
+                <textarea name="message" rows={3} className="mt-1 w-full rounded-md border border-line bg-paper px-3 py-2 text-ink" />
               </label>
               <button
                 type="submit"
@@ -323,35 +239,22 @@ export function SchoolBillingPanel({
         </p>
       ) : null}
 
-      {!canManage ? (
-        <p className="text-sm text-muted">
-          Only school owners and admins can request plan changes.
-        </p>
-      ) : null}
+      {!canManage ? <p className="text-sm text-muted">Plan changes aren&apos;t available on your account.</p> : null}
 
       <section>
-        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">
-          Recent requests
-        </h2>
+        <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Recent requests</h2>
         {requests.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">
-            No plan change requests yet.
-          </p>
+          <p className="mt-3 text-sm text-muted">No plan change requests yet.</p>
         ) : (
           <ul className="mt-3 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
             {requests.map((req) => (
-              <li
-                key={req.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
-              >
+              <li key={req.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                 <div>
                   <p className="font-medium text-ink">
                     {req.requestType}
                     {req.targetPlanId ? ` → ${req.targetPlanId}` : ""}
                   </p>
-                  <p className="text-xs text-muted">
-                    {new Date(req.createdAt).toLocaleString()}
-                  </p>
+                  <p className="text-xs text-muted">{new Date(req.createdAt).toLocaleString()}</p>
                 </div>
                 <StatusBadge status={req.status} />
               </li>

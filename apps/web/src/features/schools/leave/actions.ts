@@ -3,14 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import {
-  authorizeSchool,
-  isSchoolAuthorizationError,
-} from "@/features/schools/authorization";
-import {
-  validateApplyLeaveInput,
-  validateDecideLeaveInput,
-} from "@/features/schools/leave/validate";
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { validateApplyLeaveInput, validateDecideLeaveInput } from "@/features/schools/leave/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolLeaveActionState = {
@@ -31,17 +25,12 @@ async function requireUser(schoolId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    redirect(
-      `/auth/sign-in?next=${encodeURIComponent(`/school/leave?school=${schoolId}`)}`,
-    );
+    redirect(`/auth/sign-in?next=${encodeURIComponent(`/school/leave?school=${schoolId}`)}`);
   }
   return { supabase, user };
 }
 
-export async function applySchoolStaffLeaveAction(
-  _prev: SchoolLeaveActionState,
-  formData: FormData,
-): Promise<SchoolLeaveActionState> {
+export async function applySchoolStaffLeaveAction(_prev: SchoolLeaveActionState, formData: FormData): Promise<SchoolLeaveActionState> {
   const validated = validateApplyLeaveInput({
     schoolId: String(formData.get("school_id") ?? ""),
     startDate: String(formData.get("start_date") ?? ""),
@@ -79,14 +68,11 @@ export async function applySchoolStaffLeaveAction(
   revalidateLeave(schoolId);
   return {
     error: null,
-    success: "Leave request submitted to school administrators.",
+    success: "Leave request sent. Your school will review it soon.",
   };
 }
 
-export async function decideSchoolStaffLeaveAction(
-  _prev: SchoolLeaveActionState,
-  formData: FormData,
-): Promise<SchoolLeaveActionState> {
+export async function decideSchoolStaffLeaveAction(_prev: SchoolLeaveActionState, formData: FormData): Promise<SchoolLeaveActionState> {
   const validated = validateDecideLeaveInput({
     schoolId: String(formData.get("school_id") ?? ""),
     requestId: String(formData.get("request_id") ?? ""),
@@ -123,17 +109,11 @@ export async function decideSchoolStaffLeaveAction(
   revalidateLeave(schoolId);
   return {
     error: null,
-    success:
-      decision === "approved"
-        ? "Leave request approved."
-        : "Leave request rejected.",
+    success: decision === "approved" ? "Leave request approved." : "Leave request rejected.",
   };
 }
 
-export async function cancelSchoolStaffLeaveAction(
-  _prev: SchoolLeaveActionState,
-  formData: FormData,
-): Promise<SchoolLeaveActionState> {
+export async function cancelSchoolStaffLeaveAction(_prev: SchoolLeaveActionState, formData: FormData): Promise<SchoolLeaveActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const requestId = String(formData.get("request_id") ?? "").trim();
   if (!schoolId || !requestId) {

@@ -2,10 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  listSchoolGrades,
-  listSchoolSections,
-} from "@/features/schools/academic/queries";
+import { listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import {
   buildAbsentStudentParentContacts,
   mergeUpcomingEvents,
@@ -16,14 +13,8 @@ import {
   type DashboardNoticeRow,
   type FacultyOnLeaveRow,
 } from "@/features/schools/dashboard/dashboard-insights.shared";
-import {
-  listSchoolAttendanceMarksForDate,
-  listSchoolAttendanceSessionsForDate,
-} from "@/features/schools/attendance/queries";
-import {
-  listSchoolGuardians,
-  listSchoolStudentGuardians,
-} from "@/features/schools/guardians/queries";
+import { listSchoolAttendanceMarksForDate, listSchoolAttendanceSessionsForDate } from "@/features/schools/attendance/queries";
+import { listSchoolGuardians, listSchoolStudentGuardians } from "@/features/schools/guardians/queries";
 import { listSchoolStudents } from "@/features/schools/students/queries";
 import { listSchoolHolidays } from "@/features/schools/context";
 import { listSchoolExaminations } from "@/features/schools/exams/queries";
@@ -43,19 +34,11 @@ export {
   pickUpcomingHolidays,
 } from "@/features/schools/dashboard/dashboard-insights.shared";
 
-export async function loadFacultyOnLeave(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<FacultyOnLeaveRow[]> {
+export async function loadFacultyOnLeave(supabase: SupabaseClient, schoolId: string): Promise<FacultyOnLeaveRow[]> {
   const todayIso = new Date().toISOString().slice(0, 10);
-  const { listApprovedStaffLeaveOverlapping } =
-    await import("@/features/schools/leave/queries");
+  const { listApprovedStaffLeaveOverlapping } = await import("@/features/schools/leave/queries");
   try {
-    const rows = await listApprovedStaffLeaveOverlapping(
-      supabase,
-      schoolId,
-      todayIso,
-    );
+    const rows = await listApprovedStaffLeaveOverlapping(supabase, schoolId, todayIso);
     return rows.map((row) => ({
       id: row.id,
       name: row.applicantName,
@@ -68,19 +51,12 @@ export async function loadFacultyOnLeave(
   }
 }
 
-export async function loadDashboardUpcomingEvents(
-  supabase: SupabaseClient,
-  schoolId: string,
-  todayIso: string,
-): Promise<DashboardEventRow[]> {
+export async function loadDashboardUpcomingEvents(supabase: SupabaseClient, schoolId: string, todayIso: string): Promise<DashboardEventRow[]> {
   const [holidays, exams] = await Promise.all([
     listSchoolHolidays(supabase, schoolId).catch(() => []),
     listSchoolExaminations(supabase, schoolId).catch(() => []),
   ]);
-  return mergeUpcomingEvents(
-    pickUpcomingExams(exams, todayIso),
-    pickUpcomingHolidays(holidays, todayIso),
-  );
+  return mergeUpcomingEvents(pickUpcomingExams(exams, todayIso), pickUpcomingHolidays(holidays, todayIso));
 }
 
 export async function loadAbsentStudentsParentContacts(
@@ -89,16 +65,15 @@ export async function loadAbsentStudentsParentContacts(
   dateIso: string,
 ): Promise<AbsentStudentParentContactRow[]> {
   try {
-    const [marks, sessions, students, guardians, links, grades, sections] =
-      await Promise.all([
-        listSchoolAttendanceMarksForDate(supabase, schoolId, dateIso),
-        listSchoolAttendanceSessionsForDate(supabase, schoolId, dateIso),
-        listSchoolStudents(supabase, schoolId),
-        listSchoolGuardians(supabase, schoolId),
-        listSchoolStudentGuardians(supabase, schoolId),
-        listSchoolGrades(supabase, schoolId),
-        listSchoolSections(supabase, schoolId),
-      ]);
+    const [marks, sessions, students, guardians, links, grades, sections] = await Promise.all([
+      listSchoolAttendanceMarksForDate(supabase, schoolId, dateIso),
+      listSchoolAttendanceSessionsForDate(supabase, schoolId, dateIso),
+      listSchoolStudents(supabase, schoolId),
+      listSchoolGuardians(supabase, schoolId),
+      listSchoolStudentGuardians(supabase, schoolId),
+      listSchoolGrades(supabase, schoolId),
+      listSchoolSections(supabase, schoolId),
+    ]);
 
     const sessionStatusById = new Map(sessions.map((s) => [s.id, s.status]));
 
@@ -118,19 +93,13 @@ export async function loadAbsentStudentsParentContacts(
   }
 }
 
-export async function loadDashboardNotices(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<DashboardNoticeRow[]> {
+export async function loadDashboardNotices(supabase: SupabaseClient, schoolId: string): Promise<DashboardNoticeRow[]> {
   const logs = await listSchoolActivityLogs(supabase, schoolId, {
     limit: 5,
   }).catch(() => []);
   return logs.map((row) => ({
     id: row.id,
-    title:
-      row.eventType === "attendance_reminder"
-        ? "Attendance reminder"
-        : "School update",
+    title: row.eventType === "attendance_reminder" ? "Attendance reminder" : row.eventType === "staff_notice" ? "Teacher notice" : "School update",
     body: row.summary,
     postedAt: row.createdAt,
   }));

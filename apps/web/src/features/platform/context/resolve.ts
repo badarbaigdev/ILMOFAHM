@@ -1,8 +1,4 @@
-import type {
-  ContextCampus,
-  ContextOrganization,
-  WorkspaceContext,
-} from "./types";
+import type { ContextCampus, ContextOrganization, WorkspaceContext } from "./types";
 
 export type ResolveContextInput = {
   organizations: ContextOrganization[];
@@ -16,9 +12,7 @@ export type ResolveContextInput = {
  * Picks org + campus only from membership-visible rows.
  * Unknown or cross-tenant IDs are ignored without leaking other tenants.
  */
-export function resolveWorkspaceContext(
-  input: ResolveContextInput,
-): WorkspaceContext | null {
+export function resolveWorkspaceContext(input: ResolveContextInput): WorkspaceContext | null {
   const { organizations, campuses } = input;
   if (organizations.length === 0) {
     return null;
@@ -27,10 +21,7 @@ export function resolveWorkspaceContext(
   let ignoredInvalidSelection = false;
 
   const requestedOrg = input.requestedOrganizationId?.trim() || null;
-  let organization =
-    (requestedOrg
-      ? organizations.find((org) => org.id === requestedOrg)
-      : undefined) ?? undefined;
+  let organization = (requestedOrg ? organizations.find((org) => org.id === requestedOrg) : undefined) ?? undefined;
 
   if (requestedOrg && !organization) {
     ignoredInvalidSelection = true;
@@ -38,16 +29,10 @@ export function resolveWorkspaceContext(
 
   organization = organization ?? organizations[0];
 
-  const orgCampuses = campuses.filter(
-    (campus) =>
-      campus.organizationId === organization.id && campus.status === "active",
-  );
+  const orgCampuses = campuses.filter((campus) => campus.organizationId === organization.id && campus.status === "active");
 
   const requestedCampus = input.requestedCampusId?.trim() || null;
-  let campus =
-    (requestedCampus
-      ? orgCampuses.find((row) => row.id === requestedCampus)
-      : undefined) ?? undefined;
+  let campus = (requestedCampus ? orgCampuses.find((row) => row.id === requestedCampus) : undefined) ?? undefined;
 
   if (requestedCampus && !campus) {
     // Also ignore campuses that exist but belong to another visible org —

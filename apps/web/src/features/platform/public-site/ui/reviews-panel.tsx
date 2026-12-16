@@ -3,10 +3,7 @@
 import { useMemo, useState } from "react";
 import { useFormState } from "react-dom";
 
-import {
-  moderateReviewAction,
-  type PublicSiteActionState,
-} from "@/features/platform/public-site/actions";
+import { moderateReviewAction, type PublicSiteActionState } from "@/features/platform/public-site/actions";
 import type { ReviewAdminRow } from "@/features/platform/public-site/types";
 
 const initial: PublicSiteActionState = { error: null, success: null };
@@ -21,8 +18,7 @@ export function ReviewsPanel({ reviews }: { reviews: ReviewAdminRow[] }) {
         !query.trim() ||
         row.schoolName.toLowerCase().includes(query.trim().toLowerCase()) ||
         row.body.toLowerCase().includes(query.trim().toLowerCase());
-      const matchesStatus =
-        statusFilter === "all" || row.moderationStatus === statusFilter;
+      const matchesStatus = statusFilter === "all" || row.moderationStatus === statusFilter;
       return matchesQuery && matchesStatus;
     });
   }, [reviews, query, statusFilter]);
@@ -37,11 +33,7 @@ export function ReviewsPanel({ reviews }: { reviews: ReviewAdminRow[] }) {
           placeholder="Search school or review"
           className="rounded-md border border-line px-3 py-2 text-sm"
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-line px-3 py-2 text-sm"
-        >
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-md border border-line px-3 py-2 text-sm">
           <option value="all">All statuses</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
@@ -80,16 +72,13 @@ function ReviewRow({ row }: { row: ReviewAdminRow }) {
       <td className="px-3 py-2 align-top">
         <p className="font-medium text-ink">{row.schoolName}</p>
         <p className="text-xs text-muted">
-          {row.reviewerDisplayName ?? "Anonymous"} ·{" "}
-          {new Date(row.submittedAt).toLocaleString()}
+          {row.reviewerDisplayName ?? "Anonymous"} · {new Date(row.submittedAt).toLocaleString()}
         </p>
       </td>
       <td className="max-w-md px-3 py-2 align-top text-muted">{row.body}</td>
       <td className="px-3 py-2 align-top">{row.rating}/5</td>
       <td className="px-3 py-2 align-top capitalize">{row.moderationStatus}</td>
-      <td className="px-3 py-2 align-top">
-        {row.isPubliclyVisible ? "Published" : "Hidden"}
-      </td>
+      <td className="px-3 py-2 align-top">{row.isPubliclyVisible ? "Published" : "Hidden"}</td>
       <td className="px-3 py-2 align-top">
         <span className="sr-only">{state.success ?? state.error}</span>
         <div className="flex flex-col gap-2">
@@ -111,11 +100,7 @@ function ReviewRow({ row }: { row: ReviewAdminRow }) {
           <form action={action}>
             <input type="hidden" name="review_id" value={row.id} />
             <input type="hidden" name="moderation_status" value="approved" />
-            <input
-              type="hidden"
-              name="is_publicly_visible"
-              value={row.isPubliclyVisible ? "false" : "true"}
-            />
+            <input type="hidden" name="is_publicly_visible" value={row.isPubliclyVisible ? "false" : "true"} />
             <button type="submit" className="text-xs text-ink underline">
               {row.isPubliclyVisible ? "Hide public" : "Publish"}
             </button>

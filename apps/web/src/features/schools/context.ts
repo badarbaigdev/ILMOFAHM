@@ -2,18 +2,9 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import {
-  isInstitutionType,
-  type InstitutionType,
-} from "@/features/institution/mode";
-import {
-  getActiveSchoolSupportSession,
-  type SchoolSupportSessionRow,
-} from "@/features/platform/schools/support";
-import {
-  isSchoolManagerRole,
-  type SchoolRole,
-} from "@/features/schools/authorization";
+import { isInstitutionType, type InstitutionType } from "@/features/institution/mode";
+import { getActiveSchoolSupportSession, type SchoolSupportSessionRow } from "@/features/platform/schools/support";
+import { isSchoolManagerRole, type SchoolRole } from "@/features/schools/authorization";
 
 export type SchoolRecord = {
   id: string;
@@ -69,14 +60,10 @@ type MembershipJoinRow = {
 
 function mapSchool(row: Record<string, unknown>): SchoolRecord {
   const institutionTypeRaw = String(row.institution_type ?? "school");
-  const institutionType = isInstitutionType(institutionTypeRaw)
-    ? institutionTypeRaw
-    : "school";
+  const institutionType = isInstitutionType(institutionTypeRaw) ? institutionTypeRaw : "school";
 
   const workingDaysRaw = row.working_days;
-  const workingDays = Array.isArray(workingDaysRaw)
-    ? workingDaysRaw.map((d) => Number(d)).filter((d) => d >= 1 && d <= 7)
-    : [1, 2, 3, 4, 5];
+  const workingDays = Array.isArray(workingDaysRaw) ? workingDaysRaw.map((d) => Number(d)).filter((d) => d >= 1 && d <= 7) : [1, 2, 3, 4, 5];
 
   return {
     id: String(row.id),
@@ -93,15 +80,11 @@ function mapSchool(row: Record<string, unknown>): SchoolRecord {
     defaultLocale: String(row.default_locale ?? "en"),
     timezone: String(row.timezone ?? "Asia/Karachi"),
     websiteUrl: row.website_url == null ? null : String(row.website_url),
-    brandDisplayName:
-      row.brand_display_name == null ? null : String(row.brand_display_name),
-    brandPrimaryColor:
-      row.brand_primary_color == null ? null : String(row.brand_primary_color),
-    brandLogoUrl:
-      row.brand_logo_url == null ? null : String(row.brand_logo_url),
+    brandDisplayName: row.brand_display_name == null ? null : String(row.brand_display_name),
+    brandPrimaryColor: row.brand_primary_color == null ? null : String(row.brand_primary_color),
+    brandLogoUrl: row.brand_logo_url == null ? null : String(row.brand_logo_url),
     workingDays,
-    setupCompletedAt:
-      row.setup_completed_at == null ? null : String(row.setup_completed_at),
+    setupCompletedAt: row.setup_completed_at == null ? null : String(row.setup_completed_at),
   };
 }
 
@@ -167,10 +150,7 @@ export async function loadSchoolContext(
   });
 
   const slug = requestedSchoolSlug?.trim().toLowerCase() ?? "";
-  let selected =
-    slug.length > 0
-      ? memberships.find((m) => m.school.slug?.toLowerCase() === slug)
-      : undefined;
+  let selected = slug.length > 0 ? memberships.find((m) => m.school.slug?.toLowerCase() === slug) : undefined;
 
   if (slug.length > 0 && !selected) {
     // Host asserts a tenant the user is not a member of — deny active context
@@ -197,11 +177,7 @@ export async function loadSchoolContext(
   let schoolId = selected?.schoolId ?? "";
 
   if (!selected && requestedId) {
-    supportSession = await getActiveSchoolSupportSession(
-      supabase,
-      requestedId,
-      userId,
-    );
+    supportSession = await getActiveSchoolSupportSession(supabase, requestedId, userId);
     if (supportSession) {
       const { data: schoolRow, error: schoolError } = await supabase
         .from("schools")
@@ -218,11 +194,7 @@ export async function loadSchoolContext(
       role = "admin";
     }
   } else if (selected) {
-    supportSession = await getActiveSchoolSupportSession(
-      supabase,
-      selected.schoolId,
-      userId,
-    );
+    supportSession = await getActiveSchoolSupportSession(supabase, selected.schoolId, userId);
   }
 
   if (!school || !schoolId) {
@@ -231,9 +203,7 @@ export async function loadSchoolContext(
 
   const { data: campusRows, error: campusError } = await supabase
     .from("school_campuses")
-    .select(
-      "id, school_id, name, code, phone, email, address_line1, city, status, is_default",
-    )
+    .select("id, school_id, name, code, phone, email, address_line1, city, status, is_default")
     .eq("school_id", schoolId)
     .order("created_at", { ascending: true });
 
@@ -241,12 +211,9 @@ export async function loadSchoolContext(
     throw new Error("Could not load school campuses.");
   }
 
-  const campuses = (campusRows ?? []).map((row) =>
-    mapCampus(row as Record<string, unknown>),
-  );
+  const campuses = (campusRows ?? []).map((row) => mapCampus(row as Record<string, unknown>));
   const canManage = isSchoolManagerRole(role) || supportSession !== null;
-  const needsSetup =
-    school.status === "pending_setup" || school.setupCompletedAt == null;
+  const needsSetup = school.status === "pending_setup" || school.setupCompletedAt == null;
 
   return {
     memberships,
@@ -269,10 +236,7 @@ export type SchoolHolidayRecord = {
   holidayDate: string;
 };
 
-export async function listSchoolHolidays(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolHolidayRecord[]> {
+export async function listSchoolHolidays(supabase: SupabaseClient, schoolId: string): Promise<SchoolHolidayRecord[]> {
   const { data, error } = await supabase
     .from("school_holidays")
     .select("id, school_id, name, holiday_date")

@@ -14,10 +14,7 @@ export type ConsoleNavGroup = {
   defaultOpen?: boolean;
 };
 
-export function isConsoleNavActive(
-  pathname: string,
-  item: ConsoleNavItem,
-): boolean {
+export function isConsoleNavActive(pathname: string, item: ConsoleNavItem): boolean {
   if (item.exact) {
     return pathname === item.href;
   }

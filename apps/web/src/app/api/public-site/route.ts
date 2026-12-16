@@ -16,9 +16,6 @@ export async function GET() {
       },
     });
   } catch {
-    return NextResponse.json(
-      { error: "Could not load public site content." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Could not load public site content." }, { status: 500 });
   }
 }

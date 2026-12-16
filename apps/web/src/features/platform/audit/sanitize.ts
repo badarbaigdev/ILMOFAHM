@@ -15,9 +15,7 @@ function redactEmail(value: string): string {
  * Strip secret-like keys and redact emails before audit persistence.
  * Mirrors public.sanitize_audit_metadata in SQL.
  */
-export function sanitizeAuditMetadata(
-  metadata: Record<string, unknown> | null | undefined,
-): Record<string, unknown> {
+export function sanitizeAuditMetadata(metadata: Record<string, unknown> | null | undefined): Record<string, unknown> {
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
     return {};
   }

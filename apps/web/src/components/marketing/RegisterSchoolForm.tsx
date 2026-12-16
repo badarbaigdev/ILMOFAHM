@@ -30,44 +30,21 @@ export function RegisterSchoolForm({
 }) {
   const lockedEmail = lockedApplicantEmail?.trim().toLowerCase() || null;
   const formId = useId();
-  const [state, formAction, pending] = useActionState(
-    submitSchoolApplicationAction,
-    initialSubmitSchoolApplicationState,
-  );
+  const [state, formAction, pending] = useActionState(submitSchoolApplicationAction, initialSubmitSchoolApplicationState);
 
   const errors = state.fieldErrors ?? {};
   const successDialog = useMarketingSuccessDialog(state);
 
   return (
     <>
-      <form
-        noValidate
-        action={formAction}
-        className={[
-          "relative w-full space-y-5",
-          panel ? "" : "mx-auto max-w-xl",
-        ].join(" ")}
-      >
+      <form noValidate action={formAction} className={["relative w-full space-y-5", panel ? "" : "mx-auto max-w-xl"].join(" ")}>
         {/* Honeypot — visually and accessibly hidden; bots that fill it are rejected. */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor={`${formId}-website`}>Company website</label>
-          <input
-            id={`${formId}-website`}
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            defaultValue=""
-          />
+          <input id={`${formId}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
         </div>
 
-        {state.error ? (
-          <FormSubmitErrorAlert
-            error={state.error}
-            errorCode={state.errorCode}
-            errorHint={state.errorHint}
-          />
-        ) : null}
+        {state.error ? <FormSubmitErrorAlert error={state.error} errorCode={state.errorCode} errorHint={state.errorHint} /> : null}
 
         <div className={panel ? marketingFormGridClass : "contents"}>
           <div>
@@ -81,9 +58,7 @@ export function RegisterSchoolForm({
               required
               disabled={pending}
               aria-invalid={Boolean(errors.schoolName)}
-              aria-describedby={
-                errors.schoolName ? `${formId}-school-error` : undefined
-              }
+              aria-describedby={errors.schoolName ? `${formId}-school-error` : undefined}
             />
             {errors.schoolName ? (
               <p id={`${formId}-school-error`} className={fieldErrorClass}>
@@ -105,9 +80,7 @@ export function RegisterSchoolForm({
               disabled={pending}
               defaultValue={defaultApplicantName}
               aria-invalid={Boolean(errors.applicantName)}
-              aria-describedby={
-                errors.applicantName ? `${formId}-applicant-error` : undefined
-              }
+              aria-describedby={errors.applicantName ? `${formId}-applicant-error` : undefined}
             />
             {errors.applicantName ? (
               <p id={`${formId}-applicant-error`} className={fieldErrorClass}>
@@ -131,9 +104,7 @@ export function RegisterSchoolForm({
               readOnly={Boolean(lockedEmail)}
               defaultValue={lockedEmail ?? undefined}
               aria-invalid={Boolean(errors.applicantEmail)}
-              aria-describedby={
-                errors.applicantEmail ? `${formId}-email-error` : undefined
-              }
+              aria-describedby={errors.applicantEmail ? `${formId}-email-error` : undefined}
             />
             {errors.applicantEmail ? (
               <p id={`${formId}-email-error`} className={fieldErrorClass}>
@@ -154,9 +125,7 @@ export function RegisterSchoolForm({
               className={fieldInputClass}
               disabled={pending}
               aria-invalid={Boolean(errors.phone)}
-              aria-describedby={
-                errors.phone ? `${formId}-phone-error` : undefined
-              }
+              aria-describedby={errors.phone ? `${formId}-phone-error` : undefined}
             />
             {errors.phone ? (
               <p id={`${formId}-phone-error`} className={fieldErrorClass}>
@@ -177,9 +146,7 @@ export function RegisterSchoolForm({
               required
               disabled={pending}
               aria-invalid={Boolean(errors.city)}
-              aria-describedby={
-                errors.city ? `${formId}-city-error` : undefined
-              }
+              aria-describedby={errors.city ? `${formId}-city-error` : undefined}
             />
             {errors.city ? (
               <p id={`${formId}-city-error`} className={fieldErrorClass}>
@@ -200,9 +167,7 @@ export function RegisterSchoolForm({
               defaultValue=""
               disabled={pending}
               aria-invalid={Boolean(errors.institutionType)}
-              aria-describedby={
-                errors.institutionType ? `${formId}-type-error` : undefined
-              }
+              aria-describedby={errors.institutionType ? `${formId}-type-error` : undefined}
             >
               <option value="">Select type</option>
               <option value="school">School</option>
@@ -214,17 +179,14 @@ export function RegisterSchoolForm({
                 {errors.institutionType}
               </p>
             ) : (
-              <p className={fieldHintClass}>
-                Helps platform operators tailor onboarding after approval.
-              </p>
+              <p className={fieldHintClass}>Helps platform operators tailor onboarding after approval.</p>
             )}
           </div>
         </div>
 
         <div>
           <label className={fieldLabelClass} htmlFor={`${formId}-message`}>
-            Additional details{" "}
-            <span className="font-normal text-muted">(optional)</span>
+            Additional details <span className="font-normal text-muted">(optional)</span>
           </label>
           <textarea
             id={`${formId}-message`}
@@ -232,9 +194,7 @@ export function RegisterSchoolForm({
             className={fieldTextareaClass}
             disabled={pending}
             aria-invalid={Boolean(errors.message)}
-            aria-describedby={
-              errors.message ? `${formId}-message-error` : undefined
-            }
+            aria-describedby={errors.message ? `${formId}-message-error` : undefined}
           />
           {errors.message ? (
             <p id={`${formId}-message-error`} className={fieldErrorClass}>
@@ -243,23 +203,13 @@ export function RegisterSchoolForm({
           ) : null}
         </div>
 
-        <p className="text-xs leading-relaxed text-muted">
-          {formHelpers.register}
-        </p>
+        <p className="text-xs leading-relaxed text-muted">{formHelpers.register}</p>
 
-        <button
-          type="submit"
-          className={marketingFormSubmitClass}
-          disabled={pending}
-        >
+        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
           {pending ? "Submitting…" : "Submit application"}
         </button>
       </form>
-      <MarketingSuccessDialog
-        open={successDialog.open}
-        onClose={successDialog.close}
-        details={successDialog.details}
-      />
+      <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>
   );
 }

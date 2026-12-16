@@ -22,10 +22,7 @@ export type SchoolPendingInviteRow = {
   createdAt: string;
 };
 
-export async function listSchoolMembers(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolMemberRow[]> {
+export async function listSchoolMembers(supabase: SupabaseClient, schoolId: string): Promise<SchoolMemberRow[]> {
   const { data, error } = await supabase
     .from("school_memberships")
     .select("id, school_id, user_id, role, status, profiles(full_name)")
@@ -37,9 +34,7 @@ export async function listSchoolMembers(
   }
 
   return (data ?? []).map((row) => {
-    const profile = Array.isArray(row.profiles)
-      ? row.profiles[0]
-      : row.profiles;
+    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     return {
       id: String(row.id),
       schoolId: String(row.school_id),
@@ -52,10 +47,7 @@ export async function listSchoolMembers(
   });
 }
 
-export async function listPendingSchoolInvitations(
-  supabase: SupabaseClient,
-  schoolId: string,
-): Promise<SchoolPendingInviteRow[]> {
+export async function listPendingSchoolInvitations(supabase: SupabaseClient, schoolId: string): Promise<SchoolPendingInviteRow[]> {
   const { data, error } = await supabase
     .from("school_invitations")
     .select("id, school_id, email, role, status, expires_at, created_at")

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useMemo, useState } from "react";
 
-import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import { AppDialog, DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAcademicActionState,
@@ -34,8 +35,7 @@ const initialState: SchoolAcademicActionState = {
   success: null,
 };
 
-export type AcademicPanelSection =
-  "overview" | "grades" | "years" | "subjects" | "links";
+export type AcademicPanelSection = "overview" | "grades" | "years" | "subjects" | "links";
 
 type AcademicPanelProps = {
   schoolId: string;
@@ -54,19 +54,12 @@ type AcademicPanelProps = {
 };
 
 function CreateYearForm({ schoolId }: { schoolId: string }) {
-  const [state, formAction, pending] = useActionState(
-    createSchoolAcademicYearAction,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(createSchoolAcademicYearAction, initialState);
   const dialog = useActionDialog(state);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={dialog.openDialog}
-        className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-      >
+      <button type="button" onClick={dialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
         + Add academic year
       </button>
       <FormDialog
@@ -82,28 +75,10 @@ function CreateYearForm({ schoolId }: { schoolId: string }) {
         error={state.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField
-          id="new-school-year-name"
-          name="name"
-          label="Name"
-          required
-          placeholder="2026-27"
-        />
+        <DialogField id="new-school-year-name" name="name" label="Name" required placeholder="2026-27" />
         <div className="grid grid-cols-2 gap-3">
-          <DialogField
-            id="new-school-year-starts"
-            name="starts_on"
-            label="Starts"
-            type="date"
-            required
-          />
-          <DialogField
-            id="new-school-year-ends"
-            name="ends_on"
-            label="Ends"
-            type="date"
-            required
-          />
+          <DialogField id="new-school-year-starts" name="starts_on" label="Starts" type="date" required />
+          <DialogField id="new-school-year-ends" name="ends_on" label="Ends" type="date" required />
         </div>
         <DialogSelect
           id="new-school-year-status"
@@ -118,11 +93,7 @@ function CreateYearForm({ schoolId }: { schoolId: string }) {
           ]}
         />
         <label className="flex items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            name="make_current"
-            className="rounded border-line"
-          />
+          <input type="checkbox" name="make_current" className="rounded border-line" />
           Set as current year
         </label>
       </FormDialog>
@@ -141,14 +112,8 @@ function YearCard({
   schoolId: string;
   canManage: boolean;
 }) {
-  const [updateState, updateAction, updatePending] = useActionState(
-    updateSchoolAcademicYearAction,
-    initialState,
-  );
-  const [termState, termAction, termPending] = useActionState(
-    createSchoolAcademicTermAction,
-    initialState,
-  );
+  const [updateState, updateAction, updatePending] = useActionState(updateSchoolAcademicYearAction, initialState);
+  const [termState, termAction, termPending] = useActionState(createSchoolAcademicTermAction, initialState);
   const editDialog = useActionDialog(updateState);
   const termDialog = useActionDialog(termState);
 
@@ -157,13 +122,9 @@ function YearCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-semibold tracking-tight text-ink">
-              {year.name}
-            </h3>
+            <h3 className="text-lg font-semibold tracking-tight text-ink">{year.name}</h3>
             {year.isCurrent ? (
-              <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-teal uppercase">
-                Current
-              </span>
+              <span className="rounded-full bg-teal/10 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-teal uppercase">Current</span>
             ) : null}
             <StatusBadge status={year.status} />
           </div>
@@ -172,11 +133,7 @@ function YearCard({
           </p>
         </div>
         {canManage ? (
-          <button
-            type="button"
-            onClick={editDialog.openDialog}
-            className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink"
-          >
+          <button type="button" onClick={editDialog.openDialog} className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink">
             Edit year
           </button>
         ) : null}
@@ -197,30 +154,10 @@ function YearCard({
         >
           <input type="hidden" name="academic_year_id" value={year.id} />
           <input type="hidden" name="school_id" value={schoolId} />
-          <DialogField
-            id={`school-year-name-${year.id}`}
-            name="name"
-            label="Name"
-            required
-            defaultValue={year.name}
-          />
+          <DialogField id={`school-year-name-${year.id}`} name="name" label="Name" required defaultValue={year.name} />
           <div className="grid grid-cols-2 gap-3">
-            <DialogField
-              id={`school-year-starts-${year.id}`}
-              name="starts_on"
-              label="Starts"
-              type="date"
-              required
-              defaultValue={year.startsOn}
-            />
-            <DialogField
-              id={`school-year-ends-${year.id}`}
-              name="ends_on"
-              label="Ends"
-              type="date"
-              required
-              defaultValue={year.endsOn}
-            />
+            <DialogField id={`school-year-starts-${year.id}`} name="starts_on" label="Starts" type="date" required defaultValue={year.startsOn} />
+            <DialogField id={`school-year-ends-${year.id}`} name="ends_on" label="Ends" type="date" required defaultValue={year.endsOn} />
           </div>
           <DialogSelect
             id={`school-year-status-${year.id}`}
@@ -235,12 +172,7 @@ function YearCard({
             ]}
           />
           <label className="flex items-center gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              name="make_current"
-              defaultChecked={year.isCurrent}
-              className="rounded border-line"
-            />
+            <input type="checkbox" name="make_current" defaultChecked={year.isCurrent} className="rounded border-line" />
             Current year
           </label>
         </FormDialog>
@@ -248,24 +180,16 @@ function YearCard({
 
       <div className="mt-5 border-t border-line/70 pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Terms ({terms.length})
-          </h4>
+          <h4 className="text-xs font-semibold tracking-wide text-muted uppercase">Terms ({terms.length})</h4>
           {canManage ? (
-            <button
-              type="button"
-              onClick={termDialog.openDialog}
-              className="text-sm font-medium text-teal underline-offset-2 hover:underline"
-            >
+            <button type="button" onClick={termDialog.openDialog} className="text-sm font-medium text-teal underline-offset-2 hover:underline">
               + Add term
             </button>
           ) : null}
         </div>
 
         {terms.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">
-            No terms yet. Add Term 1 / Term 2 to plan the year.
-          </p>
+          <p className="mt-3 text-sm text-muted">No terms yet. Add Term 1 / Term 2 to plan the year.</p>
         ) : (
           <ul className="mt-3 space-y-2">
             {terms.map((term) => (
@@ -300,28 +224,10 @@ function YearCard({
           >
             <input type="hidden" name="academic_year_id" value={year.id} />
             <input type="hidden" name="school_id" value={schoolId} />
-            <DialogField
-              id={`school-term-name-${year.id}`}
-              name="name"
-              label="Term name"
-              required
-              placeholder="Term 1"
-            />
+            <DialogField id={`school-term-name-${year.id}`} name="name" label="Term name" required placeholder="Term 1" />
             <div className="grid grid-cols-2 gap-3">
-              <DialogField
-                id={`school-term-starts-${year.id}`}
-                name="starts_on"
-                label="Starts"
-                type="date"
-                required
-              />
-              <DialogField
-                id={`school-term-ends-${year.id}`}
-                name="ends_on"
-                label="Ends"
-                type="date"
-                required
-              />
+              <DialogField id={`school-term-starts-${year.id}`} name="starts_on" label="Starts" type="date" required />
+              <DialogField id={`school-term-ends-${year.id}`} name="ends_on" label="Ends" type="date" required />
             </div>
             <DialogField
               id={`school-term-sort-${year.id}`}
@@ -371,9 +277,7 @@ function OverviewSection({
     {
       label: "Current year",
       value: currentYear?.name ?? "—",
-      hint: currentYear
-        ? `${currentYear.startsOn} → ${currentYear.endsOn}`
-        : "Add an academic year",
+      hint: currentYear ? `${currentYear.startsOn} → ${currentYear.endsOn}` : "Add an academic year",
       href: `/school/academic?${q}&section=years`,
     },
     {
@@ -390,9 +294,7 @@ function OverviewSection({
     },
     {
       label: "Subjects",
-      value: supportsSchoolStructure
-        ? subjects.filter((s) => s.status === "active").length
-        : "—",
+      value: supportsSchoolStructure ? subjects.filter((s) => s.status === "active").length : "—",
       hint: `${terms.length} terms across years`,
       href: `/school/academic?${q}&section=subjects`,
     },
@@ -400,15 +302,10 @@ function OverviewSection({
 
   return (
     <section aria-labelledby="academic-overview-heading">
-      <h2
-        id="academic-overview-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+      <h2 id="academic-overview-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
         Overview
       </h2>
-      <p className="mt-1 text-sm text-muted">
-        Structure at a glance — jump into grades, years, or subjects to edit.
-      </p>
+      <p className="mt-1 text-sm text-muted">Structure at a glance — jump into grades, years, or subjects to edit.</p>
 
       {(canManageAcademic || canManageStructure) &&
       supportsSchoolStructure &&
@@ -418,29 +315,17 @@ function OverviewSection({
         <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
           <p className="text-sm font-medium text-ink">No classes yet</p>
           <p className="mt-1 text-sm text-muted">
-            Enrolments need an academic year plus grades and sections. Use the
-            Grades tab to add or remove classes, or ask an admin to run the
-            Lahore standard setup — no students until you enrol them.
+            Add a school year, then grades and sections under the Grades tab. Students can be placed in a class once that structure exists.
           </p>
-          {canManageAcademic ? (
-            <SchoolAcademicStarterButton schoolId={schoolId} />
-          ) : null}
+          {canManageAcademic ? <SchoolAcademicStarterButton schoolId={schoolId} /> : null}
         </div>
       ) : null}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
-          <Link
-            key={card.label}
-            href={card.href}
-            className="card-interactive rounded-2xl border border-line bg-paper-elevated p-4 no-underline"
-          >
-            <p className="text-xs font-medium tracking-wide text-muted uppercase">
-              {card.label}
-            </p>
-            <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-              {card.value}
-            </p>
+          <Link key={card.label} href={card.href} className="card-interactive rounded-2xl border border-line bg-paper-elevated p-4 no-underline">
+            <p className="text-xs font-medium tracking-wide text-muted uppercase">{card.label}</p>
+            <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">{card.value}</p>
             <p className="mt-2 text-xs text-muted">{card.hint}</p>
           </Link>
         ))}
@@ -464,47 +349,75 @@ function GradesSection({
   canManage: boolean;
   showBulkSetup?: boolean;
 }) {
-  const [gradeState, gradeAction, gradePending] = useActionState(
-    createSchoolGradeAction,
-    initialState,
-  );
-  const [sectionState, sectionAction, sectionPending] = useActionState(
-    createSchoolSectionAction,
-    initialState,
-  );
-  const [archiveState, archiveAction, archivePending] = useActionState(
-    archiveSchoolGradeAction,
-    initialState,
-  );
-  const [editGradeState, editGradeAction, editGradePending] = useActionState(
-    updateSchoolGradeAction,
-    initialState,
-  );
-  const [editSectionState, editSectionAction, editSectionPending] =
-    useActionState(updateSchoolSectionAction, initialState);
-  const [archiveSectionState, archiveSectionAction, archiveSectionPending] =
-    useActionState(archiveSchoolSectionAction, initialState);
+  const [gradeState, gradeAction, gradePending] = useActionState(createSchoolGradeAction, initialState);
+  const [sectionState, sectionAction, sectionPending] = useActionState(createSchoolSectionAction, initialState);
+  const [archiveState, archiveAction, archivePending] = useActionState(archiveSchoolGradeAction, initialState);
+  const [editGradeState, editGradeAction, editGradePending] = useActionState(updateSchoolGradeAction, initialState);
+  const [editSectionState, editSectionAction, editSectionPending] = useActionState(updateSchoolSectionAction, initialState);
+  const [archiveSectionState, archiveSectionAction, archiveSectionPending] = useActionState(archiveSchoolSectionAction, initialState);
   const gradeDialog = useActionDialog(gradeState);
-  const sectionDialog = useActionDialog(sectionState);
   const archiveDialog = useActionDialog(archiveState);
   const editGradeDialog = useActionDialog(editGradeState);
   const editSectionDialog = useActionDialog(editSectionState);
   const archiveSectionDialog = useActionDialog(archiveSectionState);
-  const [archiveTarget, setArchiveTarget] = useState<SchoolGradeRow | null>(
-    null,
-  );
-  const [editGradeTarget, setEditGradeTarget] = useState<SchoolGradeRow | null>(
-    null,
-  );
-  const [editSectionTarget, setEditSectionTarget] =
-    useState<SchoolSectionRow | null>(null);
-  const [archiveSectionTarget, setArchiveSectionTarget] =
-    useState<SchoolSectionRow | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<SchoolGradeRow | null>(null);
+  const [editGradeTarget, setEditGradeTarget] = useState<SchoolGradeRow | null>(null);
+  const [editSectionTarget, setEditSectionTarget] = useState<SchoolSectionRow | null>(null);
+  const [archiveSectionTarget, setArchiveSectionTarget] = useState<SchoolSectionRow | null>(null);
+  const router = useRouter();
+  const [sectionFormKey, setSectionFormKey] = useState(0);
+  const [sectionGradeDefault, setSectionGradeDefault] = useState("");
+  const [sectionSuccessOpen, setSectionSuccessOpen] = useState(false);
+  const [sectionCreatedBanner, setSectionCreatedBanner] = useState<SchoolAcademicActionState["sectionCreated"]>(null);
+  const [dismissedSectionCreatedKey, setDismissedSectionCreatedKey] = useState<string | null>(null);
 
-  const sortedGrades = useMemo(
-    () => [...grades].sort((a, b) => a.sortOrder - b.sortOrder),
-    [grades],
-  );
+  const sectionCreatedKey = sectionState.sectionCreated ? `${sectionState.sectionCreated.gradeId}:${sectionState.sectionCreated.sectionName}` : null;
+
+  const sectionDialogFeedback = useMemo(() => {
+    if (sectionState.sectionCreated && sectionCreatedKey && sectionCreatedKey !== dismissedSectionCreatedKey) {
+      const { gradeName, sectionName } = sectionState.sectionCreated;
+      return {
+        success: null as string | null,
+        confirmation: {
+          title: "Section created",
+          detail: `Section ${sectionName} was added under ${gradeName}.`,
+        },
+      };
+    }
+    return {
+      success: sectionState.success,
+      confirmation: null as { title: string; detail: string } | null,
+    };
+  }, [dismissedSectionCreatedKey, sectionCreatedKey, sectionState.sectionCreated, sectionState.success]);
+
+  const sectionDialog = useActionDialog(sectionDialogFeedback);
+
+  useEffect(() => {
+    if (!sectionState.sectionCreated || !sectionCreatedKey) return;
+    if (sectionCreatedKey === dismissedSectionCreatedKey) return;
+    setSectionCreatedBanner(sectionState.sectionCreated);
+    setSectionSuccessOpen(true);
+  }, [dismissedSectionCreatedKey, sectionCreatedKey, sectionState.sectionCreated]);
+
+  function dismissSectionCreatedFlow() {
+    if (sectionCreatedKey) {
+      setDismissedSectionCreatedKey(sectionCreatedKey);
+    }
+    setSectionSuccessOpen(false);
+    router.refresh();
+  }
+
+  function openAddSectionDialog(gradeId = "") {
+    if (sectionCreatedKey) {
+      setDismissedSectionCreatedKey(sectionCreatedKey);
+    }
+    setSectionSuccessOpen(false);
+    setSectionGradeDefault(gradeId);
+    setSectionFormKey((key) => key + 1);
+    sectionDialog.openDialog();
+  }
+
+  const sortedGrades = useMemo(() => [...grades].sort((a, b) => a.sortOrder - b.sortOrder), [grades]);
 
   const [openIds, setOpenIds] = useState<Set<string>>(() => {
     const firstActive = sortedGrades.find((g) => g.status === "active");
@@ -552,28 +465,19 @@ function GradesSection({
     <section aria-labelledby="school-structure-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2
-            id="school-structure-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+          <h2 id="school-structure-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Grades and sections
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Expand a grade to review capacity and current enrolment.
-          </p>
+          <p className="mt-1 text-sm text-muted">Expand a grade to review capacity and current enrolment.</p>
         </div>
         {canManage ? (
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={gradeDialog.openDialog}
-              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-            >
+            <button type="button" onClick={gradeDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
               + Add grade
             </button>
             <button
               type="button"
-              onClick={sectionDialog.openDialog}
+              onClick={() => openAddSectionDialog()}
               className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink"
             >
               + Add section
@@ -584,30 +488,19 @@ function GradesSection({
 
       {sortedGrades.length === 0 ? (
         <div className="mt-6 space-y-3">
-          <p className="text-sm text-muted">
-            No grades yet. Add your own scheme or use quick setup for Playgroup
-            through Class 10 (Section A each).
-          </p>
-          {showBulkSetup ? (
-            <SchoolAcademicStarterButton schoolId={schoolId} compact />
-          ) : null}
+          <p className="text-sm text-muted">No grades yet. Add your own scheme or use quick setup for Playgroup through Class 10 (Section A each).</p>
+          {showBulkSetup ? <SchoolAcademicStarterButton schoolId={schoolId} compact /> : null}
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
           {sortedGrades.map((grade) => {
             const gradeSections = sectionsByGrade.get(grade.id) ?? [];
             const enrolled = enrolledByGrade.get(grade.id) ?? 0;
-            const capacityTotal = gradeSections.reduce(
-              (sum, s) => sum + (s.capacity ?? 0),
-              0,
-            );
+            const capacityTotal = gradeSections.reduce((sum, s) => sum + (s.capacity ?? 0), 0);
             const open = openIds.has(grade.id);
 
             return (
-              <li
-                key={grade.id}
-                className="overflow-hidden rounded-2xl border border-line bg-paper-elevated"
-              >
+              <li key={grade.id} className="overflow-hidden rounded-2xl border border-line bg-paper-elevated">
                 <button
                   type="button"
                   onClick={() => toggleGrade(grade.id)}
@@ -616,14 +509,8 @@ function GradesSection({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-ink">
-                        {grade.name}
-                      </span>
-                      {grade.code ? (
-                        <span className="text-sm text-muted">
-                          ({grade.code})
-                        </span>
-                      ) : null}
+                      <span className="font-semibold text-ink">{grade.name}</span>
+                      {grade.code ? <span className="text-sm text-muted">({grade.code})</span> : null}
                       <StatusBadge status={grade.status} />
                     </div>
                     <p className="mt-1 text-xs text-muted">
@@ -654,39 +541,23 @@ function GradesSection({
                     ) : (
                       <ul className="space-y-2">
                         {gradeSections.map((section) => {
-                          const sectionEnrolled =
-                            enrolledBySection.get(section.id) ?? 0;
+                          const sectionEnrolled = enrolledBySection.get(section.id) ?? 0;
                           const fill =
                             section.capacity != null && section.capacity > 0
-                              ? Math.min(
-                                  100,
-                                  Math.round(
-                                    (sectionEnrolled / section.capacity) * 100,
-                                  ),
-                                )
+                              ? Math.min(100, Math.round((sectionEnrolled / section.capacity) * 100))
                               : null;
 
                           return (
-                            <li
-                              key={section.id}
-                              className="rounded-xl border border-line bg-paper px-3 py-3"
-                            >
+                            <li key={section.id} className="rounded-xl border border-line bg-paper px-3 py-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <p className="text-sm font-medium text-ink">
-                                    Section {section.name}
-                                  </p>
+                                  <p className="text-sm font-medium text-ink">Section {section.name}</p>
                                   <p className="mt-0.5 text-xs text-muted">
                                     {sectionEnrolled}
-                                    {section.capacity != null
-                                      ? ` / ${section.capacity}`
-                                      : ""}{" "}
-                                    enrolled
+                                    {section.capacity != null ? ` / ${section.capacity}` : ""} enrolled
                                     {section.status !== "active" ? (
                                       <>
-                                        <span className="mx-1.5 text-line">
-                                          ·
-                                        </span>
+                                        <span className="mx-1.5 text-line">·</span>
                                         <StatusBadge status={section.status} />
                                       </>
                                     ) : null}
@@ -726,10 +597,7 @@ function GradesSection({
                                   aria-valuemax={100}
                                   aria-label={`${section.name} capacity`}
                                 >
-                                  <div
-                                    className="h-full rounded-full bg-teal"
-                                    style={{ width: `${fill}%` }}
-                                  />
+                                  <div className="h-full rounded-full bg-teal" style={{ width: `${fill}%` }} />
                                 </div>
                               ) : null}
                             </li>
@@ -784,22 +652,12 @@ function GradesSection({
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <DialogField id="school-grade-name" name="name" label="Name" required />
-        <DialogField
-          id="school-grade-code"
-          name="code"
-          label="Code (optional)"
-        />
-        <DialogField
-          id="school-grade-sort"
-          name="sort_order"
-          label="Sort order"
-          type="number"
-          required
-          defaultValue={String(grades.length + 1)}
-        />
+        <DialogField id="school-grade-code" name="code" label="Code (optional)" />
+        <DialogField id="school-grade-sort" name="sort_order" label="Sort order" type="number" required defaultValue={String(grades.length + 1)} />
       </FormDialog>
 
       <FormDialog
+        key={sectionFormKey}
         open={sectionDialog.open}
         onClose={sectionDialog.closeDialog}
         title="Add section"
@@ -817,25 +675,54 @@ function GradesSection({
           name="grade_id"
           label="Grade"
           required
+          defaultValue={sectionGradeDefault}
           disabled={grades.filter((g) => g.status === "active").length === 0}
-          options={grades
-            .filter((g) => g.status === "active")
-            .map((grade) => ({ value: grade.id, label: grade.name }))}
+          options={grades.filter((g) => g.status === "active").map((grade) => ({ value: grade.id, label: grade.name }))}
         />
-        <DialogField
-          id="school-section-name"
-          name="name"
-          label="Name"
-          required
-          placeholder="A"
-        />
-        <DialogField
-          id="school-section-capacity"
-          name="capacity"
-          label="Capacity (optional)"
-          type="number"
-        />
+        <DialogField id="school-section-name" name="name" label="Name" required placeholder="A" />
+        <DialogField id="school-section-capacity" name="capacity" label="Capacity (optional)" type="number" />
       </FormDialog>
+
+      {sectionCreatedBanner && sectionSuccessOpen ? (
+        <AppDialog
+          open={sectionSuccessOpen}
+          onClose={dismissSectionCreatedFlow}
+          title="Section created"
+          description="You can add another section for the same class or finish here."
+          size="sm"
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={dismissSectionCreatedFlow}
+                className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const gradeId = sectionCreatedBanner.gradeId;
+                  setSectionSuccessOpen(false);
+                  if (sectionCreatedKey) {
+                    setDismissedSectionCreatedKey(sectionCreatedKey);
+                  }
+                  router.refresh();
+                  openAddSectionDialog(gradeId);
+                }}
+                className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
+              >
+                Add another section
+              </button>
+            </>
+          }
+        >
+          <p className="text-sm leading-relaxed text-ink" role="status">
+            Section <span className="font-medium">{sectionCreatedBanner.sectionName}</span> was added under{" "}
+            <span className="font-medium">{sectionCreatedBanner.gradeName}</span>.
+          </p>
+        </AppDialog>
+      ) : null}
 
       <FormDialog
         open={archiveDialog.open && archiveTarget !== null}
@@ -844,11 +731,7 @@ function GradesSection({
           setArchiveTarget(null);
         }}
         title="Archive grade"
-        description={
-          archiveTarget
-            ? `Archive ${archiveTarget.name}? Sections under it stay on file but the grade is no longer active.`
-            : undefined
-        }
+        description={archiveTarget ? `Archive ${archiveTarget.name}? Sections under it stay on file but the grade is no longer active.` : undefined}
         submitLabel="Archive grade"
         formAction={archiveAction}
         busy={archivePending}
@@ -875,24 +758,9 @@ function GradesSection({
         error={editGradeState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="grade_id"
-          value={editGradeTarget?.id ?? ""}
-        />
-        <DialogField
-          id="edit-grade-name"
-          name="name"
-          label="Name"
-          required
-          defaultValue={editGradeTarget?.name ?? ""}
-        />
-        <DialogField
-          id="edit-grade-code"
-          name="code"
-          label="Code (optional)"
-          defaultValue={editGradeTarget?.code ?? ""}
-        />
+        <input type="hidden" name="grade_id" value={editGradeTarget?.id ?? ""} />
+        <DialogField id="edit-grade-name" name="name" label="Name" required defaultValue={editGradeTarget?.name ?? ""} />
+        <DialogField id="edit-grade-code" name="code" label="Code (optional)" defaultValue={editGradeTarget?.code ?? ""} />
         <DialogField
           id="edit-grade-sort"
           name="sort_order"
@@ -919,28 +787,14 @@ function GradesSection({
         error={editSectionState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="section_id"
-          value={editSectionTarget?.id ?? ""}
-        />
-        <DialogField
-          id="edit-section-name"
-          name="name"
-          label="Name"
-          required
-          defaultValue={editSectionTarget?.name ?? ""}
-        />
+        <input type="hidden" name="section_id" value={editSectionTarget?.id ?? ""} />
+        <DialogField id="edit-section-name" name="name" label="Name" required defaultValue={editSectionTarget?.name ?? ""} />
         <DialogField
           id="edit-section-capacity"
           name="capacity"
           label="Capacity (optional)"
           type="number"
-          defaultValue={
-            editSectionTarget?.capacity != null
-              ? String(editSectionTarget.capacity)
-              : ""
-          }
+          defaultValue={editSectionTarget?.capacity != null ? String(editSectionTarget.capacity) : ""}
         />
       </FormDialog>
 
@@ -963,11 +817,7 @@ function GradesSection({
         tone="danger"
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <input
-          type="hidden"
-          name="section_id"
-          value={archiveSectionTarget?.id ?? ""}
-        />
+        <input type="hidden" name="section_id" value={archiveSectionTarget?.id ?? ""} />
       </FormDialog>
     </section>
   );
@@ -995,15 +845,10 @@ function YearsSection({
     <section aria-labelledby="school-academic-years-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2
-            id="school-academic-years-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+          <h2 id="school-academic-years-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Academic years
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Mark the current year clearly, then add terms for the calendar.
-          </p>
+          <p className="mt-1 text-sm text-muted">Mark the current year clearly, then add terms for the calendar.</p>
         </div>
         {canManage ? <CreateYearForm schoolId={schoolId} /> : null}
       </div>
@@ -1014,12 +859,7 @@ function YearsSection({
         <ul className="mt-5 space-y-4">
           {years.map((year) => (
             <li key={year.id}>
-              <YearCard
-                year={year}
-                terms={termsByYear.get(year.id) ?? []}
-                schoolId={schoolId}
-                canManage={canManage}
-              />
+              <YearCard year={year} terms={termsByYear.get(year.id) ?? []} schoolId={schoolId} canManage={canManage} />
             </li>
           ))}
         </ul>
@@ -1039,10 +879,7 @@ function SubjectsSection({
   subjects: SchoolSubjectRow[];
   canManage: boolean;
 }) {
-  const [subjectState, subjectAction, subjectPending] = useActionState(
-    createSchoolSubjectAction,
-    initialState,
-  );
+  const [subjectState, subjectAction, subjectPending] = useActionState(createSchoolSubjectAction, initialState);
   const subjectDialog = useActionDialog(subjectState);
   const activeGrades = grades.filter((g) => g.status === "active");
 
@@ -1050,45 +887,28 @@ function SubjectsSection({
     <section aria-labelledby="school-subjects-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2
-            id="school-subjects-heading"
-            className="text-sm font-semibold tracking-wide text-ink uppercase"
-          >
+          <h2 id="school-subjects-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Subjects
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            School-wide subject catalog. Assign subjects to grades when building
-            timetables and report cards.
-          </p>
+          <p className="mt-1 text-sm text-muted">School-wide subject catalog. Assign subjects to grades when building timetables and report cards.</p>
         </div>
         {canManage ? (
-          <button
-            type="button"
-            onClick={subjectDialog.openDialog}
-            className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-          >
+          <button type="button" onClick={subjectDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
             + Add subject
           </button>
         ) : null}
       </div>
 
       {subjects.length === 0 ? (
-        <p className="mt-6 text-sm text-muted">
-          No subjects yet. Add Maths, English, Urdu, and other offerings.
-        </p>
+        <p className="mt-6 text-sm text-muted">No subjects yet. Add Maths, English, Urdu, and other offerings.</p>
       ) : (
         <ul className="mt-5 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
           {subjects.map((subject) => (
-            <li
-              key={subject.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-            >
+            <li key={subject.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div>
                 <p className="text-sm font-medium text-ink">
                   {subject.name}
-                  {subject.code ? (
-                    <span className="ml-2 text-muted">({subject.code})</span>
-                  ) : null}
+                  {subject.code ? <span className="ml-2 text-muted">({subject.code})</span> : null}
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
                   Available to {activeGrades.length} active grade
@@ -1102,19 +922,12 @@ function SubjectsSection({
       )}
 
       <div className="mt-6 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
-        <p className="text-sm font-medium text-ink">
-          Grade & section assignment
-        </p>
+        <p className="text-sm font-medium text-ink">Grade & section assignment</p>
         <p className="mt-1 text-sm text-muted">
-          Subjects are catalogued school-wide today. Per-grade and per-section
-          subject maps (for timetables) will attach here without changing this
+          Subjects are catalogued school-wide today. Per-grade and per-section subject maps (for timetables) will attach here without changing this
           catalog.
         </p>
-        {activeGrades.length > 0 ? (
-          <p className="mt-3 text-xs text-muted">
-            Ready grades: {activeGrades.map((g) => g.name).join(", ")}
-          </p>
-        ) : null}
+        {activeGrades.length > 0 ? <p className="mt-3 text-xs text-muted">Ready grades: {activeGrades.map((g) => g.name).join(", ")}</p> : null}
       </div>
 
       <FormDialog
@@ -1130,17 +943,8 @@ function SubjectsSection({
         error={subjectState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField
-          id="school-subject-name"
-          name="name"
-          label="Subject name"
-          required
-        />
-        <DialogField
-          id="school-subject-code"
-          name="code"
-          label="Code (optional)"
-        />
+        <DialogField id="school-subject-name" name="name" label="Subject name" required />
+        <DialogField id="school-subject-code" name="code" label="Code (optional)" />
       </FormDialog>
     </section>
   );
@@ -1173,23 +977,15 @@ function LinksSection({ schoolId }: { schoolId: string }) {
 
   return (
     <section aria-labelledby="academic-links-heading">
-      <h2
-        id="academic-links-heading"
-        className="text-sm font-semibold tracking-wide text-ink uppercase"
-      >
+      <h2 id="academic-links-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
         Connected workflows
       </h2>
-      <p className="mt-1 text-sm text-muted">
-        Academic structure feeds enrolments, attendance, and weekly timetables.
-      </p>
+      <p className="mt-1 text-sm text-muted">Academic structure feeds enrolments, attendance, and weekly timetables.</p>
 
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {links.map((link) => (
           <li key={link.href}>
-            <Link
-              href={link.href}
-              className="card-interactive block h-full rounded-2xl border border-line bg-paper-elevated p-4 no-underline"
-            >
+            <Link href={link.href} className="card-interactive block h-full rounded-2xl border border-line bg-paper-elevated p-4 no-underline">
               <p className="text-sm font-semibold text-ink">{link.title}</p>
               <p className="mt-1 text-sm text-muted">{link.body}</p>
             </Link>
@@ -1241,47 +1037,27 @@ export function SchoolAcademicPanel({
             showBulkSetup={canManageAcademic}
           />
         ) : (
-          <p className="text-sm text-muted">
-            Grades and sections are not available for this institution type.
-          </p>
+          <p className="text-sm text-muted">Grades and sections are not available for this institution type.</p>
         )
       ) : null}
 
-      {activeSection === "years" ? (
-        <YearsSection
-          schoolId={schoolId}
-          years={years}
-          terms={terms}
-          canManage={canManageAcademic}
-        />
-      ) : null}
+      {activeSection === "years" ? <YearsSection schoolId={schoolId} years={years} terms={terms} canManage={canManageAcademic} /> : null}
 
       {activeSection === "subjects" ? (
         supportsSchoolStructure ? (
-          <SubjectsSection
-            schoolId={schoolId}
-            grades={grades}
-            subjects={subjects}
-            canManage={canManageAcademic}
-          />
+          <SubjectsSection schoolId={schoolId} grades={grades} subjects={subjects} canManage={canManageAcademic} />
         ) : (
-          <p className="text-sm text-muted">
-            Subjects are not available for this institution type.
-          </p>
+          <p className="text-sm text-muted">Subjects are not available for this institution type.</p>
         )
       ) : null}
 
       {activeSection === "links" ? <LinksSection schoolId={schoolId} /> : null}
 
       {!canManageStructure && !canManageAcademic ? (
-        <p className="mt-8 text-sm text-muted">
-          You can view academic structure. Grades and sections can be changed by
-          school admins and teachers; years and subjects by admins.
-        </p>
+        <p className="mt-8 text-sm text-muted">You can view how classes are set up. Editing isn&apos;t available on your account.</p>
       ) : canManageStructure && !canManageAcademic ? (
         <p className="mt-8 text-sm text-muted">
-          You can add, edit, or archive grades and sections under the Grades
-          tab. Academic years and subjects are managed by school admins.
+          You can add or change grades and sections under the Grades tab. School years and subjects are handled separately if you need those updated.
         </p>
       ) : null}
     </div>

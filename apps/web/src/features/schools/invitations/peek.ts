@@ -8,9 +8,7 @@ export type PeekedSchoolInvitation = {
   status: string;
 };
 
-export async function peekSchoolInvitation(
-  token: string,
-): Promise<PeekedSchoolInvitation | null> {
+export async function peekSchoolInvitation(token: string): Promise<PeekedSchoolInvitation | null> {
   const trimmed = token.trim();
   if (trimmed.length < 32) return null;
 

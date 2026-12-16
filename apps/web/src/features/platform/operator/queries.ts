@@ -20,9 +20,7 @@ export type PlatformDashboardStats = {
   operatorCount: number;
 };
 
-export async function listPlatformOrganizations(
-  supabase: SupabaseClient,
-): Promise<PlatformOrganizationRow[]> {
+export async function listPlatformOrganizations(supabase: SupabaseClient): Promise<PlatformOrganizationRow[]> {
   const { data, error } = await supabase.rpc("platform_list_organizations");
   if (error) {
     throw new Error("Could not load organizations.");
@@ -60,14 +58,10 @@ export type PlatformOperatorRow = {
   fullName: string | null;
 };
 
-export async function listPlatformOperators(
-  supabase: SupabaseClient,
-): Promise<PlatformOperatorRow[]> {
+export async function listPlatformOperators(supabase: SupabaseClient): Promise<PlatformOperatorRow[]> {
   const { data, error } = await supabase
     .from("platform_operators")
-    .select(
-      "user_id, role, status, created_at, updated_at, profiles(full_name)",
-    )
+    .select("user_id, role, status, created_at, updated_at, profiles(full_name)")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -81,12 +75,9 @@ export async function listPlatformOperators(
       status: string;
       created_at: string;
       updated_at: string;
-      profiles:
-        { full_name: string | null } | { full_name: string | null }[] | null;
+      profiles: { full_name: string | null } | { full_name: string | null }[] | null;
     }) => {
-      const profile = Array.isArray(row.profiles)
-        ? row.profiles[0]
-        : row.profiles;
+      const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
       return {
         userId: row.user_id,
         role: row.role,
@@ -99,9 +90,7 @@ export async function listPlatformOperators(
   );
 }
 
-export async function getPlatformDashboardStats(
-  supabase: SupabaseClient,
-): Promise<PlatformDashboardStats> {
+export async function getPlatformDashboardStats(supabase: SupabaseClient): Promise<PlatformDashboardStats> {
   const { data, error } = await supabase.rpc("platform_dashboard_stats");
   if (error) {
     throw new Error("Could not load platform statistics.");
