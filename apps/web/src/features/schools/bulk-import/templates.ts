@@ -48,8 +48,8 @@ export const BULK_IMPORT_TEMPLATES: Record<
       "Each row is one student. You can include class placement and a parent/guardian contact in the same row.",
     csv: [
       "student_number,first_name,last_name,date_of_birth,gender,academic_year_name,grade_name,section_name,guardian_first_name,guardian_last_name,guardian_relationship,guardian_phone,guardian_email,guardian_is_primary",
-      "STU-001,Sara,Ali,2015-05-01,female,2026-27,Grade 1,A,Fatima,Ali,mother,+92 300 1112233,fatima@example.com,yes",
-      "STU-002,Omar,Khan,2014-11-20,male,2026-27,Grade 1,A,Hassan,Khan,father,+92 321 9988776,,yes",
+      'STU-001,Sara,Ali,2015-05-01,female,"2026-27",Grade 1,A,Fatima,Ali,mother,+92 300 1112233,fatima@example.com,yes',
+      'STU-002,Omar,Khan,2014-11-20,male,"2026-27",Grade 1,A,Hassan,Khan,father,+92 321 9988776,,yes',
     ].join("\n"),
     columnGroups: [
       {

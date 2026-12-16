@@ -2,6 +2,9 @@
 
 import { useActionState } from "react";
 
+import { LoadingOverlay } from "@/components/ui/loading-overlay";
+import { useNavigationLoading } from "@/components/ui/navigation-loading";
+
 import { BulkImportFormatGuide } from "@/features/schools/bulk-import/format-guide";
 import type { BulkImportTemplateId } from "@/features/schools/bulk-import/templates";
 
@@ -42,6 +45,7 @@ export function SimpleCsvImportPanel({
   action,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, initial);
+  const { startNavigation } = useNavigationLoading();
 
   return (
     <section
@@ -62,7 +66,11 @@ export function SimpleCsvImportPanel({
       />
 
       {canManage ? (
-        <form action={formAction} className="mt-6 grid gap-4 sm:grid-cols-2">
+        <form
+          action={formAction}
+          className="mt-6 grid gap-4 sm:grid-cols-2"
+          onSubmit={() => startNavigation("Importing…")}
+        >
           <input type="hidden" name="school_id" value={schoolId} />
           <label className="block text-sm sm:col-span-2">
             <span className="text-muted">CSV file</span>
@@ -121,6 +129,8 @@ export function SimpleCsvImportPanel({
           </table>
         </div>
       ) : null}
+
+      <LoadingOverlay active={pending} message="Importing…" />
     </section>
   );
 }

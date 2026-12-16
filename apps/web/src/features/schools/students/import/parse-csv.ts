@@ -2,6 +2,7 @@ import {
   normalizeCsvHeader,
   splitCsvLine,
 } from "@/features/schools/bulk-import/csv";
+import { normalizeAcademicYearImportValue } from "@/features/schools/students/import/resolve-academic-year-name";
 import { getBulkImportTemplate } from "@/features/schools/bulk-import/templates";
 
 export { splitCsvLine };
@@ -125,7 +126,11 @@ export function parseStudentImportCsv(text: string): ParseCsvResult {
     };
     columnMap.forEach((field, index) => {
       if (!field) return;
-      row[field] = cells[index] ?? "";
+      const cell = cells[index] ?? "";
+      row[field] =
+        field === "academicYearName"
+          ? normalizeAcademicYearImportValue(cell)
+          : cell;
     });
     rows.push(row);
   }

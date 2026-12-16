@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
+
+import {
+  NavigationLoadingProvider,
+  useNavigationLoading,
+} from "@/components/ui/navigation-loading";
 
 import { ConsoleNavGroups } from "@/components/shell/console-nav-groups";
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
@@ -42,7 +47,17 @@ type Props = {
 /**
  * Shared EduDash-style console chrome for school and platform portals.
  */
-export function ConsoleShell({
+export function ConsoleShell(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <NavigationLoadingProvider>
+        <ConsoleShellInner {...props} />
+      </NavigationLoadingProvider>
+    </Suspense>
+  );
+}
+
+function ConsoleShellInner({
   variant,
   navGroups,
   userLabel,
@@ -54,6 +69,7 @@ export function ConsoleShell({
   accountHref,
   schoolScopeId,
 }: Props) {
+  const { startNavigation } = useNavigationLoading();
   const pathname =
     usePathname() ?? (variant === "platform" ? "/platform" : "/school");
   const homeHref = hrefWithSchoolScope(
@@ -91,6 +107,7 @@ export function ConsoleShell({
               href={homeHref}
               className="flex items-center gap-3 no-underline"
               aria-label={schoolBrand ?? "School home"}
+              onClick={() => startNavigation()}
             >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
@@ -119,6 +136,7 @@ export function ConsoleShell({
             groups={navGroups}
             pathname={pathname}
             schoolScopeId={schoolScopeId}
+            onNavigate={() => startNavigation()}
           />
         </nav>
 
@@ -201,6 +219,13 @@ function MobileNavDrawer({
   schoolScopeId?: string;
   onClose: () => void;
 }) {
+  const { startNavigation } = useNavigationLoading();
+
+  function handleNavigate() {
+    startNavigation();
+    onClose();
+  }
+
   return (
     <div className="lg:hidden">
       <button
@@ -215,7 +240,7 @@ function MobileNavDrawer({
             <Link
               href={hrefWithSchoolScope("/school", schoolScopeId)}
               className="flex min-w-0 flex-1 items-center gap-2.5 no-underline"
-              onClick={onClose}
+              onClick={handleNavigate}
             >
               <SchoolLogo
                 schoolName={schoolBrand ?? "School"}
@@ -251,7 +276,7 @@ function MobileNavDrawer({
             groups={navGroups}
             pathname={pathname}
             schoolScopeId={schoolScopeId}
-            onNavigate={onClose}
+            onNavigate={handleNavigate}
           />
         </nav>
         <ConsolePlatformBrandSidebarFooter />

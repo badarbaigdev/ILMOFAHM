@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import { LoadingOverlay } from "@/components/ui/loading-overlay";
+
 import {
   type AuthActionState,
   requestPasswordResetAction,
@@ -108,6 +110,7 @@ function AuthFormShell({
           {pending ? "Please wait…" : submitLabel}
         </button>
       </form>
+      <LoadingOverlay active={pending} message="Signing you in…" />
     </section>
   );
 }

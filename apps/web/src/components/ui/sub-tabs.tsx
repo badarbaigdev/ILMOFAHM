@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { useNavigationLoading } from "@/components/ui/navigation-loading";
 
 export type SubTabItem = {
   id: string;
@@ -29,7 +33,6 @@ function formatCount(count: number | string): string {
 
 /**
  * Horizontal sub-navigation for page sections / filters.
- * Matches the GitHub underline + settings pill patterns while staying on-brand.
  */
 export function SubTabs({
   items,
@@ -38,6 +41,8 @@ export function SubTabs({
   variant = "underline",
   trailing,
 }: SubTabsProps) {
+  const { startNavigation } = useNavigationLoading();
+
   if (items.length === 0) return null;
 
   return (
@@ -62,6 +67,8 @@ export function SubTabs({
               <li key={item.id}>
                 <Link
                   href={item.href}
+                  prefetch={false}
+                  onClick={() => startNavigation("Loading…")}
                   aria-current={active ? "page" : undefined}
                   className={tabClassName(variant, active)}
                 >
