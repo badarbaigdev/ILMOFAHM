@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolBillingPanel } from "@/features/schools/billing/billing-panel";

@@ -121,7 +121,7 @@ export function SchoolTeachersPanel({ schoolId, teachers, canManage }: Props) {
         open={createDialog.open}
         onClose={createDialog.closeDialog}
         title="Add teacher"
-        description="Create a teaching staff record for this school. Login access is still managed under Staff & roles."
+        description="Create a teaching staff record for this school. Login access is managed under Staff."
         submitLabel="Create teacher"
         formAction={createAction}
         busy={createPending}

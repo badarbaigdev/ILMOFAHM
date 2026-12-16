@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
@@ -42,7 +41,7 @@ export default async function SchoolGuardianIdCardPage({ params, searchParams }:
     await authorizeSchool(supabase, user.id, active.school.id, "student_card.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return <IdCardError message="You do not have permission to view this ID card." />;
+      return <IdCardError message="You don't have access to this ID card." />;
     }
     throw error;
   }

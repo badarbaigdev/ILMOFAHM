@@ -1,7 +1,9 @@
 import Link from "next/link";
 
-import { ATTENDANCE_STATUS_LABELS, attendanceStatusLabel } from "@/features/schools/attendance/validate";
+import { attendanceStatusLabel } from "@/features/schools/attendance/validate";
 import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights.shared";
+
+const PREVIEW_LIMIT = 4;
 
 type Props = {
   schoolId: string;
@@ -11,84 +13,76 @@ type Props = {
 
 export function DashboardAbsentContactsPanel({ schoolId, dateLabel, rows }: Props) {
   const q = `school=${encodeURIComponent(schoolId)}`;
+  const absentCount = rows.filter((r) => r.attendanceStatus === "absent").length;
+  const lateCount = rows.filter((r) => r.attendanceStatus === "late").length;
+  const preview = rows.slice(0, PREVIEW_LIMIT);
+  const rest = rows.length - preview.length;
 
   return (
-    <section aria-labelledby="absent-parent-contacts-heading" className="mt-6 rounded-2xl border border-line bg-paper-elevated p-5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
+    <section aria-labelledby="absent-parent-contacts-heading" className="mt-6 rounded-2xl border border-line bg-paper-elevated px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <h2 id="absent-parent-contacts-heading" className="text-sm font-semibold text-ink">
-            Absent & late — parent contacts
+            Absent &amp; late — parent contacts
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            Students marked absent or late in submitted registers for {dateLabel}. Primary guardian numbers for calling or messaging parents.
-          </p>
+          <p className="mt-1 text-xs text-muted sm:text-sm">{dateLabel} · classes with attendance already handed in. Tap a number to call parents.</p>
         </div>
-        <Link href={`/school/attendance?${q}`} className="text-sm font-medium text-teal no-underline hover:underline">
-          Open attendance
+        <Link
+          href={`/school/attendance?${q}`}
+          className="shrink-0 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-medium text-teal no-underline hover:border-teal/40"
+        >
+          Full list
         </Link>
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-dashed border-line bg-paper px-3 py-4 text-sm text-muted">
-          No absent or late students in submitted attendance for today, or registers are still in draft.
-        </p>
+        <p className="mt-3 text-sm text-muted">No absent or late students in completed attendance for today.</p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-line">
-          <table className="min-w-full border-collapse text-left text-sm">
-            <thead className="border-b border-line bg-paper text-xs text-muted uppercase">
-              <tr>
-                <th className="px-3 py-2.5 font-medium">Student</th>
-                <th className="px-3 py-2.5 font-medium">Class</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
-                <th className="px-3 py-2.5 font-medium">Guardian</th>
-                <th className="px-3 py-2.5 font-medium">Phone</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line/70">
-              {rows.map((row) => (
-                <tr key={`${row.studentId}-${row.classLabel}-${row.attendanceStatus}`}>
-                  <td className="px-3 py-2.5 font-medium text-ink">
-                    <Link href={`/school/students/${row.studentId}?${q}`} className="text-ink underline-offset-2 hover:text-teal hover:underline">
-                      {row.studentName}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2.5 text-muted">{row.classLabel}</td>
-                  <td className="px-3 py-2.5 text-ink">{attendanceStatusLabel(row.attendanceStatus)}</td>
-                  <td className="px-3 py-2.5 text-ink">{row.guardianName ?? <span className="text-muted">No guardian linked</span>}</td>
-                  <td className="px-3 py-2.5">
-                    {row.phone ? (
-                      <p>
-                        <a href={`tel:${row.phone.replace(/\s/g, "")}`} className="font-medium text-teal no-underline hover:underline">
-                          {row.phone}
-                        </a>
-                        {row.extraPhones.length > 0 ? (
-                          <span className="mt-0.5 block text-xs text-muted">
-                            Also:{" "}
-                            {row.extraPhones.map((p, i) => (
-                              <span key={p}>
-                                {i > 0 ? ", " : null}
-                                <a href={`tel:${p.replace(/\s/g, "")}`} className="text-teal no-underline hover:underline">
-                                  {p}
-                                </a>
-                              </span>
-                            ))}
-                          </span>
-                        ) : null}
-                      </p>
-                    ) : (
-                      <Link href={`/school/guardians?${q}`} className="text-xs text-muted underline-offset-2 hover:text-teal hover:underline">
-                        Add phone in Guardians
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="border-t border-line bg-paper px-3 py-2 text-xs text-muted">
-            {rows.length} students · {ATTENDANCE_STATUS_LABELS.absent} and {ATTENDANCE_STATUS_LABELS.late.toLowerCase()} only
-          </p>
-        </div>
+        <>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-950 tabular-nums">{absentCount} absent</span>
+            <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-950 tabular-nums">{lateCount} late</span>
+            <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-muted tabular-nums">{rows.length} to contact</span>
+          </div>
+          <ul className="mt-3 divide-y divide-line/70 rounded-xl border border-line bg-paper">
+            {preview.map((row) => (
+              <li
+                key={`${row.studentId}-${row.classLabel}-${row.attendanceStatus}`}
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm"
+              >
+                <div className="min-w-0">
+                  <Link
+                    href={`/school/students/${row.studentId}?${q}`}
+                    className="font-medium text-ink underline-offset-2 hover:text-teal hover:underline"
+                  >
+                    {row.studentName}
+                  </Link>
+                  <span className="mx-1.5 text-line">·</span>
+                  <span className="text-muted">{row.classLabel}</span>
+                  <span className="mx-1.5 text-line">·</span>
+                  <span className="text-xs text-muted">{attendanceStatusLabel(row.attendanceStatus)}</span>
+                </div>
+                <div className="shrink-0 text-right">
+                  {row.phone ? (
+                    <a href={`tel:${row.phone.replace(/\s/g, "")}`} className="font-medium text-teal no-underline hover:underline">
+                      {row.phone}
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted">No phone</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {rest > 0 ? (
+            <p className="mt-2 text-center text-xs text-muted">
+              +{rest} more —{" "}
+              <Link href={`/school/attendance?${q}`} className="font-medium text-teal no-underline hover:underline">
+                view in attendance
+              </Link>
+            </p>
+          ) : null}
+        </>
       )}
     </section>
   );

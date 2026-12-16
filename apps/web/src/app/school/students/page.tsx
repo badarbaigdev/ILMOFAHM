@@ -1,5 +1,4 @@
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
-import { redirect } from "next/navigation";
 
 import { SubTabs } from "@/components/ui/sub-tabs";
 import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
@@ -52,7 +51,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
         <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view students for this school.
+            You don&apos;t have access to Students for this school.
           </p>
         </main>
       );
@@ -121,9 +120,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
       <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Students" }]} />
       <div className="mt-3">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Students</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Student directory, class enrolments, and bulk CSV import (including parent contacts) for {active.school.name}.
-        </p>
+        <p className="mt-1 max-w-2xl text-sm text-muted">Student directory, enrolments, and bulk import for {active.school.name}.</p>
       </div>
 
       {canManage ? (

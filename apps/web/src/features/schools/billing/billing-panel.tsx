@@ -239,7 +239,7 @@ export function SchoolBillingPanel({ schoolId, schoolName, canManage, current, p
         </p>
       ) : null}
 
-      {!canManage ? <p className="text-sm text-muted">Only school owners and admins can request plan changes.</p> : null}
+      {!canManage ? <p className="text-sm text-muted">Plan changes aren&apos;t available on your account.</p> : null}
 
       <section>
         <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Recent requests</h2>

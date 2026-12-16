@@ -14,6 +14,7 @@ import {
 } from "@/features/schools/students/actions";
 import type { SchoolEnrolmentRow, SchoolStudentRow } from "@/features/schools/students/queries";
 import { PersonCell, RowActionsMenu, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
+import { SchoolReadOnlyHint } from "@/features/schools/ui/read-only-hint";
 
 const initial: SchoolStudentActionState = { error: null, success: null };
 
@@ -289,7 +290,11 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
         </section>
       ) : null}
 
-      {!canManage ? <p className="mt-8 text-sm text-muted">You can view students. Only owners and admins can add or enrol them.</p> : null}
+      {!canManage ? (
+        <div className="mt-8">
+          <SchoolReadOnlyHint what="students" />
+        </div>
+      ) : null}
 
       <FormDialog
         open={createDialog.open}

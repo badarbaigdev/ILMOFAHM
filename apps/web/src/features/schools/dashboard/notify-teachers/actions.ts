@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-
-import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
-import { listSchoolAttendanceSessionsForDate } from "@/features/schools/attendance/queries";
-import { listSchoolSections } from "@/features/schools/academic/queries";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+
+import { listSchoolSections } from "@/features/schools/academic/queries";
+import { listSchoolAttendanceSessionsForDate } from "@/features/schools/attendance/queries";
+import { isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
+import type { NotifyTeachersActionState } from "@/features/schools/dashboard/notify-teachers/types";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -22,11 +23,6 @@ async function requireUser(schoolId: string) {
   }
   return { supabase, user };
 }
-
-export type NotifyTeachersActionState = {
-  error: string | null;
-  success: string | null;
-};
 
 type NoticeKind = "meeting" | "attendance" | "general";
 
@@ -46,10 +42,10 @@ export async function notifyTeachersAction(_prev: NotifyTeachersActionState, for
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "school.log.read");
+    await requireSchoolManager(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return { error: "Only school admins can notify teachers.", success: null };
+      return { error: "You don't have permission to send this notice.", success: null };
     }
     throw error;
   }
@@ -61,7 +57,7 @@ export async function notifyTeachersAction(_prev: NotifyTeachersActionState, for
     const draftOrOpen = sections.filter((s) => s.status === "active" && !submitted.has(s.id));
 
     if (draftOrOpen.length === 0) {
-      return { error: "All registers are already submitted for this date.", success: null };
+      return { error: "Attendance is already submitted for all classes on this date.", success: null };
     }
 
     let sent = 0;
@@ -110,7 +106,7 @@ export async function notifyTeachersAction(_prev: NotifyTeachersActionState, for
     if (error) {
       if (error.code === "PGRST202") {
         return {
-          error: "Staff notices are not on this database yet. Run the latest Supabase migrations (staff_notice).",
+          error: "Messages are not enabled for your school yet. Contact support to finish setup.",
           success: null,
         };
       }

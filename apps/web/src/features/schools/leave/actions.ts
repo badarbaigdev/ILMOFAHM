@@ -68,7 +68,7 @@ export async function applySchoolStaffLeaveAction(_prev: SchoolLeaveActionState,
   revalidateLeave(schoolId);
   return {
     error: null,
-    success: "Leave request submitted to school administrators.",
+    success: "Leave request sent. Your school will review it soon.",
   };
 }
 

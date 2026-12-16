@@ -46,7 +46,7 @@ export default async function SchoolLeavePage({ searchParams }: PageProps) {
         <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Leave</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view leave for this school.
+            You don&apos;t have access to Leave for this school.
           </p>
         </main>
       );
@@ -87,7 +87,7 @@ export default async function SchoolLeavePage({ searchParams }: PageProps) {
     <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Leave" }]} />
       <h1 className="text-2xl font-semibold tracking-tight text-ink">Leave</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted">Teachers and staff can request leave; school administrators approve or reject requests.</p>
+      <p className="mt-1 max-w-2xl text-sm text-muted">Request time off here. Someone at your school reviews and approves each request.</p>
       <div className="mt-8">
         <SchoolLeavePanel
           schoolId={active.school.id}

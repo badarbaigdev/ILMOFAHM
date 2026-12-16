@@ -41,7 +41,7 @@ export async function submitSchoolPublicListingAction(_prev: PublicListingAction
   if (error) {
     return {
       error: error.message.includes("Not authorized")
-        ? "Only school administrators can submit a public listing."
+        ? "You don't have permission to submit a public listing."
         : error.message || "Could not submit your public listing.",
       success: null,
     };

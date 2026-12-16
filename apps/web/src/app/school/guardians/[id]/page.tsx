@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
@@ -36,7 +34,7 @@ export default async function SchoolGuardianProfilePage({ params, searchParams }
     await authorizeSchool(supabase, user.id, active.school.id, "guardian.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return <ProfileError title="Guardian" message="You do not have permission to view guardians for this school." />;
+      return <ProfileError title="Guardian" message="You don't have access to Guardians for this school." />;
     }
     throw error;
   }

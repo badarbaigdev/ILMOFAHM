@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";

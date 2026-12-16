@@ -120,7 +120,7 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
               <p className="mt-4 text-sm text-muted">{schoolUserMessages.publicListingUnavailable}</p>
             )
           ) : (
-            <p className="mt-4 text-sm text-muted">Only school administrators can submit a public website listing.</p>
+            <p className="mt-4 text-sm text-muted">Publishing your school on the public website isn&apos;t available on your account.</p>
           )
         ) : null}
       </div>

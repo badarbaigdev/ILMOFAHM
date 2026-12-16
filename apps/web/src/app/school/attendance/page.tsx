@@ -1,6 +1,10 @@
-import { redirect } from "next/navigation";
-
-import { authorizeSchool, authorizeSchoolSection, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import {
+  authorizeSchool,
+  authorizeSchoolSection,
+  canSchool,
+  isSchoolAuthorizationError,
+  isSchoolManagerRole,
+} from "@/features/schools/authorization";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
 import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { SchoolAttendancePanel } from "@/features/schools/attendance/attendance-panel";
@@ -66,7 +70,7 @@ export default async function SchoolAttendancePage({ searchParams }: PageProps) 
         <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">Attendance</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view attendance for this school.
+            You don&apos;t have access to Attendance for this school.
           </p>
         </main>
       );
@@ -76,7 +80,7 @@ export default async function SchoolAttendancePage({ searchParams }: PageProps) 
 
   const canManage = await canSchool(supabase, user.id, active.school.id, "attendance.manage");
   const canCorrect = active.membership.role === "owner" || active.membership.role === "admin";
-  const canNotifyTeachers = await canSchool(supabase, user.id, active.school.id, "school.log.read");
+  const canNotifyTeachers = isSchoolManagerRole(active.membership.role);
 
   let sections;
   let grades;

@@ -11,7 +11,7 @@ import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
 import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
-import { canSchool } from "@/features/schools/authorization";
+import { isSchoolManagerRole } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
@@ -24,7 +24,9 @@ import {
   loadFacultyOnLeave,
 } from "@/features/schools/dashboard/dashboard-insights";
 import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights";
+import { formatDashboardMoney } from "@/features/schools/dashboard/format-dashboard-money";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
+import { SchoolDashboardShell } from "@/features/schools/dashboard/school-dashboard-shell";
 import { getRequestProfileLabel } from "@/lib/supabase/request-session";
 import { resolveSchoolPlanVariant, type SchoolPlanVariant } from "@/features/billing/plan-catalog";
 import { ensureSchoolBillingSubscription, getCurrentSchoolSubscription } from "@/features/schools/billing/queries";
@@ -91,7 +93,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const today = new Date().toISOString().slice(0, 10);
 
   const role = active.membership.role;
-  const canNotifyTeachers = active.canManage ? await canSchool(supabase, user.id, schoolId, "school.log.read").catch(() => false) : false;
+  const canNotifyTeachers = isSchoolManagerRole(active.membership.role);
   let studentCount = 0;
   let teacherCount = 0;
   let enrolmentCount = 0;
@@ -140,11 +142,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
     // Dashboard still renders with zeros when a module query fails.
   }
 
-  const formatMoney = (amount: string) => {
-    const n = Number(amount);
-    if (!Number.isFinite(n)) return amount;
-    return `₨ ${n.toLocaleString("en-PK", { maximumFractionDigits: 0 })}`;
-  };
+  const formatMoney = formatDashboardMoney;
 
   const todayLabel = new Date(`${today}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
@@ -235,32 +233,35 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           showQuickSetup={schoolRoleHasPermission(active.membership.role, "academic.manage")}
         />
       ) : null}
-      <RoleSchoolDashboard
-        displayName={displayName}
-        ownerPlanVariant={ownerPlanVariant}
-        canNotifyTeachers={canNotifyTeachers}
-        role={role}
-        schoolId={schoolId}
-        schoolName={active.school.name}
-        schoolStatus={active.school.status}
-        todayLabel={todayLabel}
-        today={today}
-        studentCount={studentCount}
-        enrolmentCount={enrolmentCount}
-        teacherCount={teacherCount}
-        feeDue={feeSummary.due}
-        feeCollected={feeSummary.collected}
-        feeOverdue={feeSummary.overdue}
-        attendanceOpen={attendanceOpen}
-        attendanceDay={attendanceDay}
-        studentStatus={studentStatus}
-        teacherAssignments={teacherAssignments}
-        formatMoney={formatMoney}
-        facultyOnLeave={facultyOnLeave}
-        upcomingEvents={upcomingEvents}
-        notices={dashboardNotices}
-        absentParentContacts={absentParentContacts}
-      />
+      <SchoolDashboardShell>
+        <RoleSchoolDashboard
+          displayName={displayName}
+          ownerPlanVariant={ownerPlanVariant}
+          canNotifyTeachers={canNotifyTeachers}
+          showFinance={loadFees}
+          role={role}
+          schoolId={schoolId}
+          schoolName={active.school.name}
+          schoolStatus={active.school.status}
+          todayLabel={todayLabel}
+          today={today}
+          studentCount={studentCount}
+          enrolmentCount={enrolmentCount}
+          teacherCount={teacherCount}
+          feeDue={feeSummary.due}
+          feeCollected={feeSummary.collected}
+          feeOverdue={feeSummary.overdue}
+          attendanceOpen={attendanceOpen}
+          attendanceDay={attendanceDay}
+          studentStatus={studentStatus}
+          teacherAssignments={teacherAssignments}
+          formatMoney={formatMoney}
+          facultyOnLeave={facultyOnLeave}
+          upcomingEvents={upcomingEvents}
+          notices={dashboardNotices}
+          absentParentContacts={absentParentContacts}
+        />
+      </SchoolDashboardShell>
 
       {memberships.length > 1 ? (
         <section className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5">

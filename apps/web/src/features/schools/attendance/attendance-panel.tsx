@@ -92,7 +92,7 @@ function sessionStatusLabel(status: string): string {
 function AttendanceStatusSummaryGrid({ counts }: { counts: ReturnType<typeof countAttendanceStatuses> }) {
   const entries = primaryStatusEntries(counts).filter((e) => e.value > 0);
   if (entries.length === 0) {
-    return <p className="text-sm text-muted">No attendance marks in this register.</p>;
+    return <p className="text-sm text-muted">No attendance recorded for this class yet.</p>;
   }
   return (
     <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -283,7 +283,7 @@ export function SchoolAttendancePanel({
       </section>
       <p className="mt-2 text-xs text-muted">
         {activeSession
-          ? `${rosterCounts.total} students on this register`
+          ? `${rosterCounts.total} students in this class`
           : daySummary.markedStudents > 0
             ? `${daySummary.markedStudents} marked · ${daySummary.draftSessions} draft · ${daySummary.submittedSessions} submitted${
                 daySummary.presentRate != null ? ` · ${daySummary.presentRate}% in school` : ""
@@ -316,7 +316,7 @@ export function SchoolAttendancePanel({
               <h2 id="classes-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
                 Classes
               </h2>
-              <p className="mt-1 text-sm text-muted">Select a class to open its register. Enrolment counts show current placement.</p>
+              <p className="mt-1 text-sm text-muted">Pick a class to mark attendance. Numbers show how many students are in each class.</p>
             </div>
           </div>
 
@@ -464,7 +464,7 @@ export function SchoolAttendancePanel({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="roster-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
-                Class register
+                Class attendance
               </h2>
               <p className="mt-1 text-sm text-muted">
                 {sectionLabel(activeSession.sectionId)} · {activeSession.attendanceDate}
@@ -709,7 +709,7 @@ export function SchoolAttendancePanel({
       {showingRegister && !activeSession ? (
         <section className="mt-6 rounded-2xl border border-dashed border-line bg-paper-elevated px-5 py-10 text-center">
           <p className="text-sm font-medium text-ink">
-            No register for {sectionLabel(selectedSectionId)} on {formatDisplayDate(selectedDate)}.
+            No attendance started for {sectionLabel(selectedSectionId)} on {formatDisplayDate(selectedDate)}.
           </p>
           {canManage ? (
             <form action={openAction} className="mt-4 inline-block">
@@ -721,7 +721,7 @@ export function SchoolAttendancePanel({
                 disabled={openPending}
                 className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
               >
-                {openPending ? "Opening…" : "Open register"}
+                {openPending ? "Starting…" : "Start attendance"}
               </button>
             </form>
           ) : (
@@ -737,7 +737,7 @@ export function SchoolAttendancePanel({
               <h2 id="recent-sessions-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
                 Recent sessions
               </h2>
-              <p className="mt-1 text-sm text-muted">Jump back to a register you already opened.</p>
+              <p className="mt-1 text-sm text-muted">Open a class you already started.</p>
             </div>
           </div>
           {sessions.length === 0 ? (

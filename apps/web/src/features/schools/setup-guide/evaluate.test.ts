@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isSchoolProfileStepComplete, isSetupGuideComplete, type SetupGuideStepProgress } from "./steps";
+import { isSchoolProfileStepComplete, isSetupGuideComplete } from "./steps";
 import { evaluateSetupGuideProgressFromCounts } from "./evaluate";
 
 describe("setup guide step completion", () => {

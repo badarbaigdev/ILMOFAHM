@@ -48,7 +48,6 @@ export function defaultCustomModuleSelection(): Record<PlanModuleKey, boolean> {
 
 export function parseCustomModulesFormData(formData: FormData): Record<PlanModuleKey, boolean> {
   const selected = new Set(formData.getAll("custom_module").map(String));
-  const base = defaultCustomModuleSelection();
   const modules = {} as Record<PlanModuleKey, boolean>;
   for (const key of PLAN_MODULE_ORDER) {
     modules[key] = selected.has(key);

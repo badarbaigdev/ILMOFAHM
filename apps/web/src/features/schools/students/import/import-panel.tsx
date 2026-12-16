@@ -138,7 +138,7 @@ export function SchoolStudentImportPanel({ schoolId, batches, activeBatch, activ
           </form>
         </section>
       ) : (
-        <p className="text-sm text-muted">Only school owners and admins can import students.</p>
+        <p className="text-sm text-muted">Importing students isn&apos;t available on your account.</p>
       )}
 
       {activeBatch ? (

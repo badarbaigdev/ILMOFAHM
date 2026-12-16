@@ -62,7 +62,7 @@ export async function requestSchoolPlanChangeAction(_prev: SchoolBillingActionSt
     }
     if (error.message.includes("Not authorized")) {
       return {
-        error: "Only school owners and admins can request plan changes.",
+        error: "You don't have permission to request plan changes.",
         success: null,
       };
     }

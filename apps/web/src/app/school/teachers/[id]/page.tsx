@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
@@ -35,7 +33,7 @@ export default async function SchoolTeacherProfilePage({ params, searchParams }:
     await authorizeSchool(supabase, user.id, active.school.id, "teacher.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return <ProfileError title="Teacher" message="You do not have permission to view teachers for this school." />;
+      return <ProfileError title="Teacher" message="You don't have access to Teachers for this school." />;
     }
     throw error;
   }

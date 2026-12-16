@@ -80,7 +80,7 @@ export async function authorizeSchool(
   try {
     const membership = await requireSchoolMembership(supabase, userId, schoolId);
     if (!schoolRoleHasPermission(membership.role, permission)) {
-      throw new SchoolAuthorizationError("You do not have permission to perform this school action.", "forbidden");
+      throw new SchoolAuthorizationError("You don't have access to perform this action.", "forbidden");
     }
     return membership;
   } catch (error) {
@@ -94,7 +94,7 @@ export async function authorizeSchool(
     throw new SchoolAuthorizationError("You do not have access to this school.", "forbidden");
   }
   if (!schoolRoleHasPermission("admin", permission)) {
-    throw new SchoolAuthorizationError("You do not have permission to perform this school action.", "forbidden");
+    throw new SchoolAuthorizationError("You don't have access to perform this action.", "forbidden");
   }
   return {
     schoolId,
@@ -141,7 +141,7 @@ export async function authorizeSchoolStudent(
     if (permission === "student.read") {
       return membership;
     }
-    throw new SchoolAuthorizationError("You do not have permission to change this student record.", "forbidden");
+    throw new SchoolAuthorizationError("You don't have access to change this student record.", "forbidden");
   }
   if (membership.role !== "teacher") {
     return membership;

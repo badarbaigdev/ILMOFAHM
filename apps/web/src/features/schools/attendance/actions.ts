@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { authorizeSchool, isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
 import { countAttendanceStatuses, type AttendanceStatusCounts } from "@/features/schools/attendance/summary";
 import {
   type AttendanceMarkInput,
@@ -220,7 +220,7 @@ export async function submitSchoolAttendanceSessionAction(
   revalidateAttendance(schoolId);
   const summaryRow = Array.isArray(rows) ? rows[0] : null;
   const detail =
-    (summaryRow as { activity_summary?: string } | null)?.activity_summary ?? "Attendance was submitted. School administrators are notified in Logs.";
+    (summaryRow as { activity_summary?: string } | null)?.activity_summary ?? "Attendance was submitted. A note was added under Activity.";
   return {
     error: null,
     success: null,
@@ -249,11 +249,11 @@ export async function requestSchoolAttendanceReminderAction(
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "school.log.read");
+    await requireSchoolManager(supabase, user.id, schoolId);
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return {
-        error: "Only school admins can send attendance reminders.",
+        error: "You don't have permission to send attendance reminders.",
         success: null,
         confirmation: null,
       };

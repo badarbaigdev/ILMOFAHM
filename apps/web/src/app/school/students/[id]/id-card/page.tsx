@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import { authorizeSchoolStudent, isSchoolAuthorizationError } from "@/features/schools/authorization";
@@ -43,7 +42,7 @@ export default async function SchoolStudentIdCardPage({ params, searchParams }: 
     await authorizeSchoolStudent(supabase, user.id, active.school.id, studentId, "student_card.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return <IdCardError message="You do not have permission to view this ID card." />;
+      return <IdCardError message="You don't have access to this ID card." />;
     }
     throw error;
   }

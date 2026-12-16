@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
@@ -49,7 +48,7 @@ export default async function SchoolTeachersPage({ searchParams }: PageProps) {
         <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="text-2xl font-semibold text-ink">Teachers</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view teachers for this school.
+            You don&apos;t have access to Teachers for this school.
           </p>
         </main>
       );

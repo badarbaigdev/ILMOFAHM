@@ -21,6 +21,7 @@ type DashboardProps = {
   displayName: string;
   ownerPlanVariant?: SchoolPlanVariant | null;
   canNotifyTeachers: boolean;
+  showFinance: boolean;
   role: SchoolRole;
   schoolId: string;
   schoolName: string;
@@ -89,13 +90,12 @@ function ManagerSchoolDashboard(props: DashboardProps) {
     enrolmentCount,
     teacherCount,
     feeDue,
+    feeCollected,
+    feeOverdue,
     attendanceOpen,
     attendanceDay,
     studentStatus,
     formatMoney,
-    facultyOnLeave,
-    upcomingEvents,
-    notices,
     absentParentContacts,
   } = props;
   const q = `school=${schoolId}`;
@@ -113,7 +113,7 @@ function ManagerSchoolDashboard(props: DashboardProps) {
     {
       href: `/school/attendance?${q}&date=${today}`,
       label: "Take attendance",
-      hint: attendanceOpen ? `${attendanceOpen} draft` : "Open register",
+      hint: attendanceOpen ? `${attendanceOpen} pending` : "Mark today",
     },
     {
       href: `/school/students?${q}`,
@@ -132,7 +132,7 @@ function ManagerSchoolDashboard(props: DashboardProps) {
     },
     {
       href: `/school/members?${q}`,
-      label: "Staff & roles",
+      label: "Staff",
       hint: "Invite",
     },
   ];
@@ -143,10 +143,14 @@ function ManagerSchoolDashboard(props: DashboardProps) {
         schoolId={schoolId}
         today={today}
         canNotifyTeachers={props.canNotifyTeachers}
+        showFinance={props.showFinance}
         studentCount={studentCount}
         enrolmentCount={enrolmentCount}
         attendanceDay={attendanceDay}
         attendanceOpen={attendanceOpen}
+        feeDue={feeDue}
+        feeCollected={feeCollected}
+        feeOverdue={feeOverdue}
         q={q}
       />
       <AttendanceSection q={q} today={today} attendanceDay={attendanceDay} />
@@ -213,11 +217,11 @@ function TeacherSchoolDashboard({
     <>
       {assigned === 0 ? (
         <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          No class assignments yet. Ask your school principal to open{" "}
+          You are not linked to any classes yet. Ask your school office to open{" "}
           <a href={`/school/members?school=${schoolId}`} className="font-medium text-amber-950 underline-offset-2 hover:underline">
-            Staff &amp; roles
-          </a>
-          , find your name, and use <span className="font-medium">Class assignments</span> to link you to sections.
+            Staff
+          </a>{" "}
+          and assign you to the sections you teach.
         </p>
       ) : null}
       <section aria-label="Assigned classes" className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5">
@@ -344,8 +348,8 @@ function AttendanceSection({ q, today, attendanceDay }: { q: string; today: stri
           <h2 className="text-sm font-semibold text-ink">Attendance today</h2>
           <p className="mt-1 text-sm text-muted">
             {attendanceDay.markedStudents > 0
-              ? `${attendanceDay.markedStudents} students marked · ${attendanceDay.draftSessions} draft · ${attendanceDay.submittedSessions} submitted`
-              : "No registers opened for today yet."}
+              ? `${attendanceDay.markedStudents} students marked · ${attendanceDay.draftSessions} in progress · ${attendanceDay.submittedSessions} submitted`
+              : "No class attendance started for today yet."}
           </p>
         </div>
         <Link href={`/school/attendance?${q}&date=${today}`} className="text-sm text-teal no-underline hover:underline">

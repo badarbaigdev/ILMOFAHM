@@ -65,7 +65,7 @@ export async function createSchoolExaminationAction(_prev: SchoolExamActionState
     const membership = await authorizeSchool(supabase, user.id, validated.value.schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
-        error: "Only school administrators can create examinations.",
+        error: "You don't have permission to create examinations.",
         success: null,
       };
     }
@@ -119,7 +119,7 @@ export async function addSchoolExamPaperAction(_prev: SchoolExamActionState, for
     const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
-        error: "Only school administrators can configure exam subjects.",
+        error: "You don't have permission to configure exam subjects.",
         success: null,
       };
     }
@@ -208,7 +208,7 @@ export async function publishSchoolExaminationAction(_prev: SchoolExamActionStat
     const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
-        error: "Only school administrators can publish results.",
+        error: "You don't have permission to publish results.",
         success: null,
       };
     }
@@ -246,7 +246,7 @@ export async function unpublishSchoolExaminationAction(_prev: SchoolExamActionSt
     const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
-        error: "Only school administrators can unpublish results.",
+        error: "You don't have permission to unpublish results.",
         success: null,
       };
     }
@@ -284,7 +284,7 @@ export async function deleteSchoolExamPaperAction(_prev: SchoolExamActionState, 
     const membership = await authorizeSchool(supabase, user.id, schoolId, "exam.manage");
     if (!isSchoolManagerRole(membership.role)) {
       return {
-        error: "Only school administrators can remove exam subjects.",
+        error: "You don't have permission to remove exam subjects.",
         success: null,
       };
     }

@@ -17,7 +17,11 @@ function formatLogWhen(iso: string): string {
 
 export function SchoolActivityLogPanel({ entries }: { entries: SchoolActivityLogRow[] }) {
   if (entries.length === 0) {
-    return <p className="text-sm text-muted">No school activity recorded yet. Attendance submissions and reminders appear here.</p>;
+    return (
+      <p className="text-sm text-muted">
+        Nothing here yet. When attendance is submitted or messages go out to teachers, you&apos;ll see them listed.
+      </p>
+    );
   }
 
   return (

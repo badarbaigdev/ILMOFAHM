@@ -86,7 +86,7 @@ export function SchoolProfilePanel({ school, canManage }: { school: SchoolRecord
         </form>
       ) : (
         <p role="status" className="mt-6 text-sm text-muted">
-          Only owners and admins can edit school profile.
+          Editing isn&apos;t available on your account.
         </p>
       )}
     </section>
@@ -139,7 +139,7 @@ export function SchoolBrandingPanel({ school, canManage }: { school: SchoolRecor
         </form>
       ) : (
         <p role="status" className="mt-6 text-sm text-muted">
-          Only owners and admins can edit branding.
+          Editing isn&apos;t available on your account.
         </p>
       )}
     </section>
@@ -268,7 +268,7 @@ export function SchoolLocalePanel({ school, holidays, canManage }: { school: Sch
         </>
       ) : (
         <p role="status" className="mt-6 text-sm text-muted">
-          Only owners and admins can edit locale settings.
+          Editing isn&apos;t available on your account.
         </p>
       )}
     </section>
@@ -408,7 +408,7 @@ export function CompleteSchoolSetupPanel({
         </form>
       ) : (
         <p role="status" className="mt-6 text-sm text-muted">
-          Only owners and admins can complete school setup.
+          Finishing setup isn&apos;t available on your account.
         </p>
       )}
     </section>

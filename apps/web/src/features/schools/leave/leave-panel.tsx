@@ -50,7 +50,7 @@ export function SchoolLeavePanel({ schoolId, requests, currentMembershipId, canA
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
-          {canApply ? "Submit leave to school administrators for approval." : "View leave requests for your school."}
+          {canApply ? "Send a leave request for your school to review." : "See who is away and which requests are pending."}
         </p>
         {canApply ? (
           <button type="button" onClick={applyDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
@@ -180,7 +180,7 @@ export function SchoolLeavePanel({ schoolId, requests, currentMembershipId, canA
           open={applyDialog.open}
           onClose={applyDialog.closeDialog}
           title="Apply for leave"
-          description="School administrators will review and approve or reject your request."
+          description="Your school will review this request and let you know the outcome."
           submitLabel="Submit request"
           formAction={applyAction}
           busy={applyPending}

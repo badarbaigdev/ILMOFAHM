@@ -315,8 +315,7 @@ function OverviewSection({
         <div className="mt-5 rounded-2xl border border-dashed border-line bg-paper px-4 py-4">
           <p className="text-sm font-medium text-ink">No classes yet</p>
           <p className="mt-1 text-sm text-muted">
-            Enrolments need an academic year plus grades and sections. Use the Grades tab to add or remove classes, or ask an admin to run the Lahore
-            standard setup — no students until you enrol them.
+            Add a school year, then grades and sections under the Grades tab. Students can be placed in a class once that structure exists.
           </p>
           {canManageAcademic ? <SchoolAcademicStarterButton schoolId={schoolId} /> : null}
         </div>
@@ -1055,12 +1054,10 @@ export function SchoolAcademicPanel({
       {activeSection === "links" ? <LinksSection schoolId={schoolId} /> : null}
 
       {!canManageStructure && !canManageAcademic ? (
-        <p className="mt-8 text-sm text-muted">
-          You can view academic structure. Grades and sections can be changed by school admins and teachers; years and subjects by admins.
-        </p>
+        <p className="mt-8 text-sm text-muted">You can view how classes are set up. Editing isn&apos;t available on your account.</p>
       ) : canManageStructure && !canManageAcademic ? (
         <p className="mt-8 text-sm text-muted">
-          You can add, edit, or archive grades and sections under the Grades tab. Academic years and subjects are managed by school admins.
+          You can add or change grades and sections under the Grades tab. School years and subjects are handled separately if you need those updated.
         </p>
       ) : null}
     </div>

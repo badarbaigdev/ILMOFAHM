@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 import { SchoolConsoleBreadcrumbs } from "@/components/shell/school-console-breadcrumbs";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
@@ -49,7 +47,7 @@ export default async function SchoolGuardiansPage({ searchParams }: PageProps) {
         <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
           <h1 className="font-display text-3xl tracking-tight text-ink">Guardians</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
-            You do not have permission to view guardians for this school.
+            You don&apos;t have access to Guardians for this school.
           </p>
         </main>
       );

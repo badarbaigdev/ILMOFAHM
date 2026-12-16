@@ -210,7 +210,9 @@ export function SchoolGuardiansPanel({ schoolId, guardians, links, students, can
         </div>
       </section>
 
-      {!canManage ? <p className="mt-8 text-sm text-muted">You can view guardians. Only owners and admins can manage them.</p> : null}
+      {!canManage ? (
+        <p className="mt-8 text-sm text-muted">You can view parents and guardians. Editing isn&apos;t available on your account.</p>
+      ) : null}
 
       <FormDialog
         open={createDialog.open}
