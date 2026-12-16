@@ -26,6 +26,7 @@ export default function SchoolMembersUiPreviewPage() {
         currentUserId={PREVIEW_OWNER_USER_ID}
         members={previewMembers}
         invitations={previewInvitations}
+        grades={[]}
         sections={[]}
         teacherAssignments={[]}
       />

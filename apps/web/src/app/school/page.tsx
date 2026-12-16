@@ -118,7 +118,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
       loadAttendance ? listSchoolAttendanceSessions(supabase, schoolId).catch(() => []) : Promise.resolve([]),
       loadAttendance ? listSchoolAttendanceSessionsForDate(supabase, schoolId, today).catch(() => []) : Promise.resolve([]),
       loadAttendance ? listSchoolAttendanceMarksForDate(supabase, schoolId, today).catch(() => []) : Promise.resolve([]),
-      role === "teacher" ? listTeacherSectionAssignments(supabase, schoolId, user.id) : Promise.resolve([]),
+      role === "teacher" ? listTeacherSectionAssignments(supabase, schoolId, user.id).catch(() => []) : Promise.resolve([]),
     ]);
     studentCount = students.length;
     teacherCount = teachers.filter((t) => t.status === "active").length;

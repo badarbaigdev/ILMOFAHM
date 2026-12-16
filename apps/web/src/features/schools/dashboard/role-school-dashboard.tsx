@@ -243,7 +243,11 @@ function TeacherSchoolDashboard({
       />
       {assigned === 0 ? (
         <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          No class assignments yet. Ask your school principal to assign sections under Staff & roles → Class assignments.
+          No class assignments yet. Ask your school principal to open{" "}
+          <a href={`/school/members?school=${schoolId}`} className="font-medium text-amber-950 underline-offset-2 hover:underline">
+            Staff &amp; roles
+          </a>
+          , find your name, and use <span className="font-medium">Class assignments</span> to link you to sections.
         </p>
       ) : null}
       <section aria-label="Assigned classes" className="mt-4 rounded-2xl border border-line bg-paper-elevated p-5">

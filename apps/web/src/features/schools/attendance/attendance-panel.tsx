@@ -231,11 +231,7 @@ export function SchoolAttendancePanel({
   }
 
   const listHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&date=${encodeURIComponent(date)}`;
-  const showRegisterToolbar =
-    showingRegister &&
-    isDraft &&
-    canManage &&
-    drafts.length > 0;
+  const showRegisterToolbar = showingRegister && isDraft && canManage && drafts.length > 0;
 
   return (
     <div className={showRegisterToolbar ? "pb-[4.75rem] sm:pb-20" : undefined}>

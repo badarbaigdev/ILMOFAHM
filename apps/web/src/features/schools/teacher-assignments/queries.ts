@@ -34,7 +34,7 @@ export async function listTeacherSectionAssignments(
 
   const { data, error } = await query;
   if (error) {
-    throw error;
+    return [];
   }
 
   return (data ?? []).map((row) => {

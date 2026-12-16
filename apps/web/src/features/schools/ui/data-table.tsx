@@ -3,6 +3,9 @@
 import { type ReactNode, useId, useMemo, useState } from "react";
 
 import { ConsoleEmptyPlaceholder } from "@/components/ui/console-empty-placeholder";
+import { formatSerial } from "@/features/schools/ui/format";
+
+export { formatListDate, formatSerial } from "@/features/schools/ui/format";
 
 export const STATUS_BADGE_CLASS: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-800",
@@ -113,21 +116,6 @@ export function PersonCell({
       {body}
     </a>
   );
-}
-
-export function formatListDate(value: string | null | undefined): string {
-  if (!value) return "—";
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-export function formatSerial(index: number): string {
-  return String(index + 1).padStart(2, "0");
 }
 
 export type SchoolDataColumn<T> = {

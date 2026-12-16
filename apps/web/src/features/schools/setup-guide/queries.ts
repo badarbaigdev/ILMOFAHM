@@ -18,7 +18,12 @@ export async function loadSchoolSetupGuidePrefs(supabase: SupabaseClient, school
     .maybeSingle();
 
   if (error) {
-    throw error;
+    return {
+      firstPresentedAt: null,
+      lastDismissedAt: null,
+      completedAcknowledgedAt: null,
+      stepsSnapshot: {},
+    };
   }
 
   if (!data) {

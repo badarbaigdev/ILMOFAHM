@@ -2,8 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 
-import { DialogField, DialogSelect, DialogTextarea, FormDialog } from "@/components/ui/dialog";
-import { pushToast } from "@/components/ui/toast";
+import { AppDialog, DialogField, DialogSelect, DialogTextarea, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-import-panel";
 import { importSchoolStaffInvitesCsvAction } from "@/features/schools/members/import/actions";
@@ -15,7 +14,8 @@ import {
   setSchoolMembershipStatusAction,
   type SchoolMembershipActionState,
 } from "@/features/schools/members/actions";
-import type { SchoolSectionRow } from "@/features/schools/academic/queries";
+import type { SchoolGradeRow, SchoolSectionRow } from "@/features/schools/academic/queries";
+import { CopyableInvitationLink } from "@/features/schools/invitations/share-activation-link";
 import type { SchoolMemberRow, SchoolPendingInviteRow } from "@/features/schools/members/queries";
 import { TeacherClassAssignmentsDialog } from "@/features/schools/teacher-assignments/teacher-class-assignments-dialog";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
@@ -37,7 +37,9 @@ export function SchoolMembersPanel({
   currentUserId,
   members,
   invitations,
+  grades,
   sections,
+  sectionsLoadFailed,
   teacherAssignments,
 }: {
   schoolId: string;
@@ -49,27 +51,32 @@ export function SchoolMembersPanel({
   currentUserId: string;
   members: SchoolMemberRow[];
   invitations: SchoolPendingInviteRow[];
+  grades: SchoolGradeRow[];
   sections: SchoolSectionRow[];
+  sectionsLoadFailed?: boolean;
   teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const [inviteState, inviteAction, invitePending] = useActionState(createSchoolInvitationAction, initialState);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteDirty, setInviteDirty] = useState(false);
-  const [seenInviteSuccess, setSeenInviteSuccess] = useState<string | null>(null);
+  const [inviteFormKey, setInviteFormKey] = useState(0);
+  const [inviteConfirmOpen, setInviteConfirmOpen] = useState(false);
+  const [confirmedInviteUrl, setConfirmedInviteUrl] = useState<string | null>(null);
+  const [seenInviteToken, setSeenInviteToken] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!inviteState.success || inviteState.success === seenInviteSuccess) {
+    if (!inviteState.inviteUrl || !inviteState.success) {
       return;
     }
-    setSeenInviteSuccess(inviteState.success);
-    setInviteDirty(false);
-    if (inviteState.inviteUrl) {
-      pushToast("Invitation created — copy the link below.", "success");
-    } else {
-      setInviteOpen(false);
-      pushToast(inviteState.success, "success");
+    if (inviteState.inviteUrl === seenInviteToken) {
+      return;
     }
-  }, [inviteState.success, inviteState.inviteUrl, seenInviteSuccess]);
+    setSeenInviteToken(inviteState.inviteUrl);
+    setConfirmedInviteUrl(inviteState.inviteUrl);
+    setInviteOpen(false);
+    setInviteDirty(false);
+    setInviteConfirmOpen(true);
+  }, [inviteState.inviteUrl, inviteState.success, seenInviteToken]);
 
   return (
     <div>
@@ -83,6 +90,7 @@ export function SchoolMembersPanel({
             type="button"
             onClick={() => {
               setInviteDirty(false);
+              setInviteFormKey((key) => key + 1);
               setInviteOpen(true);
             }}
             className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
@@ -139,7 +147,9 @@ export function SchoolMembersPanel({
                   canManageRole={canManageRole}
                   canManageStatus={canManageStatus}
                   canManageClassAssignments={canManageClassAssignments}
+                  grades={grades}
                   sections={sections}
+                  sectionsLoadFailed={sectionsLoadFailed}
                   teacherAssignments={teacherAssignments}
                 />
               ),
@@ -200,6 +210,7 @@ export function SchoolMembersPanel({
       </section>
 
       <FormDialog
+        key={inviteFormKey}
         open={inviteOpen}
         onClose={() => {
           setInviteOpen(false);
@@ -210,10 +221,9 @@ export function SchoolMembersPanel({
         submitLabel="Create invitation"
         formAction={inviteAction}
         busy={invitePending}
-        dirty={inviteDirty && !inviteState.inviteUrl}
+        dirty={inviteDirty}
         onDirtyChange={setInviteDirty}
         error={inviteState.error}
-        success={inviteState.success}
       >
         <input type="hidden" name="school_id" value={schoolId} />
         <DialogField id="invite-email" name="email" label="Email" type="email" required />
@@ -230,10 +240,51 @@ export function SchoolMembersPanel({
             { value: "staff", label: "Staff" },
           ]}
         />
-        {inviteState.inviteUrl ? (
-          <p className="break-all rounded-md border border-line bg-paper p-3 font-mono text-xs text-ink-soft">{inviteState.inviteUrl}</p>
-        ) : null}
       </FormDialog>
+
+      {inviteConfirmOpen && confirmedInviteUrl ? (
+        <AppDialog
+          open={inviteConfirmOpen}
+          onClose={() => {
+            setInviteConfirmOpen(false);
+            setInviteFormKey((key) => key + 1);
+          }}
+          title="Invitation created"
+          description="Share this link once with the invitee. Email delivery is not wired yet."
+          size="md"
+          footer={
+            <button
+              type="button"
+              onClick={() => {
+                setInviteConfirmOpen(false);
+                setInviteFormKey((key) => key + 1);
+              }}
+              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
+            >
+              Done
+            </button>
+          }
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-ink" role="status">
+              {inviteState.invitedEmail ? (
+                <>
+                  Invitation for <span className="font-medium">{inviteState.invitedEmail}</span> is ready.
+                </>
+              ) : (
+                inviteState.success
+              )}
+            </p>
+            <CopyableInvitationLink url={confirmedInviteUrl} label="Invite link (shown once)" />
+            {canManageClassAssignments ? (
+              <p className="text-xs text-muted">
+                For teachers: after they accept, open their row under Current members →{" "}
+                <span className="font-medium text-ink">Class assignments</span> to choose sections.
+              </p>
+            ) : null}
+          </div>
+        </AppDialog>
+      ) : null}
     </div>
   );
 }
@@ -245,7 +296,9 @@ function MemberActions({
   canManageRole,
   canManageStatus,
   canManageClassAssignments,
+  grades,
   sections,
+  sectionsLoadFailed,
   teacherAssignments,
 }: {
   member: SchoolMemberRow;
@@ -254,7 +307,9 @@ function MemberActions({
   canManageRole: boolean;
   canManageStatus: boolean;
   canManageClassAssignments: boolean;
+  grades: SchoolGradeRow[];
   sections: SchoolSectionRow[];
+  sectionsLoadFailed?: boolean;
   teacherAssignments: TeacherSectionAssignmentRow[];
 }) {
   const isSelf = member.userId === currentUserId;
@@ -284,7 +339,9 @@ function MemberActions({
           schoolId={schoolId}
           teacherUserId={member.userId}
           teacherName={member.fullName ?? "Teacher"}
+          grades={grades}
           sections={sections}
+          sectionsLoadFailed={sectionsLoadFailed}
           assignments={teacherAssignments}
         />
       ) : null}

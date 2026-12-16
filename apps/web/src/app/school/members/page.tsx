@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
-import { listSchoolSections } from "@/features/schools/academic/queries";
+import { listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import { SchoolMembersPanel } from "@/features/schools/members/members-panel";
 import { listPendingSchoolInvitations, listSchoolMembers } from "@/features/schools/members/queries";
 import { listSchoolPasswordRecoveryRequests, listSchoolStaffAuditEvents } from "@/features/schools/members/staff-ops-queries";
@@ -94,16 +94,26 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
     canSchool(supabase, user.id, active.school.id, "class_assignment.manage"),
   ]);
 
+  let grades: Awaited<ReturnType<typeof listSchoolGrades>> = [];
   let sections: Awaited<ReturnType<typeof listSchoolSections>> = [];
   let teacherAssignments: Awaited<ReturnType<typeof listTeacherSectionAssignments>> = [];
+  let sectionsLoadFailed = false;
   if (canManageClassAssignments) {
     try {
-      [sections, teacherAssignments] = await Promise.all([
-        listSchoolSections(supabase, active.school.id),
-        listTeacherSectionAssignments(supabase, active.school.id),
-      ]);
+      grades = await listSchoolGrades(supabase, active.school.id);
     } catch {
-      // Panel still renders without assignment editor data.
+      grades = [];
+    }
+    try {
+      sections = await listSchoolSections(supabase, active.school.id);
+    } catch {
+      sections = [];
+      sectionsLoadFailed = true;
+    }
+    try {
+      teacherAssignments = await listTeacherSectionAssignments(supabase, active.school.id);
+    } catch {
+      teacherAssignments = [];
     }
   }
 
@@ -144,7 +154,9 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
           currentUserId={user.id}
           members={members}
           invitations={invitations}
+          grades={grades}
           sections={sections}
+          sectionsLoadFailed={sectionsLoadFailed}
           teacherAssignments={teacherAssignments}
         />
       </div>

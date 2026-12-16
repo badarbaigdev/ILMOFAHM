@@ -1,5 +1,7 @@
 import "server-only";
 
+import { Suspense } from "react";
+
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
 import { loadSchoolSetupGuidePrefs } from "@/features/schools/setup-guide/queries";
@@ -25,7 +27,11 @@ export async function SchoolSetupGuideLoader({ active }: { active: SchoolContext
       loadSchoolSetupGuidePrefs(supabase, active.school.id, user.id),
     ]);
 
-    return <SchoolSetupGuideHost schoolId={active.school.id} progress={progress} prefs={prefs} />;
+    return (
+      <Suspense fallback={null}>
+        <SchoolSetupGuideHost schoolId={active.school.id} progress={progress} prefs={prefs} />
+      </Suspense>
+    );
   } catch {
     return (
       <p className="sr-only" role="status">

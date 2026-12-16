@@ -1,4 +1,5 @@
-import { StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
+import { StatusBadge } from "@/features/schools/ui/data-table";
+import { formatListDate } from "@/features/schools/ui/format";
 import type { SchoolPasswordRecoveryRow, SchoolStaffAuditRow } from "@/features/schools/members/staff-ops-queries";
 
 export function SchoolStaffActivityPanel({ events }: { events: SchoolStaffAuditRow[] }) {

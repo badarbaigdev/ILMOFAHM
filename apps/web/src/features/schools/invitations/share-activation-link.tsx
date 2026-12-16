@@ -14,7 +14,7 @@ function activationUrl(token: string): string {
   }
 }
 
-function CopyableLink({ url }: { url: string }) {
+export function CopyableInvitationLink({ url, label = "Invitation link" }: { url: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -30,7 +30,7 @@ function CopyableLink({ url }: { url: string }) {
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-ink" htmlFor="activation-link">
-        School admin activation link
+        {label}
       </label>
       <textarea
         id="activation-link"
@@ -87,7 +87,7 @@ export function FreshActivationLinkPanel({
           <span className="font-mono">{ownerLoginEmail}</span> — they set a password after entering.
         </li>
       </ol>
-      <CopyableLink url={url} />
+      <CopyableInvitationLink url={url} label="School admin activation link" />
       <p>
         <a href={mailto} className="text-sm font-medium text-ink underline-offset-2 hover:underline">
           Open email draft to {contactEmail}

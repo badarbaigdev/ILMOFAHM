@@ -14,6 +14,7 @@ export type SchoolMembershipActionState = {
   error: string | null;
   success: string | null;
   inviteUrl?: string | null;
+  invitedEmail?: string | null;
 };
 
 const MEMBERSHIP_STATUSES = new Set(["active", "suspended", "revoked"]);
@@ -119,6 +120,7 @@ export async function createSchoolInvitationAction(_prev: SchoolMembershipAction
     error: null,
     success: "Invitation created. Share the link with the invitee (shown once). Email delivery is not wired yet.",
     inviteUrl,
+    invitedEmail: email,
   };
 }
 

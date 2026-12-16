@@ -1,4 +1,4 @@
-import { formatListDate } from "@/features/schools/ui/data-table";
+import { formatListDate } from "@/features/schools/ui/format";
 import type { PlatformAuditEventRow } from "@/features/platform/audit/queries";
 
 export function PlatformAuditTable({ events }: { events: PlatformAuditEventRow[] }) {
