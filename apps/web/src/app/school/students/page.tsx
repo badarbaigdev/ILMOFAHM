@@ -139,6 +139,7 @@ export default async function SchoolStudentsPage({ searchParams }: PageProps) {
       ) : null}
 
       <SubTabs
+        variant="prominent"
         label="Student sections"
         activeId={resolvedSection}
         items={[

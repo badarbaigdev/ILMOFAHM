@@ -168,6 +168,7 @@ export default async function SchoolAcademicPage({ searchParams }: PageProps) {
       ) : null}
 
       <SubTabs
+        variant="prominent"
         label="Classes sections"
         activeId={activeSection}
         items={sectionLinks.map((section) => ({

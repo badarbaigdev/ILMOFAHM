@@ -13,9 +13,14 @@ import type {
   FacultyOnLeaveRow,
 } from "@/features/schools/dashboard/dashboard-insights";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
-import { StatusBadge } from "@/features/schools/ui/data-table";
+import { DashboardMetricsStrip } from "@/features/schools/dashboard/dashboard-metrics-strip";
+import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
+import type { SchoolPlanVariant } from "@/features/billing/plan-catalog";
 
 type DashboardProps = {
+  displayName: string;
+  ownerPlanVariant?: SchoolPlanVariant | null;
+  canNotifyTeachers: boolean;
   role: SchoolRole;
   schoolId: string;
   schoolName: string;
@@ -41,56 +46,43 @@ type DashboardProps = {
 
 export function RoleSchoolDashboard(props: DashboardProps) {
   const { role } = props;
+  const hero = (
+    <DashboardWelcomeBanner
+      displayName={props.displayName}
+      roleLabel={role}
+      schoolName={props.schoolName}
+      schoolStatus={props.schoolStatus}
+      ownerPlanVariant={props.ownerPlanVariant ?? null}
+    />
+  );
+
   if (role === "teacher") {
-    return <TeacherSchoolDashboard {...props} />;
+    return (
+      <>
+        {hero}
+        <TeacherSchoolDashboard {...props} />
+      </>
+    );
   }
   if (role === "accountant") {
-    return <AccountantSchoolDashboard {...props} />;
+    return (
+      <>
+        {hero}
+        <AccountantSchoolDashboard {...props} />
+      </>
+    );
   }
-  return <ManagerSchoolDashboard {...props} />;
-}
-
-function DashboardHeader({
-  schoolName,
-  schoolStatus,
-  role,
-  todayLabel,
-  primaryAction,
-}: {
-  schoolName: string;
-  schoolStatus: string;
-  role: string;
-  todayLabel: string;
-  primaryAction?: { href: string; label: string };
-}) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Dashboard</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{schoolName}</h1>
-        <p className="mt-1 text-sm text-muted">
-          <StatusBadge status={schoolStatus} />
-          <span className="mx-2 text-line">·</span>
-          {role}
-          <span className="mx-2 text-line">·</span>
-          {todayLabel}
-        </p>
-      </div>
-      {primaryAction ? (
-        <Link href={primaryAction.href} className="rounded-md bg-teal px-3 py-2 text-sm font-medium text-white no-underline">
-          {primaryAction.label}
-        </Link>
-      ) : null}
-    </div>
+    <>
+      {hero}
+      <ManagerSchoolDashboard {...props} />
+    </>
   );
 }
 
 function ManagerSchoolDashboard(props: DashboardProps) {
   const {
     schoolId,
-    schoolName,
-    schoolStatus,
-    role,
     todayLabel,
     today,
     studentCount,
@@ -147,23 +139,15 @@ function ManagerSchoolDashboard(props: DashboardProps) {
 
   return (
     <>
-      <DashboardHeader
-        schoolName={schoolName}
-        schoolStatus={schoolStatus}
-        role={role}
-        todayLabel={todayLabel}
-        primaryAction={{
-          href: `/school/attendance?${q}&date=${today}`,
-          label: "Take attendance",
-        }}
-      />
-      <MetricGrid
-        q={q}
+      <DashboardMetricsStrip
+        schoolId={schoolId}
         today={today}
+        canNotifyTeachers={props.canNotifyTeachers}
         studentCount={studentCount}
         enrolmentCount={enrolmentCount}
         attendanceDay={attendanceDay}
         attendanceOpen={attendanceOpen}
+        q={q}
       />
       <AttendanceSection q={q} today={today} attendanceDay={attendanceDay} />
       <section className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -190,10 +174,6 @@ function ManagerSchoolDashboard(props: DashboardProps) {
 
 function TeacherSchoolDashboard({
   schoolId,
-  schoolName,
-  schoolStatus,
-  role,
-  todayLabel,
   today,
   studentCount,
   enrolmentCount,
@@ -231,16 +211,6 @@ function TeacherSchoolDashboard({
 
   return (
     <>
-      <DashboardHeader
-        schoolName={schoolName}
-        schoolStatus={schoolStatus}
-        role={role}
-        todayLabel={todayLabel}
-        primaryAction={{
-          href: `/school/attendance?${q}&date=${today}`,
-          label: "Take attendance",
-        }}
-      />
       {assigned === 0 ? (
         <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           No class assignments yet. Ask your school principal to open{" "}
@@ -279,10 +249,6 @@ function TeacherSchoolDashboard({
 
 function AccountantSchoolDashboard({
   schoolId,
-  schoolName,
-  schoolStatus,
-  role,
-  todayLabel,
   feeDue,
   feeCollected,
   feeOverdue,
@@ -307,16 +273,6 @@ function AccountantSchoolDashboard({
 
   return (
     <>
-      <DashboardHeader
-        schoolName={schoolName}
-        schoolStatus={schoolStatus}
-        role={role}
-        todayLabel={todayLabel}
-        primaryAction={{
-          href: `/school/fees?${q}`,
-          label: "Open fees",
-        }}
-      />
       <section aria-label="Fee metrics" className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Collected (all)" value={formatMoney(feeCollected)} hint="Recorded payments" href={`/school/fees?${q}`} tone="ok" />
         <StatCard label="Outstanding" value={formatMoney(feeDue)} hint="Open charges" href={`/school/fees?${q}`} tone="warn" />

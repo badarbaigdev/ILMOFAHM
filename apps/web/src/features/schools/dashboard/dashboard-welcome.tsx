@@ -2,21 +2,23 @@
 
 import { useEffect, useState } from "react";
 
-import { SchoolPlanVariantBadge, SchoolPlanVariantIconMark, type SchoolPlanVariant } from "@/features/billing/plan-variant-mark";
+import { SchoolPlanVariantBadge, type SchoolPlanVariant } from "@/features/billing/plan-variant-mark";
+import { StatusBadge } from "@/features/schools/ui/data-table";
 
-function formatLiveClock(now: Date): string {
-  const date = now.toLocaleString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const time = now.toLocaleString(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-  return `${date} at ${time}`;
+function formatLiveClock(now: Date): { date: string; time: string } {
+  return {
+    date: new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(now),
+    time: new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(now),
+  };
 }
 
 function greetingForHour(hour: number): string {
@@ -25,58 +27,72 @@ function greetingForHour(hour: number): string {
   return "Good evening";
 }
 
+function friendlyFirstName(displayName: string): string {
+  const raw = displayName.trim().split(/\s+/)[0] || displayName;
+  const local = raw.includes("@") ? raw.split("@")[0]! : raw;
+  const segment = local.split(/[._-]/)[0] || local;
+  if (!segment) return displayName;
+  return segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase();
+}
+
 export function DashboardWelcomeBanner({
   displayName,
   roleLabel,
   schoolName,
+  schoolStatus,
   ownerPlanVariant = null,
 }: {
   displayName: string;
   roleLabel: string;
   schoolName?: string;
-  /** Shown for school owners: icon before name + plan badge after name. */
+  schoolStatus?: string;
   ownerPlanVariant?: SchoolPlanVariant | null;
 }) {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
 
   const greeting = greetingForHour(now.getHours());
-  const firstName = displayName.trim().split(/\s+/)[0] || displayName;
+  const firstName = friendlyFirstName(displayName);
+  const clock = formatLiveClock(now);
+  const showStatus = Boolean(schoolStatus || ownerPlanVariant);
 
   return (
-    <section
-      aria-label="Welcome"
-      className="mb-6 rounded-2xl border border-line bg-gradient-to-br from-paper-elevated via-paper-elevated to-teal/5 px-4 py-4 shadow-sm sm:px-5 sm:py-5"
-    >
-      <div className="flex min-h-[5.5rem] flex-col justify-center gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <header aria-label="Welcome" className="mb-4 border-b border-line pb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-[0.65rem] font-semibold tracking-[0.18em] text-teal uppercase">{greeting}</p>
-          <h1 className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-2xl font-semibold tracking-tight text-ink">
-            {ownerPlanVariant ? <SchoolPlanVariantIconMark plan={ownerPlanVariant} /> : null}
-            <span>Welcome, {firstName}</span>
-            {ownerPlanVariant ? <SchoolPlanVariantBadge plan={ownerPlanVariant} /> : null}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {schoolName ? (
-              <>
-                {schoolName}
-                <span className="mx-2 text-line">·</span>
-              </>
-            ) : null}
-            <span className="capitalize">{roleLabel}</span>
+          <p className="text-xs text-muted tabular-nums">
+            {clock.date}
+            <span className="mx-1.5 text-line">·</span>
+            {clock.time}
           </p>
+          <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            {greeting}, {firstName}
+          </h1>
+          {schoolName ? (
+            <p className="mt-1 text-sm text-muted">
+              <span className="font-medium text-ink">{schoolName}</span>
+              {roleLabel ? (
+                <>
+                  <span className="mx-1.5 text-line">·</span>
+                  <span className="capitalize">{roleLabel}</span>
+                </>
+              ) : null}
+            </p>
+          ) : roleLabel ? (
+            <p className="mt-1 text-sm capitalize text-muted">{roleLabel}</p>
+          ) : null}
         </div>
-        <time
-          dateTime={now.toISOString()}
-          className="shrink-0 text-center text-sm leading-relaxed font-medium text-muted tabular-nums sm:max-w-[min(100%,22rem)] sm:text-right sm:text-base"
-        >
-          {formatLiveClock(now)}
-        </time>
+        {showStatus ? (
+          <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
+            {schoolStatus ? <StatusBadge status={schoolStatus} /> : null}
+            {ownerPlanVariant ? <SchoolPlanVariantBadge plan={ownerPlanVariant} /> : null}
+          </div>
+        ) : null}
       </div>
-    </section>
+    </header>
   );
 }

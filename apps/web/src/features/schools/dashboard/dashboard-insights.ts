@@ -99,7 +99,7 @@ export async function loadDashboardNotices(supabase: SupabaseClient, schoolId: s
   }).catch(() => []);
   return logs.map((row) => ({
     id: row.id,
-    title: row.eventType === "attendance_reminder" ? "Attendance reminder" : "School update",
+    title: row.eventType === "attendance_reminder" ? "Attendance reminder" : row.eventType === "staff_notice" ? "Teacher notice" : "School update",
     body: row.summary,
     postedAt: row.createdAt,
   }));

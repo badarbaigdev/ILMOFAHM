@@ -11,6 +11,7 @@ import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import { summarizeSchoolAttendanceDay } from "@/features/schools/attendance/summary";
 import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
 import { isLahoreStandardStructureComplete } from "@/features/schools/academic/starter-defaults";
+import { canSchool } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { SchoolGettingStartedBanner } from "@/features/schools/dashboard/getting-started-banner";
 import { loadSetupGuideProgress } from "@/features/schools/setup-guide/evaluate";
@@ -23,7 +24,6 @@ import {
   loadFacultyOnLeave,
 } from "@/features/schools/dashboard/dashboard-insights";
 import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights";
-import { DashboardWelcomeBanner } from "@/features/schools/dashboard/dashboard-welcome";
 import { RoleSchoolDashboard } from "@/features/schools/dashboard/role-school-dashboard";
 import { getRequestProfileLabel } from "@/lib/supabase/request-session";
 import { resolveSchoolPlanVariant, type SchoolPlanVariant } from "@/features/billing/plan-catalog";
@@ -91,6 +91,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const today = new Date().toISOString().slice(0, 10);
 
   const role = active.membership.role;
+  const canNotifyTeachers = active.canManage ? await canSchool(supabase, user.id, schoolId, "school.log.read").catch(() => false) : false;
   let studentCount = 0;
   let teacherCount = 0;
   let enrolmentCount = 0;
@@ -222,7 +223,6 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           so you can sign in again later.
         </p>
       ) : null}
-      <DashboardWelcomeBanner displayName={displayName} roleLabel={role} schoolName={active.school.name} ownerPlanVariant={ownerPlanVariant} />
       {setupGuideProgress && !isSetupGuideComplete(setupGuideProgress) ? (
         <SchoolSetupGuideResumeBanner schoolId={schoolId} progress={setupGuideProgress} />
       ) : null}
@@ -236,6 +236,9 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
         />
       ) : null}
       <RoleSchoolDashboard
+        displayName={displayName}
+        ownerPlanVariant={ownerPlanVariant}
+        canNotifyTeachers={canNotifyTeachers}
         role={role}
         schoolId={schoolId}
         schoolName={active.school.name}
