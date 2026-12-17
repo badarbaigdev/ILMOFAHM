@@ -1,9 +1,5 @@
-import { SectionSkeleton } from "@/components/ui/section-skeleton";
+import { SchoolConsoleRouteLoading } from "@/features/schools/ui/school-page-skeletons";
 
-export default function SchoolStudentsLoading() {
-  return (
-    <div className="mt-8">
-      <SectionSkeleton rows={5} />
-    </div>
-  );
+export default function Loading() {
+  return <SchoolConsoleRouteLoading variant="tabs" />;
 }

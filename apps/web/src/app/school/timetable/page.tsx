@@ -1,17 +1,12 @@
-import { listSchoolGrades, listSchoolSections, listSchoolSubjects } from "@/features/schools/academic/queries";
-import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
+import { Suspense } from "react";
+
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
-import { listSchoolTeachers } from "@/features/schools/teachers/queries";
-import { listSchoolRooms, listSchoolTimetableEntries } from "@/features/schools/timetable/queries";
-import { SchoolTimetablePanel } from "@/features/schools/timetable/timetable-panel";
+import { TimetableWorkspace } from "@/features/schools/console-sections/list-workspaces";
+import { SchoolPanelSkeleton, SCHOOL_MAIN_CLASS } from "@/features/schools/ui/school-page-skeletons";
 
 type PageProps = {
-  searchParams: Promise<{
-    school?: string;
-    section?: string;
-    teacher?: string;
-  }>;
+  searchParams: Promise<{ school?: string; section?: string; teacher?: string }>;
 };
 
 export default async function SchoolTimetablePage({ searchParams }: PageProps) {
@@ -20,11 +15,10 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
   const initialSectionId = params.section?.trim() ?? "";
   const initialTeacherId = params.teacher?.trim() ?? "";
   const signInNext = requestedSchoolId ? `/school/timetable?school=${encodeURIComponent(requestedSchoolId)}` : "/school/timetable";
-
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load timetable.
@@ -33,24 +27,21 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
     );
   }
   const { supabase, user, loaded } = boot;
-
   if (!loaded.active) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
         <p className="mt-4 text-sm text-muted">You need an active school membership to view timetables.</p>
       </main>
     );
   }
-
   const { active } = loaded;
-
   try {
     await authorizeSchool(supabase, user.id, active.school.id, "academic.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
           <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             You don&apos;t have access to Timetable for this school.
@@ -61,50 +52,11 @@ export default async function SchoolTimetablePage({ searchParams }: PageProps) {
     throw error;
   }
 
-  let grades;
-  let sections;
-  let subjects;
-  let teachers;
-  let rooms;
-  let entries;
-  try {
-    [grades, sections, subjects, teachers, rooms, entries] = await Promise.all([
-      listSchoolGrades(supabase, active.school.id),
-      listSchoolSections(supabase, active.school.id),
-      listSchoolSubjects(supabase, active.school.id),
-      listSchoolTeachers(supabase, active.school.id),
-      listSchoolRooms(supabase, active.school.id),
-      listSchoolTimetableEntries(supabase, active.school.id),
-    ]);
-  } catch {
-    return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
-        <h1 className="text-2xl font-semibold text-ink">Timetable</h1>
-        <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load timetable data.
-        </p>
-      </main>
-    );
-  }
-
-  const canManage = await canSchool(supabase, user.id, active.school.id, "academic.manage");
-
   return (
-    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
-      <SchoolTimetablePanel
-        schoolId={active.school.id}
-        schoolName={schoolBrandName(active.school)}
-        schoolLogoUrl={schoolBrandLogoUrl(active.school)}
-        grades={grades}
-        sections={sections}
-        subjects={subjects}
-        teachers={teachers}
-        rooms={rooms}
-        entries={entries}
-        canManage={canManage}
-        initialSectionId={initialSectionId}
-        initialTeacherId={initialTeacherId}
-      />
+    <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
+      <Suspense fallback={<SchoolPanelSkeleton />}>
+        <TimetableWorkspace school={active.school} userId={user.id} initialSectionId={initialSectionId} initialTeacherId={initialTeacherId} />
+      </Suspense>
     </main>
   );
 }

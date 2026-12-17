@@ -20,6 +20,20 @@ export type SchoolAttendanceMarkRow = {
   note: string | null;
 };
 
+/** Exact draft count for dashboards (no row payload). */
+export async function countSchoolAttendanceDraftSessions(supabase: SupabaseClient, schoolId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("school_attendance_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("school_id", schoolId)
+    .eq("status", "draft");
+
+  if (error) {
+    return 0;
+  }
+  return count ?? 0;
+}
+
 export async function listSchoolAttendanceSessions(supabase: SupabaseClient, schoolId: string, limit = 30): Promise<SchoolAttendanceSessionRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")

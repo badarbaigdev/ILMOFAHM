@@ -54,6 +54,9 @@ type Props = {
   canCorrect: boolean;
   canNotifyTeachers: boolean;
   attendanceReminders: SchoolActivityLogRow[];
+  /** When true, day summary cards render in a parent Suspense section. */
+  hideDaySummary?: boolean;
+  hidePageHeader?: boolean;
 };
 
 function statusTone(status: AttendanceStatus): string {
@@ -128,6 +131,8 @@ export function SchoolAttendancePanel({
   canCorrect,
   canNotifyTeachers,
   attendanceReminders,
+  hideDaySummary = false,
+  hidePageHeader = false,
 }: Props) {
   const router = useRouter();
   const [openState, openAction, openPending] = useActionState(openSchoolAttendanceSessionAction, initial);
@@ -235,61 +240,71 @@ export function SchoolAttendancePanel({
 
   return (
     <div className={showRegisterToolbar ? "pb-[4.75rem] sm:pb-20" : undefined}>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
-            <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{schoolName}</p>
+      {hidePageHeader ? null : (
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <SchoolLogo schoolName={schoolName} logoUrl={schoolLogoUrl} size="sm" />
+              <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">{schoolName}</p>
+            </div>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Attendance</h1>
+            <p className="mt-1 text-sm text-muted">
+              {showingRegister ? (
+                <>
+                  <a href={listHref} className="font-medium text-teal no-underline hover:underline">
+                    All classes
+                  </a>
+                  <span className="mx-2 text-line">·</span>
+                  {sectionLabel(selectedSectionId)}
+                  <span className="mx-2 text-line">·</span>
+                </>
+              ) : null}
+              {formatDisplayDate(selectedDate)}
+              {activeSession ? (
+                <>
+                  <span className="mx-2 text-line">·</span>
+                  <StatusBadge status={activeSession.status} />
+                </>
+              ) : null}
+            </p>
           </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">Attendance</h1>
-          <p className="mt-1 text-sm text-muted">
-            {showingRegister ? (
-              <>
-                <a href={listHref} className="font-medium text-teal no-underline hover:underline">
-                  All classes
-                </a>
-                <span className="mx-2 text-line">·</span>
-                {sectionLabel(selectedSectionId)}
-                <span className="mx-2 text-line">·</span>
-              </>
-            ) : null}
-            {formatDisplayDate(selectedDate)}
-            {activeSession ? (
-              <>
-                <span className="mx-2 text-line">·</span>
-                <StatusBadge status={activeSession.status} />
-              </>
-            ) : null}
-          </p>
-        </div>
-        <label className="block text-sm">
-          <span className="sr-only">Attendance date</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => navigateToDate(e.target.value)}
-            className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink"
-          />
-        </label>
-      </header>
+          <label className="block text-sm">
+            <span className="sr-only">Attendance date</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => navigateToDate(e.target.value)}
+              className="rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink"
+            />
+          </label>
+        </header>
+      )}
 
-      <section aria-label="Attendance summary" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {summaryCards.map(({ status, value }) => (
-          <article key={status} className={`rounded-2xl border p-4 ${statusTone(status)}`}>
-            <p className="text-xs font-medium tracking-wide uppercase opacity-80">{ATTENDANCE_STATUS_LABELS[status]}</p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
-          </article>
-        ))}
-      </section>
-      <p className="mt-2 text-xs text-muted">
-        {activeSession
-          ? `${rosterCounts.total} students in this class`
-          : daySummary.markedStudents > 0
-            ? `${daySummary.markedStudents} marked · ${daySummary.draftSessions} draft · ${daySummary.submittedSessions} submitted${
-                daySummary.presentRate != null ? ` · ${daySummary.presentRate}% in school` : ""
-              }`
-            : "Choose a class below to mark attendance."}
-      </p>
+      {hideDaySummary ? (
+        activeSession ? (
+          <p className="mt-2 text-xs text-muted">{`${rosterCounts.total} students in this class`}</p>
+        ) : null
+      ) : (
+        <>
+          <section aria-label="Attendance summary" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {summaryCards.map(({ status, value }) => (
+              <article key={status} className={`rounded-2xl border p-4 ${statusTone(status)}`}>
+                <p className="text-xs font-medium tracking-wide uppercase opacity-80">{ATTENDANCE_STATUS_LABELS[status]}</p>
+                <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
+              </article>
+            ))}
+          </section>
+          <p className="mt-2 text-xs text-muted">
+            {activeSession
+              ? `${rosterCounts.total} students in this class`
+              : daySummary.markedStudents > 0
+                ? `${daySummary.markedStudents} marked · ${daySummary.draftSessions} draft · ${daySummary.submittedSessions} submitted${
+                    daySummary.presentRate != null ? ` · ${daySummary.presentRate}% in school` : ""
+                  }`
+                : "Choose a class below to mark attendance."}
+          </p>
+        </>
+      )}
 
       {openState.error ? (
         <p role="alert" className="mt-4 text-sm text-red-700">
