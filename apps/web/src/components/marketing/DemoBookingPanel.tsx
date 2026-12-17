@@ -7,6 +7,7 @@ import { useMarketingFormSurface } from "@/components/marketing/marketing-form-s
 import { fieldInputClass, marketingFieldClasses, marketingFormGridClass } from "@/components/marketing/form-styles";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
 import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { submitDemoBookingFromForm } from "@/features/marketing-inbound/form-submitters";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 
@@ -134,13 +135,13 @@ export function DemoBookingPanel() {
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+        <LoadingSubmitButton
+          pending={pending}
+          className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          pendingLabel="Booking…"
         >
-          {pending ? "Booking…" : "Book this hour"}
-        </button>
+          Book this hour
+        </LoadingSubmitButton>
       </form>
       <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>

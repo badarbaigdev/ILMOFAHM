@@ -1,11 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { StatCard } from "@/features/platform/ui/dashboard-charts";
 import type { SchoolAttendanceDaySummary } from "@/features/schools/attendance/summary";
 import { formatDashboardMoney } from "@/features/schools/dashboard/format-dashboard-money";
-import { NotifyTeachersDialog } from "@/features/schools/dashboard/notify-teachers-dialog";
+
+const NotifyTeachersDialog = dynamic(() => import("@/features/schools/dashboard/notify-teachers-dialog").then((m) => m.NotifyTeachersDialog), {
+  ssr: false,
+});
 
 export function DashboardMetricsStrip({
   schoolId,
@@ -120,8 +124,8 @@ export function DashboardMetricsStrip({
           </div>
         ) : null}
       </div>
-      {canNotifyTeachers ? (
-        <NotifyTeachersDialog key={notifySession} open={notifyOpen} onClose={closeNotifyDialog} schoolId={schoolId} today={today} />
+      {canNotifyTeachers && notifyOpen ? (
+        <NotifyTeachersDialog key={notifySession} open onClose={closeNotifyDialog} schoolId={schoolId} today={today} />
       ) : null}
     </>
   );

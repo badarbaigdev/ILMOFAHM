@@ -4,6 +4,8 @@ import type { MarketingLeadKind } from "@/features/marketing-inbound/types";
 import { MARKETING_LEAD_STATUSES } from "@/features/marketing-inbound/types";
 import { marketingLeadStatusLabel } from "@/features/marketing-inbound/labels";
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
+import { platformOperatorHasPermission } from "@/features/platform/operator/permissions";
+import { MarketingLeadRegisterDialog } from "@/features/platform/ui/marketing-leads-client";
 import { MarketingLeadsTable } from "@/features/platform/ui/marketing-leads-panel";
 
 const STATUS_TABS = [
@@ -32,6 +34,7 @@ export async function MarketingInboundListPage({
   const statusFilter = STATUS_TABS.some((t) => t.id === statusParam) ? statusParam : "all";
 
   const { supabase } = await requirePlatformOperatorPage("platform.marketing.read");
+  const canManage = platformOperatorHasPermission("platform.marketing.manage");
 
   let leads;
   try {
@@ -54,7 +57,10 @@ export async function MarketingInboundListPage({
     <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
       <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">Marketing inbound</p>
       <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">{description}</p>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-2xl text-sm text-muted">{description}</p>
+        <MarketingLeadRegisterDialog kind={kind} canManage={canManage} />
+      </div>
 
       <div className="mt-6">
         <SubTabs

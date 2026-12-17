@@ -13,6 +13,7 @@ import {
   marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
 import { submitFreeTrialLeadFromForm } from "@/features/marketing-inbound/form-submitters";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
@@ -108,9 +109,9 @@ export function FreeTrialForm() {
           </div>
         </div>
 
-        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
-          {pending ? "Submitting…" : "Book demo & start free trial"}
-        </button>
+        <LoadingSubmitButton pending={pending} className={marketingFormSubmitClass} pendingLabel="Submitting…">
+          Book demo & start free trial
+        </LoadingSubmitButton>
       </form>
       <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>

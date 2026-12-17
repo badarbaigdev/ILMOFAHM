@@ -2,6 +2,7 @@
 
 import { useFormState } from "react-dom";
 
+import { FormSubmitButton, submitButtonPrimaryClass, submitButtonSecondaryClass } from "@/components/ui/submit-button";
 import {
   deleteHeadlineAction,
   deleteNotificationAction,
@@ -110,13 +111,17 @@ function NotificationForm({ row }: { row?: NotificationAdminRow }) {
         </label>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="submit" className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
+        <FormSubmitButton className={submitButtonPrimaryClass} pendingLabel="Saving…">
           Save
-        </button>
+        </FormSubmitButton>
         {row?.id ? (
-          <button formAction={deleteAction} className="rounded-md border border-red-200 px-4 py-2 text-sm text-red-700">
+          <FormSubmitButton
+            formAction={deleteAction}
+            className={`${submitButtonSecondaryClass} border-red-200 text-red-700`}
+            pendingLabel="Deleting…"
+          >
             Delete
-          </button>
+          </FormSubmitButton>
         ) : null}
       </div>
     </form>
@@ -212,13 +217,17 @@ function HeadlineForm({ row }: { row?: HeadlineAdminRow }) {
         </label>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="submit" className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
+        <FormSubmitButton className={submitButtonPrimaryClass} pendingLabel="Saving…">
           Save
-        </button>
+        </FormSubmitButton>
         {row?.id ? (
-          <button formAction={deleteAction} className="rounded-md border border-red-200 px-4 py-2 text-sm text-red-700">
+          <FormSubmitButton
+            formAction={deleteAction}
+            className={`${submitButtonSecondaryClass} border-red-200 text-red-700`}
+            pendingLabel="Deleting…"
+          >
             Delete
-          </button>
+          </FormSubmitButton>
         ) : null}
       </div>
     </form>

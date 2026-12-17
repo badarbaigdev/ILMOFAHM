@@ -6,7 +6,9 @@ import { listSchoolAcademicYears, listSchoolGrades, listSchoolSections } from "@
 import { listSchoolAttendanceSessions } from "@/features/schools/attendance/queries";
 import type { SchoolRecord } from "@/features/schools/context";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
+import type { SchoolEnrolmentRow, SchoolStudentRow } from "@/features/schools/students/queries";
 import { listSchoolEnrolments, listSchoolStudents } from "@/features/schools/students/queries";
+import type { SchoolTeacherRow } from "@/features/schools/teachers/queries";
 
 import { isSchoolProfileStepComplete, type SetupGuideStepProgress } from "./steps";
 
@@ -64,4 +66,41 @@ export async function loadSetupGuideCountSnapshot(supabase: SupabaseClient, scho
 export async function loadSetupGuideProgress(supabase: SupabaseClient, schoolId: string, school: SchoolRecord): Promise<SetupGuideStepProgress> {
   const counts = await loadSetupGuideCountSnapshot(supabase, schoolId);
   return evaluateSetupGuideProgressFromCounts(school, counts);
+}
+
+type SetupGuidePrefetch = {
+  students: SchoolStudentRow[];
+  teachers: SchoolTeacherRow[];
+  enrolments: SchoolEnrolmentRow[];
+};
+
+/** Reuses student/teacher/enrolment lists already loaded on the dashboard. */
+export async function loadSetupGuideProgressWithPrefetch(
+  supabase: SupabaseClient,
+  schoolId: string,
+  school: SchoolRecord,
+  prefetch: SetupGuidePrefetch,
+): Promise<SetupGuideStepProgress> {
+  const [years, grades, sections, sessions, assignments] = await Promise.all([
+    listSchoolAcademicYears(supabase, schoolId).catch(() => []),
+    listSchoolGrades(supabase, schoolId).catch(() => []),
+    listSchoolSections(supabase, schoolId).catch(() => []),
+    listSchoolAttendanceSessions(supabase, schoolId).catch(() => []),
+    supabase
+      .from("school_teacher_section_assignments")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", schoolId)
+      .then((r) => (r.error ? { count: 0 } : { count: r.count ?? 0 })),
+  ]);
+
+  return evaluateSetupGuideProgressFromCounts(school, {
+    academicYearCount: years.length,
+    gradeCount: grades.length,
+    sectionCount: sections.filter((s) => s.status === "active").length,
+    activeTeacherCount: prefetch.teachers.filter((t) => t.status === "active").length,
+    teacherAssignmentCount: typeof assignments === "object" && "count" in assignments ? Number(assignments.count) || 0 : 0,
+    studentCount: prefetch.students.length,
+    enrolledCount: prefetch.enrolments.filter((e) => e.status === "enrolled").length,
+    submittedAttendanceCount: sessions.filter((s) => s.status === "submitted").length,
+  });
 }

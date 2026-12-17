@@ -12,6 +12,7 @@ import {
   marketingFormSubmitClass,
 } from "@/components/marketing/form-styles";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
 import { submitDemoBookingFromForm } from "@/features/marketing-inbound/form-submitters";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
@@ -95,9 +96,9 @@ export function DemoForm() {
           <textarea id={`${formId}-notes`} name="notes" className={fieldTextareaClass} disabled={pending} />
         </div>
 
-        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
-          {pending ? "Sending…" : "Request a demo"}
-        </button>
+        <LoadingSubmitButton pending={pending} className={marketingFormSubmitClass} pendingLabel="Sending…">
+          Request a demo
+        </LoadingSubmitButton>
       </form>
       <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>
