@@ -78,6 +78,18 @@ summary:focus-visible,
   outline-offset: 3px;
 }
 
+button:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="reset"]:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+input[type="submit"]:disabled {
+  cursor: not-allowed;
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;

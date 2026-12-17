@@ -1,13 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
-import { listSchoolGrades, listSchoolSections } from "@/features/schools/academic/queries";
-import { SchoolMembersPanel } from "@/features/schools/members/members-panel";
-import { listPendingSchoolInvitations, listSchoolMembers } from "@/features/schools/members/queries";
-import { listSchoolPasswordRecoveryRequests, listSchoolStaffAuditEvents } from "@/features/schools/members/staff-ops-queries";
-import { SchoolPasswordRecoveryPanel, SchoolStaffActivityPanel } from "@/features/schools/members/staff-ops-panels";
-import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
+import { MembersMainWorkspace, MembersStaffOpsFallback, MembersStaffOpsWorkspace } from "@/features/schools/console-sections/heavy-workspaces";
+import { SchoolDataTableSkeleton, SCHOOL_MAIN_CLASS } from "@/features/schools/ui/school-page-skeletons";
 
 type PageProps = {
   searchParams: Promise<{ school?: string }>;
@@ -21,7 +18,7 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="font-display text-3xl tracking-tight text-ink">Members</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load school memberships.
@@ -33,7 +30,7 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
 
   if (!loaded.active) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="font-display text-3xl tracking-tight text-ink">Members</h1>
         <p className="mt-4 text-sm text-muted">You need an active school membership to manage people.</p>
         <p className="mt-6 text-sm">
@@ -52,7 +49,7 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
           <h1 className="font-display text-3xl tracking-tight text-ink">Members</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             {error.message}
@@ -68,24 +65,6 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  let members;
-  let invitations;
-  try {
-    [members, invitations] = await Promise.all([
-      listSchoolMembers(supabase, active.school.id),
-      listPendingSchoolInvitations(supabase, active.school.id),
-    ]);
-  } catch {
-    return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
-        <h1 className="font-display text-3xl tracking-tight text-ink">Members</h1>
-        <p role="alert" className="mt-4 text-sm text-red-700">
-          Could not load members or invitations.
-        </p>
-      </main>
-    );
-  }
-
   const [canInvite, canManageStatus, canManageRole, canManageClassAssignments] = await Promise.all([
     canSchool(supabase, user.id, active.school.id, "membership.invite"),
     canSchool(supabase, user.id, active.school.id, "membership.manage_status"),
@@ -93,44 +72,8 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
     canSchool(supabase, user.id, active.school.id, "class_assignment.manage"),
   ]);
 
-  let grades: Awaited<ReturnType<typeof listSchoolGrades>> = [];
-  let sections: Awaited<ReturnType<typeof listSchoolSections>> = [];
-  let teacherAssignments: Awaited<ReturnType<typeof listTeacherSectionAssignments>> = [];
-  let sectionsLoadFailed = false;
-  if (canManageClassAssignments) {
-    try {
-      grades = await listSchoolGrades(supabase, active.school.id);
-    } catch {
-      grades = [];
-    }
-    try {
-      sections = await listSchoolSections(supabase, active.school.id);
-    } catch {
-      sections = [];
-      sectionsLoadFailed = true;
-    }
-    try {
-      teacherAssignments = await listTeacherSectionAssignments(supabase, active.school.id);
-    } catch {
-      teacherAssignments = [];
-    }
-  }
-
-  let staffAuditEvents: Awaited<ReturnType<typeof listSchoolStaffAuditEvents>> = [];
-  let passwordRecoveryRequests: Awaited<ReturnType<typeof listSchoolPasswordRecoveryRequests>> = [];
-  if (canManageStatus) {
-    try {
-      [staffAuditEvents, passwordRecoveryRequests] = await Promise.all([
-        listSchoolStaffAuditEvents(supabase, active.school.id),
-        listSchoolPasswordRecoveryRequests(supabase, active.school.id),
-      ]);
-    } catch {
-      // Manager panels omitted when staff ops data fails to load.
-    }
-  }
-
   return (
-    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+    <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
       <p className="text-[0.65rem] font-semibold tracking-[0.2em] text-teal uppercase">School portal</p>
       <h1 className="mt-2 font-display text-4xl tracking-tight text-ink">Members · {active.school.name}</h1>
       <p className="mt-3 text-muted">
@@ -142,46 +85,22 @@ export default async function SchoolMembersPage({ searchParams }: PageProps) {
         </Link>
       </p>
 
-      <div className="mt-8">
-        <SchoolMembersPanel
+      <Suspense fallback={<SchoolDataTableSkeleton rows={8} />}>
+        <MembersMainWorkspace
           schoolId={active.school.id}
           schoolName={active.school.name}
+          userId={user.id}
           canInvite={canInvite}
           canManageStatus={canManageStatus}
           canManageRole={canManageRole}
           canManageClassAssignments={canManageClassAssignments}
-          currentUserId={user.id}
-          members={members}
-          invitations={invitations}
-          grades={grades}
-          sections={sections}
-          sectionsLoadFailed={sectionsLoadFailed}
-          teacherAssignments={teacherAssignments}
         />
-      </div>
+      </Suspense>
 
       {canManageStatus ? (
-        <div className="mt-12 space-y-10">
-          <section>
-            <h2 className="font-display text-2xl tracking-tight text-ink">Password recovery requests</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted">
-              Requests submitted by principals for platform-operated password resets. Status updates appear here; passwords are never shown in the
-              school portal.
-            </p>
-            <div className="mt-4">
-              <SchoolPasswordRecoveryPanel requests={passwordRecoveryRequests} />
-            </div>
-          </section>
-          <section>
-            <h2 className="font-display text-2xl tracking-tight text-ink">Staff activity</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted">
-              Recent membership, class assignment, and password recovery audit events for this school.
-            </p>
-            <div className="mt-4">
-              <SchoolStaffActivityPanel events={staffAuditEvents} />
-            </div>
-          </section>
-        </div>
+        <Suspense fallback={<MembersStaffOpsFallback />}>
+          <MembersStaffOpsWorkspace schoolId={active.school.id} />
+        </Suspense>
       ) : null}
     </main>
   );

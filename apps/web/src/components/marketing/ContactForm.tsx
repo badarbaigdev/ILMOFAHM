@@ -14,6 +14,7 @@ import {
 } from "@/components/marketing/form-styles";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
 import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { submitContactLeadFromForm } from "@/features/marketing-inbound/form-submitters";
 import { initialSubmitMarketingLeadState } from "@/features/marketing-inbound/types";
 
@@ -84,9 +85,9 @@ export function ContactForm({ panel = false }: { panel?: boolean }) {
           </div>
         </div>
 
-        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
-          {pending ? "Sending…" : "Send message"}
-        </button>
+        <LoadingSubmitButton pending={pending} className={marketingFormSubmitClass} pendingLabel="Sending…">
+          Send message
+        </LoadingSubmitButton>
       </form>
       <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>

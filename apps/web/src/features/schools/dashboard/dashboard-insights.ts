@@ -15,7 +15,9 @@ import {
 } from "@/features/schools/dashboard/dashboard-insights.shared";
 import { listSchoolAttendanceMarksForDate, listSchoolAttendanceSessionsForDate } from "@/features/schools/attendance/queries";
 import { listSchoolGuardians, listSchoolStudentGuardians } from "@/features/schools/guardians/queries";
+import type { SchoolStudentRow } from "@/features/schools/students/queries";
 import { listSchoolStudents } from "@/features/schools/students/queries";
+import type { SchoolAttendanceMarkRow, SchoolAttendanceSessionRow } from "@/features/schools/attendance/queries";
 import { listSchoolHolidays } from "@/features/schools/context";
 import { listSchoolExaminations } from "@/features/schools/exams/queries";
 import { listSchoolActivityLogs } from "@/features/schools/logs/queries";
@@ -59,16 +61,23 @@ export async function loadDashboardUpcomingEvents(supabase: SupabaseClient, scho
   return mergeUpcomingEvents(pickUpcomingExams(exams, todayIso), pickUpcomingHolidays(holidays, todayIso));
 }
 
+export type AbsentParentContactsPrefetch = {
+  marks: SchoolAttendanceMarkRow[];
+  sessions: SchoolAttendanceSessionRow[];
+  students: SchoolStudentRow[];
+};
+
 export async function loadAbsentStudentsParentContacts(
   supabase: SupabaseClient,
   schoolId: string,
   dateIso: string,
+  prefetch?: AbsentParentContactsPrefetch,
 ): Promise<AbsentStudentParentContactRow[]> {
   try {
     const [marks, sessions, students, guardians, links, grades, sections] = await Promise.all([
-      listSchoolAttendanceMarksForDate(supabase, schoolId, dateIso),
-      listSchoolAttendanceSessionsForDate(supabase, schoolId, dateIso),
-      listSchoolStudents(supabase, schoolId),
+      prefetch ? Promise.resolve(prefetch.marks) : listSchoolAttendanceMarksForDate(supabase, schoolId, dateIso),
+      prefetch ? Promise.resolve(prefetch.sessions) : listSchoolAttendanceSessionsForDate(supabase, schoolId, dateIso),
+      prefetch ? Promise.resolve(prefetch.students) : listSchoolStudents(supabase, schoolId),
       listSchoolGuardians(supabase, schoolId),
       listSchoolStudentGuardians(supabase, schoolId),
       listSchoolGrades(supabase, schoolId),

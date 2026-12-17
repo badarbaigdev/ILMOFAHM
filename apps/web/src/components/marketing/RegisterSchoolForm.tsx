@@ -13,6 +13,7 @@ import {
 } from "@/components/marketing/form-styles";
 import { MarketingSuccessDialog } from "@/components/marketing/MarketingSuccessDialog";
 import { useMarketingSuccessDialog } from "@/components/marketing/use-marketing-success-dialog";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { FormSubmitErrorAlert } from "@/components/marketing/FormSubmitErrorAlert";
 import { formHelpers } from "@/features/marketing/content";
 import { submitSchoolApplicationAction } from "@/features/school-applications/actions";
@@ -205,9 +206,9 @@ export function RegisterSchoolForm({
 
         <p className="text-xs leading-relaxed text-muted">{formHelpers.register}</p>
 
-        <button type="submit" className={marketingFormSubmitClass} disabled={pending}>
-          {pending ? "Submitting…" : "Submit application"}
-        </button>
+        <LoadingSubmitButton pending={pending} className={marketingFormSubmitClass} pendingLabel="Submitting…">
+          Submit application
+        </LoadingSubmitButton>
       </form>
       <MarketingSuccessDialog open={successDialog.open} onClose={successDialog.close} details={successDialog.details} />
     </>

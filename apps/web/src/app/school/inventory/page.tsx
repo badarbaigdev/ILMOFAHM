@@ -1,22 +1,20 @@
-import { authorizeSchool, canSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
-import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
-import { bootSchoolPageOrError } from "@/features/schools/boot-page";
-import { SchoolInventoryPanel } from "@/features/schools/inventory/inventory-panel";
-import { listSchoolInventoryItems, listSchoolInventoryMovements } from "@/features/schools/inventory/queries";
+import { Suspense } from "react";
 
-type PageProps = {
-  searchParams: Promise<{ school?: string }>;
-};
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { bootSchoolPageOrError } from "@/features/schools/boot-page";
+import { InventoryWorkspace } from "@/features/schools/console-sections/list-workspaces";
+import { SchoolPanelSkeleton, SCHOOL_MAIN_CLASS } from "@/features/schools/ui/school-page-skeletons";
+
+type PageProps = { searchParams: Promise<{ school?: string }> };
 
 export default async function SchoolInventoryPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const signInNext = requestedSchoolId ? `/school/inventory?school=${encodeURIComponent(requestedSchoolId)}` : "/school/inventory";
-
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
   if (!boot) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
         <p role="alert" className="mt-4 text-sm text-red-700">
           Could not load inventory.
@@ -25,24 +23,21 @@ export default async function SchoolInventoryPage({ searchParams }: PageProps) {
     );
   }
   const { supabase, user, loaded } = boot;
-
   if (!loaded.active) {
     return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
         <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
         <p className="mt-4 text-sm text-muted">You need an active school membership to view inventory.</p>
       </main>
     );
   }
-
   const { active } = loaded;
-
   try {
     await authorizeSchool(supabase, user.id, active.school.id, "inventory.read");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
       return (
-        <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
+        <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
           <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
           <p role="alert" className="mt-4 text-sm text-red-700">
             You don&apos;t have access to Inventory for this school.
@@ -53,36 +48,11 @@ export default async function SchoolInventoryPage({ searchParams }: PageProps) {
     throw error;
   }
 
-  let items;
-  let movements;
-  try {
-    [items, movements] = await Promise.all([
-      listSchoolInventoryItems(supabase, active.school.id),
-      listSchoolInventoryMovements(supabase, active.school.id),
-    ]);
-  } catch {
-    return (
-      <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
-        <h1 className="text-2xl font-semibold text-ink">Inventory</h1>
-        <p role="alert" className="mt-4 text-sm text-red-700">
-          We couldn&apos;t load inventory right now. Please try again in a moment.
-        </p>
-      </main>
-    );
-  }
-
-  const canManage = await canSchool(supabase, user.id, active.school.id, "inventory.manage");
-
   return (
-    <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
-      <SchoolInventoryPanel
-        schoolId={active.school.id}
-        schoolName={schoolBrandName(active.school)}
-        schoolLogoUrl={schoolBrandLogoUrl(active.school)}
-        items={items}
-        movements={movements}
-        canManage={canManage}
-      />
+    <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
+      <Suspense fallback={<SchoolPanelSkeleton />}>
+        <InventoryWorkspace school={active.school} userId={user.id} />
+      </Suspense>
     </main>
   );
 }
