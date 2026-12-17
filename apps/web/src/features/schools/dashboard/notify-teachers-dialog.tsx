@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { AppDialog, DialogField, DialogTextarea } from "@/components/ui/dialog";
+import { LoadingSubmitButton } from "@/components/ui/submit-button";
 import { notifyTeachersAction } from "@/features/schools/dashboard/notify-teachers/actions";
 import type { NotifyTeachersActionState } from "@/features/schools/dashboard/notify-teachers/types";
 
@@ -85,14 +86,14 @@ export function NotifyTeachersDialog({ open, onClose, schoolId, today }: { open:
           >
             Cancel
           </button>
-          <button
-            type="submit"
+          <LoadingSubmitButton
             form="notify-teachers-form"
-            disabled={pending}
+            pending={pending}
             className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            pendingLabel="Sending…"
           >
-            {pending ? "Sending…" : "Send notification"}
-          </button>
+            Send notification
+          </LoadingSubmitButton>
         </div>
       }
     >

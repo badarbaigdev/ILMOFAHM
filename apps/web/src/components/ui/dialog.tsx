@@ -3,6 +3,8 @@
 import { type FormEvent, type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
+import { Spinner } from "@/components/ui/spinner";
+
 type DialogSize = "sm" | "md" | "lg" | "xl";
 
 const SIZE_CLASS: Record<DialogSize, string> = {
@@ -184,7 +186,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink disabled:opacity-60"
+            className="cursor-pointer rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -194,11 +196,18 @@ export function ConfirmDialog({
             disabled={busy}
             className={
               tone === "danger"
-                ? "rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                : "rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                ? "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                : "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
             }
           >
-            {busy ? "Working…" : confirmLabel}
+            {busy ? (
+              <>
+                <Spinner size="sm" className="border-white/30 border-t-white" />
+                Working…
+              </>
+            ) : (
+              confirmLabel
+            )}
           </button>
         </>
       }
@@ -275,7 +284,7 @@ export function FormDialog({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink disabled:opacity-60"
+            className="cursor-pointer rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -285,11 +294,18 @@ export function FormDialog({
             disabled={busy}
             className={
               tone === "danger"
-                ? "rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-                : "rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                ? "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+                : "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-teal px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
             }
           >
-            {busy ? "Saving…" : submitLabel}
+            {busy ? (
+              <>
+                <Spinner size="sm" className="border-white/30 border-t-white" />
+                Saving…
+              </>
+            ) : (
+              submitLabel
+            )}
           </button>
         </>
       }

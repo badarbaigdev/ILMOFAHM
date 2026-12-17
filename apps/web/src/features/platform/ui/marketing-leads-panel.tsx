@@ -1,12 +1,16 @@
 import Link from "next/link";
 
 import { ConsoleEmptyPlaceholder } from "@/components/ui/console-empty-placeholder";
-import { EmailHtmlPreview } from "@/components/ui/email-html-preview";
 
 import { marketingLeadKindLabel, marketingLeadStatusLabel } from "@/features/marketing-inbound/labels";
+import type { MarketingLeadEmailPreview } from "@/features/marketing-inbound/lead-email-preview";
 import type { MarketingLeadRow } from "@/features/marketing-inbound/types";
-import { updateMarketingLeadStatusAction } from "@/features/marketing-inbound/operator-actions";
-import { MARKETING_LEAD_STATUSES } from "@/features/marketing-inbound/types";
+import type { StudioRenderContext } from "@/features/platform/marketing-studio/studio-types";
+import {
+  MarketingLeadEmailPreviewPanel,
+  MarketingLeadRegisterInstitutionPanel,
+  MarketingLeadStatusForm,
+} from "@/features/platform/ui/marketing-leads-client";
 
 export function MarketingLeadsTable({ leads, detailBasePath }: { leads: MarketingLeadRow[]; detailBasePath: string }) {
   if (leads.length === 0) {
@@ -34,7 +38,7 @@ export function MarketingLeadsTable({ leads, detailBasePath }: { leads: Marketin
             <tr key={lead.id} className="hover:bg-paper-elevated/50">
               <td className="px-4 py-3 whitespace-nowrap text-muted">{new Date(lead.createdAt).toLocaleString()}</td>
               <td className="px-4 py-3">
-                <Link href={`${detailBasePath}/${lead.id}`} className="font-medium text-ink underline-offset-2 hover:underline">
+                <Link href={`${detailBasePath}/${lead.id}`} className="cursor-pointer font-medium text-ink underline-offset-2 hover:underline">
                   {lead.contactName ?? lead.contactEmail}
                 </Link>
                 <p className="text-xs text-muted">{lead.contactEmail}</p>
@@ -50,7 +54,19 @@ export function MarketingLeadsTable({ leads, detailBasePath }: { leads: Marketin
   );
 }
 
-export function MarketingLeadDetail({ lead, backHref, emailHtml }: { lead: MarketingLeadRow; backHref: string; emailHtml?: string }) {
+export function MarketingLeadDetail({
+  lead,
+  backHref,
+  emailPreview,
+  emailRenderContext,
+  canRegisterInstitution,
+}: {
+  lead: MarketingLeadRow;
+  backHref: string;
+  emailPreview: MarketingLeadEmailPreview;
+  emailRenderContext: StudioRenderContext;
+  canRegisterInstitution: boolean;
+}) {
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1fr]">
       <section className="rounded-xl border border-line bg-paper-elevated p-5">
@@ -109,61 +125,16 @@ export function MarketingLeadDetail({ lead, backHref, emailHtml }: { lead: Marke
           </div>
         </dl>
         <p className="mt-6">
-          <Link href={backHref} className="text-sm font-medium text-teal">
+          <Link href={backHref} className="cursor-pointer text-sm font-medium text-teal">
             ← Back to list
           </Link>
         </p>
       </section>
 
       <section className="space-y-6">
-        <form action={updateMarketingLeadStatusAction} className="rounded-xl border border-line bg-paper-elevated p-5">
-          <h3 className="font-semibold text-ink">Update status</h3>
-          <input type="hidden" name="leadId" value={lead.id} />
-          <label className="mt-3 block text-sm">
-            Status
-            <select name="status" defaultValue={lead.status} className="mt-1 w-full rounded-lg border border-line px-3 py-2">
-              {MARKETING_LEAD_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {marketingLeadStatusLabel[s]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="mt-3 block text-sm">
-            Operator notes
-            <textarea
-              name="operatorNotes"
-              defaultValue={lead.operatorNotes ?? ""}
-              className="mt-1 min-h-24 w-full rounded-lg border border-line px-3 py-2"
-            />
-          </label>
-          <button type="submit" className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white">
-            Save
-          </button>
-        </form>
-
-        {emailHtml ? (
-          <div className="rounded-xl border border-line bg-paper-elevated p-5">
-            <h3 className="font-semibold text-ink">Reply email</h3>
-            <p className="mt-1 text-sm text-muted">
-              Branded message ready to send to {lead.contactEmail}. Uses saved settings from Design studio → Email.
-            </p>
-            <EmailHtmlPreview title="Email preview" html={emailHtml} className="mt-3 w-full" />
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-medium text-teal">HTML source</summary>
-              <textarea readOnly className="mt-2 max-h-64 w-full overflow-auto font-mono text-xs" rows={12} value={emailHtml} />
-            </details>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-line bg-paper-elevated p-5">
-            <h3 className="font-semibold text-ink">Reply email</h3>
-            <ConsoleEmptyPlaceholder
-              title="Email preview"
-              description="Save email layout in Design studio → Email to generate branded replies here."
-              minHeight="10rem"
-            />
-          </div>
-        )}
+        <MarketingLeadRegisterInstitutionPanel lead={lead} emailRenderContext={emailRenderContext} canRegister={canRegisterInstitution} />
+        <MarketingLeadStatusForm lead={lead} />
+        <MarketingLeadEmailPreviewPanel lead={lead} preview={emailPreview} />
       </section>
     </div>
   );

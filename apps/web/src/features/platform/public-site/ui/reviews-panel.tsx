@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useFormState } from "react-dom";
 
+import { FormSubmitButton } from "@/components/ui/submit-button";
 import { moderateReviewAction, type PublicSiteActionState } from "@/features/platform/public-site/actions";
 import type { ReviewAdminRow } from "@/features/platform/public-site/types";
 
@@ -86,24 +87,36 @@ function ReviewRow({ row }: { row: ReviewAdminRow }) {
             <input type="hidden" name="review_id" value={row.id} />
             <input type="hidden" name="moderation_status" value="approved" />
             <input type="hidden" name="is_publicly_visible" value="true" />
-            <button type="submit" className="text-xs text-teal underline">
+            <FormSubmitButton
+              className="inline-flex cursor-pointer items-center gap-1 bg-transparent p-0 text-xs font-normal text-teal underline disabled:opacity-60"
+              pendingLabel="Saving…"
+              showSpinner={false}
+            >
               Approve & publish
-            </button>
+            </FormSubmitButton>
           </form>
           <form action={action}>
             <input type="hidden" name="review_id" value={row.id} />
             <input type="hidden" name="moderation_status" value="rejected" />
-            <button type="submit" className="text-xs text-red-700 underline">
+            <FormSubmitButton
+              className="inline-flex cursor-pointer items-center gap-1 bg-transparent p-0 text-xs font-normal text-red-700 underline disabled:opacity-60"
+              pendingLabel="Saving…"
+              showSpinner={false}
+            >
               Reject
-            </button>
+            </FormSubmitButton>
           </form>
           <form action={action}>
             <input type="hidden" name="review_id" value={row.id} />
             <input type="hidden" name="moderation_status" value="approved" />
             <input type="hidden" name="is_publicly_visible" value={row.isPubliclyVisible ? "false" : "true"} />
-            <button type="submit" className="text-xs text-ink underline">
+            <FormSubmitButton
+              className="inline-flex cursor-pointer items-center gap-1 bg-transparent p-0 text-xs font-normal text-ink underline disabled:opacity-60"
+              pendingLabel="Saving…"
+              showSpinner={false}
+            >
               {row.isPubliclyVisible ? "Hide public" : "Publish"}
-            </button>
+            </FormSubmitButton>
           </form>
         </div>
       </td>
