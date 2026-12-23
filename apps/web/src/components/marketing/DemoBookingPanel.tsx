@@ -43,7 +43,7 @@ export function DemoBookingPanel() {
 
         {state.error ? <FormSubmitErrorAlert error={state.error} errorCode={state.errorCode} errorHint={state.errorHint} /> : null}
 
-        <div className="rounded-2xl border border-white/10 bg-ink-soft/60 p-4" aria-label="Calendar preview">
+        <div className="rounded-2xl border border-white/10 bg-ink-soft/60 p-4" aria-label="Choose a weekday this month">
           <p className="text-center text-sm font-medium text-white/90">
             {new Date().toLocaleString("en-PK", {
               month: "long",

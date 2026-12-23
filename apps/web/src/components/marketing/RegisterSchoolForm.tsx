@@ -180,7 +180,7 @@ export function RegisterSchoolForm({
                 {errors.institutionType}
               </p>
             ) : (
-              <p className={fieldHintClass}>Helps platform operators tailor onboarding after approval.</p>
+              <p className={fieldHintClass}>Helps our team tailor onboarding after your application is approved.</p>
             )}
           </div>
         </div>

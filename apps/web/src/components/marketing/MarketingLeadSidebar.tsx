@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { accentOutlineButtonClass, whatsappButtonClass } from "@/components/marketing/form-styles";
-import { contactPageContent } from "@/features/marketing/contact-content";
 import { marketingCta } from "@/features/marketing/content";
 import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { brand } from "@/lib/brand";
@@ -12,7 +11,7 @@ type MarketingLeadSidebarProps = {
 
 export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSidebarProps) {
   const whatsappHref = getWhatsAppTrialHref();
-  const phoneLine = contactPageContent.office.lines.find((line) => line.startsWith("+")) ?? "";
+  const phoneLine = brand.contactPhone;
   const email = brand.contactEmail;
 
   return (
@@ -22,8 +21,8 @@ export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSideb
           <p className="text-[0.65rem] font-bold tracking-[0.18em] text-accent uppercase">Before you start</p>
           <h2 className="mt-2 font-display text-lg text-ink">Why a demo comes first</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            ILMOFAHM is a full school office product — not a toy account. A short live walkthrough helps your team see attendance, fees, and setup
-            before we open a trial school.
+            ILMOFAHM is a full school office system. A short live walkthrough helps your team see attendance, fees, and setup before we open your
+            trial school.
           </p>
           <Link href="/pricing" className={[accentOutlineButtonClass, "mt-4 w-full"].join(" ")}>
             See pricing in PKR

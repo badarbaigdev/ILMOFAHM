@@ -90,7 +90,7 @@ export const homeContent = {
       },
       {
         title: "Operational clarity",
-        body: "Owners and administrators see structure, people, and processes in one place as modules come online.",
+        body: "Owners and administrators see structure, people, and processes in one place instead of scattered files.",
       },
       {
         title: "Ready for growth",
@@ -110,12 +110,12 @@ export const homeContent = {
       {
         question: "Can we start with a school registration?",
         answer:
-          "Yes. Use Register your school to submit an application. A platform administrator reviews it before your school workspace is provisioned.",
+          "Yes. Use Register your school to submit an application. The ILMOFAHM team reviews it before your school workspace is activated.",
       },
       {
         question: "Is everything listed available today?",
         answer:
-          "The public site describes the product direction. Available versus planned capabilities are marked on the Features page. The first release prioritizes registration through secure school login.",
+          "The Features page labels each area as Available, In progress, or Planned. You can register, book a demo, or start a trial for modules that are live today.",
       },
       {
         question: "Do you support multiple campuses?",
@@ -152,7 +152,7 @@ export const featuresContent = {
         },
         {
           title: "Multi-school SaaS architecture",
-          body: "Shared application, school-isolated data, host-ready domains, and platform operator tools.",
+          body: "Shared application with school-isolated data, dedicated school URLs, and secure onboarding reviewed by the ILMOFAHM team.",
           availability: "available" as FeatureAvailability,
         },
       ],
@@ -335,7 +335,7 @@ export const legalContent = {
       {
         title: "Contact and complaints",
         body: [
-          `For privacy questions or to exercise your rights, contact us at ${brand.contactEmail} or through the Contact page (${brand.contactAddress}, Pakistan).`,
+          `For privacy questions or to exercise your rights, contact us at ${brand.contactEmail} or through the Contact page (${brand.contactAddress}).`,
           "If you believe your information has been mishandled, you may also raise a complaint with the relevant Pakistani regulator or authority once applicable data-protection rules are in force, and you may have remedies under PECA or other law for unauthorised access to systems or data.",
         ],
       },
@@ -343,31 +343,51 @@ export const legalContent = {
   },
   terms: {
     heading: "Terms of service",
-    updated: "2026-10-21",
-    disclaimer:
-      "These terms describe how you may use the ILMOFAHM website and provisioned school workspaces. Your school’s subscription agreement may add commercial details.",
+    updated: "2026-12-23",
+    disclaimer: [
+      `These terms govern use of the ${brand.productName} public website and school workspaces. ILMOFAHM is operated from ${brand.contactAddress}.`,
+      "Your school may also have a separate subscription or services agreement. Where they conflict on commercial matters, the signed agreement with your institution prevails.",
+    ],
     sections: [
       {
-        title: "Service description",
-        body: "ILMOFAHM provides school management software as a service. Features become available according to your school’s provisioned access and subscription status.",
+        title: "The service",
+        body: `${brand.productName} provides cloud school and academy management software. Features available to your institution depend on your subscription and how your workspace is configured.`,
       },
       {
-        title: "Accounts and access",
-        body: "You are responsible for safeguarding account credentials and for activity under your school memberships. Platform operators may suspend access for security or policy reasons.",
+        title: "Accounts and security",
+        body: [
+          "You are responsible for keeping sign-in credentials confidential and for activity under accounts at your school.",
+          "We may suspend or limit access to protect users, schools, or the platform, including for suspected abuse or unpaid subscription status.",
+        ],
       },
       {
         title: "Acceptable use",
-        body: "Do not attempt to access another school’s data, probe the service without authorization, upload unlawful content, or interfere with platform integrity.",
+        body: [
+          "Do not attempt to access another school’s data, bypass security, scrape or overload the service, upload unlawful content, or use ILMOFAHM in a way that harms others.",
+          "Schools must ensure they have authority to enter personal data about students, guardians, and staff.",
+        ],
       },
       {
-        title: "Subscriptions",
-        body: "Subscription fees are agreed in writing for your school. Card or online payment for SaaS billing may be offered later. Pricing on this site reflects our standard published bands.",
+        title: "Fees",
+        body: "Subscription fees are agreed in writing. Published PKR bands on the website describe standard pricing; your invoice terms are confirmed before billing begins.",
+      },
+      {
+        title: "Privacy",
+        body: `Our Privacy policy describes how we handle personal data. Contact ${brand.contactEmail} for privacy requests.`,
+      },
+      {
+        title: "Governing law",
+        body: "These terms are governed by the laws of the Islamic Republic of Pakistan. Courts in Lahore shall have exclusive jurisdiction where permitted by law.",
+      },
+      {
+        title: "Contact",
+        body: `Questions about these terms: ${brand.contactEmail}, ${brand.contactPhone}, ${brand.contactAddress}.`,
       },
       {
         title: "Limitation of liability",
-        body: "To the extent permitted by law, ILMOFAHM is not liable for indirect or consequential damages arising from use of the service.",
+        body: "To the extent permitted by Pakistani law, ILMOFAHM is not liable for indirect, incidental, or consequential damages arising from use of the service.",
       },
-    ],
+    ] satisfies readonly LegalSection[],
   },
 } as const;
 

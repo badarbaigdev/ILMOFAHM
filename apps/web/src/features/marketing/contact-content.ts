@@ -1,4 +1,3 @@
-import { DEFAULT_STUDIO_CONTACT } from "@/features/platform/marketing-studio/studio-defaults";
 import { brand } from "@/lib/brand";
 
 /** Public contact page copy and sidebar contact lines. */
@@ -9,7 +8,7 @@ export const contactPageContent = {
   channels: [
     {
       title: "School onboarding",
-      body: "Register your school online, then a platform operator reviews the application before activation.",
+      body: "Register your school online. Our team reviews each application before your workspace is activated.",
       actionLabel: "Register school",
       actionHref: "/register-school",
     },
@@ -28,6 +27,6 @@ export const contactPageContent = {
   ],
   office: {
     title: "Contact details",
-    lines: [brand.productName, brand.contactAddress, brand.contactEmail, DEFAULT_STUDIO_CONTACT.phone],
+    lines: [brand.productName, brand.contactAddress, brand.contactEmail, brand.contactPhone],
   },
 } as const;

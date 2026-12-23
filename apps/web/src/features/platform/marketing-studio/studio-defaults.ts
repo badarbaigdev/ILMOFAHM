@@ -11,7 +11,7 @@ import type {
 } from "@/features/platform/marketing-studio/studio-types";
 export const DEFAULT_STUDIO_CONTACT: StudioContactDetails = {
   email: brand.contactEmail,
-  phone: "+92 300 000 0000",
+  phone: brand.contactPhone,
   whatsappLabel: "WhatsApp trial line",
   whatsappUrl: getWhatsAppTrialHref(),
 };
@@ -56,9 +56,9 @@ export function defaultEmailStudioConfig(): EmailStudioConfig {
 export function defaultBusinessCardConfig(): BusinessCardConfig {
   return {
     orientation: "landscape",
-    personName: "Sara Ahmed",
-    jobTitle: "School Principal",
-    organization: "Northvale Academy",
+    personName: "Your name",
+    jobTitle: "School principal",
+    organization: "Your school name",
     websiteUrl: "https://ilmofahm.com",
     includes: {
       brand_lockup: true,

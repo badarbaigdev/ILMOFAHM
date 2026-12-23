@@ -41,6 +41,9 @@ function mergeDocumentOptions(contact: unknown, typography: unknown): StudioDocu
   if (!mergedContact.email?.trim()) {
     mergedContact.email = brand.contactEmail;
   }
+  if (!mergedContact.phone?.trim()) {
+    mergedContact.phone = brand.contactPhone;
+  }
   return {
     contact: mergedContact,
     typography: { ...base.typography, ...typographyObj },

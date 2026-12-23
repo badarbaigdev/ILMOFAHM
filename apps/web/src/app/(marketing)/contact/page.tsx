@@ -28,7 +28,7 @@ export default function ContactPage() {
         actions={
           <div className="flex flex-wrap gap-3">
             <Link href="/demo" className={accentButtonClass}>
-              Book a calendar
+              Book a demo
             </Link>
             <a
               href={whatsappHref}
@@ -47,10 +47,10 @@ export default function ContactPage() {
           <aside className="flex flex-col gap-4">
             <MarketingLeadSidebar variant="contact" />
             <section className="rounded-2xl border border-line bg-paper-elevated p-5">
-              <h2 className="font-display text-lg text-ink">Demo calendar</h2>
+              <h2 className="font-display text-lg text-ink">Live product demo</h2>
               <p className="mt-2 text-sm text-muted">{contactPageContent.channels[1]?.body}</p>
               <Link href="/demo" className={[accentButtonClass, "mt-4 inline-flex w-full justify-center"].join(" ")}>
-                Book a calendar
+                Book a demo
               </Link>
             </section>
           </aside>
