@@ -5,8 +5,7 @@ import { legalContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description:
-    "ILMOFAHM privacy policy — data practices for our Lahore-based school management platform, aligned with applicable Pakistani law.",
+  description: "ILMOFAHM privacy policy — data practices for our Lahore-based school management platform, aligned with applicable Pakistani law.",
 };
 
 function sectionParagraphs(body: string | readonly string[]): readonly string[] {

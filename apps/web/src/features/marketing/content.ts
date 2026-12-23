@@ -21,8 +21,8 @@ export const marketingOnboardingSteps = [
   },
   {
     step: "Step 2",
-    title: "1-month free trial",
-    body: "After the demo we open a trial school on ILMOFAHM so your team can use real workflows.",
+    title: "15-day evaluation",
+    body: "After the demo we open a Demo-plan trial school on ILMOFAHM so your team can use real workflows.",
   },
   {
     step: "Step 3",
@@ -109,8 +109,7 @@ export const homeContent = {
     items: [
       {
         question: "Can we start with a school registration?",
-        answer:
-          "Yes. Use Register your school to submit an application. The ILMOFAHM team reviews it before your school workspace is activated.",
+        answer: "Yes. Use Register your school to submit an application. The ILMOFAHM team reviews it before your school workspace is activated.",
       },
       {
         question: "Is everything listed available today?",
@@ -329,8 +328,7 @@ export const legalContent = {
       },
       {
         title: "Changes to this policy",
-        body:
-          "We may update this policy when our practices or legal requirements change. We will post the new version on this page with an updated date. Continued use of the service after changes take effect means you accept the revised policy where permitted by law.",
+        body: "We may update this policy when our practices or legal requirements change. We will post the new version on this page with an updated date. Continued use of the service after changes take effect means you accept the revised policy where permitted by law.",
       },
       {
         title: "Contact and complaints",

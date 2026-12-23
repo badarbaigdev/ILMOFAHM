@@ -13,10 +13,20 @@ const PLAN_VISUAL: Record<PlanId, { badgeClass: string; iconClass: string; label
     iconClass: "text-teal",
     label: "Basic plan",
   },
+  standard: {
+    badgeClass: "border-sky-300/80 bg-sky-50 text-sky-950",
+    iconClass: "text-sky-600",
+    label: "Standard plan",
+  },
   premium: {
     badgeClass: "border-amber-300/80 bg-amber-50 text-amber-950",
     iconClass: "text-amber-600",
     label: "Premium plan",
+  },
+  business: {
+    badgeClass: "border-indigo-300/80 bg-indigo-50 text-indigo-950",
+    iconClass: "text-indigo-600",
+    label: "Business plan",
   },
   custom: {
     badgeClass: "border-violet-300/80 bg-violet-50 text-violet-950",
@@ -39,6 +49,7 @@ export function PlanVariantIcon({ planId, className = "h-5 w-5" }: { planId: Pla
         </svg>
       );
     case "basic":
+    case "standard":
       return (
         <svg className={cls} viewBox="0 0 24 24" fill="none" aria-hidden>
           <rect x="4" y="5" width="16" height="5" rx="1" stroke="currentColor" strokeWidth="1.75" />
@@ -46,6 +57,7 @@ export function PlanVariantIcon({ planId, className = "h-5 w-5" }: { planId: Pla
         </svg>
       );
     case "premium":
+    case "business":
       return (
         <svg className={cls} viewBox="0 0 24 24" fill="none" aria-hidden>
           <path

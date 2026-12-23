@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeAuthNextPath } from "@/features/auth/paths";
 import { getPublicEnv, isEnvValidationError } from "@/lib/env";
 import { supabaseAuthCookieOptions } from "@/lib/supabase/cookie-options";
+import { getSupabaseUser } from "@/lib/supabase/session";
 
 type SessionMiddlewareOptions = {
   /** Effective pathname after host rewrites (ADR-0002). */
@@ -130,9 +131,7 @@ export async function updateSession(request: NextRequest, options: SessionMiddle
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSupabaseUser(supabase);
 
   if (isProtectedRoute && !user) {
     const redirectUrl = request.nextUrl.clone();

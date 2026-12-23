@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { DEFAULT_INSTITUTION_PLAN_ID, PLAN_CATALOG, entitlementsToJson, getCatalogPlan } from "@/features/billing/plan-catalog";
+import { normalizePlanPricingRow, type PlanPricingFormula } from "@/features/billing/plan-pricing";
 import { mergePlanEntitlements } from "@/features/schools/billing/entitlements";
 import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 
@@ -41,7 +42,22 @@ export type PublicPlanOption = {
   highlights: string[];
   entitlements: Record<string, unknown>;
   sortOrder: number;
+  pricing: PlanPricingFormula | null;
 };
+
+export async function countActiveSchoolStudents(supabase: SupabaseClient, schoolId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("school_students")
+    .select("id", { count: "exact", head: true })
+    .eq("school_id", schoolId)
+    .eq("status", "active");
+
+  if (error) {
+    throw new Error("Could not count active students.");
+  }
+
+  return count ?? 0;
+}
 
 export async function getCurrentSchoolSubscription(supabase: SupabaseClient, schoolId: string): Promise<SchoolPlanSnapshot | null> {
   const { data, error } = await supabase
@@ -101,6 +117,7 @@ export function catalogPublicPlanOptions(): PublicPlanOption[] {
     highlights: [...plan.highlights],
     entitlements: entitlementsToJson(plan.entitlements),
     sortOrder: (index + 1) * 10,
+    pricing: null,
   }));
 }
 
@@ -136,6 +153,7 @@ export type SchoolBillingPageData = {
   plans: PublicPlanOption[];
   requests: SchoolPlanChangeRequestRow[];
   warnings: string[];
+  activeStudentCount: number;
 };
 
 export async function loadSchoolBillingPageData(
@@ -185,6 +203,13 @@ export async function loadSchoolBillingPageData(
     requestsFailed = true;
   }
 
+  let activeStudentCount = 0;
+  try {
+    activeStudentCount = await countActiveSchoolStudents(supabase, schoolId);
+  } catch {
+    activeStudentCount = 0;
+  }
+
   const warnings: string[] = [];
   if (usedDefaultPlan) {
     warnings.push(schoolUserMessages.planBillingDefaultPlan(current.planName));
@@ -195,13 +220,15 @@ export async function loadSchoolBillingPageData(
     warnings.push(schoolUserMessages.planBillingRequestHistoryUnavailable);
   }
 
-  return { current, plans, requests, warnings };
+  return { current, plans, requests, warnings, activeStudentCount };
 }
 
 export async function listActivePublicPlans(supabase: SupabaseClient): Promise<PublicPlanOption[]> {
   const { data, error } = await supabase
     .from("subscription_plans")
-    .select("id, name, summary, highlights, entitlements, sort_order, is_active, is_public")
+    .select(
+      "id, name, summary, highlights, entitlements, sort_order, is_active, is_public, pricing_base_amount, pricing_per_student_amount, pricing_max_students, pricing_min_students",
+    )
     .eq("is_active", true)
     .eq("is_public", true)
     .order("sort_order", { ascending: true });
@@ -210,14 +237,26 @@ export async function listActivePublicPlans(supabase: SupabaseClient): Promise<P
     throw new Error("Could not load plans.");
   }
 
-  return (data ?? []).map((row) => ({
-    id: String(row.id),
-    name: String(row.name),
-    summary: String(row.summary),
-    highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
-    entitlements: row.entitlements && typeof row.entitlements === "object" ? (row.entitlements as Record<string, unknown>) : {},
-    sortOrder: Number(row.sort_order),
-  }));
+  return (data ?? []).map((row) => {
+    const id = String(row.id);
+    const pricing = normalizePlanPricingRow(id, {
+      pricing_base_amount: row.pricing_base_amount,
+      pricing_per_student_amount: row.pricing_per_student_amount,
+      pricing_max_students: row.pricing_max_students,
+      pricing_min_students: row.pricing_min_students,
+    });
+    const hasFormula = pricing.baseAmount != null && pricing.perStudentAmount != null && pricing.maxStudents != null;
+
+    return {
+      id,
+      name: String(row.name),
+      summary: String(row.summary),
+      highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
+      entitlements: row.entitlements && typeof row.entitlements === "object" ? (row.entitlements as Record<string, unknown>) : {},
+      sortOrder: Number(row.sort_order),
+      pricing: hasFormula ? pricing : null,
+    };
+  });
 }
 
 export async function listSchoolPlanChangeRequests(supabase: SupabaseClient, schoolId: string): Promise<SchoolPlanChangeRequestRow[]> {

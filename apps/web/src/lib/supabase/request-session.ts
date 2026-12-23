@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getSupabaseUser } from "@/lib/supabase/session";
 
 /** One cookie-backed Supabase client per RSC request (layout + page). */
 export const getRequestSupabase = cache(createServerSupabaseClient);
@@ -11,10 +12,7 @@ export const getRequestSupabase = cache(createServerSupabaseClient);
 /** One `getUser()` per RSC request — avoids duplicate auth round-trips. */
 export const getRequestUser = cache(async (): Promise<User | null> => {
   const supabase = await getRequestSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
+  return getSupabaseUser(supabase);
 });
 
 export const getRequestProfileLabel = cache(async (userId: string): Promise<string | null> => {

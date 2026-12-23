@@ -30,6 +30,7 @@ import { listTeacherSectionAssignments } from "@/features/schools/teacher-assign
 import { SchoolSectionError } from "@/features/schools/ui/school-section-error";
 import { SchoolMembersExtrasSkeleton } from "@/features/schools/ui/school-page-skeletons";
 import { SchoolBillingPanel } from "@/features/schools/billing/billing-panel";
+import { buildSchoolBillingPlanCards } from "@/features/schools/billing/public-plan-cards";
 import { loadSchoolBillingPageData } from "@/features/schools/billing/queries";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
 import { getRequestSupabase } from "@/lib/supabase/request-session";
@@ -479,6 +480,8 @@ export async function BillingWorkspace({ school, membershipRole }: { school: Sch
             current={billing.current}
             plans={billing.plans}
             requests={billing.requests}
+            activeStudentCount={billing.activeStudentCount}
+            planCards={buildSchoolBillingPlanCards(billing.plans)}
           />
         </div>
       </>
