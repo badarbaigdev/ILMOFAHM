@@ -5,7 +5,7 @@ import { legalContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Terms of service",
-  description: "Working draft terms for the ILMOFAHM public website.",
+  description: "Terms of service for using the ILMOFAHM website and school management platform.",
 };
 
 export default function TermsPage() {

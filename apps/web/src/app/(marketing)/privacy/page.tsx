@@ -5,7 +5,7 @@ import { legalContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "Illustrative privacy outline for the ILMOFAHM public website.",
+  description: "How ILMOFAHM collects, uses, and protects information on our website and school platform.",
 };
 
 export default function PrivacyPage() {

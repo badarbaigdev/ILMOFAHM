@@ -63,7 +63,7 @@ export default async function HomePage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 id="pricing-preview-heading" className="font-display text-2xl tracking-tight text-ink sm:text-3xl">
-                  Illustrative PKR plans
+                  Pricing in PKR
                 </h2>
                 <p className="mt-2 max-w-xl text-sm text-muted">One school, one plan — priced by student capacity.</p>
               </div>

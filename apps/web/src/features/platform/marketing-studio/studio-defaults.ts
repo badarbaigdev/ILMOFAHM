@@ -1,5 +1,6 @@
 import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { marketingBrandKit } from "@/features/platform/marketing-studio/brand-kit";
+import { brand } from "@/lib/brand";
 import type {
   BusinessCardConfig,
   EmailStudioConfig,
@@ -9,7 +10,7 @@ import type {
   StudioTypography,
 } from "@/features/platform/marketing-studio/studio-types";
 export const DEFAULT_STUDIO_CONTACT: StudioContactDetails = {
-  email: "hello@ilmofahm.com",
+  email: brand.contactEmail,
   phone: "+92 300 000 0000",
   whatsappLabel: "WhatsApp trial line",
   whatsappUrl: getWhatsAppTrialHref(),

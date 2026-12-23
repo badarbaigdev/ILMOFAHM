@@ -1,7 +1,6 @@
 /**
- * Public pricing page — sourced from the shared billing catalog.
- * Platform operators still manage live rows in `subscription_plans`.
- * Amounts are illustrative — not confirmed commercial prices.
+ * Public pricing page — capacity bands and copy for the marketing site.
+ * Platform operators manage live plan rows in `subscription_plans` separately.
  */
 
 import { PLAN_CATALOG, type CatalogPlan } from "@/features/billing/plan-catalog";
@@ -24,12 +23,12 @@ export type PricingPlan = {
 
 export const pricingPage = {
   heading: "School management software price — one school, one plan",
-  lead: "Illustrative Pakistani rupee amounts per school per month, based on student capacity. Every band includes the modules shipping today — you pay for scale, not à-la-carte add-ons.",
+  lead: "Simple monthly pricing in Pakistani rupees (PKR), based on student capacity. Each band includes the full ILMOFAHM module set available today — you pay for scale, not feature add-ons.",
   notice:
-    "Example figures for planning conversations only — confirmed quotes come before billing. SaaS subscription is separate from fee collection inside your school.",
+    "We confirm your plan and invoice in writing before billing starts. Your ILMOFAHM subscription is separate from tuition and fees you collect from families inside the school.",
 } as const;
 
-/** Illustrative capacity tiers for the public pricing grid (not live billing). */
+/** Published capacity tiers for the public pricing grid. */
 export type CapacityPricingTier = {
   id: string;
   studentLabel: string;
@@ -82,7 +81,7 @@ function toPricingPlan(plan: CatalogPlan): PricingPlan {
       : {
           amountLabel: "Contact",
           interval: "monthly",
-          currencyNote: plan.id === "demo" ? "Evaluation tier — quote on request" : "Example tier — quote on request",
+          currencyNote: plan.id === "demo" ? "Evaluation tier — quote on request" : "Published tier — quote on request",
         },
     highlights: plan.highlights,
     cta: plan.cta,

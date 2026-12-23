@@ -8,6 +8,7 @@ import {
   defaultHandoutPrintConfig,
   defaultStudioDocumentOptions,
 } from "@/features/platform/marketing-studio/studio-defaults";
+import { brand } from "@/lib/brand";
 import { normalizeStudioRenderContext } from "@/features/platform/marketing-studio/studio-render-context";
 import type {
   BusinessCardConfig,
@@ -36,8 +37,12 @@ function mergeDocumentOptions(contact: unknown, typography: unknown): StudioDocu
   const base = defaultStudioDocumentOptions();
   const contactObj = contact && typeof contact === "object" ? (contact as Partial<StudioDocumentOptions["contact"]>) : {};
   const typographyObj = typography && typeof typography === "object" ? (typography as Partial<StudioDocumentOptions["typography"]>) : {};
+  const mergedContact = { ...base.contact, ...contactObj };
+  if (!mergedContact.email?.trim()) {
+    mergedContact.email = brand.contactEmail;
+  }
   return {
-    contact: { ...base.contact, ...contactObj },
+    contact: mergedContact,
     typography: { ...base.typography, ...typographyObj },
   };
 }

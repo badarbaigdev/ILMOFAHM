@@ -1,4 +1,4 @@
-/** Hardcoded demo-page content (not live scheduling data). */
+/** Public demo request page copy. */
 
 export const demoPageContent = {
   heading: "Request a demo",

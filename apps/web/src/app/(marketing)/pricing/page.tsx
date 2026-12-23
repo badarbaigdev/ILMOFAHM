@@ -8,7 +8,7 @@ import { pricingPage } from "@/features/marketing/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Illustrative ILMOFAHM school management pricing by student capacity in PKR.",
+  description: "ILMOFAHM school management software pricing by student capacity in Pakistani rupees (PKR).",
 };
 
 export default function PricingPage() {

@@ -1,7 +1,6 @@
 /**
  * Static marketing copy for the public website.
  * Structured for future locale files (en → ur / ar) without route rewrites.
- * Illustrative only — not live product metrics or customer claims.
  */
 
 import { brand } from "@/lib/brand";
@@ -79,7 +78,7 @@ export const homeContent = {
   },
   capabilities: {
     heading: "Academic and administrative capabilities",
-    lead: "The platform is designed to cover the full institutional lifecycle. Modules ship incrementally; planned items are labelled below.",
+    lead: "The platform is designed to cover the full institutional lifecycle — from setup and daily operations to fees and reporting as each area goes live.",
   },
   benefits: {
     heading: "Why institutions choose a dedicated platform",
@@ -101,7 +100,7 @@ export const homeContent = {
   },
   pricingPreview: {
     heading: "Straightforward plans",
-    lead: "Example plan shapes for planning conversations. Commercial terms are confirmed with your institution — not invented on this page.",
+    lead: "Transparent PKR bands by student count. Compare capacity, then book a demo or register when you are ready to onboard.",
     ctaLabel: "See pricing details",
     ctaHref: "/pricing",
   },
@@ -136,7 +135,7 @@ export type FeatureAvailability = "available" | "in_progress" | "planned";
 
 export const featuresContent = {
   heading: "Platform capabilities",
-  lead: "Explore what ILMOFAHM is designed to cover. Availability labels distinguish what the product aims to deliver from what is already shipping in this codebase.",
+  lead: "Explore what ILMOFAHM covers today and what is on the roadmap. Each item is marked Available, In progress, or Planned so you know what to expect.",
   groups: [
     {
       title: "Administration",
@@ -231,7 +230,7 @@ export const legalContent = {
     heading: "Privacy policy",
     updated: "2026-10-21",
     disclaimer:
-      "This page is an illustrative policy outline for the public website. It is not legal advice. Final commercial terms should be reviewed by counsel before production launch.",
+      "This policy explains how ILMOFAHM collects, uses, and protects information on our public website and school platform. Contact us if you have questions about your data.",
     sections: [
       {
         title: "Information we collect",
@@ -251,7 +250,7 @@ export const legalContent = {
       },
       {
         title: "Contact",
-        body: "Privacy questions may be sent through the Contact page. Update this section with a dedicated privacy address before commercial launch.",
+        body: `Privacy questions may be sent through the Contact page or emailed to ${brand.contactEmail}. We will respond using the address you provide.`,
       },
     ],
   },
@@ -259,7 +258,7 @@ export const legalContent = {
     heading: "Terms of service",
     updated: "2026-10-21",
     disclaimer:
-      "These terms are a working draft for the public site. They do not create a binding commercial agreement until replaced with counsel-approved terms.",
+      "These terms describe how you may use the ILMOFAHM website and provisioned school workspaces. Your school’s subscription agreement may add commercial details.",
     sections: [
       {
         title: "Service description",
@@ -275,11 +274,11 @@ export const legalContent = {
       },
       {
         title: "Subscriptions",
-        body: "Initial billing may be managed manually. Online payment collection may be introduced later. Pricing discussed on the site is illustrative until confirmed in writing.",
+        body: "Subscription fees are agreed in writing for your school. Card or online payment for SaaS billing may be offered later. Pricing on this site reflects our standard published bands.",
       },
       {
         title: "Limitation of liability",
-        body: "To the extent permitted by law, ILMOFAHM is not liable for indirect or consequential damages arising from use of the service. Replace with jurisdiction-specific terms before launch.",
+        body: "To the extent permitted by law, ILMOFAHM is not liable for indirect or consequential damages arising from use of the service.",
       },
     ],
   },

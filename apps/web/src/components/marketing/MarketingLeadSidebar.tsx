@@ -4,6 +4,7 @@ import { accentOutlineButtonClass, whatsappButtonClass } from "@/components/mark
 import { contactPageContent } from "@/features/marketing/contact-content";
 import { marketingCta } from "@/features/marketing/content";
 import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
+import { brand } from "@/lib/brand";
 
 type MarketingLeadSidebarProps = {
   variant?: "trial" | "contact" | "demo";
@@ -11,8 +12,8 @@ type MarketingLeadSidebarProps = {
 
 export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSidebarProps) {
   const whatsappHref = getWhatsAppTrialHref();
-  const phoneLine = contactPageContent.office.lines.find((line) => line.startsWith("+")) ?? "+92 21 0000 0000";
-  const emailLine = contactPageContent.office.lines.find((line) => line.includes("@")) ?? "hello@ilmofahm.example.test";
+  const phoneLine = contactPageContent.office.lines.find((line) => line.startsWith("+")) ?? "";
+  const email = brand.contactEmail;
 
   return (
     <aside className="flex flex-col gap-4">
@@ -25,7 +26,7 @@ export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSideb
             before we open a trial school.
           </p>
           <Link href="/pricing" className={[accentOutlineButtonClass, "mt-4 w-full"].join(" ")}>
-            See illustrative PKR plans
+            See pricing in PKR
           </Link>
         </section>
       ) : null}
@@ -33,7 +34,7 @@ export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSideb
       {variant === "demo" ? (
         <section className="rounded-2xl border border-line bg-paper-elevated p-5">
           <h2 className="font-display text-lg text-ink">No slot that works?</h2>
-          <p className="mt-2 text-sm text-muted">Send a message instead — we will reply by email once delivery is connected.</p>
+          <p className="mt-2 text-sm text-muted">Send a message with your preferred times — we will email you to schedule.</p>
           <Link href="/contact" className={[accentOutlineButtonClass, "mt-4 w-full"].join(" ")}>
             Contact us
           </Link>
@@ -43,7 +44,11 @@ export function MarketingLeadSidebar({ variant = "contact" }: MarketingLeadSideb
       <section className="rounded-2xl bg-ink p-5 text-paper-elevated">
         <h2 className="font-display text-lg">Prefer a quick chat?</h2>
         <p className="mt-2 text-sm text-white/75">{phoneLine}</p>
-        <p className="mt-1 text-sm text-white/75">{emailLine}</p>
+        <p className="mt-1 text-sm">
+          <a href={`mailto:${email}`} className="text-white/75 underline-offset-2 hover:text-white hover:underline">
+            {email}
+          </a>
+        </p>
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={[whatsappButtonClass, "mt-4 w-full"].join(" ")}>
           {marketingCta.whatsapp.label}
         </a>
