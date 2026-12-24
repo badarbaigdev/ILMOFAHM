@@ -9,6 +9,8 @@ import type { PublicPlanOption, SchoolPlanChangeRequestRow, SchoolPlanSnapshot }
 import { PlanPricingCardsGrid } from "@/components/billing/PlanPricingCardsGrid";
 import { SchoolBillingPlanEstimator } from "@/features/schools/billing/school-billing-plan-estimator";
 import type { PublicMarketingPlanCard } from "@/features/marketing/load-public-pricing";
+import { PlanBillingUsageCard } from "@/features/schools/billing/plan-billing-usage-card";
+import type { ResolvedPlanLimits, SchoolPlanUsage } from "@/features/schools/billing/plan-limits.shared";
 import { formatSubscriptionPeriodRemaining, resolveSubscriptionPeriodRemaining } from "@/features/schools/billing/subscription-period";
 import { formatModuleEntitlementLines } from "@/features/schools/billing/entitlements";
 import { PlanUpgradeRequestForm } from "@/features/schools/billing/plan-upgrade-request-form";
@@ -26,23 +28,42 @@ type Props = {
   requests: SchoolPlanChangeRequestRow[];
   activeStudentCount: number;
   planCards: PublicMarketingPlanCard[];
+  planLimits?: ResolvedPlanLimits | null;
+  planUsage?: SchoolPlanUsage | null;
 };
 
 function entitlementLines(ent: Record<string, unknown>): string[] {
   const lines: string[] = [];
   const maxStudents = ent.max_students;
-  const maxStaff = ent.max_staff;
+  const maxTeachers = ent.max_teachers;
+  const maxAccountants = ent.max_accountants;
   const campusLimit = ent.campus_limit;
+  const supportDays = ent.support_days_per_week;
   if (maxStudents == null) lines.push("Students: negotiated");
-  else lines.push(`Students: up to ${Number(maxStudents).toLocaleString("en-US")}`);
-  if (maxStaff == null) lines.push("Staff: negotiated");
-  else lines.push(`Staff: up to ${Number(maxStaff).toLocaleString("en-US")}`);
-  if (campusLimit == null) lines.push("Campuses: negotiated");
+  else lines.push(`Students: up to ${Number(maxStudents).toLocaleString("en-US")} active`);
+  if (maxTeachers == null) lines.push("Teachers: negotiated");
+  else lines.push(`Teachers: up to ${Number(maxTeachers)}`);
+  if (maxAccountants == null) lines.push("Accountants: negotiated");
+  else lines.push(`Accountants: up to ${Number(maxAccountants)}`);
+  if (campusLimit == null) lines.push("Campuses: multiple (Custom)");
   else lines.push(`Campuses: up to ${Number(campusLimit)}`);
+  if (supportDays == null) lines.push("Support: as agreed");
+  else lines.push(`Support: ${Number(supportDays)} day${Number(supportDays) === 1 ? "" : "s"} per week`);
   return lines;
 }
 
-export function SchoolBillingPanel({ schoolId, schoolName, canManage, current, plans, requests, activeStudentCount, planCards }: Props) {
+export function SchoolBillingPanel({
+  schoolId,
+  schoolName,
+  canManage,
+  current,
+  plans,
+  requests,
+  activeStudentCount,
+  planCards,
+  planLimits = null,
+  planUsage = null,
+}: Props) {
   const [requestState, requestAction, requestPending] = useActionState(requestSchoolPlanChangeAction, initial);
   const [withdrawState, withdrawAction, withdrawPending] = useActionState(withdrawSchoolPlanChangeAction, initial);
 
@@ -124,6 +145,8 @@ export function SchoolBillingPanel({ schoolId, schoolName, canManage, current, p
           </p>
         )}
       </section>
+
+      {canManage && planLimits && planUsage ? <PlanBillingUsageCard periodRemaining={periodRemaining} limits={planLimits} usage={planUsage} /> : null}
 
       {canManage && planCards.length > 0 ? <PlanPricingCardsGrid plans={planCards} currentPlanId={currentPlanId} variant="school" /> : null}
 

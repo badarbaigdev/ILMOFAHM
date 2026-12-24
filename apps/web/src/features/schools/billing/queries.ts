@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { DEFAULT_INSTITUTION_PLAN_ID, PLAN_CATALOG, entitlementsToJson, getCatalogPlan } from "@/features/billing/plan-catalog";
+import { PUBLIC_PRICING_PAGE_PLAN_IDS } from "@/features/marketing/pricing-tier-presentation";
 import { normalizePlanPricingRow, type PlanPricingFormula } from "@/features/billing/plan-pricing";
 import { mergePlanEntitlements } from "@/features/schools/billing/entitlements";
 import { schoolUserMessages } from "@/features/schools/ui/user-messages";
@@ -110,7 +111,7 @@ export async function getCurrentSchoolSubscription(supabase: SupabaseClient, sch
 }
 
 export function catalogPublicPlanOptions(): PublicPlanOption[] {
-  return PLAN_CATALOG.filter((plan) => plan.public).map((plan, index) => ({
+  return PLAN_CATALOG.filter((plan) => PUBLIC_PRICING_PAGE_PLAN_IDS.includes(plan.id)).map((plan, index) => ({
     id: plan.id,
     name: plan.name,
     summary: plan.summary,
@@ -231,6 +232,7 @@ export async function listActivePublicPlans(supabase: SupabaseClient): Promise<P
     )
     .eq("is_active", true)
     .eq("is_public", true)
+    .in("id", PUBLIC_PRICING_PAGE_PLAN_IDS)
     .order("sort_order", { ascending: true });
 
   if (error) {

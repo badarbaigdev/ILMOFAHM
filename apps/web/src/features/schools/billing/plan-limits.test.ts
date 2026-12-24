@@ -7,7 +7,7 @@ describe("parseResolvedPlanLimits", () => {
   it("applies basic staff caps and disables exams on basic", () => {
     const limits = parseResolvedPlanLimits("basic", {});
     assert.equal(limits.maxStudents, 200);
-    assert.equal(limits.maxTeachers, 5);
+    assert.equal(limits.maxTeachers, 10);
     assert.equal(limits.maxAccountants, 1);
     assert.equal(planHasModule(limits, "exams"), false);
     assert.equal(planHasModule(limits, "attendance"), true);
@@ -29,9 +29,42 @@ describe("parseResolvedPlanLimits", () => {
 describe("capacity helpers", () => {
   it("blocks adds when at cap", () => {
     const limits = parseResolvedPlanLimits("basic", {});
-    const usage = { activeStudents: 200, activeTeachers: 5, activeAccountants: 1 };
+    const usage = {
+      activeStudents: 200,
+      activeTeachers: 10,
+      activeAccountants: 1,
+      activeCampuses: 1,
+      pendingTeacherInvites: 0,
+      pendingAccountantInvites: 0,
+    };
     assert.equal(canAddActiveStudent(limits, usage), false);
     assert.equal(canAddTeacher(limits, usage), false);
+    assert.equal(canAddAccountant(limits, usage), false);
+  });
+
+  it("counts pending teacher invites toward the cap", () => {
+    const limits = parseResolvedPlanLimits("basic", {});
+    const usage = {
+      activeStudents: 0,
+      activeTeachers: 9,
+      activeAccountants: 0,
+      activeCampuses: 0,
+      pendingTeacherInvites: 1,
+      pendingAccountantInvites: 0,
+    };
+    assert.equal(canAddTeacher(limits, usage), false);
+  });
+
+  it("counts pending accountant invites toward the cap", () => {
+    const limits = parseResolvedPlanLimits("basic", {});
+    const usage = {
+      activeStudents: 0,
+      activeTeachers: 0,
+      activeAccountants: 0,
+      activeCampuses: 0,
+      pendingTeacherInvites: 0,
+      pendingAccountantInvites: 1,
+    };
     assert.equal(canAddAccountant(limits, usage), false);
   });
 });

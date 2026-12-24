@@ -10,9 +10,13 @@ export type FormulaPlanDefaults = {
 
 /** Standard defaults when DB pricing columns are unset (PKR, monthly). */
 export const DEFAULT_PLAN_PRICING: Record<PublicFormulaPlanId, FormulaPlanDefaults> = {
-  basic: { baseAmount: 1900, perStudentAmount: 20, maxStudents: 200 },
+  basic: { baseAmount: 1900, perStudentAmount: 25, maxStudents: 200 },
+  premium: { baseAmount: 3300, perStudentAmount: 15, maxStudents: 1000 },
+};
+
+/** Legacy tiers (not on public pricing); used when normalizing old subscription rows. */
+const LEGACY_PLAN_PRICING: Partial<Record<PlanId, FormulaPlanDefaults>> = {
   standard: { baseAmount: 2400, perStudentAmount: 15, maxStudents: 500 },
-  premium: { baseAmount: 3300, perStudentAmount: 12, maxStudents: 1000 },
   business: { baseAmount: 4800, perStudentAmount: 10, maxStudents: 5000, minStudents: 1001 },
 };
 
@@ -54,6 +58,17 @@ export function normalizePlanPricingRow(
       perStudentAmount: perStudentAmount ?? defaults.perStudentAmount,
       maxStudents: maxStudents ?? defaults.maxStudents,
       minStudents: minStudents ?? defaults.minStudents ?? null,
+    };
+  }
+
+  const legacy = LEGACY_PLAN_PRICING[planId as PlanId];
+  if (legacy) {
+    return {
+      planId: planId as PlanId,
+      baseAmount: baseAmount ?? legacy.baseAmount,
+      perStudentAmount: perStudentAmount ?? legacy.perStudentAmount,
+      maxStudents: maxStudents ?? legacy.maxStudents,
+      minStudents: minStudents ?? legacy.minStudents ?? null,
     };
   }
 

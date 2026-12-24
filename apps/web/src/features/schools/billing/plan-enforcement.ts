@@ -8,7 +8,9 @@ import {
   accountantCapacityMessage,
   canAddAccountant,
   canAddActiveStudent,
+  canAddCampus,
   canAddTeacher,
+  campusCapacityMessage,
   loadSchoolPlanLimits,
   loadSchoolPlanUsage,
   moduleDisabledMessage,
@@ -36,36 +38,47 @@ export async function assertSchoolPlanModule(supabase: SupabaseClient, schoolId:
 export async function assertSchoolCanAddStudent(supabase: SupabaseClient, schoolId: string, additional = 1): Promise<PlanGateResult> {
   const { limits, usage } = await loadLimitsAndUsage(supabase, schoolId);
   if (limits.maxStudents != null && usage.activeStudents + additional > limits.maxStudents) {
-    return { ok: false, error: studentCapacityMessage(limits) };
+    return { ok: false, error: studentCapacityMessage(limits, usage) };
   }
   if (!canAddActiveStudent(limits, usage) && additional > 0) {
-    return { ok: false, error: studentCapacityMessage(limits) };
+    return { ok: false, error: studentCapacityMessage(limits, usage) };
   }
   return { ok: true, limits };
 }
 
 export async function assertSchoolCanAddTeacher(supabase: SupabaseClient, schoolId: string, additional = 1): Promise<PlanGateResult> {
   const { limits, usage } = await loadLimitsAndUsage(supabase, schoolId);
-  if (limits.maxTeachers != null && usage.activeTeachers + additional > limits.maxTeachers) {
-    return { ok: false, error: teacherCapacityMessage(limits) };
+  if (limits.maxTeachers != null && usage.activeTeachers + usage.pendingTeacherInvites + additional > limits.maxTeachers) {
+    return { ok: false, error: teacherCapacityMessage(limits, usage) };
   }
   if (!canAddTeacher(limits, usage) && additional > 0) {
-    return { ok: false, error: teacherCapacityMessage(limits) };
+    return { ok: false, error: teacherCapacityMessage(limits, usage) };
   }
   return { ok: true, limits };
 }
 
 export async function assertSchoolCanAddAccountant(supabase: SupabaseClient, schoolId: string, additional = 1): Promise<PlanGateResult> {
   const { limits, usage } = await loadLimitsAndUsage(supabase, schoolId);
-  if (limits.maxAccountants != null && usage.activeAccountants + additional > limits.maxAccountants) {
-    return { ok: false, error: accountantCapacityMessage(limits) };
+  if (limits.maxAccountants != null && usage.activeAccountants + usage.pendingAccountantInvites + additional > limits.maxAccountants) {
+    return { ok: false, error: accountantCapacityMessage(limits, usage) };
   }
   if (!canAddAccountant(limits, usage) && additional > 0) {
-    return { ok: false, error: accountantCapacityMessage(limits) };
+    return { ok: false, error: accountantCapacityMessage(limits, usage) };
   }
   return { ok: true, limits };
 }
 
 export async function assertSchoolBulkManagement(supabase: SupabaseClient, schoolId: string): Promise<PlanGateResult> {
   return assertSchoolPlanModule(supabase, schoolId, "bulk_management");
+}
+
+export async function assertSchoolCanAddCampus(supabase: SupabaseClient, schoolId: string): Promise<PlanGateResult> {
+  const { limits, usage } = await loadLimitsAndUsage(supabase, schoolId);
+  if (!planHasModule(limits, "settings_campuses") && limits.planId !== "custom") {
+    return { ok: false, error: moduleDisabledMessage("settings_campuses") };
+  }
+  if (!canAddCampus(limits, usage)) {
+    return { ok: false, error: campusCapacityMessage(limits, usage) };
+  }
+  return { ok: true, limits };
 }

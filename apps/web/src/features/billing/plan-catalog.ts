@@ -6,8 +6,11 @@
 
 export type PlanId = "demo" | "basic" | "standard" | "premium" | "business" | "custom";
 
-/** Paid tiers with a published PKR base + per-student formula. */
-export const PUBLIC_FORMULA_PLAN_IDS = ["basic", "standard", "premium", "business"] as const satisfies readonly PlanId[];
+/** Paid tiers with a published PKR base + per-student formula (public pricing grid). */
+export const PUBLIC_FORMULA_PLAN_IDS = ["basic", "premium"] as const satisfies readonly PlanId[];
+
+/** Legacy tiers kept for existing subscriptions; not shown on public pricing. */
+export const LEGACY_FORMULA_PLAN_IDS = ["standard", "business"] as const satisfies readonly PlanId[];
 
 export type PublicFormulaPlanId = (typeof PUBLIC_FORMULA_PLAN_IDS)[number];
 
@@ -116,6 +119,7 @@ function basicModules(): Record<PlanModuleKey, boolean> {
 function standardModules(): Record<PlanModuleKey, boolean> {
   return {
     ...ALL_CORE_MODULES,
+    design_studio: false,
     multi_campus: false,
     offline_attendance_drafts: true,
     priority_support: false,
@@ -179,7 +183,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     public: true,
     entitlements: {
       maxStudents: 200,
-      maxTeachers: 5,
+      maxTeachers: 10,
       maxAccountants: 1,
       maxStaff: null,
       campusLimit: 1,
@@ -190,7 +194,8 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     },
     highlights: [
       "Up to 200 active students",
-      "5 teachers + 1 accountant",
+      "10 teachers + 1 accountant",
+      "Rs. 1,900/mo base + Rs. 25 per active student",
       "Attendance & fee reports with invoices",
       "System-generated student & teacher ID cards",
       "School profile (general details only)",
@@ -202,7 +207,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     id: "standard",
     name: "Standard",
     summary: "For growing educational institutions.",
-    public: true,
+    public: false,
     entitlements: {
       maxStudents: 500,
       maxTeachers: 20,
@@ -210,7 +215,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       maxStaff: null,
       campusLimit: 1,
       trialDays: null,
-      supportDaysPerWeek: null,
+      supportDaysPerWeek: 2,
       supportLevel: "email",
       modules: standardModules(),
     },
@@ -220,7 +225,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       "Everything in Basic, plus exams & inventory",
       "Bulk import & activity logs",
       "Customize branding & localization",
-      "Email support",
+      "Support team available 2 days per week",
     ],
     cta: { href: "/register-school", label: "Register your school" },
   },
@@ -232,22 +237,22 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     emphasized: true,
     entitlements: {
       maxStudents: 1000,
-      maxTeachers: 60,
-      maxAccountants: 3,
+      maxTeachers: 50,
+      maxAccountants: 2,
       maxStaff: null,
-      campusLimit: 5,
+      campusLimit: 1,
       trialDays: null,
-      supportDaysPerWeek: null,
+      supportDaysPerWeek: 5,
       supportLevel: "priority",
       modules: premiumModules(),
     },
     highlights: [
       "Up to 1,000 active students",
-      "60 teachers + 3 accountants",
-      "Everything in Standard",
-      "Up to 5 campuses",
-      "Priority onboarding & support",
-      "Design studio for ID cards",
+      "50 teachers + 2 accountants",
+      "Rs. 3,300/mo base + Rs. 15 per active student",
+      "Exams, inventory, design studio & bulk tools",
+      "Branding, localization & activity logs",
+      "Support team on working days",
     ],
     cta: { href: "/demo", label: "Request a demo" },
   },
@@ -255,7 +260,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     id: "business",
     name: "Business",
     summary: "For large educational institutions.",
-    public: true,
+    public: false,
     entitlements: {
       maxStudents: 5000,
       maxTeachers: 120,
@@ -295,7 +300,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     },
     highlights: [
       "Negotiated student, teacher & accountant limits",
-      "Multiple campuses",
+      "Multiple campuses & networks",
       "All available features",
       "Custom capacity & modules",
       "Centralized management",

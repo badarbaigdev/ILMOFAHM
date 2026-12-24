@@ -85,9 +85,12 @@ function FormulaPlanCard({ plan, isCurrent, schoolMode }: { plan: PublicMarketin
   }
 
   const emphasized = plan.emphasized;
-  const title = plan.displayName ?? plan.name;
   const capacityLabel = plan.studentCapacityLabel;
   const showMostPopular = emphasized && !isCurrent;
+  const displayName = plan.displayName ?? plan.name;
+  const tierLabel = plan.tierLabel ?? plan.name;
+  const namesDiffer = Boolean(displayName && tierLabel && displayName !== tierLabel);
+  const cardTitle = namesDiffer ? displayName : `${plan.tierOrder}. ${tierLabel}`;
 
   return (
     <li
@@ -100,9 +103,11 @@ function FormulaPlanCard({ plan, isCurrent, schoolMode }: { plan: PublicMarketin
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className={["text-xs font-bold tracking-widest uppercase", emphasized ? "text-white/60" : "text-muted"].join(" ")}>
-            {plan.tierOrder}. {plan.tierLabel}
-          </p>
+          {namesDiffer ? (
+            <p className={["text-xs font-bold tracking-widest uppercase", emphasized ? "text-white/60" : "text-muted"].join(" ")}>
+              {plan.tierOrder}. {tierLabel}
+            </p>
+          ) : null}
           {isCurrent ? (
             <span className="mt-2 inline-flex rounded-full bg-teal px-2.5 py-0.5 text-[0.6rem] font-bold tracking-wide text-white uppercase">
               Your plan
@@ -116,7 +121,7 @@ function FormulaPlanCard({ plan, isCurrent, schoolMode }: { plan: PublicMarketin
         ) : null}
       </div>
 
-      <h3 className={["mt-2 font-display text-xl", emphasized ? "text-white" : "text-ink"].join(" ")}>{title}</h3>
+      <h3 className={["mt-2 font-display text-xl", emphasized ? "text-white" : "text-ink"].join(" ")}>{cardTitle}</h3>
       <p className={["mt-1 text-sm", emphasized ? "text-white/75" : "text-muted"].join(" ")}>{plan.summary}</p>
 
       <HangingPriceTag baseAmount={pricing.baseAmount} emphasized={emphasized} />

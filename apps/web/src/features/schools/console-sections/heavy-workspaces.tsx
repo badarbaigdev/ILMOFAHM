@@ -18,6 +18,7 @@ import type { AttendanceSummary } from "@/features/schools/exams/report-card";
 import { listSchoolExamMarks, listSchoolExamPapers, listSchoolExaminations, listSchoolGradingBands } from "@/features/schools/exams/queries";
 import { supportsSchoolWorkflows } from "@/features/institution/mode";
 import type { SchoolRecord } from "@/features/schools/context";
+import { loadSchoolPlanLimits, loadSchoolPlanUsage, loadSchoolStaffQuotaSnapshot } from "@/features/schools/billing/plan-limits.server";
 import { SchoolMembersPanel } from "@/features/schools/members/members-panel";
 import { listPendingSchoolInvitations, listSchoolMembers } from "@/features/schools/members/queries";
 import { listSchoolPasswordRecoveryRequests, listSchoolStaffAuditEvents } from "@/features/schools/members/staff-ops-queries";
@@ -200,7 +201,11 @@ export async function MembersMainWorkspace({
 }) {
   try {
     const supabase = await getRequestSupabase();
-    const [members, invitations] = await Promise.all([listSchoolMembers(supabase, schoolId), listPendingSchoolInvitations(supabase, schoolId)]);
+    const [members, invitations, staffQuota] = await Promise.all([
+      listSchoolMembers(supabase, schoolId),
+      listPendingSchoolInvitations(supabase, schoolId),
+      canInvite ? loadSchoolStaffQuotaSnapshot(supabase, schoolId).catch(() => null) : Promise.resolve(null),
+    ]);
 
     let grades: Awaited<ReturnType<typeof listSchoolGrades>> = [];
     let sections: Awaited<ReturnType<typeof listSchoolSections>> = [];
@@ -237,6 +242,7 @@ export async function MembersMainWorkspace({
           currentUserId={userId}
           members={members}
           invitations={invitations}
+          staffQuota={staffQuota?.snapshot ?? null}
           grades={grades}
           sections={sections}
           sectionsLoadFailed={sectionsLoadFailed}
@@ -461,6 +467,10 @@ export async function BillingWorkspace({ school, membershipRole }: { school: Sch
       ensureSubscription: canManage,
     });
 
+    const planUsageBundle = canManage
+      ? await Promise.all([loadSchoolPlanLimits(supabase, school.id), loadSchoolPlanUsage(supabase, school.id)]).catch(() => null)
+      : null;
+
     return (
       <>
         {billing.warnings.length > 0 ? (
@@ -482,6 +492,8 @@ export async function BillingWorkspace({ school, membershipRole }: { school: Sch
             requests={billing.requests}
             activeStudentCount={billing.activeStudentCount}
             planCards={buildSchoolBillingPlanCards(billing.plans)}
+            planLimits={planUsageBundle?.[0] ?? null}
+            planUsage={planUsageBundle?.[1] ?? null}
           />
         </div>
       </>

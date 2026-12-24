@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
-import { assertSchoolPlanModule } from "@/features/schools/billing/plan-enforcement";
+import { assertSchoolCanAddCampus, assertSchoolPlanModule } from "@/features/schools/billing/plan-enforcement";
 import { validateOrganizationBrandingInput } from "@/features/institution/branding/validate";
 import { validateHolidayInput, validateLocaleSettingsInput } from "@/features/institution/calendar/validate";
 import { validateCampusProfileInput } from "@/features/institution/campuses/validate";
@@ -303,7 +303,7 @@ export async function createSchoolCampusAction(_prev: SchoolSetupActionState, fo
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
-    const campusGate = await assertSchoolPlanModule(supabase, schoolId, "settings_campuses");
+    const campusGate = await assertSchoolCanAddCampus(supabase, schoolId);
     if (!campusGate.ok) {
       return { error: campusGate.error, success: null };
     }

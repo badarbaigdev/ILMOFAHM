@@ -8,7 +8,6 @@ import { SimpleCsvImportPanel } from "@/features/schools/bulk-import/simple-csv-
 import { importSchoolStaffInvitesCsvAction } from "@/features/schools/members/import/actions";
 import {
   createSchoolInvitationAction,
-  revokeSchoolInvitationAction,
   requestSchoolStaffPasswordRecoveryAction,
   setSchoolMembershipRoleAction,
   setSchoolMembershipStatusAction,
@@ -16,6 +15,9 @@ import {
 } from "@/features/schools/members/actions";
 import type { SchoolGradeRow, SchoolSectionRow } from "@/features/schools/academic/queries";
 import { CopyableInvitationLink } from "@/features/schools/invitations/share-activation-link";
+import { PlanStaffQuotaBanner } from "@/features/schools/billing/plan-staff-quota-banner";
+import type { StaffQuotaSnapshot } from "@/features/schools/billing/plan-staff-quota.shared";
+import { SchoolInvitationRowActions } from "@/features/schools/members/invitation-row-actions";
 import type { SchoolMemberRow, SchoolPendingInviteRow } from "@/features/schools/members/queries";
 import { TeacherClassAssignmentsDialog } from "@/features/schools/teacher-assignments/teacher-class-assignments-dialog";
 import type { TeacherSectionAssignmentRow } from "@/features/schools/teacher-assignments/queries";
@@ -41,6 +43,7 @@ export function SchoolMembersPanel({
   sections,
   sectionsLoadFailed,
   teacherAssignments,
+  staffQuota = null,
 }: {
   schoolId: string;
   schoolName: string;
@@ -55,6 +58,7 @@ export function SchoolMembersPanel({
   sections: SchoolSectionRow[];
   sectionsLoadFailed?: boolean;
   teacherAssignments: TeacherSectionAssignmentRow[];
+  staffQuota?: StaffQuotaSnapshot | null;
 }) {
   const [inviteState, inviteAction, invitePending] = useActionState(createSchoolInvitationAction, initialState);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -78,29 +82,39 @@ export function SchoolMembersPanel({
     setInviteConfirmOpen(true);
   }, [inviteState.inviteUrl, inviteState.success, seenInviteToken]);
 
+  const accountantCapReached = staffQuota?.accountants.remaining === 0;
+  const teacherCapReached = staffQuota?.teachers.remaining === 0;
+
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-2xl text-sm text-muted">
-          Invitations for {schoolName} are time-bound and single-use. Owner membership comes from platform provisioning; staff roles are invited here.
-          Suspended or revoked members lose access on the next request.
-        </p>
-        {canInvite ? (
-          <button
-            type="button"
-            onClick={() => {
-              setInviteDirty(false);
-              setInviteFormKey((key) => key + 1);
-              setInviteOpen(true);
-            }}
-            className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
-          >
-            + Invite member
-          </button>
-        ) : null}
-      </div>
+      {staffQuota ? <PlanStaffQuotaBanner schoolId={schoolId} snapshot={staffQuota} /> : null}
 
-      <section aria-labelledby="members-heading" className="mt-10">
+      <section className="rounded-2xl border border-line bg-paper p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold tracking-wide text-ink uppercase">Staff &amp; roles</h2>
+            <p className="mt-1 max-w-2xl text-xs text-muted">
+              Invitations for {schoolName} are time-bound and single-use. Owner access is provisioned by the platform. Counts in Plan usage match the
+              tables below.
+            </p>
+          </div>
+          {canInvite ? (
+            <button
+              type="button"
+              onClick={() => {
+                setInviteDirty(false);
+                setInviteFormKey((key) => key + 1);
+                setInviteOpen(true);
+              }}
+              className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white"
+            >
+              + Invite member
+            </button>
+          ) : null}
+        </div>
+      </section>
+
+      <section aria-labelledby="members-heading" className="mt-8">
         <h2 id="members-heading" className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase">
           Current members
         </h2>
@@ -167,10 +181,11 @@ export function SchoolMembersPanel({
         action={importSchoolStaffInvitesCsvAction}
       />
 
-      <section aria-labelledby="invites-heading" className="mt-12">
-        <h2 id="invites-heading" className="mb-4 text-sm font-semibold tracking-wide text-ink uppercase">
+      <section aria-labelledby="invites-heading" className="mt-10 rounded-2xl border border-line bg-paper p-4 sm:p-5">
+        <h2 id="invites-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
           Pending invitations
         </h2>
+        <p className="mt-1 mb-4 max-w-2xl text-xs text-muted">Pending invites reserve a seat on your plan until accepted, revoked, or expired.</p>
         <SchoolDataTable
           rows={invitations}
           rowKey={(row) => row.id}
@@ -198,12 +213,9 @@ export function SchoolMembersPanel({
             {
               id: "action",
               header: "Action",
-              cell: (row) =>
-                canInvite ? (
-                  <RevokeInviteButton invitationId={row.id} schoolId={schoolId} email={row.email} />
-                ) : (
-                  <span className="text-muted">—</span>
-                ),
+              cell: (row) => (
+                <SchoolInvitationRowActions invitationId={row.id} schoolId={schoolId} email={row.email} role={row.role} canManage={canInvite} />
+              ),
             },
           ]}
         />
@@ -226,6 +238,16 @@ export function SchoolMembersPanel({
         error={inviteState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
+        {teacherCapReached ? (
+          <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            Teacher seats are full on your plan (active accounts + pending invites). Choose another role or upgrade under Plan &amp; billing.
+          </p>
+        ) : null}
+        {accountantCapReached ? (
+          <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            Accountant slots are full on your plan (active + pending invites). Choose another role or upgrade under Plan &amp; billing.
+          </p>
+        ) : null}
         <DialogField id="invite-email" name="email" label="Email" type="email" required />
         <DialogSelect
           id="invite-role"
@@ -469,32 +491,5 @@ function MemberActions({
         />
       </FormDialog>
     </div>
-  );
-}
-
-function RevokeInviteButton({ invitationId, schoolId, email }: { invitationId: string; schoolId: string; email: string }) {
-  const [state, formAction, pending] = useActionState(revokeSchoolInvitationAction, initialState);
-  const dialog = useActionDialog(state);
-
-  return (
-    <>
-      <button type="button" onClick={dialog.openDialog} className="text-red-700 underline-offset-2 hover:underline">
-        Revoke
-      </button>
-      <FormDialog
-        open={dialog.open}
-        onClose={dialog.closeDialog}
-        title="Revoke invitation"
-        description={`Cancel the pending invitation for ${email}? They will no longer be able to accept this link.`}
-        submitLabel="Revoke invitation"
-        formAction={formAction}
-        busy={pending}
-        error={state.error}
-        tone="danger"
-      >
-        <input type="hidden" name="invitation_id" value={invitationId} />
-        <input type="hidden" name="school_id" value={schoolId} />
-      </FormDialog>
-    </>
   );
 }

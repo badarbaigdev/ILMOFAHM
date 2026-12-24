@@ -29,11 +29,11 @@ export default async function HomePage() {
   }
   const showSection = (key: string) => !publicPayload || isSectionEnabled(publicPayload, key);
 
-  let pricingPreviewPlans = buildPublicMarketingPlanCards([]).filter((p) => p.id === "basic" || p.id === "standard");
+  let pricingPreviewPlans = buildPublicMarketingPlanCards([]).filter((p) => p.id === "basic" || p.id === "premium");
   try {
     const supabase = await createServerSupabaseClient();
     const loaded = await loadPublicMarketingPricing(supabase);
-    pricingPreviewPlans = loaded.filter((p) => p.id === "basic" || p.id === "standard");
+    pricingPreviewPlans = loaded.filter((p) => p.id === "basic" || p.id === "premium");
   } catch {
     /* defaults from catalog + DEFAULT_PLAN_PRICING */
   }

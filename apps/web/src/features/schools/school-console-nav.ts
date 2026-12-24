@@ -96,6 +96,12 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         permission: "school.settings.manage",
       },
       {
+        href: "/school/design-studio",
+        label: "Design studio",
+        permission: "school.settings.manage",
+        planModule: "design_studio",
+      },
+      {
         href: "/school/account",
         label: "My account",
         permission: "school.read",

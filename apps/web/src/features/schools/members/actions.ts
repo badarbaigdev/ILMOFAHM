@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { ensureProfileForUser } from "@/features/auth/ensure-profile";
@@ -8,7 +7,8 @@ import { buildSchoolInviteAcceptUrl } from "@/features/auth/paths";
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { isSchoolInviteRole } from "@/features/schools/permissions";
 import { getServerEnv } from "@/lib/env";
-import { assertSchoolCanAddAccountant } from "@/features/schools/billing/plan-enforcement";
+import { assertSchoolCanAddAccountant, assertSchoolCanAddTeacher } from "@/features/schools/billing/plan-enforcement";
+import { revalidateSchoolStaffPaths } from "@/features/schools/members/revalidate-staff-paths";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolMembershipActionState = {
@@ -25,9 +25,7 @@ function isUuid(value: string): boolean {
 }
 
 function revalidateMembers(schoolId: string) {
-  revalidatePath("/school/members");
-  revalidatePath(`/school/members?school=${schoolId}`);
-  revalidatePath("/school");
+  revalidateSchoolStaffPaths(schoolId);
 }
 
 async function requireUser(schoolId: string) {
@@ -80,6 +78,12 @@ export async function createSchoolInvitationAction(_prev: SchoolMembershipAction
     const accountantGate = await assertSchoolCanAddAccountant(supabase, schoolId);
     if (!accountantGate.ok) {
       return { error: accountantGate.error, success: null };
+    }
+  }
+  if (role === "teacher") {
+    const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+    if (!teacherGate.ok) {
+      return { error: teacherGate.error, success: null };
     }
   }
 
@@ -160,6 +164,82 @@ export async function revokeSchoolInvitationAction(_prev: SchoolMembershipAction
 
   revalidateMembers(schoolId);
   return { error: null, success: "Invitation revoked." };
+}
+
+export async function resendSchoolInvitationAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {
+  const invitationId = String(formData.get("invitation_id") ?? "").trim();
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const role = String(formData.get("role") ?? "").trim();
+
+  if (!isUuid(invitationId) || !isUuid(schoolId)) {
+    return { error: "Invitation is required.", success: null };
+  }
+  if (!email.includes("@")) {
+    return { error: "Invitation email is required.", success: null };
+  }
+  if (!isSchoolInviteRole(role)) {
+    return { error: "Invitation role is invalid.", success: null };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(supabase, user.id, schoolId, "membership.invite");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return { error: error.message, success: null };
+    }
+    throw error;
+  }
+
+  const { error: revokeError } = await supabase.rpc("revoke_school_invitation", {
+    p_invitation_id: invitationId,
+  });
+  if (revokeError) {
+    return { error: "Could not revoke the previous invite before resending.", success: null };
+  }
+
+  if (role === "accountant") {
+    const accountantGate = await assertSchoolCanAddAccountant(supabase, schoolId);
+    if (!accountantGate.ok) {
+      return { error: accountantGate.error, success: null };
+    }
+  }
+  if (role === "teacher") {
+    const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+    if (!teacherGate.ok) {
+      return { error: teacherGate.error, success: null };
+    }
+  }
+
+  const { data, error } = await supabase.rpc("create_school_invitation", {
+    p_school_id: schoolId,
+    p_email: email,
+    p_role: role,
+    p_expires_in_hours: 168,
+  });
+
+  if (error) {
+    return { error: "Could not create a new invitation link.", success: null };
+  }
+
+  const row = (Array.isArray(data) ? data[0] : data) as { token?: string } | null;
+  if (!row?.token) {
+    return { error: "Could not create a new invitation link.", success: null };
+  }
+
+  const { appUrl } = getServerEnv();
+  const inviteUrl = buildSchoolInviteAcceptUrl(appUrl, row.token);
+
+  revalidateMembers(schoolId);
+  return {
+    error: null,
+    success: "New invitation link created. Share it with the invitee (shown once).",
+    inviteUrl,
+    invitedEmail: email,
+  };
 }
 
 export async function setSchoolMembershipStatusAction(_prev: SchoolMembershipActionState, formData: FormData): Promise<SchoolMembershipActionState> {

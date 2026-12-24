@@ -8,12 +8,12 @@ describe("plan catalog", () => {
     assert.equal(PLAN_CATALOG.length, 6);
     assert.equal(getCatalogPlan("demo")?.entitlements.maxStudents, 50);
     assert.equal(getCatalogPlan("basic")?.entitlements.maxStudents, 200);
-    assert.equal(getCatalogPlan("basic")?.entitlements.maxTeachers, 5);
+    assert.equal(getCatalogPlan("basic")?.entitlements.maxTeachers, 10);
     assert.equal(getCatalogPlan("basic")?.entitlements.maxAccountants, 1);
-    assert.equal(getCatalogPlan("standard")?.entitlements.maxStudents, 500);
-    assert.equal(getCatalogPlan("standard")?.entitlements.maxTeachers, 20);
+    assert.equal(getCatalogPlan("standard")?.public, false);
     assert.equal(getCatalogPlan("premium")?.entitlements.maxStudents, 1000);
-    assert.equal(getCatalogPlan("premium")?.entitlements.maxTeachers, 60);
+    assert.equal(getCatalogPlan("premium")?.entitlements.maxTeachers, 50);
+    assert.equal(getCatalogPlan("premium")?.entitlements.maxAccountants, 2);
     assert.equal(getCatalogPlan("business")?.entitlements.maxStudents, 5000);
     assert.equal(getCatalogPlan("custom")?.entitlements.maxStudents, null);
   });
@@ -21,6 +21,8 @@ describe("plan catalog", () => {
   it("gates basic vs premium modules", () => {
     const basic = getCatalogPlan("basic");
     const premium = getCatalogPlan("premium");
+    assert.equal(premium?.entitlements.modules.design_studio, true);
+    assert.equal(premium?.entitlements.modules.inventory, true);
     assert.ok(basic?.entitlements.modules.fees);
     assert.ok(basic?.entitlements.modules.attendance);
     assert.equal(basic?.entitlements.modules.exams, false);

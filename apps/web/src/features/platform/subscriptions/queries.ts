@@ -87,7 +87,7 @@ export async function listSubscriptionPlans(supabase: SupabaseClient): Promise<S
       pricingPerStudentAmount,
       pricingMaxStudents,
       pricingMinStudents,
-      pricingEditable: id === "basic" || id === "standard" || id === "premium" || id === "business",
+      pricingEditable: id === "basic" || id === "premium" || id === "standard" || id === "business",
     };
   });
 }

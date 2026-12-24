@@ -16,7 +16,7 @@ export const PLAN_MODULE_LABELS: Record<PlanModuleKey, string> = {
   offline_attendance_drafts: "Offline attendance drafts",
   priority_support: "Priority support",
   named_operator: "Named operator contact",
-  design_studio: "Design studio (ID cards)",
+  design_studio: "Design studio (print & ID layouts)",
   bulk_management: "Bulk import & management",
   activity_logs: "Activity logs",
   settings_profile: "School profile settings",
