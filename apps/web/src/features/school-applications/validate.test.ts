@@ -11,6 +11,7 @@ describe("validateSchoolApplicationInput", () => {
     phone: "+92 300 1234567",
     city: "Lahore",
     institutionType: "school",
+    requestedPlanId: "basic",
     message: "Looking to digitize attendance.",
     website: "",
   };

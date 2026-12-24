@@ -5,7 +5,9 @@ import { useActionState } from "react";
 import { DialogField, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import type { SubscriptionPlanRow } from "@/features/platform/subscriptions/queries";
-import { initialUpdatePlanPricingState, updateSubscriptionPlanPricingAction } from "@/features/platform/subscriptions/plan-pricing-actions";
+import { type UpdatePlanPricingState, updateSubscriptionPlanPricingAction } from "@/features/platform/subscriptions/plan-pricing-actions";
+
+const initialUpdatePlanPricingState: UpdatePlanPricingState = { error: null, success: null };
 
 export function EditPlanPricingButton({ plan }: { plan: SubscriptionPlanRow }) {
   if (!plan.pricingEditable) {

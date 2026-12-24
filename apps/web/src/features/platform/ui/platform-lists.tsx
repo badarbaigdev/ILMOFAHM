@@ -116,6 +116,16 @@ export function PlatformSchoolsTable({ schools }: { schools: PlatformSchoolRow[]
           cell: (row) => (isInstitutionType(row.institutionType) ? institutionTypeLabel(row.institutionType) : row.institutionType),
         },
         {
+          id: "plan",
+          header: "Plan",
+          cell: (row) => (row.planName ? `${row.planName}` : "—"),
+        },
+        {
+          id: "sub",
+          header: "Billing",
+          cell: (row) => (row.subscriptionStatus ? <StatusBadge status={row.subscriptionStatus} /> : "—"),
+        },
+        {
           id: "campus",
           header: "Campus",
           cell: (row) => row.defaultCampusName ?? "—",

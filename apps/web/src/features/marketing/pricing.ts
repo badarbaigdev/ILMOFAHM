@@ -10,5 +10,6 @@ export const pricingPage = {
   sublead: "Transparent monthly pricing. No long-term commitment required.",
   notice:
     "New schools can start with a 15-day evaluation on the Demo plan. We confirm your invoice before billing begins. ILMOFAHM subscription fees are separate from tuition you collect inside your school.",
-  trialNote: "15-day free trial on the Demo plan before you choose a paid tier.",
+  trialNote:
+    "15-day free trial on Basic or Premium — full plan features. The countdown starts when your owner or admin first opens the school dashboard after provisioning.",
 } as const;

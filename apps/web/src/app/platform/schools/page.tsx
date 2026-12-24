@@ -31,12 +31,20 @@ export default async function PlatformSchoolsPage() {
             Provisioned tenants. Open a school to manage admins, reset profiles, or start a time-limited support login to review the school console.
           </p>
         </div>
-        <Link
-          href="/platform/requests"
-          className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink no-underline"
-        >
-          Review requests
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/platform/subscriptions/plans"
+            className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink no-underline"
+          >
+            Schools by plan
+          </Link>
+          <Link
+            href="/platform/requests"
+            className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink no-underline"
+          >
+            Review requests
+          </Link>
+        </div>
       </div>
 
       <div className="mt-8">

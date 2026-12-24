@@ -64,6 +64,7 @@ export async function submitSchoolApplicationAction(_prev: SubmitSchoolApplicati
       city: validated.value.city,
       country_code: validated.value.countryCode,
       institution_type: validated.value.institutionType,
+      requested_plan_id: validated.value.requestedPlanId,
       message: validated.value.message,
       status: "pending",
     });

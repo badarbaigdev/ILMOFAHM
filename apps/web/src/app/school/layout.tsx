@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
-import type { SchoolRole } from "@/features/schools/authorization";
+import { isSchoolManagerRole, type SchoolRole } from "@/features/schools/authorization";
 import { loadRequestSchoolContext } from "@/features/schools/cached-context";
 import { loadSchoolPlanLimits } from "@/features/schools/billing/plan-limits.server";
+import { loadSchoolSubscriptionAccess, type SchoolSubscriptionAccess } from "@/features/schools/billing/subscription-access.server";
+import { SchoolTrialExpiredGateShell } from "@/features/schools/billing/school-trial-expired-gate-shell";
 import { schoolConsoleNavForProspect, schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 import { isProspectSchoolPath } from "@/features/schools/prospect";
 import { signOutAction } from "@/features/auth/actions";
@@ -31,6 +33,9 @@ export default async function SchoolLayout({ children }: { children: React.React
   } | null = null;
   let activeSchoolForGuide: Awaited<ReturnType<typeof loadRequestSchoolContext>>["active"] = null;
   let planLimits: Awaited<ReturnType<typeof loadSchoolPlanLimits>> | null = null;
+  let subscriptionAccess: SchoolSubscriptionAccess | null = null;
+  let activeSchoolId: string | null = null;
+  let trialGateForManager = false;
 
   try {
     const user = await getRequestUser();
@@ -61,6 +66,13 @@ export default async function SchoolLayout({ children }: { children: React.React
 
       if (loaded.active && !isProspect) {
         activeSchoolForGuide = loaded.active;
+        activeSchoolId = loaded.active.school.id;
+        const managerForTrial = isSchoolManagerRole(loaded.active.membership.role);
+        trialGateForManager = managerForTrial;
+        const subscriptionLoaded = await loadSchoolSubscriptionAccess(supabase, loaded.active.school.id, {
+          startTrialClock: managerForTrial,
+        }).catch(() => null);
+        subscriptionAccess = subscriptionLoaded?.access ?? null;
         planLimits = await loadSchoolPlanLimits(supabase, loaded.active.school.id).catch(() => null);
       }
 
@@ -127,7 +139,13 @@ export default async function SchoolLayout({ children }: { children: React.React
           reason={supportBanner.reason}
         />
       ) : null}
-      {children}
+      {activeSchoolId && subscriptionAccess && !supportBanner ? (
+        <SchoolTrialExpiredGateShell schoolId={activeSchoolId} access={subscriptionAccess} showBlockingModal={trialGateForManager}>
+          {children}
+        </SchoolTrialExpiredGateShell>
+      ) : (
+        children
+      )}
       {activeSchoolForGuide ? (
         <Suspense fallback={null}>
           <SchoolSetupGuideLoader active={activeSchoolForGuide} />

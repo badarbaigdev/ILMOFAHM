@@ -14,6 +14,9 @@ export type PlatformSchoolRow = {
   applicationId: string | null;
   defaultCampusName: string | null;
   ownerInvitationStatus: string | null;
+  planId: string | null;
+  planName: string | null;
+  subscriptionStatus: string | null;
 };
 
 export type SchoolProvisioningSnapshot = {
@@ -47,7 +50,7 @@ export async function listPlatformSchools(supabase: SupabaseClient): Promise<Pla
 
   const schoolIds = rows.map((s) => s.id as string);
 
-  const [appsRes, campusesRes, invitesRes] = await Promise.all([
+  const [appsRes, campusesRes, invitesRes, subsRes] = await Promise.all([
     supabase.from("school_applications").select("id, provisioned_school_id").in("provisioned_school_id", schoolIds),
     supabase.from("school_campuses").select("school_id, name").in("school_id", schoolIds).eq("is_default", true),
     supabase
@@ -56,9 +59,14 @@ export async function listPlatformSchools(supabase: SupabaseClient): Promise<Pla
       .in("school_id", schoolIds)
       .eq("role", "owner")
       .order("created_at", { ascending: true }),
+    supabase
+      .from("school_subscriptions")
+      .select("school_id, plan_id, status, subscription_plans(name)")
+      .in("school_id", schoolIds)
+      .eq("is_current", true),
   ]);
 
-  if (appsRes.error || campusesRes.error || invitesRes.error) {
+  if (appsRes.error || campusesRes.error || invitesRes.error || subsRes.error) {
     throw new Error("Could not load school provisioning details.");
   }
 
@@ -82,19 +90,36 @@ export async function listPlatformSchools(supabase: SupabaseClient): Promise<Pla
     }
   }
 
-  return rows.map((row) => ({
-    id: row.id as string,
-    name: row.name as string,
-    slug: (row.slug as string | null) ?? null,
-    status: row.status as string,
-    institutionType: row.institution_type as string,
-    city: (row.city as string | null) ?? null,
-    email: (row.email as string | null) ?? null,
-    createdAt: row.created_at as string,
-    applicationId: appBySchool.get(row.id as string) ?? null,
-    defaultCampusName: campusBySchool.get(row.id as string) ?? null,
-    ownerInvitationStatus: inviteBySchool.get(row.id as string) ?? null,
-  }));
+  const subBySchool = new Map<string, { planId: string; planName: string; status: string }>();
+  for (const sub of subsRes.data ?? []) {
+    const planJoin = sub.subscription_plans as { name?: string } | { name?: string }[] | null;
+    const plan = Array.isArray(planJoin) ? planJoin[0] : planJoin;
+    subBySchool.set(sub.school_id as string, {
+      planId: String(sub.plan_id),
+      planName: String(plan?.name ?? sub.plan_id),
+      status: String(sub.status),
+    });
+  }
+
+  return rows.map((row) => {
+    const sub = subBySchool.get(row.id as string);
+    return {
+      id: row.id as string,
+      name: row.name as string,
+      slug: (row.slug as string | null) ?? null,
+      status: row.status as string,
+      institutionType: row.institution_type as string,
+      city: (row.city as string | null) ?? null,
+      email: (row.email as string | null) ?? null,
+      createdAt: row.created_at as string,
+      applicationId: appBySchool.get(row.id as string) ?? null,
+      defaultCampusName: campusBySchool.get(row.id as string) ?? null,
+      ownerInvitationStatus: inviteBySchool.get(row.id as string) ?? null,
+      planId: sub?.planId ?? null,
+      planName: sub?.planName ?? null,
+      subscriptionStatus: sub?.status ?? null,
+    };
+  });
 }
 
 export async function countPlatformSchools(supabase: SupabaseClient): Promise<number> {

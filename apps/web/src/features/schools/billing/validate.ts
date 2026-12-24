@@ -9,6 +9,7 @@ export type PlanChangeRequestInput = {
   message: string;
   currentPlanId: string;
   customModules?: string[];
+  renewalAfterTrial?: boolean | string;
 };
 
 export type PlanChangeValidationResult =
@@ -64,10 +65,23 @@ export function validatePlanChangeRequestInput(raw: PlanChangeRequestInput): Pla
   if (!isPlanId(targetPlanId) && targetPlanId.length < 2) {
     return { ok: false, error: "Select a valid target plan." };
   }
+  const renewalAfterTrial = raw.renewalAfterTrial === true || raw.renewalAfterTrial === "1";
   if (targetPlanId === currentPlanId) {
+    if (!renewalAfterTrial) {
+      return {
+        ok: false,
+        error: "Choose a different plan than your current one.",
+      };
+    }
     return {
-      ok: false,
-      error: "Choose a different plan than your current one.",
+      ok: true,
+      value: {
+        schoolId,
+        requestType: "upgrade",
+        targetPlanId,
+        message: message || "Trial renewal / activation request.",
+        requestedEntitlements: null,
+      },
     };
   }
 

@@ -10,8 +10,6 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type UpdatePlanPricingState = { error: string | null; success: string | null };
 
-export const initialUpdatePlanPricingState: UpdatePlanPricingState = { error: null, success: null };
-
 function parseAmount(raw: string): number | null {
   const t = raw.trim();
   if (!t) return null;
