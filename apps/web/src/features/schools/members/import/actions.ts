@@ -9,6 +9,7 @@ import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-fil
 import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/simple-csv-import-panel";
 import { parseStaffInviteImportCsv } from "@/features/schools/members/import/parse-csv";
 import { isSchoolInviteRole } from "@/features/schools/permissions";
+import { assertSchoolBulkManagement, assertSchoolCanAddAccountant } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
@@ -70,6 +71,11 @@ export async function importSchoolStaffInvitesCsvAction(_prev: SimpleCsvImportAc
     throw error;
   }
 
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { ...emptyState, error: bulkGate.error };
+  }
+
   let importedCount = 0;
   const failedRows: SimpleCsvImportActionState["failedRows"] = [];
 
@@ -90,6 +96,14 @@ export async function importSchoolStaffInvitesCsvAction(_prev: SimpleCsvImportAc
         message: "Role must be admin, teacher, accountant, or staff.",
       });
       continue;
+    }
+
+    if (role === "accountant") {
+      const accountantGate = await assertSchoolCanAddAccountant(supabase, schoolId);
+      if (!accountantGate.ok) {
+        failedRows.push({ rowNumber: row.rowNumber, message: accountantGate.error });
+        continue;
+      }
     }
 
     const { error } = await supabase.rpc("create_school_invitation", {

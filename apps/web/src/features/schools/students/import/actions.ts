@@ -7,6 +7,7 @@ import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/
 import { parseStudentImportCsv } from "@/features/schools/students/import/parse-csv";
 import { resolveImportAcademicYearName } from "@/features/schools/students/import/resolve-academic-year-name";
 import { getFormDataUploadedFile } from "@/lib/form-data-file";
+import { assertSchoolBulkManagement } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolStudentImportActionState = {
@@ -152,6 +153,11 @@ export async function dryRunSchoolStudentImportAction(
     throw error;
   }
 
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { error: bulkGate.error, success: null, batchId: null };
+  }
+
   const years = await loadSchoolAcademicYearNames(supabase, schoolId);
   if (!years.ok) {
     return { error: years.error, success: null, batchId: null };
@@ -204,6 +210,11 @@ export async function commitSchoolStudentImportAction(
       return { error: error.message, success: null, batchId };
     }
     throw error;
+  }
+
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { error: bulkGate.error, success: null, batchId };
   }
 
   const { data, error } = await supabase.rpc("commit_school_student_import_batch", { p_batch_id: batchId });

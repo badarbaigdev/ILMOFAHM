@@ -7,18 +7,24 @@ describe("plan catalog", () => {
   it("defines demo through custom with expected entitlement caps", () => {
     assert.equal(PLAN_CATALOG.length, 6);
     assert.equal(getCatalogPlan("demo")?.entitlements.maxStudents, 50);
-    assert.equal(getCatalogPlan("basic")?.entitlements.maxStudents, 500);
+    assert.equal(getCatalogPlan("basic")?.entitlements.maxStudents, 200);
+    assert.equal(getCatalogPlan("basic")?.entitlements.maxTeachers, 5);
+    assert.equal(getCatalogPlan("basic")?.entitlements.maxAccountants, 1);
     assert.equal(getCatalogPlan("standard")?.entitlements.maxStudents, 500);
-    assert.equal(getCatalogPlan("premium")?.entitlements.maxStudents, 2000);
-    assert.equal(getCatalogPlan("business")?.entitlements.maxStudents, 2000);
+    assert.equal(getCatalogPlan("standard")?.entitlements.maxTeachers, 20);
+    assert.equal(getCatalogPlan("premium")?.entitlements.maxStudents, 1000);
+    assert.equal(getCatalogPlan("premium")?.entitlements.maxTeachers, 60);
+    assert.equal(getCatalogPlan("business")?.entitlements.maxStudents, 5000);
     assert.equal(getCatalogPlan("custom")?.entitlements.maxStudents, null);
   });
 
-  it("enables core modules on basic and multi-campus on premium+", () => {
+  it("gates basic vs premium modules", () => {
     const basic = getCatalogPlan("basic");
     const premium = getCatalogPlan("premium");
     assert.ok(basic?.entitlements.modules.fees);
-    assert.ok(basic?.entitlements.modules.exams);
+    assert.ok(basic?.entitlements.modules.attendance);
+    assert.equal(basic?.entitlements.modules.exams, false);
+    assert.equal(basic?.entitlements.modules.inventory, false);
     assert.equal(basic?.entitlements.modules.multi_campus, false);
     assert.equal(premium?.entitlements.modules.multi_campus, true);
     assert.equal(premium?.entitlements.modules.priority_support, true);

@@ -8,6 +8,7 @@ import { buildSchoolInviteAcceptUrl } from "@/features/auth/paths";
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { isSchoolInviteRole } from "@/features/schools/permissions";
 import { getServerEnv } from "@/lib/env";
+import { assertSchoolCanAddAccountant } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolMembershipActionState = {
@@ -73,6 +74,13 @@ export async function createSchoolInvitationAction(_prev: SchoolMembershipAction
       return { error: error.message, success: null };
     }
     throw error;
+  }
+
+  if (role === "accountant") {
+    const accountantGate = await assertSchoolCanAddAccountant(supabase, schoolId);
+    if (!accountantGate.ok) {
+      return { error: accountantGate.error, success: null };
+    }
   }
 
   const { data, error } = await supabase.rpc("create_school_invitation", {

@@ -5,6 +5,9 @@ import { PageSectionNav } from "@/components/shell/PageSectionNav";
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { listSchoolHolidays, type SchoolHolidayRecord } from "@/features/schools/context";
+import { loadSchoolPlanLimits } from "@/features/schools/billing/plan-limits.server";
+import { planHasModule } from "@/features/schools/billing/plan-limits";
+import { schoolSetupSectionsForPlan } from "@/features/schools/billing/plan-settings-sections";
 import {
   CompleteSchoolSetupPanel,
   SchoolBrandingPanel,
@@ -12,14 +15,6 @@ import {
   SchoolLocalePanel,
   SchoolProfilePanel,
 } from "@/features/schools/setup/setup-panels";
-
-const SETUP_SECTIONS = [
-  { id: "school-profile-heading", label: "Profile" },
-  { id: "school-branding-heading", label: "Branding" },
-  { id: "school-locale-heading", label: "Locale" },
-  { id: "school-campuses-heading", label: "Campuses" },
-  { id: "complete-setup-heading", label: "Complete" },
-] as const;
 
 type PageProps = {
   searchParams: Promise<{ school?: string; setPassword?: string }>;
@@ -81,6 +76,12 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
   }
 
   const hasActiveCampus = active.campuses.some((c) => c.status === "active");
+  const planLimits = await loadSchoolPlanLimits(supabase, active.school.id).catch(() => null);
+  const setupSections = schoolSetupSectionsForPlan(planLimits);
+  const showBranding = planLimits ? planHasModule(planLimits, "settings_branding") : true;
+  const showLocale = planLimits ? planHasModule(planLimits, "settings_localization") : true;
+  const showCampuses = planLimits ? planHasModule(planLimits, "settings_campuses") : true;
+  const requiresActiveCampus = showCampuses;
 
   return (
     <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
@@ -105,17 +106,18 @@ export default async function SchoolSetupPage({ searchParams }: PageProps) {
         </Link>
       </div>
 
-      <PageSectionNav sections={[...SETUP_SECTIONS]} />
+      <PageSectionNav sections={setupSections.map((s) => ({ id: s.id, label: s.label }))} />
 
       <SchoolProfilePanel school={active.school} canManage={active.canManage} />
-      <SchoolBrandingPanel school={active.school} canManage={active.canManage} />
-      <SchoolLocalePanel school={active.school} holidays={holidays} canManage={active.canManage} />
-      <SchoolCampusesPanel schoolId={active.school.id} campuses={active.campuses} canManage={active.canManage} />
+      {showBranding ? <SchoolBrandingPanel school={active.school} canManage={active.canManage} /> : null}
+      {showLocale ? <SchoolLocalePanel school={active.school} holidays={holidays} canManage={active.canManage} /> : null}
+      {showCampuses ? <SchoolCampusesPanel schoolId={active.school.id} campuses={active.campuses} canManage={active.canManage} /> : null}
       <CompleteSchoolSetupPanel
         schoolId={active.school.id}
         canManage={active.canManage}
         needsSetup={active.needsSetup}
         hasActiveCampus={hasActiveCampus}
+        requiresActiveCampus={requiresActiveCampus}
       />
     </main>
   );

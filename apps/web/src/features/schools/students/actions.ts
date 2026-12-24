@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { validateEnrolmentInput, validateStudentInput } from "@/features/schools/students/validate";
+import { assertSchoolCanAddStudent } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolStudentActionState = {
@@ -58,6 +59,11 @@ export async function createSchoolStudentAction(_prev: SchoolStudentActionState,
       return { error: error.message, success: null };
     }
     throw error;
+  }
+
+  const studentGate = await assertSchoolCanAddStudent(supabase, schoolId);
+  if (!studentGate.ok) {
+    return { error: studentGate.error, success: null };
   }
 
   const { error } = await supabase.rpc("create_school_student", {

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { isSchoolAuthorizationError, requireSchoolManager } from "@/features/schools/authorization";
+import { assertSchoolPlanModule } from "@/features/schools/billing/plan-enforcement";
 import { validateOrganizationBrandingInput } from "@/features/institution/branding/validate";
 import { validateHolidayInput, validateLocaleSettingsInput } from "@/features/institution/calendar/validate";
 import { validateCampusProfileInput } from "@/features/institution/campuses/validate";
@@ -99,6 +100,11 @@ export async function updateSchoolBrandingAction(_prev: SchoolSetupActionState, 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
 
+    const brandingGate = await assertSchoolPlanModule(supabase, schoolId, "settings_branding");
+    if (!brandingGate.ok) {
+      return { error: brandingGate.error, success: null };
+    }
+
     const { resolvePhotoUrlFromForm } = await import("@/features/schools/media/file");
     const logoResolved = resolvePhotoUrlFromForm(formData, {
       fileField: "logo_file",
@@ -126,7 +132,7 @@ export async function updateSchoolBrandingAction(_prev: SchoolSetupActionState, 
     }
 
     const validated = validateOrganizationBrandingInput({
-      websiteUrl: String(formData.get("website_url") ?? ""),
+      websiteUrl: "",
       brandDisplayName: String(formData.get("brand_display_name") ?? ""),
       brandPrimaryColor: String(formData.get("brand_primary_color") ?? ""),
       brandLogoUrl,
@@ -137,7 +143,7 @@ export async function updateSchoolBrandingAction(_prev: SchoolSetupActionState, 
 
     const { error } = await supabase.rpc("update_school_branding", {
       p_school_id: schoolId,
-      p_website_url: validated.value.websiteUrl,
+      p_website_url: null,
       p_brand_display_name: validated.value.brandDisplayName,
       p_brand_primary_color: validated.value.brandPrimaryColor,
       p_brand_logo_url: validated.value.brandLogoUrl,
@@ -178,6 +184,10 @@ export async function updateSchoolLocaleAction(_prev: SchoolSetupActionState, fo
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
+    const localeGate = await assertSchoolPlanModule(supabase, schoolId, "settings_localization");
+    if (!localeGate.ok) {
+      return { error: localeGate.error, success: null };
+    }
     const { error } = await supabase.rpc("update_school_locale_settings", {
       p_school_id: schoolId,
       p_timezone: validated.value.timezone,
@@ -214,6 +224,10 @@ export async function createSchoolHolidayAction(_prev: SchoolSetupActionState, f
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
+    const localeGate = await assertSchoolPlanModule(supabase, schoolId, "settings_localization");
+    if (!localeGate.ok) {
+      return { error: localeGate.error, success: null };
+    }
     const { error } = await supabase.rpc("create_school_holiday", {
       p_school_id: schoolId,
       p_name: validated.value.name,
@@ -248,6 +262,10 @@ export async function deleteSchoolHolidayAction(_prev: SchoolSetupActionState, f
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
+    const localeGate = await assertSchoolPlanModule(supabase, schoolId, "settings_localization");
+    if (!localeGate.ok) {
+      return { error: localeGate.error, success: null };
+    }
     const { error } = await supabase.rpc("delete_school_holiday", {
       p_holiday_id: holidayId,
     });
@@ -285,6 +303,10 @@ export async function createSchoolCampusAction(_prev: SchoolSetupActionState, fo
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
+    const campusGate = await assertSchoolPlanModule(supabase, schoolId, "settings_campuses");
+    if (!campusGate.ok) {
+      return { error: campusGate.error, success: null };
+    }
     const { error } = await supabase.rpc("create_school_campus", {
       p_school_id: schoolId,
       p_name: validated.value.name,
@@ -329,6 +351,10 @@ export async function updateSchoolCampusAction(_prev: SchoolSetupActionState, fo
 
   try {
     const { supabase } = await requireManagerForSchool(schoolId);
+    const campusGate = await assertSchoolPlanModule(supabase, schoolId, "settings_campuses");
+    if (!campusGate.ok) {
+      return { error: campusGate.error, success: null };
+    }
     const { error } = await supabase.rpc("update_school_campus", {
       p_campus_id: campusId,
       p_name: validated.value.name,

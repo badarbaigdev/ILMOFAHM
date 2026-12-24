@@ -33,15 +33,26 @@ export type PlanModuleKey =
   | "multi_campus"
   | "offline_attendance_drafts"
   | "priority_support"
-  | "named_operator";
+  | "named_operator"
+  | "design_studio"
+  | "bulk_management"
+  | "activity_logs"
+  | "settings_profile"
+  | "settings_branding"
+  | "settings_campuses"
+  | "settings_localization";
 
 export type PlanEntitlements = {
-  /** Null = negotiated / unlimited in catalog terms. */
+  /** Null = negotiated / unlimited in catalog terms. Aligned with pricing_max_students where applicable. */
   maxStudents: number | null;
-  /** Active staff memberships (owner/admin/teacher/accountant/staff). */
+  maxTeachers: number | null;
+  maxAccountants: number | null;
+  /** Active staff memberships (legacy aggregate cap; optional). */
   maxStaff: number | null;
   campusLimit: number | null;
   trialDays: number | null;
+  /** Human support coverage (days per week). */
+  supportDaysPerWeek: number | null;
   modules: Record<PlanModuleKey, boolean>;
   supportLevel: "self_serve" | "email" | "priority" | "named";
 };
@@ -74,7 +85,63 @@ const ALL_CORE_MODULES: Record<PlanModuleKey, boolean> = {
   offline_attendance_drafts: false,
   priority_support: false,
   named_operator: false,
+  design_studio: true,
+  bulk_management: true,
+  activity_logs: true,
+  settings_profile: true,
+  settings_branding: true,
+  settings_campuses: true,
+  settings_localization: true,
 };
+
+function basicModules(): Record<PlanModuleKey, boolean> {
+  return {
+    ...ALL_CORE_MODULES,
+    exams: false,
+    inventory: false,
+    branding: false,
+    design_studio: false,
+    bulk_management: false,
+    activity_logs: false,
+    settings_branding: false,
+    settings_campuses: false,
+    settings_localization: false,
+    multi_campus: false,
+    offline_attendance_drafts: true,
+    priority_support: false,
+    named_operator: false,
+  };
+}
+
+function standardModules(): Record<PlanModuleKey, boolean> {
+  return {
+    ...ALL_CORE_MODULES,
+    multi_campus: false,
+    offline_attendance_drafts: true,
+    priority_support: false,
+    named_operator: false,
+  };
+}
+
+function premiumModules(): Record<PlanModuleKey, boolean> {
+  return {
+    ...ALL_CORE_MODULES,
+    multi_campus: true,
+    offline_attendance_drafts: true,
+    priority_support: true,
+    named_operator: false,
+  };
+}
+
+function customModules(): Record<PlanModuleKey, boolean> {
+  return {
+    ...ALL_CORE_MODULES,
+    multi_campus: true,
+    offline_attendance_drafts: true,
+    priority_support: true,
+    named_operator: true,
+  };
+}
 
 export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
@@ -84,9 +151,12 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     public: true,
     entitlements: {
       maxStudents: 50,
+      maxTeachers: 5,
+      maxAccountants: 1,
       maxStaff: 15,
       campusLimit: 1,
       trialDays: 15,
+      supportDaysPerWeek: 1,
       supportLevel: "self_serve",
       modules: {
         ...ALL_CORE_MODULES,
@@ -94,7 +164,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       },
     },
     highlights: [
-      "Up to 50 students · 15 staff",
+      "Up to 50 students · 5 teachers · 1 accountant",
       "15-day evaluation window",
       "All current school modules enabled",
       "Attendance offline draft queue included",
@@ -108,23 +178,23 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     summary: "For small schools and academies.",
     public: true,
     entitlements: {
-      maxStudents: 500,
-      maxStaff: 80,
+      maxStudents: 200,
+      maxTeachers: 5,
+      maxAccountants: 1,
+      maxStaff: null,
       campusLimit: 1,
       trialDays: null,
+      supportDaysPerWeek: 1,
       supportLevel: "email",
-      modules: {
-        ...ALL_CORE_MODULES,
-        offline_attendance_drafts: true,
-      },
+      modules: basicModules(),
     },
     highlights: [
-      "Up to 500 students · 80 staff",
-      "1 campus",
-      "Students, teachers, guardians, staff roles",
-      "Classes, timetable, attendance, exams",
-      "Fees and inventory",
-      "School branding + email support",
+      "Up to 200 active students",
+      "5 teachers + 1 accountant",
+      "Attendance & fee reports with invoices",
+      "System-generated student & teacher ID cards",
+      "School profile (general details only)",
+      "Support team available 1 day per week",
     ],
     cta: { href: "/register-school", label: "Register your school" },
   },
@@ -135,22 +205,22 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     public: true,
     entitlements: {
       maxStudents: 500,
-      maxStaff: 80,
+      maxTeachers: 20,
+      maxAccountants: 2,
+      maxStaff: null,
       campusLimit: 1,
       trialDays: null,
+      supportDaysPerWeek: null,
       supportLevel: "email",
-      modules: {
-        ...ALL_CORE_MODULES,
-        offline_attendance_drafts: true,
-      },
+      modules: standardModules(),
     },
     highlights: [
-      "Up to 500 students · 80 staff",
-      "1 campus",
-      "Students, teachers, guardians, staff roles",
-      "Classes, timetable, attendance, exams",
-      "Fees and inventory",
-      "School branding + email support",
+      "Up to 500 active students",
+      "20 teachers + 2 accountants",
+      "Everything in Basic, plus exams & inventory",
+      "Bulk import & activity logs",
+      "Customize branding & localization",
+      "Email support",
     ],
     cta: { href: "/register-school", label: "Register your school" },
   },
@@ -161,25 +231,23 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     public: true,
     emphasized: true,
     entitlements: {
-      maxStudents: 2000,
-      maxStaff: 250,
+      maxStudents: 1000,
+      maxTeachers: 60,
+      maxAccountants: 3,
+      maxStaff: null,
       campusLimit: 5,
       trialDays: null,
+      supportDaysPerWeek: null,
       supportLevel: "priority",
-      modules: {
-        ...ALL_CORE_MODULES,
-        multi_campus: true,
-        offline_attendance_drafts: true,
-        priority_support: true,
-      },
+      modules: premiumModules(),
     },
     highlights: [
-      "Up to 2,000 students · 250 staff",
+      "Up to 1,000 active students",
+      "60 teachers + 3 accountants",
+      "Everything in Standard",
       "Up to 5 campuses",
-      "Everything in Basic",
-      "Multi-campus structure",
       "Priority onboarding & support",
-      "Attendance offline draft reliability",
+      "Design studio for ID cards",
     ],
     cta: { href: "/demo", label: "Request a demo" },
   },
@@ -189,25 +257,23 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     summary: "For large educational institutions.",
     public: true,
     entitlements: {
-      maxStudents: 2000,
-      maxStaff: 250,
-      campusLimit: 5,
+      maxStudents: 5000,
+      maxTeachers: 120,
+      maxAccountants: 5,
+      maxStaff: null,
+      campusLimit: 10,
       trialDays: null,
+      supportDaysPerWeek: null,
       supportLevel: "priority",
-      modules: {
-        ...ALL_CORE_MODULES,
-        multi_campus: true,
-        offline_attendance_drafts: true,
-        priority_support: true,
-      },
+      modules: premiumModules(),
     },
     highlights: [
-      "Up to 2,000 students · 250 staff",
-      "Up to 5 campuses",
-      "Everything in Basic",
+      "Up to 5,000 active students",
+      "120 teachers + 5 accountants",
+      "Everything in Premium at scale",
       "Multi-campus structure",
       "Priority onboarding & support",
-      "Attendance offline draft reliability",
+      "From 1,001 billed students",
     ],
     cta: { href: "/demo", label: "Request a demo" },
   },
@@ -218,23 +284,20 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     public: true,
     entitlements: {
       maxStudents: null,
+      maxTeachers: null,
+      maxAccountants: null,
       maxStaff: null,
       campusLimit: null,
       trialDays: null,
+      supportDaysPerWeek: null,
       supportLevel: "named",
-      modules: {
-        ...ALL_CORE_MODULES,
-        multi_campus: true,
-        offline_attendance_drafts: true,
-        priority_support: true,
-        named_operator: true,
-      },
+      modules: customModules(),
     },
     highlights: [
-      "Negotiated pricing",
+      "Negotiated student, teacher & accountant limits",
       "Multiple campuses",
       "All available features",
-      "Custom student capacity",
+      "Custom capacity & modules",
       "Centralized management",
       "Dedicated support as agreed",
     ],
@@ -289,9 +352,12 @@ export function formatStudentCap(max: number | null): string {
 export function entitlementsToJson(ent: PlanEntitlements): Record<string, unknown> {
   return {
     max_students: ent.maxStudents,
+    max_teachers: ent.maxTeachers,
+    max_accountants: ent.maxAccountants,
     max_staff: ent.maxStaff,
     campus_limit: ent.campusLimit,
     trial_days: ent.trialDays,
+    support_days_per_week: ent.supportDaysPerWeek,
     support_level: ent.supportLevel,
     modules: ent.modules,
   };

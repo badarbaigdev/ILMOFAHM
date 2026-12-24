@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { validateTeacherId, validateTeacherInput } from "@/features/schools/teachers/validate";
+import { assertSchoolCanAddTeacher } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolTeacherActionState = {
@@ -59,6 +60,11 @@ export async function createSchoolTeacherAction(_prev: SchoolTeacherActionState,
       return { error: error.message, success: null };
     }
     throw error;
+  }
+
+  const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+  if (!teacherGate.ok) {
+    return { error: teacherGate.error, success: null };
   }
 
   const { error } = await supabase.rpc("create_school_teacher", {

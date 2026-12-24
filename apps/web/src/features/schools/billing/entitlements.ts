@@ -16,6 +16,13 @@ export const PLAN_MODULE_LABELS: Record<PlanModuleKey, string> = {
   offline_attendance_drafts: "Offline attendance drafts",
   priority_support: "Priority support",
   named_operator: "Named operator contact",
+  design_studio: "Design studio (ID cards)",
+  bulk_management: "Bulk import & management",
+  activity_logs: "Activity logs",
+  settings_profile: "School profile settings",
+  settings_branding: "Branding customization",
+  settings_campuses: "Campus management",
+  settings_localization: "Localization & calendar",
 };
 
 export const PLAN_MODULE_ORDER: PlanModuleKey[] = [
@@ -34,6 +41,13 @@ export const PLAN_MODULE_ORDER: PlanModuleKey[] = [
   "offline_attendance_drafts",
   "priority_support",
   "named_operator",
+  "design_studio",
+  "bulk_management",
+  "activity_logs",
+  "settings_profile",
+  "settings_branding",
+  "settings_campuses",
+  "settings_localization",
 ];
 
 export function defaultCustomModuleSelection(): Record<PlanModuleKey, boolean> {

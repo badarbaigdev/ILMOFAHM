@@ -8,6 +8,7 @@ import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/
 import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-file";
 import { parseTeacherImportCsv } from "@/features/schools/teachers/import/parse-csv";
 import { validateTeacherInput } from "@/features/schools/teachers/validate";
+import { assertSchoolBulkManagement, assertSchoolCanAddTeacher } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
@@ -64,6 +65,11 @@ export async function importSchoolTeachersCsvAction(_prev: SimpleCsvImportAction
     throw error;
   }
 
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { ...emptyState, error: bulkGate.error };
+  }
+
   let importedCount = 0;
   const failedRows: SimpleCsvImportActionState["failedRows"] = [];
 
@@ -78,6 +84,12 @@ export async function importSchoolTeachersCsvAction(_prev: SimpleCsvImportAction
     });
     if (!validated.ok) {
       failedRows.push({ rowNumber: row.rowNumber, message: validated.error });
+      continue;
+    }
+
+    const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+    if (!teacherGate.ok) {
+      failedRows.push({ rowNumber: row.rowNumber, message: teacherGate.error });
       continue;
     }
 

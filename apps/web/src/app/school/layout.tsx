@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ConsoleShell } from "@/components/shell/ConsoleShell";
 import type { SchoolRole } from "@/features/schools/authorization";
 import { loadRequestSchoolContext } from "@/features/schools/cached-context";
+import { loadSchoolPlanLimits } from "@/features/schools/billing/plan-limits.server";
 import { schoolConsoleNavForProspect, schoolConsoleNavForRole } from "@/features/schools/school-console-nav";
 import { isProspectSchoolPath } from "@/features/schools/prospect";
 import { signOutAction } from "@/features/auth/actions";
@@ -29,6 +30,7 @@ export default async function SchoolLayout({ children }: { children: React.React
     reason: string;
   } | null = null;
   let activeSchoolForGuide: Awaited<ReturnType<typeof loadRequestSchoolContext>>["active"] = null;
+  let planLimits: Awaited<ReturnType<typeof loadSchoolPlanLimits>> | null = null;
 
   try {
     const user = await getRequestUser();
@@ -59,6 +61,7 @@ export default async function SchoolLayout({ children }: { children: React.React
 
       if (loaded.active && !isProspect) {
         activeSchoolForGuide = loaded.active;
+        planLimits = await loadSchoolPlanLimits(supabase, loaded.active.school.id).catch(() => null);
       }
 
       const school = loaded.active?.school;
@@ -102,7 +105,7 @@ export default async function SchoolLayout({ children }: { children: React.React
     redirect("/school");
   }
 
-  const navGroups = isProspect ? schoolConsoleNavForProspect() : schoolConsoleNavForRole(navRole);
+  const navGroups = isProspect ? schoolConsoleNavForProspect() : schoolConsoleNavForRole(navRole, planLimits);
 
   return (
     <ConsoleShell
