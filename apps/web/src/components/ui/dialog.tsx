@@ -45,14 +45,30 @@ export function AppDialog({
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const dirtyRef = useRef(dirty);
+  const busyRef = useRef(busy);
+  dirtyRef.current = dirty;
+  busyRef.current = busy;
 
   function requestClose() {
-    if (busy) return;
-    if (dirty) {
+    if (busyRef.current) return;
+    if (dirtyRef.current) {
       const confirmed = window.confirm("You have unsaved changes. Close this dialog anyway?");
       if (!confirmed) return;
     }
     onClose();
+  }
+
+  const FOCUSABLE_SELECTOR =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function focusInitialField(panel: HTMLElement) {
+    const field = panel.querySelector<HTMLElement>("input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+    if (field) {
+      field.focus();
+      return;
+    }
+    panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
   }
 
   useEffect(() => {
@@ -63,10 +79,9 @@ export function AppDialog({
     document.body.style.overflow = "hidden";
 
     const panel = panelRef.current;
-    const focusable = panel?.querySelector<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    focusable?.focus();
+    if (panel) {
+      focusInitialField(panel);
+    }
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -74,12 +89,11 @@ export function AppDialog({
         requestClose();
         return;
       }
-      if (event.key !== "Tab" || !panel) return;
-      const nodes = Array.from(
-        panel.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      const trapPanel = panelRef.current;
+      if (event.key !== "Tab" || !trapPanel) return;
+      const nodes = Array.from(trapPanel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
       if (nodes.length === 0) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
@@ -98,9 +112,9 @@ export function AppDialog({
       document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
-    // requestClose closes over latest dirty/busy via render; re-bind on those.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional open lifecycle
-  }, [open, dirty, busy]);
+    // Only run on open/close — do not refocus when dirty/busy changes (that stole focus from inputs).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dirty/busy read via refs in requestClose
+  }, [open]);
 
   if (!open) return null;
 
