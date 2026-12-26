@@ -2,6 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { suggestNextSchoolStudentNumber } from "@/features/schools/students/student-number.shared";
+
 export type SchoolStudentRow = {
   id: string;
   schoolId: string;
@@ -114,6 +116,17 @@ export async function listSchoolStudentsForSection(supabase: SupabaseClient, sch
     status: row.status,
     photoUrl: row.photo_url == null ? null : String(row.photo_url),
   }));
+}
+
+export async function allocateSchoolStudentNumber(supabase: SupabaseClient, schoolId: string): Promise<string> {
+  const { data, error } = await supabase.from("school_students").select("student_number").eq("school_id", schoolId);
+
+  if (error) {
+    throw new Error("Could not allocate student number.");
+  }
+
+  const numbers = (data ?? []).map((row) => String(row.student_number));
+  return suggestNextSchoolStudentNumber(numbers);
 }
 
 export async function listSchoolEnrolments(supabase: SupabaseClient, schoolId: string): Promise<SchoolEnrolmentRow[]> {

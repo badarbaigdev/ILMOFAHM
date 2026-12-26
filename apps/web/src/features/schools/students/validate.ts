@@ -80,6 +80,53 @@ export function validateStudentInput(raw: {
   };
 }
 
+/** Create flow may omit student number; server allocates a unique value. */
+export function validateCreateStudentInput(raw: {
+  studentNumber: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: string;
+}): ValidateResult<Omit<StudentInput, "studentNumber"> & { studentNumber: string | null }> {
+  const firstName = raw.firstName.trim();
+  const lastName = raw.lastName.trim();
+  if (!firstName || !lastName) {
+    return { ok: false, error: "First and last name are required." };
+  }
+  if (firstName.length > 120 || lastName.length > 120) {
+    return { ok: false, error: "Names must be 120 characters or fewer." };
+  }
+
+  const dobRaw = raw.dateOfBirth.trim();
+  let dateOfBirth: string | null = null;
+  if (dobRaw) {
+    if (!parseDate(dobRaw)) {
+      return { ok: false, error: "Enter a valid date of birth (YYYY-MM-DD)." };
+    }
+    dateOfBirth = dobRaw;
+  }
+
+  const genderRaw = raw.gender.trim();
+  let gender: StudentGender | null = null;
+  if (genderRaw) {
+    if (!GENDERS.includes(genderRaw as StudentGender)) {
+      return { ok: false, error: "Select a valid gender option." };
+    }
+    gender = genderRaw as StudentGender;
+  }
+
+  const studentNumberRaw = raw.studentNumber.trim();
+  const studentNumber = studentNumberRaw || null;
+  if (studentNumber && studentNumber.length > 64) {
+    return { ok: false, error: "Student number must be 64 characters or fewer." };
+  }
+
+  return {
+    ok: true,
+    value: { studentNumber, firstName, lastName, dateOfBirth, gender },
+  };
+}
+
 export function validateEnrolmentInput(raw: {
   studentId: string;
   academicYearId: string;

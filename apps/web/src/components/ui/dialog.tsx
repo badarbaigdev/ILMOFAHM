@@ -248,6 +248,7 @@ export type FormDialogProps = {
   success?: string | null;
   submitLabel: string;
   cancelLabel?: string;
+  submitDisabled?: boolean;
   formAction: (payload: FormData) => void;
   children: ReactNode;
   onDirtyChange?: (dirty: boolean) => void;
@@ -266,6 +267,7 @@ export function FormDialog({
   success,
   submitLabel,
   cancelLabel = "Cancel",
+  submitDisabled = false,
   formAction,
   children,
   onDirtyChange,
@@ -305,7 +307,7 @@ export function FormDialog({
           <button
             type="submit"
             form={formId}
-            disabled={busy}
+            disabled={busy || submitDisabled}
             className={
               tone === "danger"
                 ? "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
@@ -349,7 +351,11 @@ export function DialogField({
   required,
   placeholder,
   defaultValue,
+  value,
+  readOnly,
+  disabled,
   inputMode,
+  hint,
 }: {
   id: string;
   name: string;
@@ -358,7 +364,11 @@ export function DialogField({
   required?: boolean;
   placeholder?: string;
   defaultValue?: string;
+  value?: string;
+  readOnly?: boolean;
+  disabled?: boolean;
   inputMode?: "decimal" | "numeric" | "email" | "tel" | "text";
+  hint?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -372,10 +382,14 @@ export function DialogField({
         type={type}
         required={required}
         placeholder={placeholder}
-        defaultValue={defaultValue}
+        defaultValue={value === undefined ? defaultValue : undefined}
+        value={value}
+        readOnly={readOnly}
+        disabled={disabled}
         inputMode={inputMode}
-        className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal"
+        className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal disabled:cursor-not-allowed disabled:bg-paper disabled:opacity-80 read-only:cursor-default read-only:bg-paper"
       />
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -390,6 +404,8 @@ export function DialogSelect({
   allowEmpty,
   emptyLabel = "Select…",
   defaultValue = "",
+  value,
+  onChange,
 }: {
   id: string;
   name: string;
@@ -400,7 +416,10 @@ export function DialogSelect({
   allowEmpty?: boolean;
   emptyLabel?: string;
   defaultValue?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }) {
+  const controlled = value !== undefined;
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-ink">
@@ -412,7 +431,9 @@ export function DialogSelect({
         name={name}
         required={required}
         disabled={disabled}
-        defaultValue={defaultValue}
+        defaultValue={controlled ? undefined : defaultValue}
+        value={controlled ? value : undefined}
+        onChange={(event) => onChange?.(event.target.value)}
         className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal disabled:opacity-60"
       >
         <option value="">{allowEmpty ? "None" : emptyLabel}</option>

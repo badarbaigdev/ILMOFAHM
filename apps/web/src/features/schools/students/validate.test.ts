@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { validateEnrolmentInput, validateStudentInput } from "./validate";
+import { validateCreateStudentInput, validateEnrolmentInput, validateStudentInput } from "./validate";
 
 describe("validateStudentInput", () => {
   it("accepts a minimal valid student", () => {
@@ -16,6 +16,20 @@ describe("validateStudentInput", () => {
     if (result.ok) {
       assert.equal(result.value.studentNumber, "STU-1");
       assert.equal(result.value.dateOfBirth, null);
+    }
+  });
+
+  it("allows empty student number for auto-assign on create", () => {
+    const result = validateCreateStudentInput({
+      studentNumber: "",
+      firstName: "Ali",
+      lastName: "Khan",
+      dateOfBirth: "",
+      gender: "",
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.value.studentNumber, null);
     }
   });
 
