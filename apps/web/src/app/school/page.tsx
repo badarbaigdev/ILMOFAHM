@@ -9,6 +9,9 @@ import type { DashboardStreamContext } from "@/features/schools/dashboard/dashbo
 import { RoleDashboardStreaming } from "@/features/schools/dashboard/role-dashboard-streaming";
 import { SchoolDashboardShell } from "@/features/schools/dashboard/school-dashboard-shell";
 import { schoolRoleHasPermission } from "@/features/schools/permissions";
+import { loadSchoolSubscriptionAccess } from "@/features/schools/billing/subscription-access.server";
+import { SchoolTrialCountdownBanner } from "@/features/schools/billing/school-trial-countdown-banner";
+import { getRequestSupabase } from "@/lib/supabase/request-session";
 
 type PageProps = {
   searchParams: Promise<{ school?: string; setPassword?: string }>;
@@ -69,6 +72,17 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
   const todayLabel = new Date(`${today}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const role = active.membership.role;
 
+  let trialAccess = null;
+  if (active.canManage) {
+    try {
+      const supabase = await getRequestSupabase();
+      const loaded = await loadSchoolSubscriptionAccess(supabase, schoolId, { startTrialClock: true });
+      trialAccess = loaded.access;
+    } catch {
+      trialAccess = null;
+    }
+  }
+
   const dashboardCtx: DashboardStreamContext = {
     schoolId,
     userId: user.id,
@@ -101,6 +115,7 @@ export default async function SchoolPortalPage({ searchParams }: PageProps) {
           so you can sign in again later.
         </p>
       ) : null}
+      {trialAccess ? <SchoolTrialCountdownBanner schoolId={schoolId} access={trialAccess} /> : null}
       <SchoolDashboardShell>
         <RoleDashboardStreaming ctx={dashboardCtx} school={active.school} />
       </SchoolDashboardShell>

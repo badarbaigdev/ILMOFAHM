@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
@@ -9,6 +8,8 @@ import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-fil
 import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/simple-csv-import-panel";
 import { parseStaffInviteImportCsv } from "@/features/schools/members/import/parse-csv";
 import { isSchoolInviteRole } from "@/features/schools/permissions";
+import { assertSchoolBulkManagement, assertSchoolCanAddAccountant, assertSchoolCanAddTeacher } from "@/features/schools/billing/plan-enforcement";
+import { revalidateSchoolStaffPaths } from "@/features/schools/members/revalidate-staff-paths";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
@@ -16,9 +17,7 @@ function isUuid(value: string): boolean {
 }
 
 function revalidateMembers(schoolId: string) {
-  revalidatePath("/school/members");
-  revalidatePath(`/school/members?school=${schoolId}`);
-  revalidatePath("/school");
+  revalidateSchoolStaffPaths(schoolId);
 }
 
 async function requireUser(schoolId: string) {
@@ -70,6 +69,11 @@ export async function importSchoolStaffInvitesCsvAction(_prev: SimpleCsvImportAc
     throw error;
   }
 
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { ...emptyState, error: bulkGate.error };
+  }
+
   let importedCount = 0;
   const failedRows: SimpleCsvImportActionState["failedRows"] = [];
 
@@ -90,6 +94,21 @@ export async function importSchoolStaffInvitesCsvAction(_prev: SimpleCsvImportAc
         message: "Role must be admin, teacher, accountant, or staff.",
       });
       continue;
+    }
+
+    if (role === "accountant") {
+      const accountantGate = await assertSchoolCanAddAccountant(supabase, schoolId);
+      if (!accountantGate.ok) {
+        failedRows.push({ rowNumber: row.rowNumber, message: accountantGate.error });
+        continue;
+      }
+    }
+    if (role === "teacher") {
+      const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+      if (!teacherGate.ok) {
+        failedRows.push({ rowNumber: row.rowNumber, message: teacherGate.error });
+        continue;
+      }
     }
 
     const { error } = await supabase.rpc("create_school_invitation", {

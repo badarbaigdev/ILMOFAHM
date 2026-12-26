@@ -6,6 +6,9 @@
 - **Product name / wordmark:** `ILMOFAHM`
 - **Tagline:** `One system. Every institution.`
 - **Product descriptor:** `Centralized school and academy management, designed for complete institutional visibility.`
+- **Public contact email:** `ilmofahm@gmail.com` (marketing site, Design studio footers — source of truth in `apps/web/src/lib/brand.ts`).
+- **Public contact address:** `DHA, Lahore, Pakistan`
+- **Public contact phone (fictitious until assigned):** `+92 300 812 4567` — same object in `brand.ts` for WhatsApp `wa.me` defaults.
 - **Product category:** Multi-tenant school and academy management SaaS.
 - **Initial market:** Pakistan; architecture should not hard-code country-specific behavior.
 

@@ -1,12 +1,14 @@
-/** Hardcoded contact-page content (not live CRM data). */
+import { brand } from "@/lib/brand";
+
+/** Public contact page copy and sidebar contact lines. */
 
 export const contactPageContent = {
   heading: "Contact",
-  lead: "Reach the ILMOFAHM team about onboarding, partnerships, or product questions. We respond by email during business hours.",
+  lead: `Reach the ILMOFAHM team about onboarding, partnerships, or product questions. Email ${brand.contactEmail} or use the form — we respond during business hours.`,
   channels: [
     {
       title: "School onboarding",
-      body: "Register your school online, then a platform operator reviews the application before activation.",
+      body: "Register your school online. Our team reviews each application before your workspace is activated.",
       actionLabel: "Register school",
       actionHref: "/register-school",
     },
@@ -17,20 +19,14 @@ export const contactPageContent = {
       actionHref: "/demo",
     },
     {
-      title: "Illustrative desk hours",
-      body: "Monday–Friday, 10:00–18:00 Asia/Karachi (sample hours for layout — confirm before launch).",
+      title: "When we are available",
+      body: "Monday–Friday, 10:00–18:00 Pakistan Standard Time (PKT). We aim to reply within one business day.",
       actionLabel: null,
       actionHref: null,
     },
   ],
   office: {
-    title: "Illustrative office",
-    lines: [
-      "ILMOFAHM — Institutional Technology",
-      "12 Education Avenue (sample address)",
-      "Karachi, Sindh, Pakistan",
-      "hello@ilmofahm.example.test",
-      "+92 21 0000 0000",
-    ],
+    title: "Contact details",
+    lines: [brand.productName, brand.contactAddress, brand.contactEmail, brand.contactPhone],
   },
 } as const;

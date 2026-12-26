@@ -1,4 +1,4 @@
-/** Hardcoded demo-page content (not live scheduling data). */
+/** Public demo request page copy. */
 
 export const demoPageContent = {
   heading: "Request a demo",
@@ -19,8 +19,8 @@ export const demoPageContent = {
         body: "Manual entry, CSV import, relationships, and daily attendance.",
       },
       {
-        title: "Platform operator view",
-        body: "How ILMOFAHM operators review schools, plans, and subscriptions.",
+        title: "Getting your school live",
+        body: "How applications are reviewed, how your school is activated, and how plans and support work after onboarding.",
       },
     ],
   },

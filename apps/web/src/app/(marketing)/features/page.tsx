@@ -7,7 +7,7 @@ import { featuresContent } from "@/features/marketing/content";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: "School administration, academics, attendance, fees, reporting, and multi-school SaaS architecture planned for ILMOFAHM.",
+  description: "ILMOFAHM features for school administration, academics, attendance, fees, and reporting — with clear Available and Planned labels.",
 };
 
 export default function FeaturesPage() {

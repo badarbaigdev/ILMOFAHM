@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { validateEnrolmentInput, validateStudentInput } from "./validate";
+import { validateCreateStudentInput, validateEnrolmentInput, validateStudentInput } from "./validate";
 
 describe("validateStudentInput", () => {
   it("accepts a minimal valid student", () => {
@@ -10,7 +10,7 @@ describe("validateStudentInput", () => {
       firstName: "Ali",
       lastName: "Khan",
       dateOfBirth: "",
-      gender: "",
+      gender: "male",
     });
     assert.equal(result.ok, true);
     if (result.ok) {
@@ -19,13 +19,39 @@ describe("validateStudentInput", () => {
     }
   });
 
+  it("allows empty student number for auto-assign on create", () => {
+    const result = validateCreateStudentInput({
+      studentNumber: "",
+      firstName: "Ali",
+      lastName: "Khan",
+      dateOfBirth: "",
+      gender: "female",
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.value.studentNumber, null);
+      assert.equal(result.value.gender, "female");
+    }
+  });
+
+  it("rejects missing gender on create", () => {
+    const result = validateCreateStudentInput({
+      studentNumber: "",
+      firstName: "Ali",
+      lastName: "Khan",
+      dateOfBirth: "",
+      gender: "",
+    });
+    assert.equal(result.ok, false);
+  });
+
   it("rejects blank names", () => {
     const result = validateStudentInput({
       studentNumber: "STU-1",
       firstName: "",
       lastName: "Khan",
       dateOfBirth: "",
-      gender: "",
+      gender: "male",
     });
     assert.equal(result.ok, false);
   });

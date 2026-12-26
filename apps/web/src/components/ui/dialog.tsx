@@ -45,14 +45,30 @@ export function AppDialog({
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const dirtyRef = useRef(dirty);
+  const busyRef = useRef(busy);
+  dirtyRef.current = dirty;
+  busyRef.current = busy;
 
   function requestClose() {
-    if (busy) return;
-    if (dirty) {
+    if (busyRef.current) return;
+    if (dirtyRef.current) {
       const confirmed = window.confirm("You have unsaved changes. Close this dialog anyway?");
       if (!confirmed) return;
     }
     onClose();
+  }
+
+  const FOCUSABLE_SELECTOR =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function focusInitialField(panel: HTMLElement) {
+    const field = panel.querySelector<HTMLElement>("input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+    if (field) {
+      field.focus();
+      return;
+    }
+    panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
   }
 
   useEffect(() => {
@@ -63,10 +79,9 @@ export function AppDialog({
     document.body.style.overflow = "hidden";
 
     const panel = panelRef.current;
-    const focusable = panel?.querySelector<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    focusable?.focus();
+    if (panel) {
+      focusInitialField(panel);
+    }
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -74,12 +89,11 @@ export function AppDialog({
         requestClose();
         return;
       }
-      if (event.key !== "Tab" || !panel) return;
-      const nodes = Array.from(
-        panel.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      const trapPanel = panelRef.current;
+      if (event.key !== "Tab" || !trapPanel) return;
+      const nodes = Array.from(trapPanel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
       if (nodes.length === 0) return;
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
@@ -98,9 +112,9 @@ export function AppDialog({
       document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
-    // requestClose closes over latest dirty/busy via render; re-bind on those.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional open lifecycle
-  }, [open, dirty, busy]);
+    // Only run on open/close — do not refocus when dirty/busy changes (that stole focus from inputs).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dirty/busy read via refs in requestClose
+  }, [open]);
 
   if (!open) return null;
 
@@ -234,6 +248,7 @@ export type FormDialogProps = {
   success?: string | null;
   submitLabel: string;
   cancelLabel?: string;
+  submitDisabled?: boolean;
   formAction: (payload: FormData) => void;
   children: ReactNode;
   onDirtyChange?: (dirty: boolean) => void;
@@ -252,6 +267,7 @@ export function FormDialog({
   success,
   submitLabel,
   cancelLabel = "Cancel",
+  submitDisabled = false,
   formAction,
   children,
   onDirtyChange,
@@ -291,7 +307,7 @@ export function FormDialog({
           <button
             type="submit"
             form={formId}
-            disabled={busy}
+            disabled={busy || submitDisabled}
             className={
               tone === "danger"
                 ? "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
@@ -335,7 +351,11 @@ export function DialogField({
   required,
   placeholder,
   defaultValue,
+  value,
+  readOnly,
+  disabled,
   inputMode,
+  hint,
 }: {
   id: string;
   name: string;
@@ -344,7 +364,11 @@ export function DialogField({
   required?: boolean;
   placeholder?: string;
   defaultValue?: string;
+  value?: string;
+  readOnly?: boolean;
+  disabled?: boolean;
   inputMode?: "decimal" | "numeric" | "email" | "tel" | "text";
+  hint?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -358,11 +382,57 @@ export function DialogField({
         type={type}
         required={required}
         placeholder={placeholder}
-        defaultValue={defaultValue}
+        defaultValue={value === undefined ? defaultValue : undefined}
+        value={value}
+        readOnly={readOnly}
+        disabled={disabled}
         inputMode={inputMode}
-        className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal"
+        className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal disabled:cursor-not-allowed disabled:bg-paper disabled:opacity-80 read-only:cursor-default read-only:bg-paper"
       />
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>
+  );
+}
+
+export function DialogRadioGroup({
+  name,
+  label,
+  required,
+  options,
+  defaultValue,
+}: {
+  name: string;
+  label: string;
+  required?: boolean;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+}) {
+  const groupId = useId();
+  return (
+    <fieldset className="space-y-2">
+      <legend className="block text-sm font-medium text-ink">
+        {label}
+        {required ? <span className="text-red-700"> *</span> : null}
+      </legend>
+      <div className="flex flex-wrap gap-4" role="radiogroup" aria-labelledby={groupId}>
+        <span id={groupId} className="sr-only">
+          {label}
+        </span>
+        {options.map((opt) => (
+          <label key={opt.value} className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+            <input
+              type="radio"
+              name={name}
+              value={opt.value}
+              required={required}
+              defaultChecked={defaultValue === opt.value}
+              className="size-4 border-line text-teal focus-visible:outline-teal"
+            />
+            {opt.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -376,6 +446,8 @@ export function DialogSelect({
   allowEmpty,
   emptyLabel = "Select…",
   defaultValue = "",
+  value,
+  onChange,
 }: {
   id: string;
   name: string;
@@ -386,7 +458,10 @@ export function DialogSelect({
   allowEmpty?: boolean;
   emptyLabel?: string;
   defaultValue?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }) {
+  const controlled = value !== undefined;
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium text-ink">
@@ -398,7 +473,9 @@ export function DialogSelect({
         name={name}
         required={required}
         disabled={disabled}
-        defaultValue={defaultValue}
+        defaultValue={controlled ? undefined : defaultValue}
+        value={controlled ? value : undefined}
+        onChange={(event) => onChange?.(event.target.value)}
         className="w-full rounded-md border border-line bg-paper-elevated px-3 py-2 text-ink outline-none focus-visible:border-teal disabled:opacity-60"
       >
         <option value="">{allowEmpty ? "None" : emptyLabel}</option>

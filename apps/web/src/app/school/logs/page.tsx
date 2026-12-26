@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { schoolPlanFeatureBlocked } from "@/features/schools/billing/plan-page-access";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { ActivityLogWorkspace } from "@/features/schools/console-sections/list-workspaces";
 import { SchoolDataTableSkeleton, SCHOOL_MAIN_CLASS } from "@/features/schools/ui/school-page-skeletons";
@@ -52,6 +53,18 @@ export default async function SchoolLogsPage({ searchParams }: PageProps) {
       );
     }
     throw error;
+  }
+
+  const planBlocked = await schoolPlanFeatureBlocked(supabase, active.school.id, "activity_logs");
+  if (planBlocked) {
+    return (
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Activity</h1>
+        <p role="status" className="mt-4 text-sm text-muted">
+          {planBlocked}
+        </p>
+      </main>
+    );
   }
 
   return (

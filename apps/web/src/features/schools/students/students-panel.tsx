@@ -1,18 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 
-import { DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import { ConfirmDialog, DialogField, FormDialog } from "@/components/ui/dialog";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import type { SchoolAcademicYearRow, SchoolGradeRow, SchoolSectionRow } from "@/features/schools/academic/queries";
 import {
   type SchoolStudentActionState,
   createSchoolEnrolmentAction,
   createSchoolStudentAction,
+  setSchoolStudentStatusAction,
   withdrawSchoolEnrolmentAction,
 } from "@/features/schools/students/actions";
+import { StudentGenderField } from "@/features/schools/students/student-gender-field";
+import { EnrolStudentDialog } from "@/features/schools/students/enrol-student-dialog";
 import type { SchoolEnrolmentRow, SchoolStudentRow } from "@/features/schools/students/queries";
+import { suggestNextSchoolStudentNumber } from "@/features/schools/students/student-number.shared";
 import { PersonCell, RowActionsMenu, SchoolDataTable, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 import { SchoolReadOnlyHint } from "@/features/schools/ui/read-only-hint";
 
@@ -34,43 +38,95 @@ type Props = {
 type StudentListRow = SchoolStudentRow & {
   classLabel: string;
   rollHint: string | null;
+  enrolmentStatus: string;
+  activeEnrolmentId: string | null;
 };
 
+function EnrolmentStatusBadge({ status }: { status: string }) {
+  if (status === "not_enrolled") {
+    return <span className="inline-flex rounded-md bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700">Not enrolled</span>;
+  }
+  return <StatusBadge status={status} />;
+}
+
 export function SchoolStudentsPanel({ schoolId, students, enrolments, years, grades, sections, canManage, activeSection }: Props) {
+  const router = useRouter();
   const [studentState, studentAction, studentPending] = useActionState(createSchoolStudentAction, initial);
   const [enrolState, enrolAction, enrolPending] = useActionState(createSchoolEnrolmentAction, initial);
   const [withdrawState, withdrawAction, withdrawPending] = useActionState(withdrawSchoolEnrolmentAction, initial);
+  const [statusState, statusAction, statusPending] = useActionState(setSchoolStudentStatusAction, initial);
 
   const createDialog = useActionDialog(studentState);
   const enrolDialog = useActionDialog(enrolState);
   const withdrawDialog = useActionDialog(withdrawState);
+  const statusDialog = useActionDialog(statusState);
   const [withdrawTarget, setWithdrawTarget] = useState<SchoolEnrolmentRow | null>(null);
+  const [enrolPrefillStudentId, setEnrolPrefillStudentId] = useState<string | null>(null);
+  const [statusTarget, setStatusTarget] = useState<{ studentId: string; label: string; status: "inactive" | "deleted" | "active" } | null>(null);
+  const lastMutation = useRef<string | null>(null);
+
+  function openEnrolDialog(studentId?: string) {
+    setEnrolPrefillStudentId(studentId ?? null);
+    enrolDialog.openDialog();
+  }
+
+  function closeEnrolDialog() {
+    enrolDialog.closeDialog();
+    setEnrolPrefillStudentId(null);
+  }
 
   const yearName = new Map(years.map((y) => [y.id, y.name]));
   const gradeName = new Map(grades.map((g) => [g.id, g.name]));
   const sectionName = new Map(sections.map((s) => [s.id, s.name]));
   const studentLabel = new Map(students.map((s) => [s.id, `${s.studentNumber} · ${s.firstName} ${s.lastName}`]));
+  const currentYearId = years.find((y) => y.isCurrent)?.id ?? null;
 
-  const activeStudents = students.filter((s) => s.status === "active");
-  const activeGrades = grades.filter((g) => g.status === "active");
-  const activeSections = sections.filter((s) => s.status === "active");
+  const nextStudentNumber = useMemo(() => suggestNextSchoolStudentNumber(students.map((s) => s.studentNumber)), [students]);
+
+  useEffect(() => {
+    const marker = [studentState.success, enrolState.success, withdrawState.success, statusState.success].filter(Boolean).join("|");
+    if (!marker || marker === lastMutation.current) return;
+    lastMutation.current = marker;
+    router.refresh();
+  }, [studentState.success, enrolState.success, withdrawState.success, statusState.success, router]);
+
+  useEffect(() => {
+    if (statusState.success) {
+      setStatusTarget(null);
+    }
+  }, [statusState.success]);
+
+  function openStatusDialog(student: SchoolStudentRow, status: "inactive" | "deleted" | "active") {
+    setStatusTarget({
+      studentId: student.id,
+      label: `${student.studentNumber} · ${student.firstName} ${student.lastName}`,
+      status,
+    });
+    statusDialog.openDialog();
+  }
 
   const listRows = useMemo((): StudentListRow[] => {
     const gradesById = new Map(grades.map((g) => [g.id, g.name]));
     const sectionsById = new Map(sections.map((s) => [s.id, s.name]));
     return students.map((student) => {
-      const enrolment =
-        enrolments.find((e) => e.studentId === student.id && e.status === "enrolled") ?? enrolments.find((e) => e.studentId === student.id);
-      const grade = enrolment ? gradesById.get(enrolment.gradeId) : null;
-      const section = enrolment?.sectionId ? sectionsById.get(enrolment.sectionId) : null;
+      const sessionEnrolment = currentYearId
+        ? enrolments.find((e) => e.studentId === student.id && e.academicYearId === currentYearId)
+        : (enrolments.find((e) => e.studentId === student.id && e.status === "enrolled") ??
+          enrolments.find((e) => e.studentId === student.id) ??
+          null);
+      const displayEnrolment = sessionEnrolment?.status === "enrolled" ? sessionEnrolment : null;
+      const grade = displayEnrolment ? gradesById.get(displayEnrolment.gradeId) : null;
+      const section = displayEnrolment?.sectionId ? sectionsById.get(displayEnrolment.sectionId) : null;
       const classLabel = grade ? (section ? `${grade} (${section})` : grade) : "—";
       return {
         ...student,
         classLabel,
-        rollHint: enrolment ? `Enrolled ${enrolment.enrolledOn}` : null,
+        rollHint: displayEnrolment ? `Enrolled ${displayEnrolment.enrolledOn}` : null,
+        enrolmentStatus: sessionEnrolment?.status ?? "not_enrolled",
+        activeEnrolmentId: displayEnrolment?.id ?? null,
       };
     });
-  }, [students, enrolments, grades, sections]);
+  }, [students, enrolments, grades, sections, currentYearId]);
 
   function openWithdraw(enrolment: SchoolEnrolmentRow) {
     setWithdrawTarget(enrolment);
@@ -94,7 +150,7 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={enrolDialog.openDialog}
+                  onClick={() => openEnrolDialog()}
                   className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink"
                 >
                   Enrol student
@@ -112,9 +168,9 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
             searchPlaceholder="Search students"
             searchText={(row) => [row.studentNumber, row.firstName, row.lastName, row.classLabel, row.gender ?? "", row.status].join(" ")}
             filterOptions={[
-              { value: "active", label: "Active" },
-              { value: "inactive", label: "Inactive" },
-              { value: "archived", label: "Archived" },
+              { value: "active", label: "Active only" },
+              { value: "inactive", label: "Deactivated" },
+              { value: "deleted", label: "Deleted" },
             ]}
             filterValue={(row) => row.status}
             emptyMessage="No students yet."
@@ -153,28 +209,75 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
                 cell: (row) => <span className="capitalize">{row.gender ?? "—"}</span>,
               },
               {
-                id: "status",
-                header: "Status",
+                id: "student_status",
+                header: "Student",
                 cell: (row) => <StatusBadge status={row.status} />,
+              },
+              {
+                id: "enrolment_status",
+                header: "Enrolment",
+                cell: (row) => <EnrolmentStatusBadge status={row.enrolmentStatus} />,
               },
               {
                 id: "action",
                 header: "Action",
                 cell: (row) => {
-                  const enrolment = enrolments.find((e) => e.studentId === row.id && e.status === "enrolled");
-                  if (!canManage || !enrolment) {
+                  if (!canManage || row.status === "deleted" || row.status === "archived") {
                     return <span className="text-muted">—</span>;
                   }
+                  const enrolment = row.activeEnrolmentId ? enrolments.find((e) => e.id === row.activeEnrolmentId) : null;
                   return (
                     <RowActionsMenu>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => openWithdraw(enrolment)}
-                        className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
-                      >
-                        Withdraw enrolment
-                      </button>
+                      {row.status === "active" && !row.activeEnrolmentId ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => openEnrolDialog(row.id)}
+                          className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
+                        >
+                          Enrol
+                        </button>
+                      ) : null}
+                      {enrolment ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => openWithdraw(enrolment)}
+                          className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
+                        >
+                          Withdraw enrolment
+                        </button>
+                      ) : null}
+                      {row.status === "active" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => openStatusDialog(row, "inactive")}
+                          className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
+                        >
+                          Deactivate student
+                        </button>
+                      ) : null}
+                      {row.status === "inactive" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => openStatusDialog(row, "active")}
+                          className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper"
+                        >
+                          Reactivate student
+                        </button>
+                      ) : null}
+                      {row.status === "active" || row.status === "inactive" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => openStatusDialog(row, "deleted")}
+                          className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-paper"
+                        >
+                          Delete student
+                        </button>
+                      ) : null}
                     </RowActionsMenu>
                   );
                 },
@@ -194,7 +297,7 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
               <p className="mt-1 text-sm text-muted">Place students in a grade and optional section for an academic year.</p>
             </div>
             {canManage ? (
-              <button type="button" onClick={enrolDialog.openDialog} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
+              <button type="button" onClick={() => openEnrolDialog()} className="rounded-md bg-teal px-4 py-2 text-sm font-medium text-white">
                 Enrol student
               </button>
             ) : null}
@@ -309,105 +412,41 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
         error={studentState.error}
       >
         <input type="hidden" name="school_id" value={schoolId} />
-        <DialogField id="student-number" name="student_number" label="Student number" required placeholder="STU-001" />
+        <DialogField
+          id="student-number"
+          name="student_number"
+          label="Student number"
+          required
+          readOnly
+          value={nextStudentNumber}
+          hint="Generated automatically and kept unique for this school."
+        />
         <div className="grid grid-cols-2 gap-3">
           <DialogField id="student-first" name="first_name" label="First name" required />
           <DialogField id="student-last" name="last_name" label="Last name" required />
         </div>
         <DialogField id="student-dob" name="date_of_birth" label="Date of birth (optional)" type="date" />
-        <DialogSelect
-          id="student-gender"
-          name="gender"
-          label="Gender (optional)"
-          allowEmpty
-          emptyLabel="Not specified"
-          options={[
-            { value: "female", label: "Female" },
-            { value: "male", label: "Male" },
-            { value: "other", label: "Other" },
-            { value: "unspecified", label: "Unspecified" },
-          ]}
-        />
+        <StudentGenderField />
       </FormDialog>
 
-      <FormDialog
-        open={enrolDialog.open}
-        onClose={enrolDialog.closeDialog}
-        title="Enrol student"
-        description="Assign a student to a grade and optional section for an academic year."
-        submitLabel="Enrol student"
+      <EnrolStudentDialog
+        schoolId={schoolId}
+        students={students}
+        enrolments={enrolments}
+        years={years}
+        grades={grades}
+        sections={sections}
+        dialog={{
+          open: enrolDialog.open,
+          dirty: enrolDialog.dirty,
+          setDirty: enrolDialog.setDirty,
+          closeDialog: closeEnrolDialog,
+        }}
+        initialStudentId={enrolPrefillStudentId}
         formAction={enrolAction}
         busy={enrolPending}
-        dirty={enrolDialog.dirty}
-        onDirtyChange={enrolDialog.setDirty}
         error={enrolState.error}
-      >
-        <input type="hidden" name="school_id" value={schoolId} />
-        <DialogSelect
-          id="enrol-student"
-          name="student_id"
-          label="Student"
-          required
-          disabled={activeStudents.length === 0}
-          options={activeStudents.map((s) => ({
-            value: s.id,
-            label: `${s.studentNumber} · ${s.firstName} ${s.lastName}`,
-          }))}
-        />
-        <DialogSelect
-          id="enrol-year"
-          name="academic_year_id"
-          label="Academic year"
-          required
-          disabled={years.length === 0}
-          options={years.map((y) => ({
-            value: y.id,
-            label: `${y.name}${y.isCurrent ? " (current)" : ""}`,
-          }))}
-        />
-        <DialogSelect
-          id="enrol-grade"
-          name="grade_id"
-          label="Grade"
-          required
-          disabled={activeGrades.length === 0}
-          options={activeGrades.map((g) => ({
-            value: g.id,
-            label: g.name,
-          }))}
-        />
-        <DialogSelect
-          id="enrol-section"
-          name="section_id"
-          label="Section (optional)"
-          allowEmpty
-          disabled={activeSections.length === 0}
-          options={activeSections.map((s) => ({
-            value: s.id,
-            label: `${gradeName.get(s.gradeId) ?? "Grade"} · ${s.name}`,
-          }))}
-        />
-        <DialogField
-          id="enrol-date"
-          name="enrolled_on"
-          label="Enrolled on"
-          type="date"
-          required
-          defaultValue={new Date().toISOString().slice(0, 10)}
-        />
-        {years.length === 0 || activeGrades.length === 0 ? (
-          <p className="text-xs text-muted">
-            Create an academic year and grade under{" "}
-            <Link
-              href={`/school/academic?school=${encodeURIComponent(schoolId)}&section=grades`}
-              className="font-medium text-ink underline-offset-2 hover:underline"
-            >
-              Classes → Grades
-            </Link>{" "}
-            before enrolling, or use <strong className="font-medium text-ink">Create starter classes</strong> on the dashboard banner.
-          </p>
-        ) : null}
-      </FormDialog>
+      />
 
       <FormDialog
         open={withdrawDialog.open && withdrawTarget !== null}
@@ -427,6 +466,36 @@ export function SchoolStudentsPanel({ schoolId, students, enrolments, years, gra
         <input type="hidden" name="enrolment_id" value={withdrawTarget?.id ?? ""} />
         <p className="text-sm text-muted">The student record stays on file. Only this year’s enrolment status changes to withdrawn.</p>
       </FormDialog>
+
+      <ConfirmDialog
+        open={statusDialog.open && statusTarget !== null}
+        onClose={() => {
+          statusDialog.closeDialog();
+          setStatusTarget(null);
+        }}
+        title={
+          statusTarget?.status === "deleted" ? "Delete student" : statusTarget?.status === "inactive" ? "Deactivate student" : "Reactivate student"
+        }
+        description={
+          statusTarget?.status === "deleted"
+            ? `Delete ${statusTarget.label}? The admission number and history stay in the system. Withdraw active enrolments first.`
+            : statusTarget?.status === "inactive"
+              ? `Deactivate ${statusTarget?.label ?? "this student"}? They will not appear in enrolment lists until reactivated.`
+              : `Reactivate ${statusTarget?.label ?? "this student"}?`
+        }
+        confirmLabel={statusTarget?.status === "deleted" ? "Delete student" : statusTarget?.status === "inactive" ? "Deactivate" : "Reactivate"}
+        tone={statusTarget?.status === "deleted" ? "danger" : undefined}
+        busy={statusPending}
+        error={statusState.error}
+        onConfirm={async () => {
+          if (!statusTarget) return;
+          const fd = new FormData();
+          fd.set("school_id", schoolId);
+          fd.set("student_id", statusTarget.studentId);
+          fd.set("status", statusTarget.status);
+          statusAction(fd);
+        }}
+      />
     </div>
   );
 }

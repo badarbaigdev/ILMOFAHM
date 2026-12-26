@@ -163,7 +163,7 @@ export const BULK_IMPORT_TEMPLATES: Record<BulkImportTemplateId, BulkImportTempl
     id: "teachers",
     title: "Teachers",
     fileName: "ilmofahm-teacher-import-template.csv",
-    intro: "One row per teacher record (directory). This does not send login invites—use Staff invites for accounts.",
+    intro: "One row per teacher invite. Each row creates a pending invitation (email required)—not a directory profile.",
     csv: [
       "staff_number,first_name,last_name,email,phone,primary_subject",
       "TCH-101,Amina,Hussain,amina@example.com,+92 300 1112233,Mathematics",
@@ -177,14 +177,17 @@ export const BULK_IMPORT_TEMPLATES: Record<BulkImportTemplateId, BulkImportTempl
       },
       { header: "first_name", required: true, description: "Given name." },
       { header: "last_name", required: true, description: "Family name." },
-      { header: "email", description: "Work email (optional)." },
+      { header: "email", required: true, description: "Required — invite is sent to this address." },
       { header: "phone", description: "Contact number (optional)." },
       {
         header: "primary_subject",
         description: "Main subject taught (optional).",
       },
     ],
-    extraNotes: ["Teacher photos are not part of this file. Add photos from each teacher profile after import."],
+    extraNotes: [
+      "Staff number and name columns are optional labels for your sheet—they are not stored until the teacher accepts and you complete their profile.",
+      "After import, resend or revoke invites from the pending table. Share each sign-in link manually.",
+    ],
   },
   staff: {
     id: "staff",

@@ -228,6 +228,31 @@ input[type="submit"]:disabled {
   backface-visibility: hidden;
 }
 
+@media (max-width: 1023px) {
+  .sign-in-preview-perspective {
+    perspective: none;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-inline: 0.75rem;
+  }
+
+  .sign-in-preview-tilt {
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+    transform: scale(0.92);
+    transform-origin: top center;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .sign-in-preview-tilt {
+    max-width: 26rem;
+    transform: scale(0.96);
+  }
+}
+
 @media (min-width: 1024px) {
   .sign-in-preview-perspective {
     perspective-origin: 24% 50%;

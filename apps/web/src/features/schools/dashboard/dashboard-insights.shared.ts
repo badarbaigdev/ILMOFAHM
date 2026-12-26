@@ -31,6 +31,15 @@ export type AbsentStudentParentContactRow = {
   extraPhones: string[];
 };
 
+export type ClassAttendanceBarRow = {
+  sectionId: string;
+  classLabel: string;
+  present: number;
+  absent: number;
+  late: number;
+  total: number;
+};
+
 type GuardianContact = {
   id: string;
   name: string;
@@ -139,6 +148,71 @@ export function buildAbsentStudentParentContacts(input: {
     if (byClass !== 0) return byClass;
     return a.studentName.localeCompare(b.studentName);
   });
+}
+
+/** Present / late / absent counts per class from submitted attendance registers. */
+export function buildClassAttendanceBySection(input: {
+  marks: Array<{ studentId: string; sessionId: string; status: string }>;
+  sessions: Array<{ id: string; sectionId: string }>;
+  sections: Array<{ id: string; name: string; gradeId: string }>;
+  grades: Array<{ id: string; name: string }>;
+  requireSubmittedSessions?: boolean;
+  sessionStatusById?: Map<string, string>;
+}): ClassAttendanceBarRow[] {
+  const sessionById = new Map(input.sessions.map((s) => [s.id, s]));
+  const sectionById = new Map(input.sections.map((s) => [s.id, s]));
+  const gradeName = new Map(input.grades.map((g) => [g.id, g.name]));
+
+  function labelForSection(sectionId: string): string {
+    const section = sectionById.get(sectionId);
+    if (!section) return "Class";
+    const grade = gradeName.get(section.gradeId);
+    return grade ? `${grade} · ${section.name}` : section.name;
+  }
+
+  const countsBySection = new Map<string, { present: number; absent: number; late: number }>();
+
+  for (const mark of input.marks) {
+    if (input.requireSubmittedSessions && input.sessionStatusById) {
+      const status = input.sessionStatusById.get(mark.sessionId);
+      if (status !== "submitted") continue;
+    }
+    const session = sessionById.get(mark.sessionId);
+    if (!session) continue;
+
+    const bucket = countsBySection.get(session.sectionId) ?? {
+      present: 0,
+      absent: 0,
+      late: 0,
+    };
+
+    if (mark.status === "absent") {
+      bucket.absent += 1;
+    } else if (mark.status === "late") {
+      bucket.late += 1;
+    } else if (mark.status === "present" || mark.status === "half_day") {
+      bucket.present += 1;
+    } else {
+      bucket.present += 1;
+    }
+
+    countsBySection.set(session.sectionId, bucket);
+  }
+
+  return [...countsBySection.entries()]
+    .map(([sectionId, counts]) => {
+      const total = counts.present + counts.absent + counts.late;
+      return {
+        sectionId,
+        classLabel: labelForSection(sectionId),
+        present: counts.present,
+        absent: counts.absent,
+        late: counts.late,
+        total,
+      };
+    })
+    .filter((row) => row.total > 0)
+    .sort((a, b) => a.classLabel.localeCompare(b.classLabel));
 }
 
 const UPCOMING_LIMIT = 8;

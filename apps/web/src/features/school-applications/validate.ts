@@ -10,6 +10,7 @@ export type SchoolApplicationInput = {
   phone: string;
   city: string;
   institutionType: string;
+  requestedPlanId: string;
   message: string;
   /** Honeypot — must be empty. */
   website: string;
@@ -23,6 +24,7 @@ export type NormalizedSchoolApplication = {
   city: string;
   institutionType: "school" | "academy" | "both";
   message: string | null;
+  requestedPlanId: "basic" | "premium";
   countryCode: "PK";
 };
 
@@ -54,6 +56,7 @@ export function validateSchoolApplicationInput(raw: SchoolApplicationInput): Sch
   const phone = trim(raw.phone);
   const city = trim(raw.city);
   const institutionType = trim(raw.institutionType);
+  const requestedPlanId = trim(raw.requestedPlanId).toLowerCase() || "basic";
   const message = trim(raw.message);
 
   if (schoolName.length < 2) {
@@ -84,6 +87,10 @@ export function validateSchoolApplicationInput(raw: SchoolApplicationInput): Sch
     fieldErrors.institutionType = "Select an institution type.";
   }
 
+  if (requestedPlanId !== "basic" && requestedPlanId !== "premium") {
+    fieldErrors.requestedPlanId = "Choose Basic or Premium for your 15-day trial.";
+  }
+
   if (phone && phone.length < 7) {
     fieldErrors.phone = "Enter a valid phone number or leave it blank.";
   } else if (phone.length > 40) {
@@ -111,6 +118,7 @@ export function validateSchoolApplicationInput(raw: SchoolApplicationInput): Sch
       phone: phone || null,
       city,
       institutionType: institutionType as "school" | "academy" | "both",
+      requestedPlanId: requestedPlanId as "basic" | "premium",
       message: message || null,
       countryCode: "PK",
     },
@@ -125,6 +133,7 @@ export function schoolApplicationFromFormData(formData: FormData): SchoolApplica
     phone: String(formData.get("phone") ?? ""),
     city: String(formData.get("city") ?? ""),
     institutionType: String(formData.get("institutionType") ?? ""),
+    requestedPlanId: String(formData.get("requestedPlanId") ?? "basic"),
     message: String(formData.get("message") ?? ""),
     website: String(formData.get("website") ?? ""),
   };

@@ -157,6 +157,32 @@ export function RegisterSchoolForm({
           </div>
 
           <div>
+            <label className={fieldLabelClass} htmlFor={`${formId}-trial-plan`}>
+              Trial plan
+            </label>
+            <select
+              id={`${formId}-trial-plan`}
+              name="requestedPlanId"
+              className={fieldInputClass}
+              required
+              defaultValue="basic"
+              disabled={pending}
+              aria-invalid={Boolean(errors.requestedPlanId)}
+              aria-describedby={errors.requestedPlanId ? `${formId}-trial-plan-error` : undefined}
+            >
+              <option value="basic">Basic — 15-day trial</option>
+              <option value="premium">Premium — 15-day trial</option>
+            </select>
+            {errors.requestedPlanId ? (
+              <p id={`${formId}-trial-plan-error`} className={fieldErrorClass}>
+                {errors.requestedPlanId}
+              </p>
+            ) : (
+              <p className={fieldHintClass}>Full plan features during the trial. Upgrade before day 15 to keep editing without interruption.</p>
+            )}
+          </div>
+
+          <div>
             <label className={fieldLabelClass} htmlFor={`${formId}-type`}>
               Institution type
             </label>
@@ -180,7 +206,7 @@ export function RegisterSchoolForm({
                 {errors.institutionType}
               </p>
             ) : (
-              <p className={fieldHintClass}>Helps platform operators tailor onboarding after approval.</p>
+              <p className={fieldHintClass}>Helps our team tailor onboarding after your application is approved.</p>
             )}
           </div>
         </div>

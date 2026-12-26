@@ -34,7 +34,7 @@ export async function countSchoolAttendanceDraftSessions(supabase: SupabaseClien
   return count ?? 0;
 }
 
-export async function listSchoolAttendanceSessions(supabase: SupabaseClient, schoolId: string, limit = 30): Promise<SchoolAttendanceSessionRow[]> {
+export async function listSchoolAttendanceSessions(supabase: SupabaseClient, schoolId: string, limit = 8): Promise<SchoolAttendanceSessionRow[]> {
   const { data, error } = await supabase
     .from("school_attendance_sessions")
     .select("id, school_id, section_id, attendance_date, status, submitted_at")

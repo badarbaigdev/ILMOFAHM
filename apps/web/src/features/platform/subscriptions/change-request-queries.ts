@@ -14,6 +14,11 @@ export type PlatformPlanChangeRequestRow = {
   createdAt: string;
 };
 
+export async function listPendingPlanChangeRequestsForSchool(supabase: SupabaseClient, schoolId: string): Promise<PlatformPlanChangeRequestRow[]> {
+  const all = await listPendingPlanChangeRequests(supabase);
+  return all.filter((r) => r.schoolId === schoolId);
+}
+
 export async function listPendingPlanChangeRequests(supabase: SupabaseClient): Promise<PlatformPlanChangeRequestRow[]> {
   const { data, error } = await supabase
     .from("school_subscription_change_requests")

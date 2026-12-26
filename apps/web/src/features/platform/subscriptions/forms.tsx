@@ -136,8 +136,7 @@ export function RecordPaymentForm({ subscriptionId }: { subscriptionId: string }
       <FormDialog
         open={dialog.open}
         onClose={dialog.closeDialog}
-        title="Record manual payment"
-        description="Record bank/cash/cheque receipts. No online gateway."
+        title="Record payment"
         submitLabel="Record payment"
         formAction={action}
         busy={pending}

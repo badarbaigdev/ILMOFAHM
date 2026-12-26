@@ -9,6 +9,8 @@ import { setPlatformOperatorStatusAction, type PlatformOperatorStatusActionState
 import type { PlatformOperatorRow } from "@/features/platform/operator/queries";
 import { assignSchoolSubscriptionAction } from "@/features/platform/subscriptions/actions";
 import type { SchoolSubscriptionRow, SubscriptionPlanRow } from "@/features/platform/subscriptions/queries";
+import { formatPublishedPlanFormula } from "@/features/billing/plan-pricing";
+import { EditPlanPricingButton } from "@/features/platform/ui/plan-pricing-edit";
 import type { SchoolApplicationListItem } from "@/features/school-applications/queries";
 import { schoolApplicationStatusLabel } from "@/features/school-applications/transitions";
 import { institutionTypeLabel, isInstitutionType } from "@/features/institution/mode";
@@ -114,6 +116,16 @@ export function PlatformSchoolsTable({ schools }: { schools: PlatformSchoolRow[]
           cell: (row) => (isInstitutionType(row.institutionType) ? institutionTypeLabel(row.institutionType) : row.institutionType),
         },
         {
+          id: "plan",
+          header: "Plan",
+          cell: (row) => (row.planName ? `${row.planName}` : "—"),
+        },
+        {
+          id: "sub",
+          header: "Billing",
+          cell: (row) => (row.subscriptionStatus ? <StatusBadge status={row.subscriptionStatus} /> : "—"),
+        },
+        {
           id: "campus",
           header: "Campus",
           cell: (row) => row.defaultCampusName ?? "—",
@@ -179,6 +191,29 @@ export function PlatformPlansTable({ plans }: { plans: SubscriptionPlanRow[] }) 
           id: "price",
           header: "Example price",
           cell: (row) => (row.exampleAmount != null ? `${row.exampleAmount} ${row.currencyCode}` : "Contact"),
+        },
+        {
+          id: "formula",
+          header: "Public formula (PKR)",
+          cell: (row) => {
+            if (row.pricingEditable && row.pricingBaseAmount != null && row.pricingPerStudentAmount != null && row.pricingMaxStudents != null) {
+              return (
+                <div className="text-sm">
+                  <p>{formatPublishedPlanFormula(row.pricingBaseAmount, row.pricingPerStudentAmount)}</p>
+                  <p className="text-xs text-muted">Cap {row.pricingMaxStudents.toLocaleString("en-PK")} active</p>
+                </div>
+              );
+            }
+            if (row.id === "custom") {
+              return <span className="text-sm text-muted">Enterprise quotation</span>;
+            }
+            return <span className="text-sm text-muted">—</span>;
+          },
+        },
+        {
+          id: "pricing_edit",
+          header: "",
+          cell: (row) => <EditPlanPricingButton plan={row} />,
         },
         {
           id: "visibility",

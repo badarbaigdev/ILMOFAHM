@@ -1,13 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import type { SimpleCsvImportActionState } from "@/features/schools/bulk-import/simple-csv-import-panel";
 import { readCsvFromFormData } from "@/features/schools/bulk-import/read-csv-file";
+import { assertSchoolBulkManagement, assertSchoolCanAddTeacher } from "@/features/schools/billing/plan-enforcement";
+import { revalidateSchoolStaffPaths } from "@/features/schools/members/revalidate-staff-paths";
 import { parseTeacherImportCsv } from "@/features/schools/teachers/import/parse-csv";
-import { validateTeacherInput } from "@/features/schools/teachers/validate";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function isUuid(value: string): boolean {
@@ -15,9 +15,7 @@ function isUuid(value: string): boolean {
 }
 
 function revalidateTeachers(schoolId: string) {
-  revalidatePath("/school/teachers");
-  revalidatePath(`/school/teachers?school=${schoolId}`);
-  revalidatePath("/school");
+  revalidateSchoolStaffPaths(schoolId);
 }
 
 async function requireUser(schoolId: string) {
@@ -38,6 +36,16 @@ const emptyState: SimpleCsvImportActionState = {
   failedRows: [],
 };
 
+function mapInviteRpcError(error: { message?: string; code?: string }): string {
+  if (error.code === "23505" || error.message?.includes("school_invitations_pending_email_unique")) {
+    return "A pending invitation already exists for that email.";
+  }
+  if (error.message?.includes("Not authorized")) {
+    return "Not allowed to invite teachers.";
+  }
+  return "Could not create this invitation.";
+}
+
 export async function importSchoolTeachersCsvAction(_prev: SimpleCsvImportActionState, formData: FormData): Promise<SimpleCsvImportActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   if (!isUuid(schoolId)) {
@@ -56,45 +64,56 @@ export async function importSchoolTeachersCsvAction(_prev: SimpleCsvImportAction
 
   const { supabase, user } = await requireUser(schoolId);
   try {
-    await authorizeSchool(supabase, user.id, schoolId, "teacher.manage");
+    await authorizeSchool(supabase, user.id, schoolId, "membership.invite");
   } catch (error) {
-    if (isSchoolAuthorizationError(error)) {
-      return { ...emptyState, error: error.message };
+    if (!isSchoolAuthorizationError(error)) {
+      throw error;
     }
-    throw error;
+    try {
+      await authorizeSchool(supabase, user.id, schoolId, "teacher.manage");
+    } catch (inner) {
+      if (isSchoolAuthorizationError(inner)) {
+        return { ...emptyState, error: inner.message };
+      }
+      throw inner;
+    }
+  }
+
+  const bulkGate = await assertSchoolBulkManagement(supabase, schoolId);
+  if (!bulkGate.ok) {
+    return { ...emptyState, error: bulkGate.error };
   }
 
   let importedCount = 0;
   const failedRows: SimpleCsvImportActionState["failedRows"] = [];
 
   for (const row of parsed.rows) {
-    const validated = validateTeacherInput({
-      staffNumber: row.staffNumber,
-      firstName: row.firstName,
-      lastName: row.lastName,
-      email: row.email,
-      phone: row.phone,
-      primarySubject: row.primarySubject,
-    });
-    if (!validated.ok) {
-      failedRows.push({ rowNumber: row.rowNumber, message: validated.error });
+    const email = row.email?.trim().toLowerCase() ?? "";
+    if (!email.includes("@")) {
+      failedRows.push({
+        rowNumber: row.rowNumber,
+        message: "Email is required — each row creates a pending teacher invite, not a directory profile.",
+      });
       continue;
     }
 
-    const { error } = await supabase.rpc("create_school_teacher", {
+    const teacherGate = await assertSchoolCanAddTeacher(supabase, schoolId);
+    if (!teacherGate.ok) {
+      failedRows.push({ rowNumber: row.rowNumber, message: teacherGate.error });
+      continue;
+    }
+
+    const { error } = await supabase.rpc("create_school_invitation", {
       p_school_id: schoolId,
-      p_staff_number: validated.value.staffNumber,
-      p_first_name: validated.value.firstName,
-      p_last_name: validated.value.lastName,
-      p_email: validated.value.email,
-      p_phone: validated.value.phone,
-      p_primary_subject: validated.value.primarySubject,
+      p_email: email,
+      p_role: "teacher",
+      p_expires_in_hours: 168,
     });
 
     if (error) {
       failedRows.push({
         rowNumber: row.rowNumber,
-        message: mapTeacherRpcError(error.message),
+        message: mapInviteRpcError(error),
       });
       continue;
     }
@@ -112,24 +131,14 @@ export async function importSchoolTeachersCsvAction(_prev: SimpleCsvImportAction
 
   const success =
     importedCount > 0
-      ? `Imported ${importedCount} teacher${importedCount === 1 ? "" : "s"}.` +
+      ? `Created ${importedCount} pending teacher invite${importedCount === 1 ? "" : "s"}. Share each link from the table below.` +
         (failedRows.length > 0 ? ` ${failedRows.length} row${failedRows.length === 1 ? "" : "s"} could not be imported.` : "")
       : null;
 
   return {
-    error: importedCount === 0 ? "No teachers were imported. Fix the issues below and try again." : null,
+    error: importedCount === 0 ? "No teacher invites were created. Fix the issues below and try again." : null,
     success,
     importedCount,
     failedRows,
   };
-}
-
-function mapTeacherRpcError(message: string): string {
-  if (message.includes("school_teachers_school_staff_number_key")) {
-    return "Staff number already exists for this school.";
-  }
-  if (message.includes("Not authorized")) {
-    return "Not allowed to add teachers.";
-  }
-  return "Could not add this teacher.";
 }

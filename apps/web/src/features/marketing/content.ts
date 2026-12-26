@@ -1,7 +1,6 @@
 /**
  * Static marketing copy for the public website.
  * Structured for future locale files (en → ur / ar) without route rewrites.
- * Illustrative only — not live product metrics or customer claims.
  */
 
 import { brand } from "@/lib/brand";
@@ -22,8 +21,8 @@ export const marketingOnboardingSteps = [
   },
   {
     step: "Step 2",
-    title: "1-month free trial",
-    body: "After the demo we open a trial school on ILMOFAHM so your team can use real workflows.",
+    title: "15-day evaluation",
+    body: "After the demo we open a Demo-plan trial school on ILMOFAHM so your team can use real workflows.",
   },
   {
     step: "Step 3",
@@ -79,7 +78,7 @@ export const homeContent = {
   },
   capabilities: {
     heading: "Academic and administrative capabilities",
-    lead: "The platform is designed to cover the full institutional lifecycle. Modules ship incrementally; planned items are labelled below.",
+    lead: "The platform is designed to cover the full institutional lifecycle — from setup and daily operations to fees and reporting as each area goes live.",
   },
   benefits: {
     heading: "Why institutions choose a dedicated platform",
@@ -91,7 +90,7 @@ export const homeContent = {
       },
       {
         title: "Operational clarity",
-        body: "Owners and administrators see structure, people, and processes in one place as modules come online.",
+        body: "Owners and administrators see structure, people, and processes in one place instead of scattered files.",
       },
       {
         title: "Ready for growth",
@@ -101,7 +100,7 @@ export const homeContent = {
   },
   pricingPreview: {
     heading: "Straightforward plans",
-    lead: "Example plan shapes for planning conversations. Commercial terms are confirmed with your institution — not invented on this page.",
+    lead: "Transparent PKR bands by student count. Compare capacity, then book a demo or register when you are ready to onboard.",
     ctaLabel: "See pricing details",
     ctaHref: "/pricing",
   },
@@ -110,13 +109,12 @@ export const homeContent = {
     items: [
       {
         question: "Can we start with a school registration?",
-        answer:
-          "Yes. Use Register your school to submit an application. A platform administrator reviews it before your school workspace is provisioned.",
+        answer: "Yes. Use Register your school to submit an application. The ILMOFAHM team reviews it before your school workspace is activated.",
       },
       {
         question: "Is everything listed available today?",
         answer:
-          "The public site describes the product direction. Available versus planned capabilities are marked on the Features page. The first release prioritizes registration through secure school login.",
+          "The Features page labels each area as Available, In progress, or Planned. You can register, book a demo, or start a trial for modules that are live today.",
       },
       {
         question: "Do you support multiple campuses?",
@@ -136,7 +134,7 @@ export type FeatureAvailability = "available" | "in_progress" | "planned";
 
 export const featuresContent = {
   heading: "Platform capabilities",
-  lead: "Explore what ILMOFAHM is designed to cover. Availability labels distinguish what the product aims to deliver from what is already shipping in this codebase.",
+  lead: "Explore what ILMOFAHM covers today and what is on the roadmap. Each item is marked Available, In progress, or Planned so you know what to expect.",
   groups: [
     {
       title: "Administration",
@@ -153,7 +151,7 @@ export const featuresContent = {
         },
         {
           title: "Multi-school SaaS architecture",
-          body: "Shared application, school-isolated data, host-ready domains, and platform operator tools.",
+          body: "Shared application with school-isolated data, dedicated school URLs, and secure onboarding reviewed by the ILMOFAHM team.",
           availability: "available" as FeatureAvailability,
         },
       ],
@@ -226,62 +224,168 @@ export const featuresContent = {
   } satisfies Record<FeatureAvailability, string>,
 } as const;
 
+type LegalSection = {
+  title: string;
+  body: string | readonly string[];
+};
+
 export const legalContent = {
   privacy: {
     heading: "Privacy policy",
-    updated: "2026-10-21",
-    disclaimer:
-      "This page is an illustrative policy outline for the public website. It is not legal advice. Final commercial terms should be reviewed by counsel before production launch.",
+    updated: "2026-12-23",
+    disclaimer: [
+      "ILMOFAHM is operated from Lahore, Pakistan. This policy explains what personal information we collect through our public website and school management platform, how we use it, and the choices you have.",
+      "We handle data in line with applicable Pakistani law, including the Constitution’s protection of privacy, the Prevention of Electronic Crimes Act, 2016 (PECA) where relevant to unauthorised access and misuse of electronic systems, and other regulations that apply to our services. This page is intended to be clear and practical; it does not replace advice from your own legal counsel.",
+    ],
     sections: [
       {
+        title: "Who we are",
+        body: [
+          `${brand.productName} provides multi-tenant school and academy management software. Our public contact point is ${brand.contactEmail}, ${brand.contactAddress}, Pakistan.`,
+          "If you use ILMOFAHM on behalf of a school, your institution remains responsible for informing parents, staff, and students how it uses their data inside the platform.",
+        ],
+      },
+      {
+        title: "What this policy covers",
+        body: [
+          "This policy applies to visitors of our marketing website (forms such as contact, demo, free trial, and school registration), authenticated users of the ILMOFAHM platform, and data processed to operate and secure the service.",
+          "It does not cover third-party websites you reach through links on our site. Their privacy practices are governed by their own policies.",
+        ],
+      },
+      {
         title: "Information we collect",
-        body: "When you contact us or register a school, we collect the details you submit (such as names, emails, phone numbers, and school information) to respond and process applications.",
+        body: [
+          "Information you provide: names, email addresses, phone numbers, school or institution details, messages, and other fields you submit on forms or inside a provisioned school workspace.",
+          "Account and usage data: sign-in identifiers managed through our authentication provider, role and membership records, audit and security logs, and technical data needed to deliver the service (for example device or browser type and approximate timing of requests).",
+          "School operational data: records your school enters after onboarding—such as student, guardian, staff, attendance, fee, and academic information. We process this only to provide the service to that school and as instructed by authorised school users.",
+        ],
       },
       {
         title: "How we use information",
-        body: "We use submitted information to evaluate school applications, operate the service, communicate about your request, and improve product reliability and security.",
+        body: [
+          "We use personal information to respond to enquiries, review school applications, provision and operate school tenants, authenticate users, enforce role-based access, maintain security, provide support, meet billing and subscription obligations, and improve reliability.",
+          "We do not sell personal information. We do not use student records from school tenants for our own marketing.",
+          "Where Pakistani law requires a lawful basis, we rely on your consent (for example when you submit a form), performance of a contract or steps before a contract (school onboarding), legitimate interests in operating a secure SaaS platform (balanced against your rights), and compliance with legal obligations.",
+        ],
       },
       {
-        title: "School and student data",
-        body: "Institutional records entered after onboarding belong to the school tenant. Access is controlled by membership and role. We do not use children’s records for marketing.",
+        title: "Schools as data controllers",
+        body: [
+          "For data entered about students, guardians, and staff, the school is generally the data controller and ILMOFAHM acts as a service provider processing that data on the school’s instructions.",
+          "Schools should collect only what they need, use it for legitimate educational and administrative purposes, keep access limited to authorised roles, and honour rights requests from data subjects in line with Pakistani law and school policy.",
+        ],
+      },
+      {
+        title: "Children and students",
+        body: [
+          "Schools often process information about minors. Schools must obtain and document any consent or authority required under Pakistani law and their own policies before entering student data.",
+          "ILMOFAHM restricts platform access by role, isolates each school’s data, and does not publish student directories on the public marketing site.",
+        ],
+      },
+      {
+        title: "When we share information",
+        body: [
+          "We share data only as needed to run the service: with infrastructure and authentication providers under contractual safeguards, with professional advisers where required, and when disclosure is necessary to comply with law, court order, or competent authority, or to protect rights, safety, and integrity of the platform.",
+          "We require service providers to use data only to deliver their part of the service and to apply appropriate security measures.",
+        ],
+      },
+      {
+        title: "Where data is stored",
+        body: [
+          "ILMOFAHM is based in Pakistan. Our application and databases may be hosted on secure cloud infrastructure operated by vetted providers; servers may be located outside Pakistan depending on hosting configuration.",
+          "When data is processed across borders, we take steps reasonably necessary to protect it consistent with this policy and applicable law.",
+        ],
+      },
+      {
+        title: "How long we keep information",
+        body: [
+          "We retain marketing enquiries and application records for as long as needed to process your request, maintain business records, and resolve disputes, then delete or anonymise them when no longer required.",
+          "School tenant data is retained while the school’s subscription or workspace is active and for a reasonable period afterward to allow export, legal compliance, and backup integrity, unless the school or law requires earlier deletion.",
+          "Security and audit logs are kept for limited periods suited to investigation and compliance.",
+        ],
       },
       {
         title: "Security",
-        body: "We apply technical and organizational measures including authenticated access, server-side authorization, and database access controls. No method of transmission is perfectly secure.",
+        body: [
+          "We use technical and organisational measures including encrypted transport where supported, authenticated access, server-side permission checks, tenant isolation in the database, and least-privilege access for operations staff.",
+          `No online system is completely secure. Please use strong passwords, protect sign-in links, and notify us promptly at ${brand.contactEmail} if you suspect unauthorised access.`,
+        ],
       },
       {
-        title: "Contact",
-        body: "Privacy questions may be sent through the Contact page. Update this section with a dedicated privacy address before commercial launch.",
+        title: "Your rights and choices",
+        body: [
+          "Subject to applicable Pakistani law, you may request access to personal information we hold about you, ask for correction of inaccurate data, request deletion where we no longer have a lawful reason to keep it, and object to or restrict certain processing where the law allows.",
+          "School staff and families should direct most requests about student or employment records to the school first; we will assist the school as their processor where appropriate.",
+          "You may unsubscribe from optional marketing messages by contacting us. Operational emails about your account or school workspace may still be sent when necessary.",
+        ],
       },
-    ],
+      {
+        title: "Cookies and similar technologies",
+        body: [
+          "Our website and application use cookies and similar storage primarily to keep you signed in, remember security preferences, and protect against abuse. We do not use third-party advertising cookies on the school platform.",
+          "You can control cookies through your browser settings; disabling essential cookies may prevent sign-in.",
+        ],
+      },
+      {
+        title: "Changes to this policy",
+        body: "We may update this policy when our practices or legal requirements change. We will post the new version on this page with an updated date. Continued use of the service after changes take effect means you accept the revised policy where permitted by law.",
+      },
+      {
+        title: "Contact and complaints",
+        body: [
+          `For privacy questions or to exercise your rights, contact us at ${brand.contactEmail} or through the Contact page (${brand.contactAddress}).`,
+          "If you believe your information has been mishandled, you may also raise a complaint with the relevant Pakistani regulator or authority once applicable data-protection rules are in force, and you may have remedies under PECA or other law for unauthorised access to systems or data.",
+        ],
+      },
+    ] satisfies readonly LegalSection[],
   },
   terms: {
     heading: "Terms of service",
-    updated: "2026-10-21",
-    disclaimer:
-      "These terms are a working draft for the public site. They do not create a binding commercial agreement until replaced with counsel-approved terms.",
+    updated: "2026-12-23",
+    disclaimer: [
+      `These terms govern use of the ${brand.productName} public website and school workspaces. ILMOFAHM is operated from ${brand.contactAddress}.`,
+      "Your school may also have a separate subscription or services agreement. Where they conflict on commercial matters, the signed agreement with your institution prevails.",
+    ],
     sections: [
       {
-        title: "Service description",
-        body: "ILMOFAHM provides school management software as a service. Features become available according to your school’s provisioned access and subscription status.",
+        title: "The service",
+        body: `${brand.productName} provides cloud school and academy management software. Features available to your institution depend on your subscription and how your workspace is configured.`,
       },
       {
-        title: "Accounts and access",
-        body: "You are responsible for safeguarding account credentials and for activity under your school memberships. Platform operators may suspend access for security or policy reasons.",
+        title: "Accounts and security",
+        body: [
+          "You are responsible for keeping sign-in credentials confidential and for activity under accounts at your school.",
+          "We may suspend or limit access to protect users, schools, or the platform, including for suspected abuse or unpaid subscription status.",
+        ],
       },
       {
         title: "Acceptable use",
-        body: "Do not attempt to access another school’s data, probe the service without authorization, upload unlawful content, or interfere with platform integrity.",
+        body: [
+          "Do not attempt to access another school’s data, bypass security, scrape or overload the service, upload unlawful content, or use ILMOFAHM in a way that harms others.",
+          "Schools must ensure they have authority to enter personal data about students, guardians, and staff.",
+        ],
       },
       {
-        title: "Subscriptions",
-        body: "Initial billing may be managed manually. Online payment collection may be introduced later. Pricing discussed on the site is illustrative until confirmed in writing.",
+        title: "Fees",
+        body: "Subscription fees are agreed in writing. Published PKR bands on the website describe standard pricing; your invoice terms are confirmed before billing begins.",
+      },
+      {
+        title: "Privacy",
+        body: `Our Privacy policy describes how we handle personal data. Contact ${brand.contactEmail} for privacy requests.`,
+      },
+      {
+        title: "Governing law",
+        body: "These terms are governed by the laws of the Islamic Republic of Pakistan. Courts in Lahore shall have exclusive jurisdiction where permitted by law.",
+      },
+      {
+        title: "Contact",
+        body: `Questions about these terms: ${brand.contactEmail}, ${brand.contactPhone}, ${brand.contactAddress}.`,
       },
       {
         title: "Limitation of liability",
-        body: "To the extent permitted by law, ILMOFAHM is not liable for indirect or consequential damages arising from use of the service. Replace with jurisdiction-specific terms before launch.",
+        body: "To the extent permitted by Pakistani law, ILMOFAHM is not liable for indirect, incidental, or consequential damages arising from use of the service.",
       },
-    ],
+    ] satisfies readonly LegalSection[],
   },
 } as const;
 

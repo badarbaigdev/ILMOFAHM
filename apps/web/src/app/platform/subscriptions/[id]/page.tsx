@@ -83,13 +83,10 @@ export default async function PlatformSubscriptionDetailPage({ params }: PagePro
       </section>
 
       <section aria-labelledby="payments-heading" className="mt-10">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="payments-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
-              Manual payments
-            </h2>
-            <p className="mt-2 text-sm text-muted">Record bank/cash/cheque receipts. Void with a reason if entered in error. No online gateway.</p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="payments-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
+            Payments
+          </h2>
           <RecordPaymentForm subscriptionId={subscription.id} />
         </div>
 

@@ -102,7 +102,7 @@ export function SchoolBrandingPanel({ school, canManage }: { school: SchoolRecor
         Branding
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Optional public website and brand accents. Click the logo to upload a new image, or keep a https URL override.
+        Brand accents for ID cards, reports, and printouts. Click the logo to upload a new image, or keep a https URL override.
       </p>
       {!canManage ? (
         <div className="mt-4 flex items-center gap-3">
@@ -125,7 +125,6 @@ export function SchoolBrandingPanel({ school, canManage }: { school: SchoolRecor
             shape="rounded"
             helpText="JPEG, PNG, WebP, or GIF · up to 5 MB. Shown on ID cards, reports, and printouts."
           />
-          <Field label="Website URL" name="website_url" defaultValue={school.websiteUrl ?? ""} />
           <Field label="Brand display name" name="brand_display_name" defaultValue={school.brandDisplayName ?? ""} />
           <Field label="Brand color (#RRGGBB)" name="brand_primary_color" defaultValue={school.brandPrimaryColor ?? ""} />
           <Feedback state={state} />
@@ -359,12 +358,15 @@ export function CompleteSchoolSetupPanel({
   canManage,
   needsSetup,
   hasActiveCampus,
+  requiresActiveCampus = true,
 }: {
   schoolId: string;
   canManage: boolean;
   needsSetup: boolean;
   hasActiveCampus: boolean;
+  requiresActiveCampus?: boolean;
 }) {
+  const campusReady = !requiresActiveCampus || hasActiveCampus;
   const [state, action, pending] = useActionState(completeSchoolSetupAction, initial);
 
   if (!needsSetup) {
@@ -386,13 +388,13 @@ export function CompleteSchoolSetupPanel({
         Complete setup
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        When profile, locale, and at least one active campus look right, mark setup complete. Then open <strong>Classes</strong> to add an academic
-        year, grades, and sections before students and teachers.
+        When your school profile{requiresActiveCampus ? ", locale, and at least one active campus" : ""} look right, mark setup complete. Then open{" "}
+        <strong>Classes</strong> to add an academic year, grades, and sections before students and teachers.
       </p>
       {canManage ? (
         <form action={action} className="mt-6 space-y-3">
           <input type="hidden" name="school_id" value={schoolId} />
-          {!hasActiveCampus ? (
+          {requiresActiveCampus && !hasActiveCampus ? (
             <p role="status" className="text-sm text-muted">
               Add an active campus before completing setup.
             </p>
@@ -400,7 +402,7 @@ export function CompleteSchoolSetupPanel({
           <Feedback state={state} />
           <button
             type="submit"
-            disabled={pending || !hasActiveCampus}
+            disabled={pending || !campusReady}
             className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper-elevated disabled:opacity-60"
           >
             {pending ? "Completing…" : "Complete school setup"}

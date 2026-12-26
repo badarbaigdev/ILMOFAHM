@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { AppShell } from "@/components/shell/AppShell";
 import { SignUpForm } from "@/features/auth/auth-form";
+import { AuthSplitLayout } from "@/features/auth/auth-split-layout";
 import { safeAuthNextPath } from "@/features/auth/paths";
 import { peekSchoolInvitation } from "@/features/schools/invitations/peek";
 
@@ -36,19 +36,19 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   }
 
   return (
-    <AppShell>
-      <main id="main-content" tabIndex={-1} className="outline-none">
-        <SignUpForm nextPath={nextPath} invitedEmail={invitedEmail} />
-        <p className="mx-auto max-w-md px-6 pb-16 text-sm text-muted sm:px-10">
+    <AuthSplitLayout>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-md outline-none">
+        <SignUpForm nextPath={nextPath} invitedEmail={invitedEmail} variant="minimal" />
+        <p className="mt-6 text-sm text-muted">
           Already registered?{" "}
           <Link
             href={nextPath && nextPath !== "/school" ? `/auth/sign-in?next=${encodeURIComponent(nextPath)}` : "/auth/sign-in"}
-            className="text-ink-soft underline"
+            className="font-medium text-ink-soft underline-offset-2 hover:underline"
           >
             Sign in
           </Link>
         </p>
       </main>
-    </AppShell>
+    </AuthSplitLayout>
   );
 }

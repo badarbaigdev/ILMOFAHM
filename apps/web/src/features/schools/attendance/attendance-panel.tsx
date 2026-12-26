@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
 import { AppDialog, DialogField, DialogSelect, FormDialog } from "@/components/ui/dialog";
+import { useNavigationLoading } from "@/components/ui/navigation-loading";
 import { useActionDialog } from "@/components/ui/use-action-dialog";
 import {
   type SchoolAttendanceActionState,
@@ -135,6 +137,7 @@ export function SchoolAttendancePanel({
   hidePageHeader = false,
 }: Props) {
   const router = useRouter();
+  const navigation = useNavigationLoading();
   const [openState, openAction, openPending] = useActionState(openSchoolAttendanceSessionAction, initial);
   const [saveState, saveAction, savePending] = useActionState(saveSchoolAttendanceMarksAction, initial);
   const [submitState, submitAction, submitPending] = useActionState(submitSchoolAttendanceSessionAction, initial);
@@ -237,6 +240,19 @@ export function SchoolAttendancePanel({
 
   const listHref = `/school/attendance?school=${encodeURIComponent(schoolId)}&date=${encodeURIComponent(date)}`;
   const showRegisterToolbar = showingRegister && isDraft && canManage && drafts.length > 0;
+
+  function beginRegisterNavigation(href: string) {
+    navigation?.startNavigation("Opening register…");
+    router.prefetch(href);
+  }
+
+  useEffect(() => {
+    const target = openState.redirectTo?.trim();
+    if (!target) return;
+    beginRegisterNavigation(target);
+    router.push(target);
+    router.refresh();
+  }, [openState.redirectTo, router, navigation]);
 
   return (
     <div className={showRegisterToolbar ? "pb-[4.75rem] sm:pb-20" : undefined}>
@@ -390,11 +406,12 @@ export function SchoolAttendancePanel({
                       const formId = `open-attendance-${row.sectionId}`;
                       const isOpening = openPending && openingSectionId === row.sectionId;
                       const canView = row.sessionStatus !== "not_started";
+                      const needsSessionOpen = row.sessionStatus === "not_started";
 
                       return (
                         <tr key={row.sectionId} className="transition hover:bg-paper/80">
                           <td className="px-4 py-3 font-medium text-ink">
-                            {canManage ? (
+                            {canManage && needsSessionOpen ? (
                               <button
                                 type="submit"
                                 form={formId}
@@ -404,15 +421,20 @@ export function SchoolAttendancePanel({
                                 {row.gradeName}
                               </button>
                             ) : canView ? (
-                              <a href={viewHref} className="font-medium text-ink no-underline hover:text-teal">
+                              <Link
+                                href={viewHref}
+                                prefetch
+                                onClick={() => beginRegisterNavigation(viewHref)}
+                                className="font-medium text-ink no-underline hover:text-teal"
+                              >
                                 {row.gradeName}
-                              </a>
+                              </Link>
                             ) : (
                               row.gradeName
                             )}
                           </td>
                           <td className="px-4 py-3 text-ink">
-                            {canManage ? (
+                            {canManage && needsSessionOpen ? (
                               <button
                                 type="submit"
                                 form={formId}
@@ -421,6 +443,15 @@ export function SchoolAttendancePanel({
                               >
                                 {row.sectionName}
                               </button>
+                            ) : canView ? (
+                              <Link
+                                href={viewHref}
+                                prefetch
+                                onClick={() => beginRegisterNavigation(viewHref)}
+                                className="text-ink no-underline hover:text-teal"
+                              >
+                                {row.sectionName}
+                              </Link>
                             ) : (
                               row.sectionName
                             )}
@@ -445,19 +476,33 @@ export function SchoolAttendancePanel({
                                   {reminderPending && remindingSectionId === row.sectionId ? "Sending…" : "Remind"}
                                 </button>
                               ) : null}
-                              {canManage ? (
+                              {canManage && needsSessionOpen ? (
                                 <button
                                   type="submit"
                                   form={formId}
                                   disabled={openPending}
                                   className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
                                 >
-                                  {isOpening ? "Opening…" : row.sessionStatus === "not_started" ? "Mark" : "Open"}
+                                  {isOpening ? "Opening…" : "Mark"}
                                 </button>
+                              ) : canManage && canView ? (
+                                <Link
+                                  href={viewHref}
+                                  prefetch
+                                  onClick={() => beginRegisterNavigation(viewHref)}
+                                  className="rounded-md bg-teal px-3 py-1.5 text-sm font-medium text-white no-underline hover:opacity-95"
+                                >
+                                  Open
+                                </Link>
                               ) : canView ? (
-                                <a href={viewHref} className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline">
+                                <Link
+                                  href={viewHref}
+                                  prefetch
+                                  onClick={() => beginRegisterNavigation(viewHref)}
+                                  className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline hover:border-teal/40"
+                                >
                                   View
-                                </a>
+                                </Link>
                               ) : (
                                 <span className="text-xs text-muted">—</span>
                               )}
@@ -761,12 +806,16 @@ export function SchoolAttendancePanel({
             <ul className="mt-4 divide-y divide-line/70 rounded-2xl border border-line bg-paper-elevated">
               {sessions.slice(0, 8).map((session) => (
                 <li key={session.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <a
+                  <Link
                     href={`/school/attendance?school=${schoolId}&section=${session.sectionId}&date=${session.attendanceDate}`}
+                    prefetch
+                    onClick={() =>
+                      beginRegisterNavigation(`/school/attendance?school=${schoolId}&section=${session.sectionId}&date=${session.attendanceDate}`)
+                    }
                     className="min-w-0 font-medium text-ink no-underline hover:underline"
                   >
                     {sectionLabel(session.sectionId)} · {session.attendanceDate}
-                  </a>
+                  </Link>
                   <StatusBadge status={session.status} />
                 </li>
               ))}

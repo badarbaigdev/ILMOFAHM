@@ -66,7 +66,11 @@ export async function assignSchoolSubscriptionAction(_prev: SubscriptionActionSt
   revalidatePath("/platform");
   revalidatePath("/platform/subscriptions");
   revalidatePath("/platform/schools");
+  revalidatePath(`/platform/schools/${validated.value.schoolId}`);
+  revalidatePath("/platform/subscriptions/plans");
   revalidatePath(`/platform/subscriptions/${row.subscription_id}`);
+  revalidatePath("/school");
+  revalidatePath("/school/billing");
   return { error: null, success: "Subscription assigned." };
 }
 
@@ -91,7 +95,10 @@ export async function setSubscriptionStatusAction(_prev: SubscriptionActionState
   }
 
   revalidatePath("/platform/subscriptions");
+  revalidatePath("/platform/subscriptions/plans");
   revalidatePath(`/platform/subscriptions/${subscriptionId}`);
+  revalidatePath("/school");
+  revalidatePath("/school/billing");
   return { error: null, success: "Subscription status updated." };
 }
 
@@ -168,7 +175,10 @@ export async function reviewPlanChangeRequestAction(_prev: SubscriptionActionSta
   }
 
   revalidatePath("/platform/subscriptions");
+  revalidatePath("/platform/subscriptions/plans");
   revalidatePath("/platform");
+  revalidatePath("/platform/schools");
+  revalidatePath("/school");
   revalidatePath("/school/billing");
   return {
     error: null,

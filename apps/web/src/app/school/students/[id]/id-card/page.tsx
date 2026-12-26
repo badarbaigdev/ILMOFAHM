@@ -4,6 +4,8 @@ import { listSchoolGrades, listSchoolSections } from "@/features/schools/academi
 import { authorizeSchoolStudent, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { schoolBrandLogoUrl, schoolBrandName } from "@/features/schools/branding";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
+import { schoolPlanFeatureBlocked } from "@/features/schools/billing/plan-page-access";
+import { loadSchoolDesignStudioSettings } from "@/features/schools/design-studio/queries";
 import { SchoolIdCard } from "@/features/schools/id-cards/id-card";
 import { getSchoolStudent, listSchoolEnrolments } from "@/features/schools/students/queries";
 
@@ -75,6 +77,8 @@ export default async function SchoolStudentIdCardPage({ params, searchParams }: 
   const brandName = schoolBrandName(active.school);
   const logoUrl = schoolBrandLogoUrl(active.school);
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
+  const studioBlocked = await schoolPlanFeatureBlocked(supabase, active.school.id, "design_studio");
+  const studioSettings = studioBlocked ? null : await loadSchoolDesignStudioSettings(supabase, active.school.id);
 
   return (
     <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
@@ -84,6 +88,15 @@ export default async function SchoolStudentIdCardPage({ params, searchParams }: 
         </Link>
       </p>
       <h1 className="print:hidden mt-3 text-2xl font-semibold tracking-tight text-ink">Student ID card</h1>
+      {!studioBlocked ? (
+        <p className="print:hidden mt-2 text-xs text-muted">
+          Layout follows your{" "}
+          <Link href={`/school/design-studio?${schoolQuery}`} className="text-ink underline-offset-2 hover:underline">
+            Design studio
+          </Link>{" "}
+          student ID settings.
+        </p>
+      ) : null}
       <div className="mt-6">
         <SchoolIdCard
           schoolName={brandName}
@@ -96,6 +109,7 @@ export default async function SchoolStudentIdCardPage({ params, searchParams }: 
           idValue={student.studentNumber}
           detailLabel="Class"
           detailValue={classLabel}
+          layoutIncludes={studioSettings?.includes ?? null}
         />
       </div>
     </main>

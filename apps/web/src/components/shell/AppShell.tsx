@@ -5,6 +5,7 @@ import { signOutAction } from "@/features/auth/actions";
 import { isActivePlatformOperator } from "@/features/platform/operator/authorize-platform";
 import { brand } from "@/lib/brand";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getSupabaseUser } from "@/lib/supabase/session";
 
 const publicLinks = [
   { href: "/features", label: "Features" },
@@ -25,9 +26,7 @@ export async function AppShell({ children }: AppShellProps) {
   let isPlatformOperator = false;
   try {
     const supabase = await createServerSupabaseClient();
-    const {
-      data: { user: sessionUser },
-    } = await supabase.auth.getUser();
+    const sessionUser = await getSupabaseUser(supabase);
     user = sessionUser;
     if (sessionUser) {
       isPlatformOperator = await isActivePlatformOperator(supabase, sessionUser.id);
