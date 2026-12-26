@@ -207,6 +207,46 @@ export async function withdrawSchoolEnrolmentAction(_prev: SchoolStudentActionSt
   return { error: null, success: "Enrolment withdrawn." };
 }
 
+const STUDENT_LIFECYCLE_STATUSES = new Set(["active", "inactive", "deleted"]);
+
+export async function setSchoolStudentStatusAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  const studentId = String(formData.get("student_id") ?? "").trim();
+  const status = String(formData.get("status") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!isUuid(schoolId) || !isUuid(studentId) || !STUDENT_LIFECYCLE_STATUSES.has(status)) {
+    return { error: "Student and status are required.", success: null };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(supabase, user.id, schoolId, "student.manage");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return { error: error.message, success: null };
+    }
+    throw error;
+  }
+
+  const { error } = await supabase.rpc("set_school_student_status", {
+    p_student_id: studentId,
+    p_status: status,
+  });
+
+  if (error) {
+    if (error.message?.includes("Not authorized")) {
+      return { error: "You are not allowed to manage students.", success: null };
+    }
+    return { error: error.message || "Could not update student status.", success: null };
+  }
+
+  revalidateStudents(schoolId);
+  revalidatePath(`/school/students/${studentId}`);
+  const successMessage = status === "inactive" ? "Student deactivated." : status === "deleted" ? "Student deleted." : "Student reactivated.";
+  return { error: null, success: successMessage };
+}
+
 export async function updateSchoolStudentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
   const schoolId = String(formData.get("school_id") ?? "").trim();
   const studentId = String(formData.get("student_id") ?? "").trim();

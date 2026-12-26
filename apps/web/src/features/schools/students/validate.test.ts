@@ -10,7 +10,7 @@ describe("validateStudentInput", () => {
       firstName: "Ali",
       lastName: "Khan",
       dateOfBirth: "",
-      gender: "",
+      gender: "male",
     });
     assert.equal(result.ok, true);
     if (result.ok) {
@@ -25,12 +25,24 @@ describe("validateStudentInput", () => {
       firstName: "Ali",
       lastName: "Khan",
       dateOfBirth: "",
-      gender: "",
+      gender: "female",
     });
     assert.equal(result.ok, true);
     if (result.ok) {
       assert.equal(result.value.studentNumber, null);
+      assert.equal(result.value.gender, "female");
     }
+  });
+
+  it("rejects missing gender on create", () => {
+    const result = validateCreateStudentInput({
+      studentNumber: "",
+      firstName: "Ali",
+      lastName: "Khan",
+      dateOfBirth: "",
+      gender: "",
+    });
+    assert.equal(result.ok, false);
   });
 
   it("rejects blank names", () => {
@@ -39,7 +51,7 @@ describe("validateStudentInput", () => {
       firstName: "",
       lastName: "Khan",
       dateOfBirth: "",
-      gender: "",
+      gender: "male",
     });
     assert.equal(result.ok, false);
   });

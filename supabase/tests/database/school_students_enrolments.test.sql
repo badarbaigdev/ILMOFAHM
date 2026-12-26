@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(20);
 
 reset role;
 
@@ -204,10 +204,46 @@ select lives_ok(
   $$
     select public.create_school_student(
       '11111111-1111-1111-1111-111111111111',
-      'STU-002', 'Sara', 'Ali', null, null, null
+      'STU-002', 'Sara', 'Ali', null, 'female', null
     )
   $$,
   'assigned teacher can create student'
+);
+
+select throws_ok(
+  $$
+    select public.create_school_student(
+      '11111111-1111-1111-1111-111111111111',
+      'STU-NG', 'No', 'Gender', null, null, null
+    )
+  $$,
+  '22023',
+  'Gender is required (male or female)',
+  'create student requires gender'
+);
+
+select lives_ok(
+  $$
+    select public.set_school_student_status(
+      (select id from public.school_students
+       where student_number = 'STU-001' limit 1),
+      'inactive'
+    )
+  $$,
+  'owner can deactivate student'
+);
+
+select throws_ok(
+  $$
+    select public.set_school_student_status(
+      (select id from public.school_students
+       where student_number = 'STU-001' limit 1),
+      'deleted'
+    )
+  $$,
+  '22023',
+  'Withdraw active enrolments before deleting this student',
+  'cannot delete student with active enrolment'
 );
 
 select results_eq(

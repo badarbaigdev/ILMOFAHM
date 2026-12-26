@@ -394,6 +394,48 @@ export function DialogField({
   );
 }
 
+export function DialogRadioGroup({
+  name,
+  label,
+  required,
+  options,
+  defaultValue,
+}: {
+  name: string;
+  label: string;
+  required?: boolean;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+}) {
+  const groupId = useId();
+  return (
+    <fieldset className="space-y-2">
+      <legend className="block text-sm font-medium text-ink">
+        {label}
+        {required ? <span className="text-red-700"> *</span> : null}
+      </legend>
+      <div className="flex flex-wrap gap-4" role="radiogroup" aria-labelledby={groupId}>
+        <span id={groupId} className="sr-only">
+          {label}
+        </span>
+        {options.map((opt) => (
+          <label key={opt.value} className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+            <input
+              type="radio"
+              name={name}
+              value={opt.value}
+              required={required}
+              defaultChecked={defaultValue === opt.value}
+              className="size-4 border-line text-teal focus-visible:outline-teal"
+            />
+            {opt.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function DialogSelect({
   id,
   name,

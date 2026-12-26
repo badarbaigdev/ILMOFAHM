@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { SchoolImagePicker } from "@/features/schools/media/image-picker";
 import { type SchoolStudentActionState, updateSchoolStudentAction } from "@/features/schools/students/actions";
 import type { SchoolStudentRow } from "@/features/schools/students/queries";
+import { StudentGenderField } from "@/features/schools/students/student-gender-field";
 import { PersonAvatar, StatusBadge, formatListDate } from "@/features/schools/ui/data-table";
 
 const initial: SchoolStudentActionState = { error: null, success: null };
@@ -109,7 +110,7 @@ export function SchoolStudentProfilePanel({ schoolId, student, classLabel, enrol
         )}
       </ProfileSection>
 
-      {canManage ? (
+      {canManage && student.status !== "deleted" ? (
         <section aria-labelledby="edit-student-heading" className="rounded-2xl border border-line bg-paper-elevated p-5 sm:p-6">
           <h2 id="edit-student-heading" className="text-sm font-semibold tracking-wide text-ink uppercase">
             Edit profile
@@ -132,23 +133,7 @@ export function SchoolStudentProfilePanel({ schoolId, student, classLabel, enrol
               <Field label="First name" name="first_name" defaultValue={student.firstName} required />
               <Field label="Last name" name="last_name" defaultValue={student.lastName} required />
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="student-gender" className="block text-sm font-medium text-ink">
-                Gender
-              </label>
-              <select
-                id="student-gender"
-                name="gender"
-                defaultValue={student.gender ?? ""}
-                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus-visible:border-teal"
-              >
-                <option value="">Not specified</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="other">Other</option>
-                <option value="unspecified">Unspecified</option>
-              </select>
-            </div>
+            <StudentGenderField variant="profile" defaultValue={student.gender} />
             {state.error ? (
               <p role="alert" className="text-sm text-red-700">
                 {state.error}
