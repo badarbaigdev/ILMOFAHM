@@ -6,6 +6,9 @@ import { requirePlatformOperatorPage } from "@/features/platform/operator/requir
 import { listPasswordRecoveryRequests } from "@/features/platform/password-recovery/queries";
 import { PasswordRecoveryPanel } from "@/features/platform/password-recovery/recovery-panel";
 import { PlatformSchoolAdminPanel } from "@/features/platform/schools/school-admin-panel";
+import { PlatformSchoolSubscriptionPanel } from "@/features/platform/schools/school-subscription-panel";
+import { listPendingPlanChangeRequestsForSchool } from "@/features/platform/subscriptions/change-request-queries";
+import { listSchoolSubscriptions, listSubscriptionPlans } from "@/features/platform/subscriptions/queries";
 import { getActiveSchoolSupportSession } from "@/features/platform/schools/support";
 import { ReissueActivationLinkPanel } from "@/features/schools/invitations/share-activation-link";
 import { listPendingSchoolInvitations, listSchoolMembers } from "@/features/schools/members/queries";
@@ -40,13 +43,30 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
   let invitations;
   let activeSupport = null;
   let recoveryRequests: Awaited<ReturnType<typeof listPasswordRecoveryRequests>> = [];
+  let subscriptionPanel: {
+    subscription: Awaited<ReturnType<typeof listSchoolSubscriptions>>[number] | null;
+    plans: Awaited<ReturnType<typeof listSubscriptionPlans>>;
+    pendingRequests: Awaited<ReturnType<typeof listPendingPlanChangeRequestsForSchool>>;
+  } | null = null;
   try {
-    [members, invitations, activeSupport, recoveryRequests] = await Promise.all([
+    const [membersRes, invitationsRes, activeSupportRes, recoveryRes, subs, plans, pendingReqs] = await Promise.all([
       listSchoolMembers(supabase, schoolId),
       listPendingSchoolInvitations(supabase, schoolId),
       getActiveSchoolSupportSession(supabase, schoolId, user.id),
       listPasswordRecoveryRequests(supabase, { schoolId }).catch(() => []),
+      listSchoolSubscriptions(supabase, { currentOnly: true }).catch(() => []),
+      listSubscriptionPlans(supabase).catch(() => []),
+      listPendingPlanChangeRequestsForSchool(supabase, schoolId).catch(() => []),
     ]);
+    members = membersRes;
+    invitations = invitationsRes;
+    activeSupport = activeSupportRes;
+    recoveryRequests = recoveryRes;
+    subscriptionPanel = {
+      subscription: subs.find((s) => s.schoolId === schoolId) ?? null,
+      plans,
+      pendingRequests: pendingReqs,
+    };
   } catch {
     return (
       <main id="main-content" tabIndex={-1} className="w-full max-w-none px-3 py-6 outline-none sm:px-4 lg:px-5">
@@ -122,6 +142,18 @@ export default async function PlatformSchoolDetailPage({ params }: PageProps) {
           )}
         </div>
       </div>
+
+      {subscriptionPanel ? (
+        <div className="mt-8">
+          <PlatformSchoolSubscriptionPanel
+            schoolId={schoolId}
+            schoolName={snapshot.schoolName}
+            subscription={subscriptionPanel.subscription}
+            plans={subscriptionPanel.plans}
+            pendingRequests={subscriptionPanel.pendingRequests}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-8">
         <PlatformSchoolAdminPanel

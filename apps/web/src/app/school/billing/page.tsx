@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { BillingWorkspace } from "@/features/schools/console-sections/heavy-workspaces";
 import { schoolBrandName } from "@/features/schools/branding";
@@ -25,7 +26,7 @@ export default async function SchoolBillingPage({ searchParams }: PageProps) {
       </main>
     );
   }
-  const { loaded } = boot;
+  const { supabase, user, loaded } = boot;
   const active = loaded.active;
   if (!active) {
     return (
@@ -36,6 +37,22 @@ export default async function SchoolBillingPage({ searchParams }: PageProps) {
         </p>
       </main>
     );
+  }
+
+  try {
+    await authorizeSchool(supabase, user.id, active.school.id, "school.settings.manage");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return (
+        <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">Plan &amp; billing</h1>
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            Plan and billing is available to school owners and administrators only.
+          </p>
+        </main>
+      );
+    }
+    throw error;
   }
 
   return (

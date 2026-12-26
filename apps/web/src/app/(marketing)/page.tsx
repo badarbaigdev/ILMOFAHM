@@ -13,7 +13,9 @@ import {
   SchoolShowcaseSlider,
 } from "@/features/marketing/public-site/home-sections";
 import { isSectionEnabled, loadPublicSitePayload } from "@/features/marketing/public-site/load-payload";
-import { capacityPricingTiers, pricingPage } from "@/features/marketing/pricing";
+import { calculateMonthlyPlanPrice, formatCalculatorBreakdown, formatPkr, formatPublishedPlanFormula } from "@/features/billing/plan-pricing";
+import { buildPublicMarketingPlanCards, loadPublicMarketingPricing } from "@/features/marketing/load-public-pricing";
+import { pricingPage } from "@/features/marketing/pricing";
 import { brand } from "@/lib/brand";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -27,7 +29,14 @@ export default async function HomePage() {
   }
   const showSection = (key: string) => !publicPayload || isSectionEnabled(publicPayload, key);
 
-  const previewTiers = capacityPricingTiers.slice(0, 2);
+  let pricingPreviewPlans = buildPublicMarketingPlanCards([]).filter((p) => p.id === "basic" || p.id === "premium");
+  try {
+    const supabase = await createServerSupabaseClient();
+    const loaded = await loadPublicMarketingPricing(supabase);
+    pricingPreviewPlans = loaded.filter((p) => p.id === "basic" || p.id === "premium");
+  } catch {
+    /* defaults from catalog + DEFAULT_PLAN_PRICING */
+  }
   const faqPreview = homeContent.faq.items.slice(0, 2);
 
   return (
@@ -63,24 +72,49 @@ export default async function HomePage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 id="pricing-preview-heading" className="font-display text-2xl tracking-tight text-ink sm:text-3xl">
-                  Illustrative PKR plans
+                  Pricing in PKR
                 </h2>
-                <p className="mt-2 max-w-xl text-sm text-muted">One school, one plan — priced by student capacity.</p>
+                <p className="mt-2 max-w-xl text-sm text-muted">
+                  Monthly base fee plus per active student — see the full calculator on the pricing page.
+                </p>
               </div>
               <Link href="/pricing" className={accentOutlineButtonClass}>
-                See all bands
+                View pricing
               </Link>
             </div>
             <ul className="mt-6 grid gap-4 md:grid-cols-2">
-              {previewTiers.map((tier) => (
-                <li key={tier.id} className="rounded-2xl border border-line bg-paper-elevated px-5 py-4">
-                  <p className="text-sm text-muted">{tier.studentLabel}</p>
-                  <p className="mt-1 font-display text-2xl text-ink">
-                    {tier.amountLabel}
-                    <span className="text-sm font-normal text-muted"> / mo</span>
-                  </p>
-                </li>
-              ))}
+              {pricingPreviewPlans.map((plan) => {
+                const pricing = plan.pricing;
+                const sampleStudents = 50;
+                const sampleMonthly =
+                  pricing?.baseAmount != null && pricing.perStudentAmount != null && pricing.maxStudents != null
+                    ? calculateMonthlyPlanPrice({
+                        baseAmount: pricing.baseAmount,
+                        perStudentAmount: pricing.perStudentAmount,
+                        activeStudents: sampleStudents,
+                        maxStudents: pricing.maxStudents,
+                      })
+                    : null;
+                return (
+                  <li key={plan.id} className="rounded-2xl border border-line bg-paper-elevated px-5 py-4">
+                    <p className="text-sm font-semibold text-ink">{plan.displayName ?? plan.name}</p>
+                    {pricing && pricing.baseAmount != null && pricing.perStudentAmount != null && sampleMonthly != null ? (
+                      <>
+                        <p className="mt-1 text-xs font-medium text-ink">
+                          {formatPublishedPlanFormula(pricing.baseAmount, pricing.perStudentAmount)}
+                        </p>
+                        <p className="mt-1 font-display text-2xl text-ink">
+                          {formatPkr(sampleMonthly)}
+                          <span className="text-sm font-normal text-muted"> / month</span>
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          {formatCalculatorBreakdown(pricing.baseAmount, pricing.perStudentAmount, sampleStudents)}
+                        </p>
+                      </>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
             <p className="mt-3 text-xs text-muted" role="note">
               {pricingPage.notice}

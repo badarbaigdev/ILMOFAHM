@@ -17,6 +17,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type SchoolAttendanceActionState = {
   error: string | null;
   success: string | null;
+  /** Client navigation after open session (useActionState cannot follow server redirect reliably). */
+  redirectTo?: string | null;
   confirmation?: {
     title: string;
     detail: string;
@@ -101,7 +103,7 @@ export async function openSchoolAttendanceSessionAction(
     attendanceDate: String(formData.get("attendance_date") ?? ""),
   });
   if (!validated.ok) {
-    return { error: validated.error, success: null };
+    return { error: validated.error, success: null, redirectTo: null };
   }
 
   const { schoolId, sectionId, attendanceDate } = validated.value;
@@ -110,7 +112,7 @@ export async function openSchoolAttendanceSessionAction(
     await authorizeSchool(supabase, user.id, schoolId, "attendance.manage");
   } catch (error) {
     if (isSchoolAuthorizationError(error)) {
-      return { error: error.message, success: null };
+      return { error: error.message, success: null, redirectTo: null };
     }
     throw error;
   }
@@ -124,13 +126,16 @@ export async function openSchoolAttendanceSessionAction(
     return {
       error: error.message || "Could not open attendance session.",
       success: null,
+      redirectTo: null,
     };
   }
 
-  revalidateAttendance(schoolId);
-  redirect(
-    `/school/attendance?school=${encodeURIComponent(schoolId)}&section=${encodeURIComponent(sectionId)}&date=${encodeURIComponent(attendanceDate)}`,
-  );
+  revalidatePath("/school/attendance", "page");
+  return {
+    error: null,
+    success: null,
+    redirectTo: `/school/attendance?school=${encodeURIComponent(schoolId)}&section=${encodeURIComponent(sectionId)}&date=${encodeURIComponent(attendanceDate)}`,
+  };
 }
 
 export async function saveSchoolAttendanceMarksAction(_prev: SchoolAttendanceActionState, formData: FormData): Promise<SchoolAttendanceActionState> {

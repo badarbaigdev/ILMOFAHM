@@ -1,5 +1,7 @@
 import type { ConsoleNavGroup } from "@/components/shell/console-nav-model";
+import type { PlanModuleKey } from "@/features/billing/plan-catalog";
 import type { SchoolRole } from "@/features/schools/authorization";
+import { planHasModule, type ResolvedPlanLimits } from "@/features/schools/billing/plan-limits";
 import { schoolRoleHasPermission, type SchoolPermission } from "@/features/schools/permissions";
 
 type SchoolNavItemDef = {
@@ -7,6 +9,7 @@ type SchoolNavItemDef = {
   label: string;
   exact?: boolean;
   permission: SchoolPermission;
+  planModule?: PlanModuleKey;
 };
 
 type SchoolNavGroupDef = {
@@ -69,12 +72,13 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         label: "Attendance",
         permission: "attendance.read",
       },
-      { href: "/school/exams", label: "Exams", permission: "exam.read" },
+      { href: "/school/exams", label: "Exams", permission: "exam.read", planModule: "exams" },
       { href: "/school/fees", label: "Fees", permission: "fee.read" },
       {
         href: "/school/inventory",
         label: "Inventory",
         permission: "inventory.read",
+        planModule: "inventory",
       },
     ],
   },
@@ -90,6 +94,12 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         href: "/school/billing",
         label: "Plan & billing",
         permission: "school.settings.manage",
+      },
+      {
+        href: "/school/design-studio",
+        label: "Design studio",
+        permission: "school.settings.manage",
+        planModule: "design_studio",
       },
       {
         href: "/school/account",
@@ -110,6 +120,7 @@ const SCHOOL_CONSOLE_NAV_DEF: SchoolNavGroupDef[] = [
         href: "/school/logs",
         label: "Activity",
         permission: "school.log.read",
+        planModule: "activity_logs",
       },
     ],
   },
@@ -120,11 +131,14 @@ const SCHOOL_GROUP_DEFAULT_OPEN: Partial<Record<string, boolean>> = {
   Operations: true,
 };
 
-export function schoolConsoleNavForRole(role: SchoolRole): ConsoleNavGroup[] {
+export function schoolConsoleNavForRole(role: SchoolRole, planLimits?: ResolvedPlanLimits | null): ConsoleNavGroup[] {
   return SCHOOL_CONSOLE_NAV_DEF.map((group) => ({
     label: group.label,
     defaultOpen: SCHOOL_GROUP_DEFAULT_OPEN[group.label],
-    items: group.items.filter((item) => schoolRoleHasPermission(role, item.permission)).map(({ href, label, exact }) => ({ href, label, exact })),
+    items: group.items
+      .filter((item) => schoolRoleHasPermission(role, item.permission))
+      .filter((item) => !item.planModule || !planLimits || planHasModule(planLimits, item.planModule))
+      .map(({ href, label, exact }) => ({ href, label, exact })),
   })).filter((group) => group.items.length > 0);
 }
 

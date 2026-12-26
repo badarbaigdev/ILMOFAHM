@@ -1,5 +1,6 @@
 import { getWhatsAppTrialHref } from "@/features/marketing/whatsapp-trial";
 import { marketingBrandKit } from "@/features/platform/marketing-studio/brand-kit";
+import { brand } from "@/lib/brand";
 import type {
   BusinessCardConfig,
   EmailStudioConfig,
@@ -9,8 +10,8 @@ import type {
   StudioTypography,
 } from "@/features/platform/marketing-studio/studio-types";
 export const DEFAULT_STUDIO_CONTACT: StudioContactDetails = {
-  email: "hello@ilmofahm.com",
-  phone: "+92 300 000 0000",
+  email: brand.contactEmail,
+  phone: brand.contactPhone,
   whatsappLabel: "WhatsApp trial line",
   whatsappUrl: getWhatsAppTrialHref(),
 };
@@ -55,9 +56,9 @@ export function defaultEmailStudioConfig(): EmailStudioConfig {
 export function defaultBusinessCardConfig(): BusinessCardConfig {
   return {
     orientation: "landscape",
-    personName: "Sara Ahmed",
-    jobTitle: "School Principal",
-    organization: "Northvale Academy",
+    personName: "Your name",
+    jobTitle: "School principal",
+    organization: "Your school name",
     websiteUrl: "https://ilmofahm.com",
     includes: {
       brand_lockup: true,

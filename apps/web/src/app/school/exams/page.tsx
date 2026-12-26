@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
+import { schoolPlanFeatureBlocked } from "@/features/schools/billing/plan-page-access";
 import { bootSchoolPageOrError } from "@/features/schools/boot-page";
 import { ExamsWorkspace } from "@/features/schools/console-sections/heavy-workspaces";
 import { SchoolPanelSkeleton, SCHOOL_MAIN_CLASS } from "@/features/schools/ui/school-page-skeletons";
@@ -52,6 +53,18 @@ export default async function SchoolExamsPage({ searchParams }: PageProps) {
       );
     }
     throw error;
+  }
+
+  const planBlocked = await schoolPlanFeatureBlocked(supabase, active.school.id, "exams");
+  if (planBlocked) {
+    return (
+      <main id="main-content" tabIndex={-1} className={SCHOOL_MAIN_CLASS}>
+        <h1 className="text-2xl font-semibold text-ink">Examinations</h1>
+        <p role="status" className="mt-4 text-sm text-muted">
+          {planBlocked}
+        </p>
+      </main>
+    );
   }
 
   return (

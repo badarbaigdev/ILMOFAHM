@@ -116,7 +116,15 @@ export function SignInForm({ nextPath, variant = "default" }: { nextPath: string
   );
 }
 
-export function SignUpForm({ nextPath = "/school", invitedEmail }: { nextPath?: string; invitedEmail?: string | null }) {
+export function SignUpForm({
+  nextPath = "/school",
+  invitedEmail,
+  variant = "default",
+}: {
+  nextPath?: string;
+  invitedEmail?: string | null;
+  variant?: "default" | "minimal";
+}) {
   const lockedEmail = invitedEmail?.trim().toLowerCase() || null;
   return (
     <AuthFormShell
@@ -128,6 +136,7 @@ export function SignUpForm({ nextPath = "/school", invitedEmail }: { nextPath?: 
       }
       action={signUpAction}
       submitLabel="Create account"
+      variant={variant}
       hiddenFields={{ next: nextPath }}
       fields={[
         {

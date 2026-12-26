@@ -8,19 +8,9 @@ import { schoolUserMessages } from "@/features/schools/ui/user-messages";
 import { listSchoolHolidays, type SchoolHolidayRecord } from "@/features/schools/context";
 import { SchoolBrandingPanel, SchoolCampusesPanel, SchoolLocalePanel, SchoolProfilePanel } from "@/features/schools/setup/setup-panels";
 import { loadSchoolPublicListingDefaults } from "@/features/schools/public-listing/queries";
+import { loadSchoolPlanLimits } from "@/features/schools/billing/plan-limits.server";
+import { resolveSchoolSettingsSection, schoolSettingsSectionsForPlan } from "@/features/schools/billing/plan-settings-sections";
 import { SchoolPublicListingPanel } from "@/features/schools/public-listing/panel";
-
-const SETTINGS_SECTIONS = [
-  { id: "profile", label: "General", headingId: "school-profile-heading" },
-  { id: "branding", label: "Customize", headingId: "school-branding-heading" },
-  { id: "locale", label: "Localization", headingId: "school-locale-heading" },
-  { id: "campuses", label: "Campuses", headingId: "school-campuses-heading" },
-  {
-    id: "public-listing",
-    label: "Public listing",
-    headingId: "school-public-listing-heading",
-  },
-] as const;
 
 type PageProps = {
   searchParams: Promise<{ school?: string; section?: string }>;
@@ -30,7 +20,6 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const requestedSchoolId = params.school?.trim() ?? "";
   const sectionParam = params.section?.trim() ?? "profile";
-  const activeSection = SETTINGS_SECTIONS.some((s) => s.id === sectionParam) ? sectionParam : "profile";
   const signInNext = requestedSchoolId ? `/school/settings?school=${encodeURIComponent(requestedSchoolId)}` : "/school/settings";
 
   const boot = await bootSchoolPageOrError(requestedSchoolId, signInNext);
@@ -72,6 +61,11 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
     redirect(`/school/setup?school=${active.school.id}`);
   }
 
+  const planLimits = await loadSchoolPlanLimits(supabase, active.school.id).catch(() => null);
+  const settingsSections = schoolSettingsSectionsForPlan(planLimits);
+  const activeSection = resolveSchoolSettingsSection(sectionParam, planLimits);
+  const activeMeta = settingsSections.find((s) => s.id === activeSection) ?? settingsSections[0];
+
   let holidays: SchoolHolidayRecord[] = [];
   try {
     holidays = await listSchoolHolidays(supabase, active.school.id);
@@ -80,7 +74,6 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
   }
 
   const schoolQuery = `school=${encodeURIComponent(active.school.id)}`;
-  const activeMeta = SETTINGS_SECTIONS.find((s) => s.id === activeSection) ?? SETTINGS_SECTIONS[0];
 
   let publicListingDefaults = null;
   if (activeSection === "public-listing" && active.canManage) {
@@ -97,7 +90,7 @@ export default async function SchoolSettingsPage({ searchParams }: PageProps) {
         label="Settings sections"
         variant="pill"
         activeId={activeSection}
-        sections={SETTINGS_SECTIONS.map((s) => ({
+        sections={settingsSections.map((s) => ({
           id: s.id,
           label: s.label,
         }))}

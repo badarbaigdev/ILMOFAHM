@@ -8,6 +8,7 @@ import { SchoolInventoryPanel } from "@/features/schools/inventory/inventory-pan
 import { listSchoolInventoryItems, listSchoolInventoryMovements } from "@/features/schools/inventory/queries";
 import { SchoolActivityLogPanel } from "@/features/schools/logs/activity-log-panel";
 import { listSchoolActivityLogs } from "@/features/schools/logs/queries";
+import { listPendingSchoolInvitations, listSchoolMembers } from "@/features/schools/members/queries";
 import { SchoolTeachersPanel } from "@/features/schools/teachers/teachers-panel";
 import { listSchoolTeachers } from "@/features/schools/teachers/queries";
 import { SchoolSectionError } from "@/features/schools/ui/school-section-error";
@@ -20,29 +21,38 @@ import type { SchoolRecord } from "@/features/schools/context";
 import { listSchoolGrades, listSchoolSections, listSchoolSubjects } from "@/features/schools/academic/queries";
 import { listSchoolRooms, listSchoolTimetableEntries } from "@/features/schools/timetable/queries";
 import { SchoolTimetablePanel } from "@/features/schools/timetable/timetable-panel";
+import { loadSchoolStaffQuotaSnapshot } from "@/features/schools/billing/plan-limits.server";
 import { getRequestSupabase } from "@/lib/supabase/request-session";
 
-export async function TeachersListWorkspace({ schoolId, userId }: { schoolId: string; userId: string }) {
+export async function TeachersListWorkspace({ school, userId }: { school: SchoolRecord; userId: string }) {
   try {
     const supabase = await getRequestSupabase();
-    const teachers = await listSchoolTeachers(supabase, schoolId);
-    const canManage = await canSchool(supabase, userId, schoolId, "teacher.manage");
+    const schoolId = school.id;
+    const [directoryTeachers, members, invitations] = await Promise.all([
+      listSchoolTeachers(supabase, schoolId),
+      listSchoolMembers(supabase, schoolId),
+      listPendingSchoolInvitations(supabase, schoolId),
+    ]);
+    const canInvite =
+      (await canSchool(supabase, userId, schoolId, "membership.invite")) || (await canSchool(supabase, userId, schoolId, "teacher.manage"));
+    const staffQuota = canInvite ? await loadSchoolStaffQuotaSnapshot(supabase, schoolId).catch(() => null) : null;
+    const teacherMembers = members.filter((m) => m.role === "teacher" && m.status === "active");
+    const teacherInvitations = invitations.filter((i) => i.role === "teacher");
     return (
-      <>
-        <div className="mt-8">
-          <SchoolTeachersPanel schoolId={schoolId} teachers={teachers} canManage={canManage} />
-        </div>
-        <p className="mt-6 text-sm text-muted">
-          Need login access for a teacher?{" "}
-          <Link href={`/school/members?school=${schoolId}`} className="text-ink underline-offset-2 hover:underline">
-            Open Staff &amp; roles
-          </Link>{" "}
-          to invite them and assign a role.
-        </p>
-      </>
+      <div className="mt-8">
+        <SchoolTeachersPanel
+          schoolId={schoolId}
+          schoolName={school.name}
+          teacherMembers={teacherMembers}
+          teacherInvitations={teacherInvitations}
+          directoryTeachers={directoryTeachers}
+          canInvite={canInvite}
+          staffQuota={staffQuota?.snapshot ?? null}
+        />
+      </div>
     );
   } catch {
-    return <SchoolSectionError title="Teacher directory could not load" />;
+    return <SchoolSectionError title="Teachers could not load" />;
   }
 }
 

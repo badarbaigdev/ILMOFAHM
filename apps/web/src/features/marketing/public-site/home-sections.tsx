@@ -108,7 +108,7 @@ export function PublicSchoolDirectoryCard({ school }: { school: PublicSitePayloa
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <h3 className="font-display text-2xl leading-tight tracking-tight text-ink">{school.name}</h3>
-        <p className="mt-2 text-sm text-muted">{school.addressLine?.trim() || "Address on file"}</p>
+        <p className="mt-2 text-sm text-muted">{school.addressLine?.trim() || "Address provided by the school"}</p>
         <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
           <li className="flex items-center gap-1.5">
             <span aria-hidden className="text-base">
@@ -116,16 +116,16 @@ export function PublicSchoolDirectoryCard({ school }: { school: PublicSitePayloa
             </span>
             {school.institutionLabel ?? "School"}
           </li>
-          {school.postcode ? (
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden>✉</span>
-              {school.postcode}
-            </li>
-          ) : null}
           {school.city ? (
             <li className="flex items-center gap-1.5">
               <span aria-hidden>⌁</span>
               {school.city}
+            </li>
+          ) : null}
+          {school.postcode ? (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden>▦</span>
+              {school.postcode}
             </li>
           ) : null}
         </ul>
@@ -142,7 +142,7 @@ export function PublicSchoolDirectoryCard({ school }: { school: PublicSitePayloa
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white">↗</span>
             </a>
           ) : (
-            <p className="text-sm text-muted">Website coming soon</p>
+            <p className="text-sm text-muted">No public website link yet</p>
           )}
         </div>
       </div>

@@ -60,13 +60,11 @@ export default async function SchoolTeachersPage({ searchParams }: PageProps) {
       <SchoolConsoleBreadcrumbs schoolId={active.school.id} schoolName={active.school.name} segments={[{ label: "Teacher list" }]} />
       <div className="mt-3">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Teacher list</h1>
-        <p className="mt-1 text-sm text-muted">
-          Teaching staff directory for {active.school.name}. Login access is still managed under Staff &amp; roles.
-        </p>
+        <p className="mt-1 text-sm text-muted">Invite teachers, track pending invites, and see who has an active login for {active.school.name}.</p>
       </div>
 
       <Suspense fallback={<SchoolDataTableSkeleton rows={8} />}>
-        <TeachersListWorkspace schoolId={active.school.id} userId={user.id} />
+        <TeachersListWorkspace school={active.school} userId={user.id} />
       </Suspense>
     </main>
   );

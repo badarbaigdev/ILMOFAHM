@@ -15,9 +15,10 @@ import { listSchoolGrades, listSchoolSections } from "@/features/schools/academi
 import { authorizeSchoolSection } from "@/features/schools/authorization";
 import { listSchoolAttendanceRemindersForTeacher } from "@/features/schools/logs/queries";
 import { listTeacherSectionAssignments } from "@/features/schools/teacher-assignments/queries";
-import { listSchoolEnrolments, listSchoolStudents } from "@/features/schools/students/queries";
+import { listSchoolEnrolments, listSchoolStudentsForSection } from "@/features/schools/students/queries";
 import { getRequestSupabase } from "@/lib/supabase/request-session";
 import type { SchoolRole } from "@/features/schools/authorization";
+import type { SchoolStudentRow } from "@/features/schools/students/queries";
 
 export const loadAttendanceDaySummary = cache(async (schoolId: string, date: string) => {
   const supabase = await getRequestSupabase();
@@ -39,33 +40,26 @@ type WorkspaceInput = {
 export const loadAttendanceWorkspace = cache(async (input: WorkspaceInput) => {
   const supabase = await getRequestSupabase();
   const { schoolId, userId, role, selectedDate, selectedSectionId } = input;
+  const registerMode = Boolean(selectedSectionId);
 
-  const [sectionsInitial, grades, students, enrolments, sessionsInitial, daySessionsInitial, dayMarks] = await Promise.all([
+  const [sectionsInitial, grades, enrolmentsInitial, daySessionsInitial] = await Promise.all([
     listSchoolSections(supabase, schoolId),
     listSchoolGrades(supabase, schoolId),
-    listSchoolStudents(supabase, schoolId),
     listSchoolEnrolments(supabase, schoolId),
-    listSchoolAttendanceSessions(supabase, schoolId),
     listSchoolAttendanceSessionsForDate(supabase, schoolId, selectedDate),
-    listSchoolAttendanceMarksForDate(supabase, schoolId, selectedDate),
   ]);
 
   let sections = sectionsInitial;
-  let sessions = sessionsInitial;
+  let enrolments = enrolmentsInitial;
   let daySessions = daySessionsInitial;
   if (role === "teacher") {
     const assignments = await listTeacherSectionAssignments(supabase, schoolId, userId).catch(() => []);
     const allowedSectionIds = new Set(assignments.map((a) => a.sectionId));
     sections = sectionsInitial.filter((section) => allowedSectionIds.has(section.id));
     daySessions = daySessionsInitial.filter((session) => allowedSectionIds.has(session.sectionId));
-    sessions = sessionsInitial.filter((session) => allowedSectionIds.has(session.sectionId));
+    enrolments = enrolmentsInitial.filter((e) => e.sectionId && allowedSectionIds.has(e.sectionId));
   }
 
-  const daySummary = summarizeSchoolAttendanceDay({
-    date: selectedDate,
-    sessions: daySessions,
-    marks: dayMarks,
-  });
   const classRows = buildAttendanceClassRows({
     grades,
     sections,
@@ -74,23 +68,48 @@ export const loadAttendanceWorkspace = cache(async (input: WorkspaceInput) => {
   });
 
   let attendanceReminders: Awaited<ReturnType<typeof listSchoolAttendanceRemindersForTeacher>> = [];
-  if (role === "teacher") {
+  if (role === "teacher" && !registerMode) {
     attendanceReminders = await listSchoolAttendanceRemindersForTeacher(supabase, schoolId, userId, selectedDate).catch(() => []);
   }
 
+  let students: SchoolStudentRow[] = [];
+  let sessions: Awaited<ReturnType<typeof listSchoolAttendanceSessions>> = [];
   let activeSession = null;
   let marks: Awaited<ReturnType<typeof listSchoolAttendanceMarks>> = [];
-  if (selectedSectionId) {
+  let daySummary = summarizeSchoolAttendanceDay({
+    date: selectedDate,
+    sessions: daySessions,
+    marks: [],
+  });
+
+  if (registerMode) {
     try {
       await authorizeSchoolSection(supabase, userId, schoolId, selectedSectionId, "attendance.read");
-      activeSession = await getSchoolAttendanceSession(supabase, schoolId, selectedSectionId, selectedDate);
+      const [session, sectionStudents] = await Promise.all([
+        getSchoolAttendanceSession(supabase, schoolId, selectedSectionId, selectedDate),
+        listSchoolStudentsForSection(supabase, schoolId, selectedSectionId),
+      ]);
+      activeSession = session;
+      students = sectionStudents;
       if (activeSession) {
         marks = await listSchoolAttendanceMarks(supabase, activeSession.id);
       }
     } catch {
       activeSession = null;
       marks = [];
+      students = [];
     }
+  } else {
+    const [recentSessions, dayMarks] = await Promise.all([
+      listSchoolAttendanceSessions(supabase, schoolId, 8),
+      listSchoolAttendanceMarksForDate(supabase, schoolId, selectedDate).catch(() => []),
+    ]);
+    sessions = role === "teacher" ? recentSessions.filter((session) => sections.some((section) => section.id === session.sectionId)) : recentSessions;
+    daySummary = summarizeSchoolAttendanceDay({
+      date: selectedDate,
+      sessions: daySessions,
+      marks: dayMarks,
+    });
   }
 
   return {

@@ -9,7 +9,7 @@ import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Register your school",
-  description: `Apply to bring your school onto ${brand.productName}. Applications are reviewed by platform administrators before provisioning.`,
+  description: `Apply to bring your school onto ${brand.productName}. The ILMOFAHM team reviews each application before your workspace is activated.`,
 };
 
 export default function RegisterSchoolPage() {
@@ -17,7 +17,7 @@ export default function RegisterSchoolPage() {
     <main id="main-content" tabIndex={-1} className="outline-none">
       <MarketingDarkHero
         title="Register your school"
-        lead="Submit an application for platform review. This does not create an active school or login until operators approve and provision your workspace."
+        lead="Submit an application for our team to review. Your school login and workspace are created only after we approve your application."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Register" }]}
         showActions={false}
         compact

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   buildAbsentStudentParentContacts,
+  buildClassAttendanceBySection,
   mergeUpcomingEvents,
   pickUpcomingExams,
   pickUpcomingHolidays,
@@ -99,6 +100,26 @@ describe("dashboard insights", () => {
     });
     assert.equal(rows.length, 1);
     assert.equal(rows[0]?.attendanceStatus, "late");
+  });
+
+  it("aggregates class attendance bars from submitted sessions", () => {
+    const bars = buildClassAttendanceBySection({
+      marks: [
+        { studentId: "s1", sessionId: "sess-1", status: "present" },
+        { studentId: "s2", sessionId: "sess-1", status: "absent" },
+        { studentId: "s3", sessionId: "sess-1", status: "late" },
+      ],
+      sessions: [{ id: "sess-1", sectionId: "sec-1" }],
+      sections: [{ id: "sec-1", name: "A", gradeId: "g1" }],
+      grades: [{ id: "g1", name: "Grade 1" }],
+      requireSubmittedSessions: true,
+      sessionStatusById: new Map([["sess-1", "submitted"]]),
+    });
+    assert.equal(bars.length, 1);
+    assert.equal(bars[0]?.present, 1);
+    assert.equal(bars[0]?.absent, 1);
+    assert.equal(bars[0]?.late, 1);
+    assert.equal(bars[0]?.classLabel, "Grade 1 · A");
   });
 
   it("skips absent marks in draft sessions when required", () => {

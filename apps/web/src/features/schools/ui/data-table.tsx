@@ -12,6 +12,7 @@ export const STATUS_BADGE_CLASS: Record<string, string> = {
   enrolled: "bg-emerald-100 text-emerald-800",
   paid: "bg-emerald-100 text-emerald-800",
   inactive: "bg-orange-100 text-orange-800",
+  deleted: "bg-stone-200 text-stone-600 line-through",
   suspended: "bg-orange-100 text-orange-800",
   withdrawn: "bg-orange-100 text-orange-800",
   due: "bg-amber-100 text-amber-900",

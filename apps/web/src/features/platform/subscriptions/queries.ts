@@ -13,6 +13,11 @@ export type SubscriptionPlanRow = {
   isPublic: boolean;
   isActive: boolean;
   sortOrder: number;
+  pricingBaseAmount: number | null;
+  pricingPerStudentAmount: number | null;
+  pricingMaxStudents: number | null;
+  pricingMinStudents: number | null;
+  pricingEditable: boolean;
 };
 
 export type SchoolSubscriptionRow = {
@@ -51,25 +56,40 @@ export type SubscriptionPaymentRow = {
 export async function listSubscriptionPlans(supabase: SupabaseClient): Promise<SubscriptionPlanRow[]> {
   const { data, error } = await supabase
     .from("subscription_plans")
-    .select("id, name, summary, billing_interval, example_amount, currency_code, highlights, is_public, is_active, sort_order")
+    .select(
+      "id, name, summary, billing_interval, example_amount, currency_code, highlights, is_public, is_active, sort_order, pricing_base_amount, pricing_per_student_amount, pricing_max_students, pricing_min_students",
+    )
     .order("sort_order", { ascending: true });
 
   if (error) {
     throw new Error("Could not load subscription plans.");
   }
 
-  return (data ?? []).map((row) => ({
-    id: String(row.id),
-    name: String(row.name),
-    summary: String(row.summary),
-    billingInterval: String(row.billing_interval),
-    exampleAmount: row.example_amount == null ? null : Number(row.example_amount),
-    currencyCode: String(row.currency_code),
-    highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
-    isPublic: Boolean(row.is_public),
-    isActive: Boolean(row.is_active),
-    sortOrder: Number(row.sort_order),
-  }));
+  return (data ?? []).map((row) => {
+    const id = String(row.id);
+    const pricingBaseAmount = row.pricing_base_amount == null ? null : Number(row.pricing_base_amount);
+    const pricingPerStudentAmount = row.pricing_per_student_amount == null ? null : Number(row.pricing_per_student_amount);
+    const pricingMaxStudents = row.pricing_max_students == null ? null : Number(row.pricing_max_students);
+    const pricingMinStudents = row.pricing_min_students == null ? null : Number(row.pricing_min_students);
+
+    return {
+      id,
+      name: String(row.name),
+      summary: String(row.summary),
+      billingInterval: String(row.billing_interval),
+      exampleAmount: row.example_amount == null ? null : Number(row.example_amount),
+      currencyCode: String(row.currency_code),
+      highlights: Array.isArray(row.highlights) ? row.highlights.map((h) => String(h)) : [],
+      isPublic: Boolean(row.is_public),
+      isActive: Boolean(row.is_active),
+      sortOrder: Number(row.sort_order),
+      pricingBaseAmount,
+      pricingPerStudentAmount,
+      pricingMaxStudents,
+      pricingMinStudents,
+      pricingEditable: id === "basic" || id === "premium" || id === "standard" || id === "business",
+    };
+  });
 }
 
 export async function listSchoolSubscriptions(

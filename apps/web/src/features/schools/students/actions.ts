@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { authorizeSchool, isSchoolAuthorizationError } from "@/features/schools/authorization";
-import { validateEnrolmentInput, validateStudentInput } from "@/features/schools/students/validate";
+import { allocateSchoolStudentNumber } from "@/features/schools/students/queries";
+import { validateCreateStudentInput, validateEnrolmentInput, validateStudentInput } from "@/features/schools/students/validate";
+import { assertSchoolCanAddStudent } from "@/features/schools/billing/plan-enforcement";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type SchoolStudentActionState = {
@@ -39,7 +41,7 @@ export async function createSchoolStudentAction(_prev: SchoolStudentActionState,
     return { error: "School is required.", success: null };
   }
 
-  const validated = validateStudentInput({
+  const validated = validateCreateStudentInput({
     studentNumber: String(formData.get("student_number") ?? ""),
     firstName: String(formData.get("first_name") ?? ""),
     lastName: String(formData.get("last_name") ?? ""),
@@ -60,16 +62,32 @@ export async function createSchoolStudentAction(_prev: SchoolStudentActionState,
     throw error;
   }
 
-  const { error } = await supabase.rpc("create_school_student", {
-    p_school_id: schoolId,
-    p_student_number: validated.value.studentNumber,
-    p_first_name: validated.value.firstName,
-    p_last_name: validated.value.lastName,
-    p_date_of_birth: validated.value.dateOfBirth,
-    p_gender: validated.value.gender,
-  });
+  const studentGate = await assertSchoolCanAddStudent(supabase, schoolId);
+  if (!studentGate.ok) {
+    return { error: studentGate.error, success: null };
+  }
 
-  if (error) {
+  let studentNumber = validated.value.studentNumber;
+  if (!studentNumber) {
+    studentNumber = await allocateSchoolStudentNumber(supabase, schoolId);
+  }
+
+  let lastError: string | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const { error } = await supabase.rpc("create_school_student", {
+      p_school_id: schoolId,
+      p_student_number: studentNumber,
+      p_first_name: validated.value.firstName,
+      p_last_name: validated.value.lastName,
+      p_date_of_birth: validated.value.dateOfBirth,
+      p_gender: validated.value.gender,
+    });
+
+    if (!error) {
+      revalidateStudents(schoolId);
+      return { error: null, success: "Student created." };
+    }
+
     if (error.message?.includes("Not authorized")) {
       return {
         error: "You are not allowed to manage students.",
@@ -77,10 +95,9 @@ export async function createSchoolStudentAction(_prev: SchoolStudentActionState,
       };
     }
     if (error.code === "23505" || error.message?.includes("unique")) {
-      return {
-        error: "A student with that number already exists.",
-        success: null,
-      };
+      studentNumber = await allocateSchoolStudentNumber(supabase, schoolId);
+      lastError = "Could not assign a unique student number. Try again.";
+      continue;
     }
     return {
       error: error.message || "Could not create student.",
@@ -88,8 +105,10 @@ export async function createSchoolStudentAction(_prev: SchoolStudentActionState,
     };
   }
 
-  revalidateStudents(schoolId);
-  return { error: null, success: "Student created." };
+  return {
+    error: lastError ?? "Could not create student.",
+    success: null,
+  };
 }
 
 export async function createSchoolEnrolmentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
@@ -186,6 +205,46 @@ export async function withdrawSchoolEnrolmentAction(_prev: SchoolStudentActionSt
 
   revalidateStudents(schoolId);
   return { error: null, success: "Enrolment withdrawn." };
+}
+
+const STUDENT_LIFECYCLE_STATUSES = new Set(["active", "inactive", "deleted"]);
+
+export async function setSchoolStudentStatusAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {
+  const schoolId = String(formData.get("school_id") ?? "").trim();
+  const studentId = String(formData.get("student_id") ?? "").trim();
+  const status = String(formData.get("status") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!isUuid(schoolId) || !isUuid(studentId) || !STUDENT_LIFECYCLE_STATUSES.has(status)) {
+    return { error: "Student and status are required.", success: null };
+  }
+
+  const { supabase, user } = await requireUser(schoolId);
+  try {
+    await authorizeSchool(supabase, user.id, schoolId, "student.manage");
+  } catch (error) {
+    if (isSchoolAuthorizationError(error)) {
+      return { error: error.message, success: null };
+    }
+    throw error;
+  }
+
+  const { error } = await supabase.rpc("set_school_student_status", {
+    p_student_id: studentId,
+    p_status: status,
+  });
+
+  if (error) {
+    if (error.message?.includes("Not authorized")) {
+      return { error: "You are not allowed to manage students.", success: null };
+    }
+    return { error: error.message || "Could not update student status.", success: null };
+  }
+
+  revalidateStudents(schoolId);
+  revalidatePath(`/school/students/${studentId}`);
+  const successMessage = status === "inactive" ? "Student deactivated." : status === "deleted" ? "Student deleted." : "Student reactivated.";
+  return { error: null, success: successMessage };
 }
 
 export async function updateSchoolStudentAction(_prev: SchoolStudentActionState, formData: FormData): Promise<SchoolStudentActionState> {

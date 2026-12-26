@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SubTabs } from "@/components/ui/sub-tabs";
 import { requirePlatformOperatorPage } from "@/features/platform/operator/require-operator";
 import { AssignSubscriptionButton, PlatformSubscriptionsTable } from "@/features/platform/ui/platform-lists";
@@ -60,7 +62,15 @@ export default async function PlatformSubscriptionsPage({ searchParams }: PagePr
             Manual SaaS subscription management for school tenants. Payments are recorded by operators — there is no payment gateway in this phase.
           </p>
         </div>
-        <AssignSubscriptionButton schools={schools.map((s) => ({ id: s.id, name: s.name }))} plans={plans} />
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/platform/subscriptions/plans"
+            className="rounded-md border border-line bg-paper-elevated px-4 py-2 text-sm font-medium text-ink no-underline"
+          >
+            Schools by plan
+          </Link>
+          <AssignSubscriptionButton schools={schools.map((s) => ({ id: s.id, name: s.name }))} plans={plans} />
+        </div>
       </div>
 
       <PlatformPlanChangeRequestsPanel requests={pendingRequests} canManage />

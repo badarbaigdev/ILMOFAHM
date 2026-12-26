@@ -19,7 +19,7 @@ const demoFacts = [
   },
   {
     title: "9:00–17:00 PKT",
-    body: "One-hour slots. Taken hours stay locked once booking is live.",
+    body: "One-hour slots on weekdays. We confirm your booking by email.",
   },
   {
     title: "Live office walkthrough",

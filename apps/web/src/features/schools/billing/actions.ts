@@ -23,6 +23,7 @@ export async function requestSchoolPlanChangeAction(_prev: SchoolBillingActionSt
     message: String(formData.get("message") ?? ""),
     currentPlanId: String(formData.get("current_plan_id") ?? ""),
     customModules: formData.getAll("custom_module").map(String),
+    renewalAfterTrial: String(formData.get("renewal_after_trial") ?? ""),
   });
   if (!validated.ok) {
     return { error: validated.error, success: null };

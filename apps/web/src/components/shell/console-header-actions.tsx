@@ -3,28 +3,32 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useEffect } from "react";
 
+import { SchoolStudentHeaderSearch } from "@/features/schools/students/student-header-search";
+
 type SearchProps = {
   variant: "school" | "platform";
   schoolScopeId?: string;
 };
 
 export function ConsoleHeaderSearch({ variant, schoolScopeId }: SearchProps) {
+  if (variant === "school") {
+    return <SchoolStudentHeaderSearch schoolScopeId={schoolScopeId} />;
+  }
+
+  return <PlatformHeaderSearch />;
+}
+
+function PlatformHeaderSearch() {
   const router = useRouter();
   const inputId = useId();
-  const placeholder = variant === "platform" ? "Search schools, requests…" : "Search students, teachers…";
+  const placeholder = "Search schools, requests…";
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const q = new FormData(form).get("q")?.toString().trim() ?? "";
-    const schoolQ = schoolScopeId ? `school=${encodeURIComponent(schoolScopeId)}` : "";
-    if (variant === "platform") {
-      const base = "/platform/schools";
-      router.push(q ? `${base}?q=${encodeURIComponent(q)}` : base);
-      return;
-    }
-    const base = schoolQ ? `/school/students?${schoolQ}` : "/school/students";
-    router.push(q ? `${base}&q=${encodeURIComponent(q)}` : base);
+    const base = "/platform/schools";
+    router.push(q ? `${base}?q=${encodeURIComponent(q)}` : base);
   }
 
   return (

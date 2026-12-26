@@ -67,7 +67,7 @@ export function SiteFooter() {
       <div className="border-t border-paper-elevated/10">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 py-5 text-xs text-paper-elevated/55 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <p>
-            © {new Date().getFullYear()} {brand.productName}. Illustrative marketing content — not live customer statistics.
+            © {new Date().getFullYear()} {brand.productName}. All rights reserved.
           </p>
           <p>
             <a href="/api/health" className="underline-offset-2 hover:text-paper-elevated hover:underline">
