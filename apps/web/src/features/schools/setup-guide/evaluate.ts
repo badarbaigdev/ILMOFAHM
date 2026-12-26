@@ -43,7 +43,7 @@ export async function loadSetupGuideCountSnapshot(supabase: SupabaseClient, scho
     listSchoolTeachers(supabase, schoolId).catch(() => []),
     listSchoolStudents(supabase, schoolId).catch(() => []),
     listSchoolEnrolments(supabase, schoolId).catch(() => []),
-    listSchoolAttendanceSessions(supabase, schoolId).catch(() => []),
+    listSchoolAttendanceSessions(supabase, schoolId, 30).catch(() => []),
     supabase
       .from("school_teacher_section_assignments")
       .select("id", { count: "exact", head: true })
@@ -85,7 +85,7 @@ export async function loadSetupGuideProgressWithPrefetch(
     listSchoolAcademicYears(supabase, schoolId).catch(() => []),
     listSchoolGrades(supabase, schoolId).catch(() => []),
     listSchoolSections(supabase, schoolId).catch(() => []),
-    listSchoolAttendanceSessions(supabase, schoolId).catch(() => []),
+    listSchoolAttendanceSessions(supabase, schoolId, 30).catch(() => []),
     supabase
       .from("school_teacher_section_assignments")
       .select("id", { count: "exact", head: true })

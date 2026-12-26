@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import { ClassAttendanceStackedBarChart } from "@/features/platform/ui/dashboard-charts";
 import { attendanceStatusLabel } from "@/features/schools/attendance/validate";
-import type { AbsentStudentParentContactRow } from "@/features/schools/dashboard/dashboard-insights.shared";
+import type { AbsentStudentParentContactRow, ClassAttendanceBarRow } from "@/features/schools/dashboard/dashboard-insights.shared";
 
 const PREVIEW_LIMIT = 4;
 
@@ -9,9 +10,10 @@ type Props = {
   schoolId: string;
   dateLabel: string;
   rows: AbsentStudentParentContactRow[];
+  classAttendance?: ClassAttendanceBarRow[];
 };
 
-export function DashboardAbsentContactsPanel({ schoolId, dateLabel, rows }: Props) {
+export function DashboardAbsentContactsPanel({ schoolId, dateLabel, rows, classAttendance = [] }: Props) {
   const q = `school=${encodeURIComponent(schoolId)}`;
   const absentCount = rows.filter((r) => r.attendanceStatus === "absent").length;
   const lateCount = rows.filter((r) => r.attendanceStatus === "late").length;
@@ -34,6 +36,8 @@ export function DashboardAbsentContactsPanel({ schoolId, dateLabel, rows }: Prop
           Full list
         </Link>
       </div>
+
+      <ClassAttendanceStackedBarChart title="Attendance by class (submitted today)" rows={classAttendance} />
 
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-muted">No absent or late students in completed attendance for today.</p>

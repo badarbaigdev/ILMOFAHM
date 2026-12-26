@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isStaleAuthSessionError } from "./session";
+import { isAuthUnreachableError, isStaleAuthSessionError } from "./session";
+
+describe("isAuthUnreachableError", () => {
+  it("detects AuthRetryableFetchError", () => {
+    assert.equal(
+      isAuthUnreachableError({
+        name: "AuthRetryableFetchError",
+        status: 0,
+        message: "fetch failed",
+      }),
+      true,
+    );
+  });
+});
 
 describe("isStaleAuthSessionError", () => {
   it("detects refresh_token_not_found", () => {

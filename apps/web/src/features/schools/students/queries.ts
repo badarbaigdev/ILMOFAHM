@@ -75,6 +75,47 @@ export async function getSchoolStudent(supabase: SupabaseClient, schoolId: strin
   };
 }
 
+export async function listSchoolStudentsForSection(supabase: SupabaseClient, schoolId: string, sectionId: string): Promise<SchoolStudentRow[]> {
+  const { data: enrolmentRows, error: enrolmentError } = await supabase
+    .from("school_enrolments")
+    .select("student_id")
+    .eq("school_id", schoolId)
+    .eq("section_id", sectionId)
+    .eq("status", "enrolled");
+
+  if (enrolmentError) {
+    throw new Error("Could not load students for this class.");
+  }
+
+  const studentIds = [...new Set((enrolmentRows ?? []).map((row) => row.student_id as string))];
+  if (studentIds.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("school_students")
+    .select("id, school_id, student_number, first_name, last_name, date_of_birth, gender, status, photo_url")
+    .eq("school_id", schoolId)
+    .in("id", studentIds)
+    .order("student_number", { ascending: true });
+
+  if (error) {
+    throw new Error("Could not load students for this class.");
+  }
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    schoolId: row.school_id,
+    studentNumber: row.student_number,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    dateOfBirth: row.date_of_birth,
+    gender: row.gender,
+    status: row.status,
+    photoUrl: row.photo_url == null ? null : String(row.photo_url),
+  }));
+}
+
 export async function listSchoolEnrolments(supabase: SupabaseClient, schoolId: string): Promise<SchoolEnrolmentRow[]> {
   const { data, error } = await supabase
     .from("school_enrolments")

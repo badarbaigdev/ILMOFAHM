@@ -1,5 +1,15 @@
 import type { AuthError, SupabaseClient, User } from "@supabase/supabase-js";
 
+/** Auth API unreachable (offline, wrong URL, firewall, paused project DNS, etc.). */
+export function isAuthUnreachableError(error: Pick<AuthError, "name" | "status" | "message"> | null | undefined): boolean {
+  if (!error) return false;
+  if (error.status === 0) return true;
+  const name = String(error.name ?? "");
+  if (name === "AuthRetryableFetchError") return true;
+  const message = String(error.message ?? "").toLowerCase();
+  return message.includes("fetch failed") || message.includes("network");
+}
+
 /** Session cookies point at a refresh token Supabase no longer has (revoked, rotated, or DB reset). */
 export function isStaleAuthSessionError(error: Pick<AuthError, "code" | "message"> | null | undefined): boolean {
   if (!error) return false;
@@ -31,6 +41,11 @@ export async function getSupabaseUser(supabase: SupabaseClient): Promise<User | 
     } catch {
       // Best-effort cookie cleanup.
     }
+    return null;
+  }
+
+  if (isAuthUnreachableError(error)) {
+    // Do not sign out — session cookies may still be valid when the API is back.
     return null;
   }
 

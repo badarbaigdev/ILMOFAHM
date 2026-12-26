@@ -23,7 +23,7 @@ function HamzaSchoolLogo() {
 /** Sign-in hero: dark canvas + tilted light dashboard mock (decorative only). */
 export function SignInDashboardPreview() {
   return (
-    <div className="relative h-full min-h-[20rem] overflow-hidden bg-[#0c1015] lg:min-h-full">
+    <div className="relative h-full min-h-[18rem] overflow-hidden bg-[#0c1015] max-lg:max-h-full lg:min-h-full">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0f1419] via-[#12171d] to-[#0a0e12]" />
       <div
         aria-hidden
@@ -35,20 +35,23 @@ export function SignInDashboardPreview() {
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
-      <div className="absolute left-4 top-4 z-20 sm:left-6 sm:top-6 lg:left-8 lg:top-8" aria-label={`${brand.productName} platform`}>
+      <div
+        className="absolute left-3 top-3 z-20 max-w-[calc(100%-1.5rem)] sm:left-6 sm:top-6 lg:left-8 lg:top-8"
+        aria-label={`${brand.productName} platform`}
+      >
         <p className="text-[0.55rem] font-semibold tracking-[0.16em] text-teal-bright/85 uppercase">{brand.institutionalLabel}</p>
-        <div className="mt-1.5 flex items-center gap-2.5">
-          <PlatformLogo size="md" />
-          <div>
-            <p className="font-display text-lg font-semibold leading-tight text-white">{brand.productName}</p>
-            <p className="mt-0.5 max-w-[14rem] text-xs leading-snug text-white/55">{brand.tagline}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <PlatformLogo size="md" className="max-sm:h-8 max-sm:w-8" />
+          <div className="min-w-0">
+            <p className="font-display text-base font-semibold leading-tight text-white sm:text-lg">{brand.productName}</p>
+            <p className="mt-0.5 hidden max-w-[14rem] text-xs leading-snug text-white/55 sm:block">{brand.tagline}</p>
           </div>
         </div>
       </div>
 
-      <div className="relative flex h-full max-h-full items-center justify-start overflow-hidden px-2 pb-7 pt-[4.5rem] sm:px-4 sm:pt-20 lg:justify-start lg:px-3 lg:pb-6 lg:pt-14">
-        <div className="sign-in-preview-perspective h-full w-full max-w-none lg:max-h-[calc(100vh-2rem)]" aria-hidden>
-          <div className="sign-in-preview-tilt pointer-events-none relative flex h-full w-[132%] max-w-none items-center justify-center select-none lg:mr-auto lg:w-[138%]">
+      <div className="relative flex h-full max-h-full items-center justify-center overflow-hidden px-2 pb-6 pt-[3.75rem] sm:px-4 sm:pb-7 sm:pt-20 lg:justify-start lg:px-3 lg:pb-6 lg:pt-14">
+        <div className="sign-in-preview-perspective h-full w-full max-w-full lg:max-h-[calc(100vh-2rem)]" aria-hidden>
+          <div className="sign-in-preview-tilt pointer-events-none relative flex h-full w-full max-w-full items-center justify-center select-none lg:mr-auto lg:w-[138%] lg:max-w-none">
             <div className="absolute -inset-10 -z-10 rounded-[2rem] bg-gradient-to-br from-teal/30 via-teal/5 to-transparent blur-3xl" aria-hidden />
             <div className="overflow-hidden rounded-2xl border border-white/80 bg-paper shadow-[0_4px_24px_rgba(0,0,0,0.35),0_32px_100px_-16px_rgba(0,0,0,0.55),0_20px_56px_-12px_rgba(15,118,110,0.35),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-white/10">
               <header className="flex items-center gap-2.5 border-b border-white/10 bg-[#0f1419] px-4 py-3 text-white">
